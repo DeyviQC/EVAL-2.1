@@ -47,7 +47,8 @@ try {
     if ($db->getSchemaBuilder()->hasTable('student_access_cards')) {
         foreach (explode(';', (string)file_get_contents(dirname(__DIR__).'/scripts/student-access-runtime-grants.sql')) as $statement) {
             $statement = trim(preg_replace('/^--.*$/m', '', $statement));
-            if (str_starts_with($statement, 'GRANT ')) $db->unprepared($statement);
+            $name = getenv('EVAL_DB_NAME') ?: 'eval_dev';
+            if (str_starts_with($statement, 'GRANT ')) $db->unprepared(str_replace(['eval_dev.', "'eval_dev_runtime'"], [$name.'.', "'".$name."_runtime'"], $statement));
         }
     }
 

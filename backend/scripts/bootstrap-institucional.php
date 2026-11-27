@@ -5,7 +5,7 @@ declare(strict_types=1);
  * EVAL - Institutional Clean Bootstrap Script
  * I.E. Nuestra Señora de las Mercedes
  *
- * Provisions 'eval_institucional' with 22 migrations, 5 institutional accounts,
+ * Provisions 'eval_institucional' with 23 migrations, 5 institutional accounts,
  * 40 classrooms (1.° to 5.°, A to H), 10 catalog areas, and 1 active period
  * with 4 bimesters in draft.
  */
@@ -73,7 +73,7 @@ require_once $repo . '/backend/dev-runtime/config.php';
 $capsule = require $repo . '/backend/scripts/database.php';
 $db = $capsule->getConnection();
 
-// Run all 22 migrations
+// Run all 23 migrations
 $repository = new \Illuminate\Database\Migrations\DatabaseMigrationRepository($capsule->getDatabaseManager(), 'migrations');
 if (!$repository->repositoryExists()) {
     $repository->createRepository();
@@ -88,8 +88,8 @@ $migrator = new \Illuminate\Database\Migrations\Migrator(
 $migrationDir = $repo . '/backend/database/migrations';
 $migrationFiles = glob($migrationDir . '/*.php');
 sort($migrationFiles);
-if (count($migrationFiles) !== 22) {
-    fwrite(STDERR, "Expected 22 migrations in team-main, found " . count($migrationFiles) . "\n");
+if (count($migrationFiles) !== 23) {
+    fwrite(STDERR, "Expected 23 migrations in team-main, found " . count($migrationFiles) . "\n");
     exit(1);
 }
 $migrator->run($migrationFiles);
@@ -134,6 +134,9 @@ $grants = [
     "GRANT INSERT (`acceptance_operation_key`, `accepted_at`, `accepted_under_enrollment_id`, `activity_id`, `student_id`, `teaching_assignment_id`), UPDATE (`accepted_at`) ON `$dbName`.`submission_references` TO '{$dbName}_runtime'@'127.0.0.1'",
     "GRANT INSERT (`academic_period_id`, `effective_from`, `effective_until`, `grade_id`, `instructional_entry_id`, `operational_start_key`, `replaces_assignment_id`, `section_id`, `state`, `teacher_id`), UPDATE (`effective_until`, `operational_end_key`, `operational_start_key`, `state`) ON `$dbName`.`teaching_assignments` TO '{$dbName}_runtime'@'127.0.0.1'",
     "GRANT INSERT (`activity_id`, `author_id`, `bytes`, `created_at`, `filename`, `mime`, `operation_key`, `sha256`, `storage_key`) ON `$dbName`.`activity_attachments` TO '{$dbName}_runtime'@'127.0.0.1'",
+    // Student QR/PIN access (migration 000023); see scripts/student-access-runtime-grants.sql.
+    "GRANT INSERT (`identity_id`, `token_hash`, `source`, `issued_by`, `issued_at`), UPDATE (`revoked_at`) ON `$dbName`.`student_access_cards` TO '{$dbName}_runtime'@'127.0.0.1'",
+    "GRANT INSERT (`identity_id`, `pin_hash`, `failed_attempts`, `locked_until`, `issued_by`, `issued_at`), UPDATE (`pin_hash`, `failed_attempts`, `locked_until`, `issued_by`, `issued_at`) ON `$dbName`.`student_access_pins` TO '{$dbName}_runtime'@'127.0.0.1'",
 ];
 
 foreach ($grants as $grant) {

@@ -7,8 +7,8 @@ Students sign in without memorizing a password:
 2. **DNI + 4-digit PIN** (`POST /auth/pin-login {"dni","pin"}`) when the card is forgotten. The PIN is printed on
    the card. 5 wrong PINs lock that student for 15 minutes; 40 wrong PINs in 5 minutes pause PIN login school-wide.
 
-Both only work from school LAN origins (`EVAL_STUDENT_LOGIN_ORIGINS`, defaults to `EVAL_RUNTIME_ORIGIN`; leave the
-teachers' Cloudflare subdomain out). Requests carrying Cloudflare headers are always refused. Staff accounts can
+Both only work from school LAN origins (`EVAL_STUDENT_LOGIN_ORIGINS`; by default every `EVAL_RUNTIME_ORIGIN` except the
+`EVAL_EXTERNAL_HOSTS` teacher subdomain). Requests carrying Cloudflare headers are always refused. Staff accounts can
 never use them.
 
 ## Managing cards
@@ -39,6 +39,6 @@ as the DNI; in that case keep EVAL's cards or combine the school QR with the PIN
 
 ## Deployment
 
-Run `dev-runtime/migrate-all.php` (adds migration `2026_11_27_000023` and the runtime grants in
+Run `dev-runtime/migrate-all.php` with the server's `EVAL_DB_NAME` (adds migration `2026_11_27_000023` and the runtime grants in
 `scripts/student-access-runtime-grants.sql`), rebuild the frontend (`npm install && npm run build`, new
-dependencies `qrcode-generator` and `jsqr`), and restart. Tablets need camera permission for the EVAL site (HTTPS).
+dependencies `qrcode-generator` and `jsqr`), and restart. A fresh `scripts/bootstrap-institucional.php` already includes the migration and grants. Tablets need camera permission for the EVAL site (HTTPS).
