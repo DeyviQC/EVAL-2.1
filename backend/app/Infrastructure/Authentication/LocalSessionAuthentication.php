@@ -24,7 +24,7 @@ final class LocalSessionAuthentication
 
     public function __construct(private Connection $db,private Encrypter $encrypter,private string $origin,
         private int $minutes,private int $loginAttempts,private int $loginWindow,private BcryptHasher $hasher,
-        private ?StudentQuickLogin $studentLogin=null)
+        private ?StudentQuickLogin $studentLogin=null,private int $deviceAttempts=30,private int $deviceWindow=300)
     {
         $origins=array_values(array_filter(array_map('trim',explode(',',$origin))));
         if(empty($origins)){
@@ -34,7 +34,7 @@ final class LocalSessionAuthentication
             $parts=parse_url($orig);
             if(($parts['scheme']??null)!=='https' || empty($parts['host']) || isset($parts['user']) || isset($parts['pass'])
                 || isset($parts['path']) || isset($parts['query']) || isset($parts['fragment'])
-                || $minutes<1 || $loginAttempts<1 || $loginWindow<1){
+                || $minutes<1 || $loginAttempts<1 || $loginWindow<1 || $deviceAttempts<1 || $deviceWindow<1){
                 throw new \InvalidArgumentException('Explicit HTTPS origin and positive session/throttle settings required.');
             }
         }
@@ -90,27 +90,26 @@ final class LocalSessionAuthentication
 
     private function login(Request $request,SessionGuard $guard,EncryptedStore $session):Response
     {
-        // No forwarded IP header is trusted by this adapter.
-        $limit=hash('sha256',$this->allowedOrigins[0].'|'.($request->getClientIp()??'unknown'));
-        $allowed=$this->db->transaction(function()use($limit){
-            $table=$this->db->table('local_login_limits');
-            $table->insertOrIgnore(['id'=>$limit,'attempts'=>0,'window_started'=>time()]);
-            $row=$table->where('id',$limit)->lockForUpdate()->first();
-            $attempts=(time()-(int)$row->window_started>=$this->loginWindow)?1:(int)$row->attempts+1;
-            $table->where('id',$limit)->update(['attempts'=>$attempts,
-                'window_started'=>$attempts===1?time():$row->window_started]);
-            return $attempts<=$this->loginAttempts;
-        });
-        if(!$allowed){return $this->error('too_many_attempts',429);}
+        // Only failures count: per device (spraying many accounts) and per account (one student
+        // mistyping), so one student's mistakes never lock out the rest of the classroom. The
+        // address is the TCP peer (or the proxy-owned one); no forwarded IP header is trusted.
+        $limits=new LoginLimits($this->db);
+        $device=LoginLimits::key('login-device',$request->getClientIp()??'unknown');
+        if(($wait=$limits->retryAfter($device,$this->deviceAttempts,$this->deviceWindow))!==null){return $this->tooMany($wait);}
         try{$body=json_decode($request->getContent(),true,flags:JSON_THROW_ON_ERROR);}
-        catch(\JsonException){return $this->error('invalid_request',400);}
+        catch(\JsonException){$limits->fail($device,$this->deviceWindow);return $this->error('invalid_request',400);}
         if(!is_array($body) || !is_string($body['login']??null) || !is_string($body['password']??null)){
+            $limits->fail($device,$this->deviceWindow);
             return $this->error('invalid_request',400);
         }
+        $account=LoginLimits::key('login-account',$body['login']);
+        if(($wait=$limits->retryAfter($account,$this->loginAttempts,$this->loginWindow))!==null){return $this->tooMany($wait);}
         // Client actor IDs and roles never reach the credential provider.
         if(!$guard->attempt(['login'=>$body['login'],'password'=>$body['password']],false)){
+            $limits->fail($account,$this->loginWindow);$limits->fail($device,$this->deviceWindow);
             return $this->error('invalid_credentials',401);
         }
+        $limits->clear($account);
         if($this->studentLogin!==null && $this->studentLogin->blocksPasswordLogin((string)$guard->user()->getAuthIdentifier())){
             // Students with a printed card use QR or DNI+PIN; their old DNI=password credential no longer opens a session.
             $guard->logoutCurrentDevice();$session->invalidate();$session->regenerateToken();
@@ -118,7 +117,6 @@ final class LocalSessionAuthentication
         }
         $session->put('credential_revision',CredentialRevision::current($this->db,(string)$guard->user()->getAuthIdentifier(),$guard->user()->getAuthPassword()));
         $session->regenerateToken();
-        $this->db->table('local_login_limits')->where('id',$limit)->update(['attempts'=>0,'window_started'=>time()]);
         return new JsonResponse(['authenticated'=>true,'csrf_token'=>$session->token()]);
     }
 
@@ -136,4 +134,11 @@ final class LocalSessionAuthentication
     }
 
     private function error(string $category,int $status):Response {return new JsonResponse(['error'=>$category],$status);}
+
+    private function tooMany(int $seconds):Response
+    {
+        $response=$this->error('too_many_attempts',429);
+        $response->headers->set('Retry-After',(string)max(1,$seconds));
+        return $response;
+    }
 }

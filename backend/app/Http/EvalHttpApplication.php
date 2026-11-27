@@ -79,7 +79,7 @@ final class EvalHttpApplication
         $externalHosts = array_map('trim', explode(',', getenv('EVAL_EXTERNAL_HOSTS') ?: ''));
         $auth = new \App\Infrastructure\Authentication\LocalSessionAuthentication($db,
             new \Illuminate\Encryption\Encrypter(base64_decode(getenv('EVAL_RUNTIME_KEY') ?: '', true) ?: '', 'AES-256-CBC'),
-            $origin, $sessionMinutes, 5, 60, new \Illuminate\Hashing\BcryptHasher(['rounds' => 4]),
+            $origin, $sessionMinutes, 5, 300, new \Illuminate\Hashing\BcryptHasher(['rounds' => 4]),
             // Student QR/PIN sign-in: only on school LAN origins (defaults to every runtime origin except the
             // EVAL_EXTERNAL_HOSTS teacher subdomain). Cloudflare requests are always refused.
             new \App\Infrastructure\Authentication\StudentQuickLogin($db,
