@@ -21,17 +21,26 @@
         "laravel/framework": "13.35.0"
     },
     "require-dev": {
+        "laravel/pint": "^1.32",
+        "phpstan/phpstan": "^2.3",
         "phpunit/phpunit": "^12.5"
     },
     "autoload": {
-        "psr-4": { "App\\": "app/" }
+        "psr-4": {
+            "App\\": "app/"
+        }
     },
     "autoload-dev": {
-        "psr-4": { "Tests\\": "tests/" }
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
     },
     "config": {
         "allow-plugins": false,
         "secure-http": true,
         "sort-packages": true
+    },
+    "scripts": {
+        "format": "node ../scripts/ci/gates.mjs fix"
     }
 }
