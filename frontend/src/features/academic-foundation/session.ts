@@ -6,6 +6,16 @@ export function sessionSnapshot(value:unknown):SessionSnapshot {
   if(typeof row.authenticated!=='boolean') throw new AcademicApiError('invalid_response',200);
   return {authenticated:row.authenticated,csrf_token:text(row.csrf_token)};
 }
+/** Seconds from a delta-seconds Retry-After header; anything else (dates, garbage, zero) is unknown. */
+function retryAfter(header:string|null):number|null {
+  if(header===null||!/^[0-9]{1,6}$/.test(header.trim()))return null;
+  const seconds=Number(header.trim());return seconds>0?seconds:null;
+}
+function waitMessage(seconds:number|null):string {
+  if(seconds===null)return 'Demasiados intentos. Espera antes de volver a ingresar.';
+  const amount=seconds<120?`${seconds} ${seconds===1?'segundo':'segundos'}`:`${Math.ceil(seconds/60)} minutos`;
+  return `Demasiados intentos. Espera ${amount} antes de volver a ingresar.`;
+}
 /** Opaque cookie is browser-managed; token exists only in this client's memory. */
 export function createSessionClient(transport:typeof fetch=fetch,timeoutMs=10000) {
   if(!Number.isSafeInteger(timeoutMs)||timeoutMs<1||timeoutMs>60000)throw Error('Invalid session timeout');
@@ -32,7 +42,8 @@ export function createSessionClient(transport:typeof fetch=fetch,timeoutMs=10000
         const correlation=error.correlation_id===undefined||error.correlation_id===null?null:text(error.correlation_id);
         if(response.status===503&&error.automatic_retry!==false)throw new Error();
         if(correlation!==null&&!/^[a-zA-Z0-9_-]{1,128}$/.test(correlation))throw new Error();
-        throw new AcademicApiError(category,response.status,correlation,unsafe&&response.status>=500);
+        const wait=response.status===429?retryAfter(response.headers.get('Retry-After')):null;
+        throw new AcademicApiError(category,response.status,correlation,unsafe&&response.status>=500,wait);
       } catch(error) { if(error instanceof AcademicApiError)throw error;throw new AcademicApiError('invalid_response',response.status,null,unsafe); }
     }
     try { const snapshot=sessionSnapshot(wire);csrf=snapshot.csrf_token;return snapshot; }
@@ -75,7 +86,7 @@ export function createSessionController(client:SessionClient) {
           :'El ingreso con tarjeta QR o PIN solo funciona conectado a la red del colegio.'});
       }
       else if(error instanceof AcademicApiError&&error.status===401)publish({phase:'expired',message:'Tu sesión debe verificarse nuevamente.'});
-      else if(error instanceof AcademicApiError&&error.status===429)publish({phase:'unavailable',message:'Demasiados intentos. Espera antes de volver a ingresar.'});
+      else if(error instanceof AcademicApiError&&error.status===429)publish({phase:'unavailable',message:waitMessage(error.retryAfterSeconds)});
       else publish({phase:'unavailable',message:'No se pudo confirmar la sesión. Verifica la conexión y consulta de nuevo antes de repetir una acción.'});
     }finally{if(current===generation)busy=false;}
   }

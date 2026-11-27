@@ -3,7 +3,8 @@ import { filterQuery, type DirectoryFilters } from './directory-filters.js';
 import { bimestersResponse,bimesterWriteResult } from './reports.js';
 export class AcademicApiError extends Error {
   readonly automaticRetry=false;
-  constructor(readonly category:string,readonly status:number|null,readonly correlationId:string|null=null,readonly outcomeUnknown=false) { super(category); }
+  /** retryAfterSeconds: server-stated wait for a 429 (Retry-After), when it is a positive whole number. */
+  constructor(readonly category:string,readonly status:number|null,readonly correlationId:string|null=null,readonly outcomeUnknown=false,readonly retryAfterSeconds:number|null=null) { super(category); }
 }
 /** Same-origin local session transport. No role/actor, caching, optimistic mutation or automatic replay. */
 export function createAcademicClient(transport:typeof fetch,csrf:()=>string) {

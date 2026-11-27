@@ -45,7 +45,7 @@ test('proxy offloads stored files, falls back to PHP outside its roots and never
 
   const seen = [];
   const upstream = http.createServer((req, res) => {
-    seen.push({ path: req.url, method: req.method, offload: req.headers['x-eval-file-offload'], key: req.headers['x-eval-proxy-key'] });
+    seen.push({ path: req.url, method: req.method, offload: req.headers['x-eval-file-offload'], key: req.headers['x-eval-proxy-key'], client: req.headers['x-eval-client-ip'] });
     req.resume();
     const offload = req.headers['x-eval-file-offload'] === '1';
     if (req.url === '/in' && offload) return res.writeHead(200, { 'content-type': 'text/plain', 'x-eval-file': inside }).end();
@@ -71,7 +71,7 @@ test('proxy offloads stored files, falls back to PHP outside its roots and never
     assert.equal(sent.status, 200);
     assert.equal(sent.body.toString(), 'bytes from node');
     assert.equal(sent.headers['x-eval-file'], undefined);
-    assert.deepEqual(seen.at(-1), { path: '/in', method: 'GET', offload: '1', key: KEY });
+    assert.deepEqual(seen.at(-1), { path: '/in', method: 'GET', offload: '1', key: KEY, client: '127.0.0.1' });
 
     const before = seen.length;
     const fallback = await request(port, '/out');
@@ -85,6 +85,9 @@ test('proxy offloads stored files, falls back to PHP outside its roots and never
 
     await request(port, '/post', { method: 'POST', headers: { 'content-length': '1' } });
     assert.equal(seen.at(-1).offload, undefined);
+
+    // The proxy owns the client address: a client cannot set it.
+    assert.equal((await request(port, '/in', { headers: { 'x-eval-client-ip': '10.9.9.9' } })).status, 400);
 
     const refused = await request(port, '/in', { headers: { x_eval_file_offload: '1' } });
     assert.equal(refused.status, 400);

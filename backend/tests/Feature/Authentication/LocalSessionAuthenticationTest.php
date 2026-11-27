@@ -37,11 +37,11 @@ final class LocalSessionAuthenticationTest extends TestCase
         $this->migration->table('local_credentials')->insert(['id'=>$this->actor,'login'=>$this->login,'password'=>$hasher->make($this->password)]);
         $this->migration->table('local_role_grants')->insert(['identity_id'=>$this->actor,'role'=>'teacher']);
     }
-    private function request(string $path,string $method='GET',array $body=[],?string $csrf=null,?\Closure $next=null):Response
+    private function request(string $path,string $method='GET',array $body=[],?string $csrf=null,?\Closure $next=null,?string $ip=null):Response
     {
         $request=Request::create('https://eval.test'.$path,$method,[],
             $this->cookie===null?[]:[LocalSessionAuthentication::COOKIE=>$this->cookie],[],
-            ['CONTENT_TYPE'=>'application/json','HTTP_ORIGIN'=>'https://eval.test','HTTP_X_CSRF_TOKEN'=>$csrf??$this->csrf??'','REMOTE_ADDR'=>$this->ip],json_encode($body));
+            ['CONTENT_TYPE'=>'application/json','HTTP_ORIGIN'=>'https://eval.test','HTTP_X_CSRF_TOKEN'=>$csrf??$this->csrf??'','REMOTE_ADDR'=>$ip??$this->ip],json_encode($body));
         $response=$this->app->handle($request,$next??fn($actor)=>new JsonResponse(['id'=>$actor->identityId,'roles'=>$actor->roles]));
         foreach($response->headers->getCookies() as $cookie){$this->cookie=$cookie->getValue();}
         $data=json_decode($response->getContent(),true);
@@ -149,12 +149,106 @@ final class LocalSessionAuthenticationTest extends TestCase
             $this->assertSame([$role],json_decode($this->request('/protected')->getContent(),true)['roles']);
         }
     }
+    /** A second account with its own password, for limits shared on one address. */
+    private function otherAccount():array
+    {
+        $id=$this->migration->table('retained_identities')->insertGetId(['credential_status'=>'active']);
+        $login='fixture-'.bin2hex(random_bytes(8));$password=bin2hex(random_bytes(24));
+        $this->migration->table('local_credentials')->insert(['id'=>$id,'login'=>$login,'password'=>(new BcryptHasher(['rounds'=>4]))->make($password)]);
+        $this->migration->table('local_role_grants')->insert(['identity_id'=>$id,'role'=>'student']);
+        return [$login,$password];
+    }
+    public function testAStudentWhoMistypesDoesNotLockOthersOnTheSameAddress():void
+    {
+        [$other,$otherPassword]=$this->otherAccount();
+        $this->request('/auth/session');
+        for($i=0;$i<3;$i++){$this->assertSame(401,$this->request('/auth/login','POST',['login'=>$this->login,'password'=>'wrong'])->getStatusCode());}
+        $locked=$this->request('/auth/login','POST',['login'=>$this->login,'password'=>$this->password]);
+        $this->assertSame(429,$locked->getStatusCode());
+        $this->assertSame('{"error":"too_many_attempts"}',$locked->getContent());
+        $wait=(int)$locked->headers->get('Retry-After');
+        $this->assertGreaterThanOrEqual(1,$wait);$this->assertLessThanOrEqual(60,$wait);
+        // Same address, another account: still able to sign in.
+        $this->cookie=null;$this->csrf=null;$this->request('/auth/session');
+        $this->assertSame(200,$this->request('/auth/login','POST',['login'=>$other,'password'=>$otherPassword])->getStatusCode());
+    }
+    public function testSuccessfulLoginsDoNotCountAndClearTheAccount():void
+    {
+        $this->request('/auth/session');
+        // A whole classroom signing in from one address never reaches the limit.
+        for($i=0;$i<8;$i++){$this->assertSame(200,$this->request('/auth/login','POST',['login'=>$this->login,'password'=>$this->password])->getStatusCode());}
+        for($i=0;$i<2;$i++){$this->assertSame(401,$this->request('/auth/login','POST',['login'=>$this->login,'password'=>'wrong'])->getStatusCode());}
+        $this->assertSame(200,$this->request('/auth/login','POST',['login'=>$this->login,'password'=>$this->password])->getStatusCode());
+        for($i=0;$i<3;$i++){$this->assertSame(401,$this->request('/auth/login','POST',['login'=>$this->login,'password'=>'wrong'])->getStatusCode());}
+        $this->assertSame(429,$this->request('/auth/login','POST',['login'=>$this->login,'password'=>$this->password])->getStatusCode());
+    }
+    public function testOneDeviceSprayingAccountsIsLimitedWithoutAffectingOtherDevices():void
+    {
+        $this->app=new LocalSessionAuthentication($this->db,$this->encrypter,'https://eval.test',5,3,60,new BcryptHasher(['rounds'=>4]),deviceAttempts:4,deviceWindow:60);
+        $this->request('/auth/session');
+        for($i=0;$i<4;$i++){$this->assertSame(401,$this->request('/auth/login','POST',['login'=>'nobody-'.bin2hex(random_bytes(4)),'password'=>'x'])->getStatusCode());}
+        $refused=$this->request('/auth/login','POST',['login'=>$this->login,'password'=>$this->password]);
+        $this->assertSame(429,$refused->getStatusCode());
+        $this->assertTrue($refused->headers->has('Retry-After'));
+        $this->cookie=null;$this->csrf=null;$this->request('/auth/session',ip:'10.77.0.9');
+        $this->assertSame(200,$this->request('/auth/login','POST',['login'=>$this->login,'password'=>$this->password],ip:'10.77.0.9')->getStatusCode());
+    }
+    public function testExternalHostAcceptsOnlyTeacherAccounts():void
+    {
+        [$student,$studentPassword]=$this->otherAccount();
+        $this->app=new LocalSessionAuthentication($this->db,$this->encrypter,'https://eval.test',5,3,60,new BcryptHasher(['rounds'=>4]),requiredRole:'teacher');
+        $this->request('/auth/session');
+        $refused=$this->request('/auth/login','POST',['login'=>$student,'password'=>$studentPassword]);
+        $this->assertSame(401,$refused->getStatusCode());
+        $this->assertSame('{"error":"invalid_credentials"}',$refused->getContent(),'same answer as a wrong password');
+        $this->assertSame(401,$this->request('/protected')->getStatusCode());
+        $this->assertSame(200,$this->request('/auth/login','POST',['login'=>$this->login,'password'=>$this->password])->getStatusCode());
+        $this->assertSame(['teacher'],json_decode($this->request('/protected')->getContent(),true)['roles']);
+    }
+    public function testExternalHostRefusesASessionWithoutTheTeacherRole():void
+    {
+        [$student,$studentPassword]=$this->otherAccount();
+        $this->request('/auth/session');
+        $this->assertSame(200,$this->request('/auth/login','POST',['login'=>$student,'password'=>$studentPassword])->getStatusCode());
+        $this->app=new LocalSessionAuthentication($this->db,$this->encrypter,'https://eval.test',5,3,60,new BcryptHasher(['rounds'=>4]),requiredRole:'teacher');
+        $refused=$this->request('/protected');
+        $this->assertSame(403,$refused->getStatusCode());
+        $this->assertSame('{"error":"teacher_role_required"}',$refused->getContent());
+    }
+    public function testExternalHostRefusesTeachersWhoAlsoHoldAnotherRole():void
+    {
+        // Supervision and account commands re-read role grants, so a teacher who is also a vice
+        // principal would bring those powers to the Internet: only single-role teachers sign in there.
+        $this->migration->table('local_role_grants')->insert(['identity_id'=>$this->actor,'role'=>'vice_principal']);
+        $this->app=new LocalSessionAuthentication($this->db,$this->encrypter,'https://eval.test',5,3,60,new BcryptHasher(['rounds'=>4]),requiredRole:'teacher');
+        $this->request('/auth/session');
+        $refused=$this->request('/auth/login','POST',['login'=>$this->login,'password'=>$this->password]);
+        $this->assertSame(401,$refused->getStatusCode());
+        $this->assertSame('{"error":"invalid_credentials"}',$refused->getContent());
+        // A session opened on the LAN does not carry the extra role outside either.
+        $this->app=new LocalSessionAuthentication($this->db,$this->encrypter,'https://eval.test',5,3,60,new BcryptHasher(['rounds'=>4]));
+        $this->cookie=null;$this->csrf=null;$this->request('/auth/session');
+        $this->assertSame(200,$this->request('/auth/login','POST',['login'=>$this->login,'password'=>$this->password])->getStatusCode());
+        $this->app=new LocalSessionAuthentication($this->db,$this->encrypter,'https://eval.test',5,3,60,new BcryptHasher(['rounds'=>4]),requiredRole:'teacher');
+        $this->assertSame(403,$this->request('/protected')->getStatusCode());
+    }
+    public function testAttemptsAreReservedBeforeThePasswordIsChecked():void
+    {
+        // Concurrent guesses must not all pass the check before any of them is counted.
+        $limits=new \App\Infrastructure\Authentication\LoginLimits($this->db);
+        $key=\App\Infrastructure\Authentication\LoginLimits::key('login-account','race-'.bin2hex(random_bytes(6)));
+        for($i=0;$i<3;$i++){$this->assertNull($limits->attempt($key,3,60));}
+        $this->assertGreaterThanOrEqual(1,$limits->attempt($key,3,60));
+        $limits->release($key);
+        $this->assertNull($limits->attempt($key,3,60),'a released attempt frees its place');
+        $this->assertGreaterThanOrEqual(1,$limits->attempt($key,3,60));
+    }
     public function testConfiguredThrottleAndWindowAreApplied():void
     {
         $this->request('/auth/session');
         for($i=0;$i<3;$i++){$this->assertSame(401,$this->request('/auth/login','POST',['login'=>$this->login,'password'=>'wrong'])->getStatusCode());}
         $this->assertSame(429,$this->request('/auth/login','POST',['login'=>$this->login,'password'=>$this->password])->getStatusCode());
-        $key=hash('sha256','https://eval.test|'.$this->ip);
+        $key=hash('sha256','login-account|'.$this->login);
         $this->migration->table('local_login_limits')->where('id',$key)->update(['window_started'=>time()-61]);
         $this->assertSame(200,$this->request('/auth/login','POST',['login'=>$this->login,'password'=>$this->password])->getStatusCode());
     }

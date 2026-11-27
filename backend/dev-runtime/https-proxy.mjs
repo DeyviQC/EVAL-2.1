@@ -16,6 +16,8 @@ const allowedHosts = new Set([
   `localhost:${port}`,
   ...(process.env.EVAL_ALLOWED_HOSTS ? process.env.EVAL_ALLOWED_HOSTS.split(',').map(h => h.trim().includes(':') ? h.trim() : `${h.trim()}:${port}`) : [])
 ]);
+// Teacher subdomain host names (EVAL_EXTERNAL_HOSTS), matched exactly and without a port.
+const externalHosts=new Set(String(process.env.EVAL_EXTERNAL_HOSTS??'').split(',').map(h=>h.trim().replace(/:\d+$/,'').toLowerCase()).filter(Boolean));
 const uiRoot=fileURLToPath(new URL('../../frontend/dist/',import.meta.url));
 // Same global headers as EvalHttpApplication::SECURITY_HEADERS (no HSTS on the LAN: self-signed certificate).
 const securityHeaders={'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'SAMEORIGIN','Permissions-Policy':'camera=(self), microphone=(), geolocation=()'};
@@ -37,7 +39,14 @@ function loadUiAsset(target){
   return entry;
 }
 const server=https.createServer({cert:readFileSync(certPath),key:readFileSync(keyPath),minVersion:'TLSv1.2'},(request,response)=>{
-  if(!allowedHosts.has(request.headers.host) || Object.keys(request.headers).some(name=>name==='forwarded'||name==='x-http-method-override'||name.startsWith('x-forwarded-')||name.startsWith('x-eval-')||name.includes('_'))){
+  // The teacher subdomain comes through cloudflared, which adds its own forwarding headers: drop
+  // them for exactly that host (PHP checks the Access token and uses the verified Cf-Connecting-IP).
+  const externalHost=externalHosts.has(String(request.headers.host??'').toLowerCase());
+  if(externalHost){
+    request.headers.host=String(request.headers.host).toLowerCase();
+    for(const name of Object.keys(request.headers)) if(name==='forwarded'||name==='cdn-loop'||name.startsWith('x-forwarded-')) delete request.headers[name];
+  }
+  if(!(externalHost||allowedHosts.has(request.headers.host)) || Object.keys(request.headers).some(name=>name==='forwarded'||name==='x-http-method-override'||name.startsWith('x-forwarded-')||name.startsWith('x-eval-')||name.includes('_'))){
     response.writeHead(400,{...securityHeaders,'Content-Type':'application/json'});response.end('{"error":"invalid_proxy_request"}');return;
   }
   if(process.env.EVAL_UI_ENABLED==='1' && request.method==='GET') {
@@ -87,6 +96,8 @@ function forward(request,response,lease,offload){
   // Reinstall the server-owned secrets after removing client hop-by-hop headers (clients can never
   // send x-eval-* headers: those requests were refused above).
   headers['x-eval-proxy-key']=process.env.EVAL_PROXY_KEY;
+  // The TCP peer, so PHP can limit logins per device instead of per proxy.
+  headers['x-eval-client-ip']=request.socket.remoteAddress??'';
   if(offload) headers['x-eval-file-offload']='1';
   forwardToUpstream({request,response,lease,headers,errorHeaders:securityHeaders,
     sendStoredFile:offload?sendStoredFile:null,onStoredFileUnavailable:fallBackToPhp});

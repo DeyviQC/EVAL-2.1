@@ -63,7 +63,7 @@ function evalProductionEnvironment(array $config): array
         'EVAL_MATERIAL_ROOT' => $join($config['EVAL_DATA_ROOT'], 'materials'),
         'EVAL_LOG_DIR' => $logDir,
     ];
-    foreach (['EVAL_LAN_CIDRS', 'EVAL_EXTERNAL_HOSTS', 'EVAL_LOG_RETENTION_DAYS', 'EVAL_HEALTH_MIN_FREE_BYTES'] as $passThrough) {
+    foreach (['EVAL_LAN_CIDRS', 'EVAL_EXTERNAL_HOSTS', 'EVAL_ACCESS_TEAM_DOMAIN', 'EVAL_ACCESS_AUD', 'EVAL_LOG_RETENTION_DAYS', 'EVAL_HEALTH_MIN_FREE_BYTES'] as $passThrough) {
         if (($config[$passThrough] ?? '') !== '') {
             $environment[$passThrough] = $config[$passThrough];
         }
