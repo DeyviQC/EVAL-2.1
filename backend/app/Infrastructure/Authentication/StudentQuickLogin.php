@@ -20,9 +20,9 @@ final class StudentQuickLogin
 {
     public const PIN_FAILURES_BEFORE_LOCK=5;
     public const PIN_LOCK_SECONDS=900;
-    /** School-wide brake on PIN guessing across many accounts. */
-    public const PIN_GLOBAL_FAILURES=40;
-    public const PIN_GLOBAL_WINDOW=300;
+    /** Per-device brake on PIN guessing across many accounts; other tablets are unaffected. */
+    public const PIN_DEVICE_FAILURES=20;
+    public const PIN_DEVICE_WINDOW=300;
     public const QR_FAILURES=30;
     public const QR_WINDOW=60;
     /** @var list<string> */
@@ -58,7 +58,7 @@ final class StudentQuickLogin
         try{$body=json_decode($request->getContent(),true,flags:JSON_THROW_ON_ERROR);}
         catch(\JsonException){return $this->error('invalid_request',400);}
         if(!is_array($body))return $this->error('invalid_request',400);
-        $id=$request->getPathInfo()==='/auth/qr-login'?$this->qr($request,$body):$this->pin($body);
+        $id=$request->getPathInfo()==='/auth/qr-login'?$this->qr($request,$body):$this->pin($request,$body);
         if($id instanceof Response)return $id;
         $user=$provider->retrieveById($id);
         if(!$user||!$this->isActiveStudent($id))return $this->error('invalid_credentials',401);
@@ -79,25 +79,26 @@ final class StudentQuickLogin
     private function qr(Request $request,array $body):string|Response
     {
         if(array_keys($body)!==['code']||!is_string($body['code']))return $this->error('invalid_request',400);
-        $bucket='student-qr|'.($request->getClientIp()??'unknown');
-        if(!$this->bucketOpen($bucket,self::QR_FAILURES,self::QR_WINDOW))return $this->error('too_many_attempts',429);
+        $bucket=LoginLimits::key('student-qr',$request->getClientIp()??'unknown');
+        if(($wait=$this->limits()->retryAfter($bucket,self::QR_FAILURES,self::QR_WINDOW))!==null)return $this->tooMany($wait);
         $id=$this->resolver->resolve($body['code']);
-        if($id===null||!$this->isActiveStudent($id)){$this->bucketFailure($bucket,self::QR_WINDOW);return $this->error('invalid_credentials',401);}
+        if($id===null||!$this->isActiveStudent($id)){$this->limits()->fail($bucket,self::QR_WINDOW);return $this->error('invalid_credentials',401);}
         return $id;
     }
 
-    private function pin(array $body):string|Response
+    private function pin(Request $request,array $body):string|Response
     {
         $keys=array_keys($body);sort($keys);
         if($keys!==['dni','pin']||!is_string($body['dni'])||!is_string($body['pin']))return $this->error('invalid_request',400);
         $dni=trim($body['dni']);$pin=trim($body['pin']);
         if(!preg_match('/^[0-9]{8}$/D',$dni)||!preg_match('/^[0-9]{4}$/D',$pin))return $this->error('invalid_credentials',401);
-        if(!$this->bucketOpen('student-pin|school',self::PIN_GLOBAL_FAILURES,self::PIN_GLOBAL_WINDOW))return $this->error('too_many_attempts',429);
-        return $this->db->transaction(function()use($dni,$pin){
+        $device=LoginLimits::key('student-pin',$request->getClientIp()??'unknown');
+        if(($wait=$this->limits()->retryAfter($device,self::PIN_DEVICE_FAILURES,self::PIN_DEVICE_WINDOW))!==null)return $this->tooMany($wait);
+        return $this->db->transaction(function()use($dni,$pin,$device){
             $id=$this->db->table('local_credentials')->where('login',$dni)->value('id');
             $row=$id===null?null:$this->db->table('student_access_pins')->where('identity_id',$id)->lockForUpdate()->first();
             $now=$this->now();
-            if($row!==null&&$row->locked_until!==null&&(int)$row->locked_until>$now)return $this->error('too_many_attempts',429);
+            if($row!==null&&$row->locked_until!==null&&(int)$row->locked_until>$now)return $this->tooMany((int)$row->locked_until-$now);
             // Always pay the hash cost so unknown DNIs and wrong PINs look the same.
             $ok=password_verify($pin,$row->pin_hash??'$2y$10$RlsuqhXUFRmC4zPqBBQZIuN9RAvRUzWOtcOFCw2xt3hMxBqg.J/SK');
             if(!$ok||!$this->isActiveStudent((string)$id)){
@@ -106,7 +107,7 @@ final class StudentQuickLogin
                     $this->db->table('student_access_pins')->where('identity_id',$id)->update($failed>=self::PIN_FAILURES_BEFORE_LOCK
                         ?['failed_attempts'=>0,'locked_until'=>$now+self::PIN_LOCK_SECONDS]:['failed_attempts'=>$failed]);
                 }
-                $this->bucketFailure('student-pin|school',self::PIN_GLOBAL_WINDOW);
+                $this->limits()->fail($device,self::PIN_DEVICE_WINDOW);
                 return $this->error('invalid_credentials',401);
             }
             $this->db->table('student_access_pins')->where('identity_id',$id)->update(['failed_attempts'=>0,'locked_until'=>null]);
@@ -120,22 +121,13 @@ final class StudentQuickLogin
         return $roles===['student']&&$this->db->table('retained_identities')->where('id',$id)->value('credential_status')==='active';
     }
 
-    private function bucketOpen(string $bucket,int $max,int $window):bool
-    {
-        $row=$this->db->table('local_login_limits')->where('id',hash('sha256',$bucket))->first();
-        return $row===null||$this->now()-(int)$row->window_started>=$window||(int)$row->attempts<$max;
-    }
+    private function limits():LoginLimits {return new LoginLimits($this->db,fn():int=>$this->now());}
 
-    private function bucketFailure(string $bucket,int $window):void
+    private function tooMany(int $seconds):Response
     {
-        $id=hash('sha256',$bucket);$now=$this->now();
-        $this->db->transaction(function()use($id,$now,$window){
-            $table=$this->db->table('local_login_limits');
-            $table->insertOrIgnore(['id'=>$id,'attempts'=>0,'window_started'=>$now]);
-            $row=$this->db->table('local_login_limits')->where('id',$id)->lockForUpdate()->first();
-            $expired=$now-(int)$row->window_started>=$window;
-            $this->db->table('local_login_limits')->where('id',$id)->update(['attempts'=>$expired?1:(int)$row->attempts+1,'window_started'=>$expired?$now:$row->window_started]);
-        });
+        $response=$this->error('too_many_attempts',429);
+        $response->headers->set('Retry-After',(string)max(1,$seconds));
+        return $response;
     }
 
     private function now():int {return $this->clock?($this->clock)():time();}

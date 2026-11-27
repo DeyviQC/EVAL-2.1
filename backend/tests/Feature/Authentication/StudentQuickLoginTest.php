@@ -38,7 +38,6 @@ final class StudentQuickLoginTest extends TestCase
         $this->db=DB::connection();$this->migration=DB::connection('migration');
         $this->assertSame('eval_auth_test',$this->db->getDatabaseName());
         $hasher=new BcryptHasher(['rounds'=>4]);$this->now=time();
-        $this->migration->table('local_login_limits')->where('id',hash('sha256','student-pin|school'))->update(['attempts'=>0]);
         $this->app=new LocalSessionAuthentication($this->db,new Encrypter(random_bytes(32),'AES-256-CBC'),'https://eval.test,https://docentes.test',5,3,60,$hasher,
             new StudentQuickLogin($this->db,StudentQrResolvers::fromConfiguration($this->db,'eval'),['https://eval.test'],fn()=>$this->now));
         $person=function(string $role,?string $login=null)use($hasher):string{
@@ -66,7 +65,7 @@ final class StudentQuickLoginTest extends TestCase
     private function request(string $path,string $method='GET',array $body=[],string $host='eval.test',array $server=[]):Response
     {
         $request=Request::create('https://'.$host.$path,$method,[],$this->cookie===null?[]:[LocalSessionAuthentication::COOKIE=>$this->cookie],[],
-            ['CONTENT_TYPE'=>'application/json','HTTP_ORIGIN'=>'https://'.$host,'HTTP_X_CSRF_TOKEN'=>$this->csrf??'','REMOTE_ADDR'=>'10.0.0.'.random_int(1,250)]+$server,json_encode($body));
+            array_replace(['CONTENT_TYPE'=>'application/json','HTTP_ORIGIN'=>'https://'.$host,'HTTP_X_CSRF_TOKEN'=>$this->csrf??'','REMOTE_ADDR'=>'10.0.0.'.random_int(1,250)],$server),json_encode($body));
         $response=$this->app->handle($request,fn($actor)=>new JsonResponse(['id'=>$actor->identityId,'roles'=>$actor->roles]));
         foreach($response->headers->getCookies() as $cookie)$this->cookie=$cookie->getValue();
         $data=json_decode((string)$response->getContent(),true);
@@ -122,10 +121,29 @@ final class StudentQuickLoginTest extends TestCase
             $this->assertSame(401,$this->request('/auth/pin-login','POST',['dni'=>$this->dni,'pin'=>$wrong])->getStatusCode());
             $this->request('/auth/session');
         }
-        $this->assertSame(429,$this->request('/auth/pin-login','POST',['dni'=>$this->dni,'pin'=>$card['pin']])->getStatusCode());
+        $locked=$this->request('/auth/pin-login','POST',['dni'=>$this->dni,'pin'=>$card['pin']]);
+        $this->assertSame(429,$locked->getStatusCode());
+        $this->assertSame((string)StudentQuickLogin::PIN_LOCK_SECONDS,$locked->headers->get('Retry-After'));
         $this->now+=StudentQuickLogin::PIN_LOCK_SECONDS+1;$this->request('/auth/session');
         $this->assertSame(200,$this->request('/auth/pin-login','POST',['dni'=>$this->dni,'pin'=>$card['pin']])->getStatusCode());
         $this->assertSame($this->student,json_decode((string)$this->request('/protected')->getContent(),true)['id']);
+    }
+
+    public function testPinGuessingIsLimitedPerDeviceNotForTheWholeSchool():void
+    {
+        $card=$this->issue();$guesser=['REMOTE_ADDR'=>'10.50.'.random_int(0,250).'.'.random_int(1,250)];
+        $this->request('/auth/session','GET',[],'eval.test',$guesser);
+        for($i=0;$i<StudentQuickLogin::PIN_DEVICE_FAILURES;$i++){
+            $unknown=(string)random_int(10000000,99999999);
+            $this->assertSame(401,$this->request('/auth/pin-login','POST',['dni'=>$unknown,'pin'=>'0000'],'eval.test',$guesser)->getStatusCode());
+            $this->request('/auth/session','GET',[],'eval.test',$guesser);
+        }
+        $refused=$this->request('/auth/pin-login','POST',['dni'=>$this->dni,'pin'=>$card['pin']],'eval.test',$guesser);
+        $this->assertSame(429,$refused->getStatusCode());
+        $this->assertSame((string)StudentQuickLogin::PIN_DEVICE_WINDOW,$refused->headers->get('Retry-After'));
+        // Every other tablet in the school keeps signing in with DNI + PIN.
+        $this->cookie=null;$this->csrf=null;$this->request('/auth/session');
+        $this->assertSame(200,$this->request('/auth/pin-login','POST',['dni'=>$this->dni,'pin'=>$card['pin']])->getStatusCode());
     }
 
     public function testStudentPasswordLoginClosesOnceACardIsIssued():void
