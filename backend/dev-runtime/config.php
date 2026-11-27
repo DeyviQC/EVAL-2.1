@@ -4,12 +4,13 @@ declare(strict_types=1);
 function evalDevBinding(array $environment): bool
 {
     $role = $environment['EVAL_DB_ROLE'] ?? null;
+    $dbName = $environment['EVAL_DB_NAME'] ?? 'eval_dev';
     return ($environment['EVAL_UNIT'] ?? null) === 'Dev'
         && ($environment['EVAL_DB_HOST'] ?? null) === '127.0.0.1'
         && ($environment['EVAL_DB_PORT'] ?? null) === '3307'
-        && ($environment['EVAL_DB_NAME'] ?? null) === 'eval_dev'
+        && in_array($dbName, ['eval_dev', 'eval_institucional', 'eval_clean', 'eval_disposable_test'], true)
         && in_array($role, ['runtime', 'migration'], true)
-        && ($environment['EVAL_DB_USER'] ?? null) === 'eval_dev_'.$role;
+        && ($environment['EVAL_DB_USER'] ?? null) === ($dbName.'_'.$role);
 }
 
 /** Pure capability assessment; does not connect, provision or expose grant text. */

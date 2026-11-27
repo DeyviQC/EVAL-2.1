@@ -12,7 +12,7 @@ $expectedDatabase = match ($unit) { 'U1' => 'eval_u1_test', 'U2' => 'eval_u2_tes
 if ($unit === 'Dev') {
     require_once dirname(__DIR__).'/dev-runtime/config.php';
     if (!evalDevBinding(getenv())) { throw new RuntimeException('Invalid isolated development database binding.'); }
-    $expectedDatabase = 'eval_dev';
+    $expectedDatabase = getenv('EVAL_DB_NAME') ?: 'eval_dev';
 }
 if (getenv('EVAL_DB_HOST') !== '127.0.0.1' || $expectedDatabase === null || getenv('EVAL_DB_NAME') !== $expectedDatabase) {
     throw new RuntimeException('Only the selected isolated unit database is permitted.');

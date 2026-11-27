@@ -1,6 +1,7 @@
 import https from 'node:https';
 import http from 'node:http';
-import { readFileSync, existsSync, realpathSync } from 'node:fs';
+import { readFileSync, existsSync, realpathSync, statSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { resolve, sep } from 'node:path';
 
@@ -15,6 +16,17 @@ const allowedHosts = new Set([
 ]);
 const uiRoot=fileURLToPath(new URL('../../frontend/dist/',import.meta.url));
 let rrIndex = 0;
+// Compressed copies of UI files, invalidated when the file on disk changes (for example after a rebuild).
+const uiAssetCache=new Map();
+function loadUiAsset(target){
+  const stat=statSync(target);
+  const cached=uiAssetCache.get(target);
+  if(cached && cached.mtimeMs===stat.mtimeMs && cached.size===stat.size) return cached;
+  const raw=readFileSync(target);
+  const entry={mtimeMs:stat.mtimeMs,size:stat.size,raw,gzip:/\.png$/.test(target)?null:gzipSync(raw,{level:9})};
+  uiAssetCache.set(target,entry);
+  return entry;
+}
 const server=https.createServer({cert:readFileSync(certPath),key:readFileSync(keyPath),minVersion:'TLSv1.2'},(request,response)=>{
   if(!allowedHosts.has(request.headers.host) || Object.keys(request.headers).some(name=>name==='forwarded'||name==='x-http-method-override'||name.startsWith('x-forwarded-')||name.startsWith('x-eval-'))){
     response.writeHead(400,{'Content-Type':'application/json'});response.end('{"error":"invalid_proxy_request"}');return;
@@ -30,9 +42,15 @@ const server=https.createServer({cert:readFileSync(certPath),key:readFileSync(ke
         response.writeHead(404,{'Content-Type':'application/json'});response.end('{"error":"ui_asset_unavailable"}');return;
       }
       const mime=filename.endsWith('.png')?'image/png':filename.endsWith('.js')?'text/javascript':filename.endsWith('.css')?'text/css':'text/html';
-      response.writeHead(200,{'Content-Type':`${mime}; charset=utf-8`,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',
+      const asset=loadUiAsset(target);
+      const gzip=asset.gzip!==null && /\bgzip\b/i.test(String(request.headers['accept-encoding']??''));
+      const body=gzip?asset.gzip:asset.raw;
+      // Build output names under /assets/ are content-hashed, so they never change in place.
+      const cacheControl=filename==='index.html'?'no-store':'public, max-age=31536000, immutable';
+      response.writeHead(200,{'Content-Type':`${mime}; charset=utf-8`,'Cache-Control':cacheControl,'X-Content-Type-Options':'nosniff',
+        'Vary':'Accept-Encoding','Content-Length':body.length,...(gzip?{'Content-Encoding':'gzip'}:{}),
         'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; media-src 'self'; frame-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"});
-      response.end(readFileSync(target));return;
+      response.end(body);return;
     }
   }
   const upstream = upstreams[rrIndex++ % upstreams.length];
@@ -47,5 +65,6 @@ const server=https.createServer({cert:readFileSync(certPath),key:readFileSync(ke
   forwarded.on('error',()=>{if(!response.headersSent)response.writeHead(503,{'Content-Type':'application/json'});response.end('{"error":"local_upstream_unavailable"}');});
   request.on('aborted',()=>forwarded.destroy());request.pipe(forwarded);
 });
-server.listen(port,process.env.EVAL_BIND_ADDRESS??'127.0.0.1',()=>process.stdout.write('READY\n'));
+// A larger accept queue absorbs bursts (a whole classroom opening EVAL at once) instead of refusing connections.
+server.listen(port,process.env.EVAL_BIND_ADDRESS??'127.0.0.1',4096,()=>process.stdout.write('READY\n'));
 server.on('error',()=>{process.stderr.write('Isolated proxy listener failed\n');process.exitCode=1;});
