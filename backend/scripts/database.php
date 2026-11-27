@@ -14,6 +14,16 @@ if ($unit === 'Dev') {
     if (!evalDevBinding(getenv())) { throw new RuntimeException('Invalid isolated development database binding.'); }
     $expectedDatabase = getenv('EVAL_DB_NAME') ?: 'eval_dev';
 }
+if ($unit === 'Production') {
+    // Always-on server (public/index.php): one named non-test schema and its own runtime/migration users.
+    $name = getenv('EVAL_DB_NAME') ?: '';
+    $role = getenv('EVAL_DB_ROLE') ?: '';
+    if (!preg_match('/^eval_[a-z0-9_]{1,40}$/D', $name) || str_ends_with($name, '_test') || !in_array($role, ['runtime', 'migration'], true)
+        || getenv('EVAL_DB_USER') !== $name.'_'.$role) {
+        throw new RuntimeException('Invalid production database binding.');
+    }
+    $expectedDatabase = $name;
+}
 if (getenv('EVAL_DB_HOST') !== '127.0.0.1' || $expectedDatabase === null || getenv('EVAL_DB_NAME') !== $expectedDatabase) {
     throw new RuntimeException('Only the selected isolated unit database is permitted.');
 }

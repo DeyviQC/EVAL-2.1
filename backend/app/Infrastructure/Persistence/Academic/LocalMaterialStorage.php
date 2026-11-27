@@ -19,13 +19,21 @@ final class LocalMaterialStorage {
     }
     public function release(string $key,$lock):void {flock($lock,LOCK_UN);fclose($lock);/* Persistent lock inode prevents unlink/reopen races. */}
     public function remove(string $key):void {if(is_file($this->path($key))&&!unlink($this->path($key)))throw new AcademicCommandFailure('storage_unavailable');}
+    /** Full integrity check (SHA-256 of the whole file): uploads and the nightly audit only. */
     public function verify(array $material):string {
         $path=$this->path($material['storage_key']);if(!is_file($path)||is_link($path)||filesize($path)!==(int)$material['bytes']||!hash_equals($material['sha256'],hash_file('sha256',$path)))throw new AcademicCommandFailure('storage_unavailable');return $path;
     }
+    /** Download path (C4): the file exists, is not a link and has the recorded size; no hashing. */
+    public function locate(array $material):string {
+        $path=$this->path($material['storage_key']);clearstatcache(true,$path);
+        if(!is_file($path)||is_link($path)||filesize($path)!==(int)$material['bytes'])throw new AcademicCommandFailure('storage_unavailable');return $path;
+    }
     public function reconcile(string $key,\Illuminate\Database\Connection $db):string {
         $lock=fopen($this->path($key).'.lock','c+b');if(!$lock||!flock($lock,LOCK_EX|LOCK_NB)){if($lock)fclose($lock);return 'busy';}
-        try{return $db->transaction(function()use($key,$db){$db->table('academic_write_guard')->where('id',1)->lockForUpdate()->first();
-            $row=$db->table('course_materials')->where('storage_key',$key)->first();if(!$row&&$db->getSchemaBuilder()->hasTable('material_file_versions'))$row=$db->table('material_file_versions')->where('storage_key',$key)->first();if(!$row&&$db->getSchemaBuilder()->hasTable('activity_attachments'))$row=$db->table('activity_attachments')->where('storage_key',$key)->first();if($row){$this->verify((array)$row);return 'retained';}
-            $this->remove($key);return 'orphan_removed';});}finally{$this->release($key,$lock);}
+        try{$result=$db->transaction(function()use($key,$db){$db->table('academic_write_guard')->where('id',1)->lockForUpdate()->first();
+            $row=$db->table('course_materials')->where('storage_key',$key)->first();if(!$row&&\App\Infrastructure\Persistence\SchemaPresence::has($db,'material_file_versions'))$row=$db->table('material_file_versions')->where('storage_key',$key)->first();if(!$row&&\App\Infrastructure\Persistence\SchemaPresence::has($db,'activity_attachments'))$row=$db->table('activity_attachments')->where('storage_key',$key)->first();if($row)return (array)$row;
+            $this->remove($key);return 'orphan_removed';});
+            // C5: the file check of a referenced key runs after the write lock is released (the key lock is still held).
+            if(is_array($result)){$this->locate($result);return 'retained';}return $result;}finally{$this->release($key,$lock);}
     }
 }

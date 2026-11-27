@@ -165,7 +165,7 @@ final class FoundationController
         }catch(AcademicCommandFailure|AcademicTransactionFailure $error){return self::failure($error);}
         catch(\Illuminate\Database\QueryException $error){
             // Read-side infrastructure failures must not disclose SQL/bindings to the caller.
-            return self::failure(new AcademicTransactionFailure('database_unavailable',bin2hex(random_bytes(16))));
+            return self::failure(new AcademicTransactionFailure('database_unavailable',bin2hex(random_bytes(16)),$error));
         }
     }
     public static function failure(AcademicCommandFailure|AcademicTransactionFailure $error):JsonResponse
@@ -179,7 +179,12 @@ final class FoundationController
             default=>409,
         };
         $body=['error'=>$category];
-        if($status===503){$body['correlation_id']=$error instanceof AcademicTransactionFailure?$error->correlationId:null;$body['automatic_retry']=false;}
+        if($status===503){
+            // The same correlation id goes to the response and to the error log, with the full cause.
+            $correlation=($error instanceof AcademicTransactionFailure?$error->correlationId:null)??\App\Infrastructure\Observability\EvalLog::newCorrelationId();
+            \App\Infrastructure\Observability\EvalLog::error($correlation,$category,$error->getPrevious()??$error);
+            $body['correlation_id']=$correlation;$body['automatic_retry']=false;
+        }
         $response=new JsonResponse($body,$status);$response->headers->set('Cache-Control','no-store, private');return $response;
     }
     private function input(Request $request):array

@@ -9,6 +9,12 @@ if (!$evalExecutable.StartsWith($evalRoot+'\', [StringComparison]::OrdinalIgnore
     throw 'Only the existing isolated U1 runtime is permitted.'
 }
 $evalProcess = Get-Process -Id $evalState.pid -ErrorAction SilentlyContinue
+# A14: after a power cut Windows can hand the recorded PID to an unrelated program. A PID that is
+# not our mysqld (different executable) is stale: forget it and look for the real server by its port.
+if ($evalProcess -and $evalProcess.Path -ne $evalExecutable) {
+    Write-Output "Recorded MySQL PID $($evalState.pid) belongs to another program; treating it as stale."
+    $evalProcess = $null
+}
 if (!$evalProcess) {
     $evalListener = Get-NetTCPConnection -LocalPort 3307 -State Listen -ErrorAction SilentlyContinue
     if ($evalListener) {

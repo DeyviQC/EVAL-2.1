@@ -61,9 +61,11 @@ final class LocalSessionAuthentication
         $guard=new SessionGuard('eval_local',$provider,$session,$request,rehashOnLogin:false);
         $guard->setCookieJar(new CookieJar());
         $user=$guard->user();
-        if($session->has($guard->getName()) && (!$user || !hash_equals(
-            (string)$session->get('credential_revision',''),$provider->actor($user)->credentialRevision()))) {
-            $guard->logoutCurrentDevice();$session->invalidate();$session->regenerateToken();$user=null;
+        // A4: roles and credential revision are read once per request and reused for the dispatch.
+        $actor=$user?$provider->actor($user):null;
+        if($session->has($guard->getName()) && (!$actor || !hash_equals(
+            (string)$session->get('credential_revision',''),$actor->credentialRevision()))) {
+            $guard->logoutCurrentDevice();$session->invalidate();$session->regenerateToken();$user=null;$actor=null;
         }
         if($unsafe && (!is_string($token=$request->headers->get('X-CSRF-TOKEN')) || !hash_equals($session->token(),$token))){
             return $this->finish($session,$this->error('csrf_mismatch',419));
@@ -81,7 +83,7 @@ final class LocalSessionAuthentication
         } elseif(str_starts_with($path,'/auth/')){
             $response=$this->error('not_found',404);
         } else {
-            $response=$user?$next($provider->actor($user)):$this->error('unauthenticated',401);
+            $response=$actor?$next($actor):$this->error('unauthenticated',401);
         }
         return $this->finish($session,$response);
     }
@@ -126,7 +128,10 @@ final class LocalSessionAuthentication
         $session->save();
         $response->headers->setCookie(Cookie::create(self::COOKIE,$this->encrypter->encryptString($session->getId()),
             0,'/',null,true,true,false,Cookie::SAMESITE_LAX));
-        $response->headers->set('Cache-Control','no-store, private');
+        // A6: authorized stored files (immutable content addressed by SHA-256) keep their private cache policy.
+        if(!($response->headers->has('ETag') && $response->headers->hasCacheControlDirective('immutable') && $response->headers->hasCacheControlDirective('private'))){
+            $response->headers->set('Cache-Control','no-store, private');
+        }
         return $response;
     }
 

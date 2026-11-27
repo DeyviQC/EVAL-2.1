@@ -7,7 +7,7 @@ use App\Application\Academic\AcademicCommandFailure;
 use App\Infrastructure\Persistence\Academic\{AcademicLockSet,AcademicWriteTransaction,AcademicMutationResult,LifecycleEvent,AcademicTransactionFailure,LocalMaterialStorage,MaterialFileValidator};
 final class CourseMaterials {
     private ?MaterialMaintenance $revisions;private array $authorCache=[];
-    public function __construct(private Connection $db,private LocalMaterialStorage $storage){$this->revisions=$db->getSchemaBuilder()->hasTable('material_states')?new MaterialMaintenance($db):null;}
+    public function __construct(private Connection $db,private LocalMaterialStorage $storage){$this->revisions=\App\Infrastructure\Persistence\SchemaPresence::has($db,'material_states')?new MaterialMaintenance($db):null;}
     public function publish(AuthenticatedActor $actor,string $assignment,array $input,string $path,string $filename):string {
         FoundationCommandChecks::credentials($this->db,$actor);FoundationCommandChecks::fields($input,['title','description'],['title']);
         if(!is_string($input['title'])||trim($input['title'])===''||mb_strlen($input['title'])>255
@@ -88,5 +88,5 @@ final class CourseMaterials {
         $more=count($items)>50;$items=array_slice($items,0,50);
         return ['items'=>$items,'next_after'=>$more?$items[49]['id']:null];
     }
-    public function file(AuthenticatedActor $actor,string $id):array {$row=$this->material($actor,$id);return [$this->storage->verify($row),$row];}
+    public function file(AuthenticatedActor $actor,string $id):array {$row=$this->material($actor,$id);return [$this->storage->locate($row),$row];}
 }

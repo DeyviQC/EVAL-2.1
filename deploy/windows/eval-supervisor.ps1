@@ -30,10 +30,17 @@ if (!$mutex.WaitOne(0)) { Write-EvalLog $config 'Another supervisor is already r
 
 function Log([string]$Message) { Write-EvalLog $config $Message }
 
-foreach ($required in @($paths.php, $paths.phpIni, $paths.mysqld, $paths.router, $paths.proxy, $paths.dist, $config['EVAL_TLS_CERT'], $config['EVAL_TLS_KEY'], $config['EVAL_MYSQL_DATADIR'])) {
-    if (!(Test-Path -LiteralPath $required)) { Log "Missing required path: $required"; exit 2 }
+# Phase 1: with EVAL_WEB_SERVER=iis, IIS serves EVAL (FastCGI) and this supervisor only keeps MySQL
+# (unless EVAL_MYSQL_SERVICE names a Windows service) and watches /health.
+$webServer = Get-EvalWebServer $config
+$mysqlService = Get-EvalMysqlServiceName $config
+$required = @($paths.mysqld, $config['EVAL_MYSQL_DATADIR'])
+if ($webServer -eq 'node') { $required += @($paths.php, $paths.phpIni, $paths.router, $paths.proxy, $paths.dist, $config['EVAL_TLS_CERT'], $config['EVAL_TLS_KEY']) }
+foreach ($path in $required) {
+    if (!(Test-Path -LiteralPath $path)) { Log "Missing required path: $path"; exit 2 }
 }
-$node = Get-EvalNodeExe $config
+$node = $null
+if ($webServer -eq 'node') { $node = Get-EvalNodeExe $config }
 $httpsPort = [int]$config['EVAL_HTTPS_PORT']
 $dbPort = [int]$config['EVAL_DB_PORT']
 $workerCount = [int]$config['EVAL_WORKERS']
@@ -98,23 +105,62 @@ foreach ($passThrough in @('EVAL_EXTERNAL_HOSTS', 'EVAL_LAN_CIDRS')) {
     if ($config.Contains($passThrough) -and $config[$passThrough]) { $proxyEnv[$passThrough] = $config[$passThrough] }
 }
 
-$mysqlArgs = @(
-    '--no-defaults', ('--basedir="' + $paths.mysqlBase + '"'), ('--datadir="' + $config['EVAL_MYSQL_DATADIR'] + '"'),
-    '--bind-address=127.0.0.1', "--port=$dbPort", '--mysqlx=OFF', '--skip-log-bin', '--require-secure-transport=ON',
-    ('--ssl-ca="' + $paths.dbCa + '"'), ('--ssl-cert="' + $paths.dbCert + '"'), ('--ssl-key="' + $paths.dbKey + '"'),
-    ('--log-error="' + (Join-Path $logs 'mysql-error.log') + '"'), '--max-connections=200'
-)
-if ($config.Contains('EVAL_MYSQL_BUFFER_POOL') -and $config['EVAL_MYSQL_BUFFER_POOL']) { $mysqlArgs += ('--innodb-buffer-pool-size=' + $config['EVAL_MYSQL_BUFFER_POOL']) }
+$mysqlArgs = @('--no-defaults')
+foreach ($option in (Get-EvalMysqlOptions $config).GetEnumerator()) {
+    if ($null -eq $option.Value) { $mysqlArgs += ('--' + $option.Key) }
+    elseif ($option.Value -match '[\\/:]') { $mysqlArgs += ('--' + $option.Key + '="' + $option.Value + '"') }
+    else { $mysqlArgs += ('--' + $option.Key + '=' + $option.Value) }
+}
 
 $phpErrorLog = Join-Path $logs 'php-errors.log'
 $children = New-Object Collections.Generic.List[object]
-$children.Add([pscustomobject]@{ name = 'mysql'; exe = $paths.mysqld; args = ($mysqlArgs -join ' '); env = @{}; port = $dbPort; process = $null; restarts = (New-Object 'Collections.Generic.List[datetime]'); holdUntil = [datetime]::MinValue })
-foreach ($port in $upstreamPorts) {
-    $phpArgs = '-c "' + $paths.phpIni + '" -d display_errors=0 -d log_errors=1 -d error_log="' + $phpErrorLog + '" -d upload_max_filesize=' + $uploadMax + ' -d post_max_size=' + $postMax + ' -d max_execution_time=120' + $opcache + ' -S 127.0.0.1:' + $port + ' "' + $paths.router + '"'
-    $children.Add([pscustomobject]@{ name = "php-$port"; exe = $paths.php; args = $phpArgs; env = $phpEnv; port = $port; process = $null; restarts = (New-Object 'Collections.Generic.List[datetime]'); holdUntil = [datetime]::MinValue })
+if (!$mysqlService) {
+    $children.Add([pscustomobject]@{ name = 'mysql'; exe = $paths.mysqld; args = ($mysqlArgs -join ' '); env = @{}; port = $dbPort; process = $null; restarts = (New-Object 'Collections.Generic.List[datetime]'); holdUntil = [datetime]::MinValue })
 }
-$proxyArgs = '"' + $paths.proxy + '" ' + $httpsPort + ' ' + ($upstreamPorts -join ',') + ' "' + $config['EVAL_TLS_CERT'] + '" "' + $config['EVAL_TLS_KEY'] + '"'
-$children.Add([pscustomobject]@{ name = 'proxy'; exe = $node; args = $proxyArgs; env = $proxyEnv; port = $httpsPort; process = $null; restarts = (New-Object 'Collections.Generic.List[datetime]'); holdUntil = [datetime]::MinValue })
+if ($webServer -eq 'node') {
+    foreach ($port in $upstreamPorts) {
+        $phpArgs = '-c "' + $paths.phpIni + '" -d display_errors=0 -d log_errors=1 -d error_log="' + $phpErrorLog + '" -d upload_max_filesize=' + $uploadMax + ' -d post_max_size=' + $postMax + ' -d max_execution_time=120' + $opcache + ' -S 127.0.0.1:' + $port + ' "' + $paths.router + '"'
+        $children.Add([pscustomobject]@{ name = "php-$port"; exe = $paths.php; args = $phpArgs; env = $phpEnv; port = $port; process = $null; restarts = (New-Object 'Collections.Generic.List[datetime]'); holdUntil = [datetime]::MinValue })
+    }
+    $proxyArgs = '"' + $paths.proxy + '" ' + $httpsPort + ' ' + ($upstreamPorts -join ',') + ' "' + $config['EVAL_TLS_CERT'] + '" "' + $config['EVAL_TLS_KEY'] + '"'
+    $children.Add([pscustomobject]@{ name = 'proxy'; exe = $node; args = $proxyArgs; env = $proxyEnv; port = $httpsPort; process = $null; restarts = (New-Object 'Collections.Generic.List[datetime]'); holdUntil = [datetime]::MinValue })
+}
+
+function Test-MySqlUp {
+    if ($mysqlService) { return (Test-EvalPortListening $dbPort) }
+    return (Test-ChildAlive ($children | Where-Object { $_.name -eq 'mysql' } | Select-Object -First 1))
+}
+
+function Confirm-MySqlService {
+    # A14: with MySQL as a Windows service there is no PID file to go stale; just make sure it runs.
+    if (!$mysqlService) { return }
+    $service = Get-Service -Name $mysqlService -ErrorAction SilentlyContinue
+    if (!$service) { Log "MySQL service '$mysqlService' not found (run install-mysql-service.ps1)."; return }
+    if ($service.Status -ne 'Running') {
+        Log "MySQL service '$mysqlService' is $($service.Status); starting it."
+        try { Start-Service -Name $mysqlService -ErrorAction Stop } catch { Log ('Could not start MySQL service: ' + $_.Exception.Message) }
+    }
+}
+
+# A12: /health every 60 s; an event is written when it turns bad (two failures in a row) and when it recovers.
+$healthState = [pscustomobject]@{ next = (Get-Date).AddSeconds(30); failures = 0; alerted = $false }
+function Watch-Health {
+    if ((Get-Date) -lt $healthState.next) { return }
+    $healthState.next = (Get-Date).AddSeconds(60)
+    $result = Invoke-EvalHealth $config
+    if ($result.ok) {
+        if ($healthState.alerted) { Write-EvalEvent $config 'EVAL /health is OK again.' 'Information' 1000; Log 'Health recovered.' }
+        $healthState.failures = 0; $healthState.alerted = $false
+        return
+    }
+    $healthState.failures++
+    $detail = if ($result.checks) { ($result.checks.PSObject.Properties | ForEach-Object { $_.Name + '=' + $_.Value }) -join ', ' } else { "HTTP $($result.status)" }
+    Log "Health check failed ($($healthState.failures)): $detail"
+    if ($healthState.failures -ge 2 -and !$healthState.alerted) {
+        Write-EvalEvent $config "EVAL /health is failing: $detail. See $logs." 'Error' 1001
+        $healthState.alerted = $true
+    }
+}
 
 function Save-Records {
     $records = @()
@@ -188,25 +234,26 @@ function Stop-AllChildren {
         if ($c.name -eq 'mysql') { continue }
         if ($c.process -and !$c.process.HasExited) { Stop-Process -Id $c.process.Id -Force -ErrorAction SilentlyContinue; Log "Stopped $($c.name)." }
     }
-    Stop-MySqlGracefully
+    if (!$mysqlService) { Stop-MySqlGracefully }   # a MySQL Windows service keeps its own lifecycle
     Remove-Item -LiteralPath $recordPath -Force -ErrorAction SilentlyContinue
 }
 
 # ---- main loop ---------------------------------------------------------------------------
-Log "Supervisor starting: $workerCount PHP workers, HTTPS port $httpsPort, origins $origins, opcache $([bool]$opcache)."
+Log "Supervisor starting: web server $webServer, MySQL $(if ($mysqlService) { 'service ' + $mysqlService } else { 'child' }), $(if ($webServer -eq 'node') { "$workerCount PHP workers, " })HTTPS port $httpsPort, origins $origins, opcache $([bool]$opcache)."
 $exitCode = 0
 try {
-    $mysqlChild = $children[0]
-    if (Test-EvalPortListening $dbPort) {
+    if (!$mysqlService -and (Test-EvalPortListening $dbPort)) {
         Log "MySQL port $dbPort already in use; another MySQL is running. Stop it (Detener EVAL / manage-dev) and the supervisor will retry."
     }
     while ($true) {
         if (Test-Path -LiteralPath $stopFlag) { Log 'Stop requested.'; break }
+        Confirm-MySqlService
+        Watch-Health
         foreach ($c in $children) {
             if (Test-ChildAlive $c) { continue }
             if ((Get-Date) -lt $c.holdUntil) { continue }
             if ($c.process) { Log "$($c.name) stopped (exit $(try { $c.process.ExitCode } catch { '?' }))." ; $c.process = $null }
-            if ($c.name -ne 'mysql' -and !(Test-ChildAlive $mysqlChild)) { continue }   # PHP needs MySQL first
+            if ($c.name -ne 'mysql' -and !(Test-MySqlUp)) { continue }   # PHP needs MySQL first
             $recent = @($c.restarts | Where-Object { $_ -gt (Get-Date).AddMinutes(-5) })
             if ($recent.Count -ge 5) {
                 Log "$($c.name) restarted $($recent.Count) times in 5 minutes; pausing 60 s. Check logs."

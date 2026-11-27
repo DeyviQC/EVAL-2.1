@@ -101,6 +101,12 @@ $backupTriggers = @($BackupTimes | ForEach-Object { New-ScheduledTaskTrigger -Da
 $backupSettings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Hours 2)
 Register-ScheduledTask -TaskName 'EVAL Respaldo' -Action $backupAction -Trigger $backupTriggers -Principal $principal -Settings $backupSettings -Force | Out-Null
 
+Step "Registering task 'EVAL Auth Cleanup' (daily at 02:30)"
+$cleanupAction = New-ScheduledTaskAction -Execute $powershell -Argument ('-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + (Join-Path $PSScriptRoot 'cleanup-auth-server.ps1') + '" -ConfigPath "' + $ConfigPath + '"') -WorkingDirectory $PSScriptRoot
+$cleanupTrigger = New-ScheduledTaskTrigger -Daily -At '02:30'
+$cleanupSettings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Hours 1)
+Register-ScheduledTask -TaskName 'EVAL Auth Cleanup' -Action $cleanupAction -Trigger $cleanupTrigger -Principal $principal -Settings $cleanupSettings -Force | Out-Null
+
 $legacy = Get-ScheduledTask -TaskName 'EVAL_Daily_Backup' -ErrorAction SilentlyContinue
 if ($legacy) {
     Disable-ScheduledTask -TaskName 'EVAL_Daily_Backup' | Out-Null
