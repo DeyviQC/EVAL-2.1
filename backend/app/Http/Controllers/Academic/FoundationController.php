@@ -165,7 +165,7 @@ final class FoundationController
         }catch(AcademicCommandFailure|AcademicTransactionFailure $error){return self::failure($error);}
         catch(\Illuminate\Database\QueryException $error){
             // Read-side infrastructure failures must not disclose SQL/bindings to the caller.
-            return self::failure(new AcademicTransactionFailure('database_unavailable',bin2hex(random_bytes(16))));
+            return self::failure(new AcademicTransactionFailure('database_unavailable',bin2hex(random_bytes(16)),$error));
         }
     }
     public static function failure(AcademicCommandFailure|AcademicTransactionFailure $error):JsonResponse
