@@ -70,6 +70,18 @@ final class EvalHttpApplication
     /** @return array{0: Response, 1: ?Closure} */
     private static function handle(Request $request, string $origin): array
     {
+        // Teacher subdomain from the Internet: Cloudflare Access token and teacher routes only,
+        // checked before anything else (including /health) answers.
+        $gate = ExternalTeacherGate::fromEnvironment();
+        $external = $gate->isExternal($request);
+        if ($external) {
+            if (($refusal = $gate->refuse($request)) !== null) {
+                return [$refusal, null];
+            }
+            if (($address = ExternalTeacherGate::clientAddress($request)) !== null) {
+                $request->server->set('REMOTE_ADDR', $address);   // cloudflared connects from loopback
+            }
+        }
         $db = Manager::connection();
         if ($request->getPathInfo() === '/health' && in_array($request->getMethod(), ['GET', 'HEAD'], true)) {
             return [HealthCheck::fromEnvironment(static function () use ($db): void { $db->select('SELECT 1'); })->response(), null];
@@ -86,7 +98,8 @@ final class EvalHttpApplication
                 \App\Application\Accounts\StudentAccess\StudentQrResolvers::fromConfiguration($db, getenv('EVAL_STUDENT_QR_SOURCES') ?: 'eval'),
                 getenv('EVAL_STUDENT_LOGIN_ORIGINS') ? explode(',', getenv('EVAL_STUDENT_LOGIN_ORIGINS'))
                     : array_values(array_filter($origins, static fn ($o) => !in_array(parse_url($o, PHP_URL_HOST), $externalHosts, true))), null,
-                getenv('EVAL_STUDENT_PASSWORD_LOGIN') ?: 'until_card'));
+                getenv('EVAL_STUDENT_PASSWORD_LOGIN') ?: 'until_card'),
+            requiredRole: $external ? 'teacher' : null);
         // Retained local profiles support authorized history; no public U10/U11 writer is exposed.
         $compose = require dirname(__DIR__, 2).'/routes/academic.php';
         $handler = $compose($auth, new \App\Http\Controllers\Academic\FoundationController($db,

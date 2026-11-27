@@ -24,7 +24,9 @@ final class LocalSessionAuthentication
 
     public function __construct(private Connection $db,private Encrypter $encrypter,private string $origin,
         private int $minutes,private int $loginAttempts,private int $loginWindow,private BcryptHasher $hasher,
-        private ?StudentQuickLogin $studentLogin=null,private int $deviceAttempts=30,private int $deviceWindow=300)
+        private ?StudentQuickLogin $studentLogin=null,private int $deviceAttempts=30,private int $deviceWindow=300,
+        /** On the external teacher host: only accounts with this role sign in or use a session. */
+        private ?string $requiredRole=null)
     {
         $origins=array_values(array_filter(array_map('trim',explode(',',$origin))));
         if(empty($origins)){
@@ -74,7 +76,7 @@ final class LocalSessionAuthentication
         if($path==='/auth/session' && $request->isMethod('GET')){
             $response=new JsonResponse(['authenticated'=>$user!==null,'csrf_token'=>$session->token()]);
         } elseif($path==='/auth/login' && $request->isMethod('POST')){
-            $response=$this->login($request,$guard,$session);
+            $response=$this->login($request,$guard,$session,$provider);
         } elseif($this->studentLogin!==null && $this->studentLogin->handles($path)){
             $response=$this->studentLogin->handle($request,$guard,$session,$provider);
         } elseif($path==='/auth/logout' && $request->isMethod('POST')){
@@ -82,13 +84,15 @@ final class LocalSessionAuthentication
             $response=new JsonResponse(['authenticated'=>false,'csrf_token'=>$session->token()]);
         } elseif(str_starts_with($path,'/auth/')){
             $response=$this->error('not_found',404);
+        } elseif($actor && $this->requiredRole!==null && !in_array($this->requiredRole,$actor->roles,true)){
+            $response=$this->error($this->requiredRole.'_role_required',403);
         } else {
             $response=$actor?$next($actor):$this->error('unauthenticated',401);
         }
         return $this->finish($session,$response);
     }
 
-    private function login(Request $request,SessionGuard $guard,EncryptedStore $session):Response
+    private function login(Request $request,SessionGuard $guard,EncryptedStore $session,LocalUserProvider $provider):Response
     {
         // Only failures count: per device (spraying many accounts) and per account (one student
         // mistyping), so one student's mistakes never lock out the rest of the classroom. The
@@ -104,11 +108,16 @@ final class LocalSessionAuthentication
         }
         $account=LoginLimits::key('login-account',$body['login']);
         if(($wait=$limits->retryAfter($account,$this->loginAttempts,$this->loginWindow))!==null){return $this->tooMany($wait);}
-        // Client actor IDs and roles never reach the credential provider.
-        if(!$guard->attempt(['login'=>$body['login'],'password'=>$body['password']],false)){
+        // Client actor IDs and roles never reach the credential provider. On the external teacher host
+        // an account without the required role gets the same answer as a wrong password.
+        $credentials=['login'=>$body['login'],'password'=>$body['password']];
+        $user=$provider->retrieveByCredentials($credentials);
+        if($user===null || !$provider->validateCredentials($user,$credentials)
+            || ($this->requiredRole!==null && !in_array($this->requiredRole,$provider->actor($user)->roles,true))){
             $limits->fail($account,$this->loginWindow);$limits->fail($device,$this->deviceWindow);
             return $this->error('invalid_credentials',401);
         }
+        $guard->login($user,false);
         $limits->clear($account);
         if($this->studentLogin!==null && $this->studentLogin->blocksPasswordLogin((string)$guard->user()->getAuthIdentifier())){
             // Students with a printed card use QR or DNI+PIN; their old DNI=password credential no longer opens a session.

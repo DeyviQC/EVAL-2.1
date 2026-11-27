@@ -12,7 +12,10 @@ param(
     [string]$Checkout = '',
     [string]$SecretsPath = '',
     # PHP built-in server workers (one request each at a time); ranges never overlap between ports.
-    [ValidateRange(1, 16)][int]$Workers = 8
+    [ValidateRange(1, 16)][int]$Workers = 8,
+    # Optional teacher subdomain (no port) to test the external host; Access settings come from
+    # EVAL_ACCESS_TEAM_DOMAIN / EVAL_ACCESS_AUD in the calling environment.
+    [ValidatePattern('^$|^[a-z0-9.-]+$')][string]$ExternalHost = ''
 )
 $ErrorActionPreference = 'Stop'
 if (!$SecretsPath) { throw 'Explicit local eval_carga secrets path required.' }
@@ -80,12 +83,13 @@ try {
 # BitConverter works in Windows PowerShell 5.1 and newer runtimes.
 $proxyKey = ([BitConverter]::ToString($bytes)).Replace('-', '').ToLowerInvariant()
 $origin = "https://127.0.0.1:$Port"
+$runtimeOrigin = if ($ExternalHost) { "$origin,https://$ExternalHost" } else { $origin }
 $variables = @{
     EVAL_UNIT = 'Dev'; EVAL_DB_HOST = '127.0.0.1'; EVAL_DB_PORT = '3307';
     EVAL_DB_NAME = 'eval_carga'; EVAL_DB_ROLE = 'runtime';
     EVAL_DB_USER = 'eval_carga_runtime'; EVAL_DB_PASSWORD = $secrets.runtime_password;
     EVAL_DB_CA = (Join-Path $runtime 'tls\ca.pem'); EVAL_DB_SSL_VERIFY = '0';
-    EVAL_VENDOR_DIR = $vendor; EVAL_RUNTIME_ORIGIN = $origin;
+    EVAL_VENDOR_DIR = $vendor; EVAL_RUNTIME_ORIGIN = $runtimeOrigin; EVAL_EXTERNAL_HOSTS = $ExternalHost;
     EVAL_RUNTIME_KEY = $runtimeKey; EVAL_PROXY_KEY = $proxyKey;
     EVAL_MATERIAL_ROOT = (Join-Path $data 'materials');
     EVAL_LOG_DIR = (Join-Path $data 'logs'); EVAL_UI_ENABLED = '1'

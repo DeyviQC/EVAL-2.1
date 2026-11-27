@@ -193,6 +193,28 @@ final class LocalSessionAuthenticationTest extends TestCase
         $this->cookie=null;$this->csrf=null;$this->request('/auth/session',ip:'10.77.0.9');
         $this->assertSame(200,$this->request('/auth/login','POST',['login'=>$this->login,'password'=>$this->password],ip:'10.77.0.9')->getStatusCode());
     }
+    public function testExternalHostAcceptsOnlyTeacherAccounts():void
+    {
+        [$student,$studentPassword]=$this->otherAccount();
+        $this->app=new LocalSessionAuthentication($this->db,$this->encrypter,'https://eval.test',5,3,60,new BcryptHasher(['rounds'=>4]),requiredRole:'teacher');
+        $this->request('/auth/session');
+        $refused=$this->request('/auth/login','POST',['login'=>$student,'password'=>$studentPassword]);
+        $this->assertSame(401,$refused->getStatusCode());
+        $this->assertSame('{"error":"invalid_credentials"}',$refused->getContent(),'same answer as a wrong password');
+        $this->assertSame(401,$this->request('/protected')->getStatusCode());
+        $this->assertSame(200,$this->request('/auth/login','POST',['login'=>$this->login,'password'=>$this->password])->getStatusCode());
+        $this->assertSame(['teacher'],json_decode($this->request('/protected')->getContent(),true)['roles']);
+    }
+    public function testExternalHostRefusesASessionWithoutTheTeacherRole():void
+    {
+        [$student,$studentPassword]=$this->otherAccount();
+        $this->request('/auth/session');
+        $this->assertSame(200,$this->request('/auth/login','POST',['login'=>$student,'password'=>$studentPassword])->getStatusCode());
+        $this->app=new LocalSessionAuthentication($this->db,$this->encrypter,'https://eval.test',5,3,60,new BcryptHasher(['rounds'=>4]),requiredRole:'teacher');
+        $refused=$this->request('/protected');
+        $this->assertSame(403,$refused->getStatusCode());
+        $this->assertSame('{"error":"teacher_role_required"}',$refused->getContent());
+    }
     public function testConfiguredThrottleAndWindowAreApplied():void
     {
         $this->request('/auth/session');

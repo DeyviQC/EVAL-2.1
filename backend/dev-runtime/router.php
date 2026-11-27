@@ -9,7 +9,7 @@ if(!in_array(getenv('EVAL_UNIT'),['U11','Dev'],true) || getenv('EVAL_DB_ROLE')!=
 try{
     require dirname(__DIR__).'/bootstrap.php';
     // The proxy key is valid, so the proxy-owned client address can replace the loopback peer.
-    $_SERVER['REMOTE_ADDR']=AppHttpProxyClientAddress::fromProxy($_SERVER)??'127.0.0.1';
+    $_SERVER['REMOTE_ADDR']=\App\Http\ProxyClientAddress::fromProxy($_SERVER)??'127.0.0.1';
     unset($_SERVER['HTTP_X_EVAL_CLIENT_IP']);
     // A4: the persistent dev runtime is fully migrated; skip per-request information_schema checks.
     if(getenv('EVAL_UNIT')==='Dev')putenv('EVAL_SCHEMA_COMPLETE=1');
@@ -19,7 +19,8 @@ try{
     $parts=parse_url($origins[0]);
     if(($parts['scheme']??null)!=='https'||empty($parts['host'])||empty($parts['port']))throw new RuntimeException('Invalid isolated origin');
     $reqHost=$_SERVER['HTTP_X_FORWARDED_HOST']??($_SERVER['HTTP_HOST']??($parts['host'].':'.$parts['port']));
-    $_SERVER['HTTPS']='on';$_SERVER['HTTP_HOST']=$reqHost;$_SERVER['SERVER_PORT']=(string)$parts['port'];
+    // LAN hosts always carry the proxy port; the external teacher host arrives on 443 without one.
+    $_SERVER['HTTPS']='on';$_SERVER['HTTP_HOST']=$reqHost;$_SERVER['SERVER_PORT']=preg_match('/:(\d+)$/',$reqHost,$m)?$m[1]:'443';
     \Illuminate\Http\Request::setTrustedProxies([],0);
     // Same composition as the production entry point (public/index.php).
     \App\Http\EvalHttpApplication::run(\Illuminate\Http\Request::capture(),$origin);
