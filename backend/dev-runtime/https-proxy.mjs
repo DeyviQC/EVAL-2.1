@@ -24,7 +24,7 @@ const pool = createUpstreamPool(upstreams);
 // Without those roots the proxy never offers to send files and PHP keeps streaming them itself.
 const materialRoot=process.env.EVAL_MATERIAL_ROOT;
 const fileRoots=materialRoot?[materialRoot,join(dirname(materialRoot),'deliveries')].filter(root=>existsSync(root)):[];
-const sendStoredFile=fileRoots.length>0?createStoredFileSender(fileRoots,securityHeaders):null;
+const sendStoredFile=fileRoots.length>0?createStoredFileSender(fileRoots):null;
 // Compressed copies of UI files, invalidated when the file on disk changes (for example after a rebuild).
 const uiAssetCache=new Map();
 function loadUiAsset(target){
@@ -63,15 +63,23 @@ const server=https.createServer({cert:readFileSync(certPath),key:readFileSync(ke
       response.end(body);return;
     }
   }
-  // Wait for a free PHP worker; a client that leaves while queued gives up its place.
+  dispatch(request,response,sendStoredFile!==null&&(request.method==='GET'||request.method==='HEAD'));
+});
+// Wait for a free PHP worker; a client that leaves while queued gives up its place.
+function dispatch(request,response,offload){
   const left=new AbortController();
   response.on('close',()=>left.abort());
   pool.acquire(left.signal).then(lease=>{
-    try{forward(request,response,lease);}
+    try{forward(request,response,lease,offload);}
     catch{lease.release();if(!response.headersSent){response.writeHead(503,{...securityHeaders,'Content-Type':'application/json'});response.end('{"error":"local_upstream_unavailable"}');}else response.destroy();}
   },()=>{});
-});
-function forward(request,response,lease){
+}
+// Node could not send an authorized file (outside its roots or gone): ask PHP again without offload.
+function fallBackToPhp(request,response){
+  process.stderr.write(`${new Date().toISOString()} stored file outside proxy roots; PHP streams it\n`);
+  dispatch(request,response,false);
+}
+function forward(request,response,lease,offload){
   const upstream=lease.port;
   const headers={...request.headers,host:`127.0.0.1:${upstream}`,'x-eval-proxy-key':process.env.EVAL_PROXY_KEY,'x-forwarded-host':request.headers.host};
   for(const name of String(request.headers.connection??'').split(',')) delete headers[name.trim().toLowerCase()];
@@ -79,8 +87,9 @@ function forward(request,response,lease){
   // Reinstall the server-owned secrets after removing client hop-by-hop headers (clients can never
   // send x-eval-* headers: those requests were refused above).
   headers['x-eval-proxy-key']=process.env.EVAL_PROXY_KEY;
-  if(sendStoredFile) headers['x-eval-file-offload']='1';
-  forwardToUpstream({request,response,lease,headers,errorHeaders:securityHeaders,sendStoredFile});
+  if(offload) headers['x-eval-file-offload']='1';
+  forwardToUpstream({request,response,lease,headers,errorHeaders:securityHeaders,
+    sendStoredFile:offload?sendStoredFile:null,onStoredFileUnavailable:fallBackToPhp});
 }
 // A larger accept queue absorbs bursts (a whole classroom opening EVAL at once) instead of refusing connections.
 server.listen(port,process.env.EVAL_BIND_ADDRESS??'127.0.0.1',4096,()=>process.stdout.write('READY\n'));

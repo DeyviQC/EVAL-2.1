@@ -100,11 +100,38 @@ test('an upstream cut mid-answer ends the client response instead of hanging', a
   } finally { fr.closeAllConnections(); fr.close(); up.closeAllConnections(); up.close(); }
 });
 
+test('a declined stored file frees the worker and hands the request to the fallback', async () => {
+  const up = await upstreamServer((req, res) => res.writeHead(200, { 'x-eval-file': 'C:\elsewhere' }).end());
+  const pool = createUpstreamPool([up.address().port]);
+  let fellBack = false;
+  const onStoredFileUnavailable = (request, response) => { fellBack = true; response.end('from php'); };
+  const fr = await front(up.address().port, pool, { forward: { sendStoredFile: () => false, onStoredFileUnavailable } });
+  try {
+    const r = await get(fr.address().port);
+    assert.equal(r.body, 'from php');
+    assert.equal(fellBack, true);
+    await waitIdle(pool);
+    assert.equal(pool.stats().busy, 0);
+  } finally { fr.close(); up.close(); }
+});
+
+test('a declined stored file without a fallback answers 502 and leaks no path', async () => {
+  const up = await upstreamServer((req, res) => res.writeHead(200, { 'x-eval-file': 'C:\elsewhere' }).end());
+  const pool = createUpstreamPool([up.address().port]);
+  const fr = await front(up.address().port, pool, { forward: { sendStoredFile: () => false } });
+  try {
+    const r = await get(fr.address().port);
+    assert.equal(r.status, 502);
+    assert.equal(r.body, '{"error":"stored_file_unavailable"}');
+    assert.equal(r.headers['x-eval-file'], undefined);
+  } finally { fr.close(); up.close(); }
+});
+
 test('an answer carrying the offload header goes to the stored-file sender and never leaks it', async () => {
   const up = await upstreamServer((req, res) => res.writeHead(200, { 'x-eval-file': 'C:\\secret' }).end());
   const pool = createUpstreamPool([up.address().port]);
   let sent = null;
-  const sendStoredFile = (result, request, response) => { sent = result.headers['x-eval-file']; response.end('file'); };
+  const sendStoredFile = (result, request, response) => { sent = result.headers['x-eval-file']; response.end('file'); return true; };
   const fr = await front(up.address().port, pool, { forward: { sendStoredFile } });
   const plain = await front(up.address().port, createUpstreamPool([up.address().port]));
   try {

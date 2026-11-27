@@ -37,7 +37,8 @@ function fixture() {
 async function serve(sender, path, requestHeaders = {}, method = 'GET') {
   const server = http.createServer((request, response) => {
     const upstream = { statusCode: 200, headers: { 'content-type': 'video/mp4', etag: '"abc"', 'cache-control': 'private', 'accept-ranges': 'bytes', 'content-length': '0', [OFFLOAD_HEADER]: path } };
-    sender(upstream, request, response);
+    // The sender answers false, writing nothing, when the proxy must fall back to PHP.
+    if (sender(upstream, request, response) === false) { response.writeHead(599); response.end('fallback'); }
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   try {
@@ -107,14 +108,14 @@ test('HEAD gets headers only', async () => {
   } finally { rmSync(f.base, { recursive: true, force: true }); }
 });
 
-test('refuses a path outside the storage roots, a traversal, or a missing file', async () => {
+test('declines a path outside the storage roots, a traversal, or a missing file without answering', async () => {
   const f = fixture();
   try {
     const sender = createStoredFileSender([f.materials]);
     for (const path of [f.outside, join(f.materials, '..', 'secret.txt'), join(f.materials, 'b'.repeat(64)), f.materials, '']) {
       const r = await serve(sender, path);
-      assert.equal(r.status, 502, path);
-      assert.equal(r.body.toString(), '{"error":"stored_file_unavailable"}');
+      assert.equal(r.status, 599, path);
+      assert.equal(r.body.toString(), 'fallback');
       assert.equal(r.headers[OFFLOAD_HEADER], undefined);
     }
   } finally { rmSync(f.base, { recursive: true, force: true }); }

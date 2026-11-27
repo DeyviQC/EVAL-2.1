@@ -28,7 +28,7 @@ export function parseRange(header, size) {
   return { status: 206, start, end: Math.min(last, size - 1) };
 }
 
-export function createStoredFileSender(roots, errorHeaders = {}) {
+export function createStoredFileSender(roots) {
   const allowed = roots.map(root => realpathSync(root) + sep);
 
   function resolveStored(path) {
@@ -43,13 +43,11 @@ export function createStoredFileSender(roots, errorHeaders = {}) {
     }
   }
 
+  // Answers false, writing nothing, when the named file is not a regular file inside the roots;
+  // the caller then lets PHP stream it as before. Answers true once it has taken the response.
   return function sendStoredFile(upstream, request, response) {
     const file = resolveStored(upstream.headers[OFFLOAD_HEADER]);
-    if (!file) {
-      response.writeHead(502, { ...errorHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-      response.end('{"error":"stored_file_unavailable"}');
-      return;
-    }
+    if (!file) return false;
     const headers = {};
     for (const [name, value] of Object.entries(upstream.headers)) if (!DROPPED.has(name.toLowerCase())) headers[name] = value;
     const ifRange = request.headers['if-range'];
@@ -57,15 +55,16 @@ export function createStoredFileSender(roots, errorHeaders = {}) {
     if (range.status === 416) {
       response.writeHead(416, { ...headers, 'Content-Range': `bytes */${file.size}`, 'Content-Length': 0 });
       response.end();
-      return;
+      return true;
     }
     const start = range.status === 206 ? range.start : 0;
     const end = range.status === 206 ? range.end : file.size - 1;
     if (range.status === 206) headers['Content-Range'] = `bytes ${start}-${end}/${file.size}`;
     headers['Content-Length'] = file.size === 0 ? 0 : end - start + 1;
     response.writeHead(range.status, headers);
-    if (request.method === 'HEAD' || file.size === 0) { response.end(); return; }
+    if (request.method === 'HEAD' || file.size === 0) { response.end(); return true; }
     // pipeline destroys the file stream when the client leaves and respects backpressure.
     pipeline(createReadStream(file.path, { start, end }), response, () => {});
+    return true;
   };
 }

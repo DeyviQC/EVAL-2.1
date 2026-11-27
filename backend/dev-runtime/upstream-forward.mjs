@@ -6,7 +6,7 @@ import { OFFLOAD_HEADER } from './file-offload.mjs';
 
 export const UPSTREAM_TIMEOUT_MS = 180000;
 
-export function forwardToUpstream({ request, response, lease, headers, errorHeaders, timeoutMs = UPSTREAM_TIMEOUT_MS, sendStoredFile = null }) {
+export function forwardToUpstream({ request, response, lease, headers, errorHeaders, timeoutMs = UPSTREAM_TIMEOUT_MS, sendStoredFile = null, onStoredFileUnavailable = null }) {
   // The client may have left between the worker being granted and this call.
   if (response.destroyed || response.writableEnded) { lease.release(); return; }
   const [hostname, port] = [`127.0.0.1`, lease.port];
@@ -15,7 +15,11 @@ export function forwardToUpstream({ request, response, lease, headers, errorHead
     result.on('aborted', () => response.destroy());
     if (sendStoredFile && result.headers[OFFLOAD_HEADER] !== undefined && result.statusCode === 200) {
       result.resume();   // empty body; lets the PHP exchange finish and free the worker now
-      sendStoredFile(result, request, response);
+      if (sendStoredFile(result, request, response)) return;
+      // Node cannot send this file (outside its roots or gone): let PHP stream it instead.
+      if (onStoredFileUnavailable) { onStoredFileUnavailable(request, response); return; }
+      response.writeHead(502, { ...errorHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      response.end('{"error":"stored_file_unavailable"}');
       return;
     }
     const relayed = { ...result.headers };

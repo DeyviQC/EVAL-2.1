@@ -66,3 +66,21 @@ Full original mix, same fixture, port 8544, zero HTTP errors, custom errors, and
 
 The exit condition (p95 < 2 s for every request kind, zero errors) is met locally. k6 ran on
 the same laptop as the server. Slow school Wi-Fi clients, tablets, and IIS remain unverified.
+
+## Follow-up fixes and power check (2026-11-27)
+
+- PHP offloads only when the request carries the proxy's 64-character key. Without the Node
+  proxy in front (for example IIS), a client cannot obtain a storage path.
+- If the proxy cannot send an authorized file (outside its roots or gone), it asks PHP again
+  without offload and logs the event. The offload flag is sent only on GET and HEAD.
+
+On battery power the laptop throttles. The same full mix with 8 workers failed for both the
+previous and the fixed proxy (68 and 56 req/s), so those runs are invalid. On AC power, back to
+back, same fixture:
+
+| Checkout | Delivery p95 | Video first byte p95 | API p95 | Requests/s | Errors | k6 exit |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `5625b1c` (before follow-ups) | 315 ms | 154 ms | 59 ms | 148.3 | 0 | 0 |
+| Follow-up fixes | 260 ms | 138 ms | 47 ms | 152.5 | 0 | 0 |
+
+Run load comparisons only on AC power, and back to back.

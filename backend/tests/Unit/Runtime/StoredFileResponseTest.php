@@ -8,17 +8,25 @@ use Symfony\Component\HttpFoundation\Request;
 
 final class StoredFileResponseTest extends TestCase
 {
+    private const PROXY_KEY = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
     private string $file;
     private array $row;
+    private string|false $savedKey;
 
     protected function setUp(): void
     {
         $this->file = tempnam(sys_get_temp_dir(), 'evalfile');
         file_put_contents($this->file, str_repeat('x', 1000));
         $this->row = ['sha256' => hash('sha256', str_repeat('x', 1000)), 'mime' => 'video/mp4', 'filename' => 'clase.mp4'];
+        $this->savedKey = getenv('EVAL_PROXY_KEY');
+        putenv('EVAL_PROXY_KEY='.self::PROXY_KEY);
     }
 
-    protected function tearDown(): void { @unlink($this->file); }
+    protected function tearDown(): void
+    {
+        @unlink($this->file);
+        putenv($this->savedKey === false ? 'EVAL_PROXY_KEY' : 'EVAL_PROXY_KEY='.$this->savedKey);
+    }
 
     private function send(array $headers): \Symfony\Component\HttpFoundation\Response
     {
@@ -49,7 +57,7 @@ final class StoredFileResponseTest extends TestCase
 
     public function testProxyOffloadAnswersHeadersAndPathWithoutBody(): void
     {
-        $r = $this->send(['X-Eval-File-Offload' => '1', 'Range' => 'bytes=100-199']);
+        $r = $this->send(['X-Eval-File-Offload' => '1', 'X-Eval-Proxy-Key' => self::PROXY_KEY, 'Range' => 'bytes=100-199']);
         $this->assertSame(200, $r->getStatusCode());
         $this->assertSame($this->file, $r->headers->get(StoredFileResponse::OFFLOAD_HEADER));
         $this->assertSame('', (string) $r->getContent());
@@ -62,12 +70,26 @@ final class StoredFileResponseTest extends TestCase
 
     public function testOffloadStillAnswers304AndOnlyAcceptsTheExactFlag(): void
     {
-        $r = $this->send(['X-Eval-File-Offload' => '1', 'If-None-Match' => '"'.$this->row['sha256'].'"']);
+        $r = $this->send(['X-Eval-File-Offload' => '1', 'X-Eval-Proxy-Key' => self::PROXY_KEY, 'If-None-Match' => '"'.$this->row['sha256'].'"']);
         $this->assertSame(304, $r->getStatusCode());
         $this->assertFalse($r->headers->has(StoredFileResponse::OFFLOAD_HEADER));
-        $plain = $this->send(['X-Eval-File-Offload' => 'yes', 'Range' => 'bytes=100-199']);
+        $plain = $this->send(['X-Eval-File-Offload' => 'yes', 'X-Eval-Proxy-Key' => self::PROXY_KEY, 'Range' => 'bytes=100-199']);
         $this->assertSame(206, $plain->getStatusCode());
         $this->assertFalse($plain->headers->has(StoredFileResponse::OFFLOAD_HEADER));
+    }
+
+    public function testOffloadNeedsTheProxyKeySoDirectClientsNeverSeeStoragePaths(): void
+    {
+        // Without the Node proxy in front (for example IIS), a client may send the flag itself.
+        foreach ([[], ['X-Eval-Proxy-Key' => 'wrong'], ['X-Eval-Proxy-Key' => substr(self::PROXY_KEY, 1)]] as $extra) {
+            $r = $this->send(['X-Eval-File-Offload' => '1', 'Range' => 'bytes=100-199'] + $extra);
+            $this->assertSame(206, $r->getStatusCode());
+            $this->assertFalse($r->headers->has(StoredFileResponse::OFFLOAD_HEADER));
+        }
+        putenv('EVAL_PROXY_KEY');
+        $r = $this->send(['X-Eval-File-Offload' => '1', 'X-Eval-Proxy-Key' => '', 'Range' => 'bytes=100-199']);
+        $this->assertSame(206, $r->getStatusCode());
+        $this->assertFalse($r->headers->has(StoredFileResponse::OFFLOAD_HEADER));
     }
 
     public function testMatchingIfNoneMatchAnswers304WithoutBody(): void
