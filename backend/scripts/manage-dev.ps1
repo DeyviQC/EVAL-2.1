@@ -310,7 +310,7 @@ try {
             $phpWorkers += (Record-Process $worker $router)
         }
         $state.workers = $phpWorkers;Save-State $state
-        $proxyEnv=@{EVAL_PROXY_KEY=$secret;EVAL_UI_ENABLED='1'}
+        $proxyEnv=@{EVAL_PROXY_KEY=$secret;EVAL_UI_ENABLED='1';EVAL_MATERIAL_ROOT=$environment.EVAL_MATERIAL_ROOT}
         if($Tablet -or $LanIp){
             $proxyEnv.EVAL_BIND_ADDRESS='0.0.0.0'
             $proxyEnv.EVAL_ALLOWED_HOSTS="127.0.0.1,localhost,$actualLanIp"

@@ -16,6 +16,10 @@ use Symfony\Component\HttpFoundation\Response;
 final class StoredFileResponse
 {
     public const CACHE_CONTROL = 'private, max-age=31536000, immutable';
+    /** Response header naming the authorized file for the local proxy to send itself. */
+    public const OFFLOAD_HEADER = 'X-Eval-File';
+    /** Request header the local proxy adds (behind its shared key) when it can send files. */
+    public const OFFLOAD_REQUEST_HEADER = 'X-Eval-File-Offload';
 
     public static function make(Request $request, string $path, array $row, string $disposition, string $fallbackName, string $csp): Response
     {
@@ -23,6 +27,11 @@ final class StoredFileResponse
         $headers = ['Content-Type' => $row['mime'], 'X-Content-Type-Options' => 'nosniff', 'Content-Security-Policy' => $csp, 'ETag' => $etag];
         if (self::matches($request->headers->get('If-None-Match'), $etag)) {
             $response = new Response('', 304, $headers);
+        } elseif ($request->headers->get(self::OFFLOAD_REQUEST_HEADER) === '1') {
+            // The proxy streams the bytes (and answers Range) so a long download does not hold
+            // a single-threaded PHP worker. Authorization already happened in the caller.
+            $response = new Response('', 200, $headers + [self::OFFLOAD_HEADER => $path, 'Accept-Ranges' => 'bytes']);
+            $response->headers->set('Content-Disposition', $response->headers->makeDisposition($disposition, $row['filename'], $fallbackName));
         } else {
             $response = new BinaryFileResponse($path, 200, $headers, false, null, false, false);
             $response->setContentDisposition($disposition, $row['filename'], $fallbackName);

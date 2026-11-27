@@ -1,9 +1,11 @@
 import https from 'node:https';
-import http from 'node:http';
 import { readFileSync, existsSync, realpathSync, statSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
-import { resolve, sep } from 'node:path';
+import { resolve, sep, dirname, join } from 'node:path';
+import { createUpstreamPool } from './upstream-pool.mjs';
+import { forwardToUpstream } from './upstream-forward.mjs';
+import { createStoredFileSender } from './file-offload.mjs';
 
 const [portText, upstreamText, certPath, keyPath] = process.argv.slice(2);
 const port=Number(portText);
@@ -17,7 +19,12 @@ const allowedHosts = new Set([
 const uiRoot=fileURLToPath(new URL('../../frontend/dist/',import.meta.url));
 // Same global headers as EvalHttpApplication::SECURITY_HEADERS (no HSTS on the LAN: self-signed certificate).
 const securityHeaders={'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'SAMEORIGIN','Permissions-Policy':'camera=(self), microphone=(), geolocation=()'};
-let rrIndex = 0;
+const pool = createUpstreamPool(upstreams);
+// Stored files live under EVAL_MATERIAL_ROOT and its sibling `deliveries` (same layout as HealthCheck).
+// Without those roots the proxy never offers to send files and PHP keeps streaming them itself.
+const materialRoot=process.env.EVAL_MATERIAL_ROOT;
+const fileRoots=materialRoot?[materialRoot,join(dirname(materialRoot),'deliveries')].filter(root=>existsSync(root)):[];
+const sendStoredFile=fileRoots.length>0?createStoredFileSender(fileRoots,securityHeaders):null;
 // Compressed copies of UI files, invalidated when the file on disk changes (for example after a rebuild).
 const uiAssetCache=new Map();
 function loadUiAsset(target){
@@ -30,7 +37,7 @@ function loadUiAsset(target){
   return entry;
 }
 const server=https.createServer({cert:readFileSync(certPath),key:readFileSync(keyPath),minVersion:'TLSv1.2'},(request,response)=>{
-  if(!allowedHosts.has(request.headers.host) || Object.keys(request.headers).some(name=>name==='forwarded'||name==='x-http-method-override'||name.startsWith('x-forwarded-')||name.startsWith('x-eval-'))){
+  if(!allowedHosts.has(request.headers.host) || Object.keys(request.headers).some(name=>name==='forwarded'||name==='x-http-method-override'||name.startsWith('x-forwarded-')||name.startsWith('x-eval-')||name.includes('_'))){
     response.writeHead(400,{...securityHeaders,'Content-Type':'application/json'});response.end('{"error":"invalid_proxy_request"}');return;
   }
   if(process.env.EVAL_UI_ENABLED==='1' && request.method==='GET') {
@@ -56,18 +63,25 @@ const server=https.createServer({cert:readFileSync(certPath),key:readFileSync(ke
       response.end(body);return;
     }
   }
-  const upstream = upstreams[rrIndex++ % upstreams.length];
+  // Wait for a free PHP worker; a client that leaves while queued gives up its place.
+  const left=new AbortController();
+  response.on('close',()=>left.abort());
+  pool.acquire(left.signal).then(lease=>{
+    try{forward(request,response,lease);}
+    catch{lease.release();if(!response.headersSent){response.writeHead(503,{...securityHeaders,'Content-Type':'application/json'});response.end('{"error":"local_upstream_unavailable"}');}else response.destroy();}
+  },()=>{});
+});
+function forward(request,response,lease){
+  const upstream=lease.port;
   const headers={...request.headers,host:`127.0.0.1:${upstream}`,'x-eval-proxy-key':process.env.EVAL_PROXY_KEY,'x-forwarded-host':request.headers.host};
   for(const name of String(request.headers.connection??'').split(',')) delete headers[name.trim().toLowerCase()];
   delete headers.connection;delete headers['proxy-authorization'];delete headers['proxy-connection'];
-  // Reinstall the server-owned secret after removing client hop-by-hop headers.
+  // Reinstall the server-owned secrets after removing client hop-by-hop headers (clients can never
+  // send x-eval-* headers: those requests were refused above).
   headers['x-eval-proxy-key']=process.env.EVAL_PROXY_KEY;
-  const forwarded=http.request({hostname:'127.0.0.1',port:upstream,method:request.method,path:request.url,headers},result=>{
-    response.writeHead(result.statusCode??503,result.headers);result.pipe(response);
-  });
-  forwarded.on('error',()=>{if(!response.headersSent)response.writeHead(503,{...securityHeaders,'Content-Type':'application/json'});response.end('{"error":"local_upstream_unavailable"}');});
-  request.on('aborted',()=>forwarded.destroy());request.pipe(forwarded);
-});
+  if(sendStoredFile) headers['x-eval-file-offload']='1';
+  forwardToUpstream({request,response,lease,headers,errorHeaders:securityHeaders,sendStoredFile});
+}
 // A larger accept queue absorbs bursts (a whole classroom opening EVAL at once) instead of refusing connections.
 server.listen(port,process.env.EVAL_BIND_ADDRESS??'127.0.0.1',4096,()=>process.stdout.write('READY\n'));
 server.on('error',()=>{process.stderr.write('Isolated proxy listener failed\n');process.exitCode=1;});

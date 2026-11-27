@@ -47,6 +47,29 @@ final class StoredFileResponseTest extends TestCase
         $this->assertSame('100', $r->headers->get('Content-Length'));
     }
 
+    public function testProxyOffloadAnswersHeadersAndPathWithoutBody(): void
+    {
+        $r = $this->send(['X-Eval-File-Offload' => '1', 'Range' => 'bytes=100-199']);
+        $this->assertSame(200, $r->getStatusCode());
+        $this->assertSame($this->file, $r->headers->get(StoredFileResponse::OFFLOAD_HEADER));
+        $this->assertSame('', (string) $r->getContent());
+        $this->assertFalse($r->headers->has('Content-Range'));
+        $this->assertSame('"'.$this->row['sha256'].'"', $r->headers->get('ETag'));
+        $this->assertSame('video/mp4', $r->headers->get('Content-Type'));
+        $this->assertStringStartsWith('inline;', (string) $r->headers->get('Content-Disposition'));
+        $this->assertSame('bytes', $r->headers->get('Accept-Ranges'));
+    }
+
+    public function testOffloadStillAnswers304AndOnlyAcceptsTheExactFlag(): void
+    {
+        $r = $this->send(['X-Eval-File-Offload' => '1', 'If-None-Match' => '"'.$this->row['sha256'].'"']);
+        $this->assertSame(304, $r->getStatusCode());
+        $this->assertFalse($r->headers->has(StoredFileResponse::OFFLOAD_HEADER));
+        $plain = $this->send(['X-Eval-File-Offload' => 'yes', 'Range' => 'bytes=100-199']);
+        $this->assertSame(206, $plain->getStatusCode());
+        $this->assertFalse($plain->headers->has(StoredFileResponse::OFFLOAD_HEADER));
+    }
+
     public function testMatchingIfNoneMatchAnswers304WithoutBody(): void
     {
         $r = $this->send(['If-None-Match' => '"'.$this->row['sha256'].'"']);
