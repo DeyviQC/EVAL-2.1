@@ -1,0 +1,174 @@
+<?php
+declare(strict_types=1);
+namespace Tests\Feature\Authentication;
+
+use App\Application\Accounts\StudentAccess\StudentAccessService;
+use App\Application\Accounts\StudentAccess\StudentQrResolver;
+use App\Application\Accounts\StudentAccess\StudentQrResolvers;
+use App\Application\Academic\AcademicCommandFailure;
+use App\Infrastructure\Authentication\AuthenticatedActor;
+use App\Infrastructure\Authentication\CredentialRevision;
+use App\Infrastructure\Authentication\LocalSessionAuthentication;
+use App\Infrastructure\Authentication\StudentQuickLogin;
+use Illuminate\Database\Capsule\Manager as DB;
+use Illuminate\Database\Connection;
+use Illuminate\Encryption\Encrypter;
+use Illuminate\Hashing\BcryptHasher;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+final class StudentQuickLoginTest extends TestCase
+{
+    private Connection $db;
+    private Connection $migration;
+    private LocalSessionAuthentication $app;
+    private ?string $cookie=null;
+    private ?string $csrf=null;
+    private string $student;
+    private string $dni;
+    private string $vice;
+    private string $teacher;
+    private string $section;
+    private int $now;
+
+    protected function setUp():void
+    {
+        $this->db=DB::connection();$this->migration=DB::connection('migration');
+        $this->assertSame('eval_auth_test',$this->db->getDatabaseName());
+        $hasher=new BcryptHasher(['rounds'=>4]);$this->now=time();
+        $this->migration->table('local_login_limits')->where('id',hash('sha256','student-pin|school'))->update(['attempts'=>0]);
+        $this->app=new LocalSessionAuthentication($this->db,new Encrypter(random_bytes(32),'AES-256-CBC'),'https://eval.test,https://docentes.test',5,3,60,$hasher,
+            new StudentQuickLogin($this->db,StudentQrResolvers::fromConfiguration($this->db,'eval'),['https://eval.test'],fn()=>$this->now));
+        $person=function(string $role,?string $login=null)use($hasher):string{
+            $id=(string)$this->migration->table('retained_identities')->insertGetId(['credential_status'=>'active']);
+            $this->migration->table('local_credentials')->insert(['id'=>$id,'login'=>$login??('fx-'.bin2hex(random_bytes(6))),'password'=>$hasher->make($login??'secret')]);
+            $this->migration->table('local_role_grants')->insert(['identity_id'=>$id,'role'=>$role]);
+            $this->migration->table('retained_identity_profiles')->insert(['identity_id'=>$id,'display_name'=>ucfirst($role).' '.$id]);
+            return $id;
+        };
+        $this->dni=(string)random_int(10000000,99999999);
+        $this->student=$person('student',$this->dni);$this->vice=$person('vice_principal');$this->teacher=$person('teacher');
+        $period=$this->migration->table('academic_periods')->where('state','active')->value('id')
+            ??$this->migration->table('academic_periods')->insertGetId(['name'=>'P','name_key'=>'p'.bin2hex(random_bytes(4)),'start_on'=>'2026-01-01','end_on'=>'2026-12-31','state'=>'active']);
+        $grade=$this->migration->table('grades')->insertGetId(['name'=>'1','name_key'=>'g'.bin2hex(random_bytes(6)),'is_active'=>1]);
+        $this->section=(string)$this->migration->table('sections')->insertGetId(['name'=>'A','name_key'=>'s'.bin2hex(random_bytes(6)),'is_active'=>1,'grade_id'=>$grade]);
+        $this->migration->table('student_enrollments')->insert(['student_id'=>$this->student,'academic_period_id'=>$period,'grade_id'=>$grade,
+            'section_id'=>$this->section,'state'=>'active','effective_from'=>'2026-01-01','operational_start_key'=>random_int(1,PHP_INT_MAX)]);
+    }
+
+    private function actor(string $id):AuthenticatedActor
+    {
+        return new AuthenticatedActor($id,[],CredentialRevision::current($this->db,$id,(string)$this->db->table('local_credentials')->where('id',$id)->value('password')));
+    }
+
+    private function request(string $path,string $method='GET',array $body=[],string $host='eval.test',array $server=[]):Response
+    {
+        $request=Request::create('https://'.$host.$path,$method,[],$this->cookie===null?[]:[LocalSessionAuthentication::COOKIE=>$this->cookie],[],
+            ['CONTENT_TYPE'=>'application/json','HTTP_ORIGIN'=>'https://'.$host,'HTTP_X_CSRF_TOKEN'=>$this->csrf??'','REMOTE_ADDR'=>'10.0.0.'.random_int(1,250)]+$server,json_encode($body));
+        $response=$this->app->handle($request,fn($actor)=>new JsonResponse(['id'=>$actor->identityId,'roles'=>$actor->roles]));
+        foreach($response->headers->getCookies() as $cookie)$this->cookie=$cookie->getValue();
+        $data=json_decode((string)$response->getContent(),true);
+        if(isset($data['csrf_token']))$this->csrf=$data['csrf_token'];
+        return $response;
+    }
+
+    private function issue():array
+    {
+        $cards=(new StudentAccessService($this->db))->issue($this->actor($this->vice),$this->section,[])['cards'];
+        $this->assertCount(1,$cards);$this->assertSame($this->student,$cards[0]['id']);$this->assertSame($this->dni,$cards[0]['dni']);
+        return $cards[0];
+    }
+
+    public function testQrCardSignsInTheStudentAndOnlyHashIsStored():void
+    {
+        $card=$this->issue();
+        $this->assertMatchesRegularExpression('/^EVAL1:[A-Za-z0-9_-]{43}$/',$card['code']);
+        $this->assertFalse($this->db->table('student_access_cards')->where('token_hash',$card['code'])->exists());
+        $this->request('/auth/session');
+        $this->assertSame(200,$this->request('/auth/qr-login','POST',['code'=>$card['code']])->getStatusCode());
+        $me=json_decode((string)$this->request('/protected')->getContent(),true);
+        $this->assertSame($this->student,$me['id']);$this->assertSame(['student'],$me['roles']);
+    }
+
+    public function testReissueAndRevokeInvalidateOldCards():void
+    {
+        $first=$this->issue();$second=$this->issue();
+        $this->request('/auth/session');
+        $this->assertSame(401,$this->request('/auth/qr-login','POST',['code'=>$first['code']])->getStatusCode());
+        (new StudentAccessService($this->db))->revoke($this->actor($this->vice),$this->student);
+        $this->request('/auth/session');
+        $this->assertSame(401,$this->request('/auth/qr-login','POST',['code'=>$second['code']])->getStatusCode());
+        $this->request('/auth/session');
+        $this->assertSame(401,$this->request('/auth/pin-login','POST',['dni'=>$this->dni,'pin'=>$second['pin']])->getStatusCode());
+    }
+
+    public function testQrAndPinAreRefusedOutsideTheSchoolNetwork():void
+    {
+        $card=$this->issue();
+        $this->request('/auth/session','GET',[],'docentes.test');
+        $this->assertSame(403,$this->request('/auth/qr-login','POST',['code'=>$card['code']],'docentes.test')->getStatusCode());
+        $this->request('/auth/session');
+        $this->assertSame(403,$this->request('/auth/qr-login','POST',['code'=>$card['code']],'eval.test',['HTTP_CF_RAY'=>'abc'])->getStatusCode());
+        $this->assertSame(403,$this->request('/auth/pin-login','POST',['dni'=>$this->dni,'pin'=>$card['pin']],'eval.test',['HTTP_CF_CONNECTING_IP'=>'1.2.3.4'])->getStatusCode());
+    }
+
+    public function testPinFallbackLocksAfterRepeatedFailures():void
+    {
+        $card=$this->issue();$wrong=$card['pin']==='5827'?'5828':'5827';
+        $this->request('/auth/session');
+        for($i=0;$i<StudentQuickLogin::PIN_FAILURES_BEFORE_LOCK;$i++){
+            $this->assertSame(401,$this->request('/auth/pin-login','POST',['dni'=>$this->dni,'pin'=>$wrong])->getStatusCode());
+            $this->request('/auth/session');
+        }
+        $this->assertSame(429,$this->request('/auth/pin-login','POST',['dni'=>$this->dni,'pin'=>$card['pin']])->getStatusCode());
+        $this->now+=StudentQuickLogin::PIN_LOCK_SECONDS+1;$this->request('/auth/session');
+        $this->assertSame(200,$this->request('/auth/pin-login','POST',['dni'=>$this->dni,'pin'=>$card['pin']])->getStatusCode());
+        $this->assertSame($this->student,json_decode((string)$this->request('/protected')->getContent(),true)['id']);
+    }
+
+    public function testStudentPasswordLoginClosesOnceACardIsIssued():void
+    {
+        $this->request('/auth/session');
+        $this->assertSame(200,$this->request('/auth/login','POST',['login'=>$this->dni,'password'=>$this->dni])->getStatusCode());
+        $this->request('/auth/logout','POST');
+        $this->issue();
+        $this->request('/auth/session');
+        $this->assertSame(403,$this->request('/auth/login','POST',['login'=>$this->dni,'password'=>$this->dni])->getStatusCode());
+        $this->assertSame(401,$this->request('/protected')->getStatusCode());
+    }
+
+    public function testStaffAccountsCannotUseQuickLogin():void
+    {
+        $this->expectException(AcademicCommandFailure::class);
+        (new StudentAccessService($this->db))->issue($this->actor($this->teacher),$this->section,[]);
+    }
+
+    public function testTeacherWithActiveAssignmentCanSeeTheSection():void
+    {
+        $section=$this->db->table('sections')->where('id',$this->section)->first();
+        $period=$this->db->table('academic_periods')->where('state','active')->value('id');
+        $entry=$this->migration->table('instructional_entries')->insertGetId(['name'=>'Mat','name_key'=>'e'.bin2hex(random_bytes(6)),'is_active'=>1,'kind'=>'subject']);
+        $this->migration->table('teaching_assignments')->insert(['teacher_id'=>$this->teacher,'academic_period_id'=>$period,'instructional_entry_id'=>$entry,
+            'grade_id'=>$section->grade_id,'section_id'=>$this->section,'state'=>'active','effective_from'=>'2026-01-01','operational_start_key'=>random_int(1,PHP_INT_MAX)]);
+        $view=(new StudentAccessService($this->db))->classroom($this->actor($this->teacher),$this->section);
+        $this->assertSame([$this->student],array_column($view['students'],'id'));
+        $this->assertNull($view['students'][0]['card_issued_at']);
+        $this->assertSame([$this->section],array_column((new StudentAccessService($this->db))->sections($this->actor($this->teacher))['items'],'id'));
+    }
+
+    public function testResolverCanBeSwappedForAnotherQrSource():void
+    {
+        $school=new class($this->student) implements StudentQrResolver {
+            public function __construct(private string $id){}
+            public function source():string{return 'school';}
+            public function resolve(string $scanned):?string{return $scanned==='COLEGIO-QR-DEMO'?$this->id:null;}
+        };
+        $this->app=new LocalSessionAuthentication($this->db,new Encrypter(random_bytes(32),'AES-256-CBC'),'https://eval.test',5,3,60,new BcryptHasher(['rounds'=>4]),
+            new StudentQuickLogin($this->db,new StudentQrResolvers([$school]),['https://eval.test']));
+        $this->cookie=null;$this->request('/auth/session');
+        $this->assertSame(200,$this->request('/auth/qr-login','POST',['code'=>'COLEGIO-QR-DEMO'])->getStatusCode());
+        $this->assertSame($this->student,json_decode((string)$this->request('/protected')->getContent(),true)['id']);
+    }
+}

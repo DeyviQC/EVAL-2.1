@@ -23,7 +23,8 @@ final class LocalSessionAuthentication
     private array $allowedOrigins;
 
     public function __construct(private Connection $db,private Encrypter $encrypter,private string $origin,
-        private int $minutes,private int $loginAttempts,private int $loginWindow,private BcryptHasher $hasher)
+        private int $minutes,private int $loginAttempts,private int $loginWindow,private BcryptHasher $hasher,
+        private ?StudentQuickLogin $studentLogin=null)
     {
         $origins=array_values(array_filter(array_map('trim',explode(',',$origin))));
         if(empty($origins)){
@@ -72,6 +73,8 @@ final class LocalSessionAuthentication
             $response=new JsonResponse(['authenticated'=>$user!==null,'csrf_token'=>$session->token()]);
         } elseif($path==='/auth/login' && $request->isMethod('POST')){
             $response=$this->login($request,$guard,$session);
+        } elseif($this->studentLogin!==null && $this->studentLogin->handles($path)){
+            $response=$this->studentLogin->handle($request,$guard,$session,$provider);
         } elseif($path==='/auth/logout' && $request->isMethod('POST')){
             $guard->logoutCurrentDevice();$session->invalidate();$session->regenerateToken();
             $response=new JsonResponse(['authenticated'=>false,'csrf_token'=>$session->token()]);
@@ -105,6 +108,11 @@ final class LocalSessionAuthentication
         // Client actor IDs and roles never reach the credential provider.
         if(!$guard->attempt(['login'=>$body['login'],'password'=>$body['password']],false)){
             return $this->error('invalid_credentials',401);
+        }
+        if($this->studentLogin!==null && $this->studentLogin->blocksPasswordLogin((string)$guard->user()->getAuthIdentifier())){
+            // Students with a printed card use QR or DNI+PIN; their old DNI=password credential no longer opens a session.
+            $guard->logoutCurrentDevice();$session->invalidate();$session->regenerateToken();
+            return $this->error('student_card_required',403);
         }
         $session->put('credential_revision',CredentialRevision::current($this->db,(string)$guard->user()->getAuthIdentifier(),$guard->user()->getAuthPassword()));
         $session->regenerateToken();

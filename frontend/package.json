@@ -24,7 +24,9 @@
         "@fontsource/fraunces": "^5.3.0",
         "@fontsource/inter": "^5.3.0",
         "cmdk": "^1.1.1",
+        "jsqr": "1.4.0",
         "lucide-react": "^1.57.0",
+        "qrcode-generator": "1.4.4",
         "react": "19.3.0",
         "react-dom": "19.3.0"
     }

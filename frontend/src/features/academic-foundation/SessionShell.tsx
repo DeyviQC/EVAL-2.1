@@ -19,6 +19,7 @@ import { createReportClient } from './reports.js';
 import { ActivityWorkspace } from './ActivityWorkspace.js';
 import { StudentTasksWorkspace } from './StudentTasksWorkspace.js';
 import { createCalendarClient } from './calendars.js';
+import { createStudentAccessClient } from './student-access.js';
 import { createWeeksClient } from './weeks.js';
 import {SessionPanel} from './InstitutionalShell.js';
 import {NavButton} from './InstitutionalUI.js';
@@ -36,6 +37,7 @@ const ReportWorkspace = lazy(() => import('./ReportWorkspace.js').then(m => ({ d
 const SupervisionWorkspace = lazy(() => import('./SupervisionWorkspace.js').then(m => ({ default: m.SupervisionWorkspace })));
 const HistoryWorkspace = lazy(() => import('./HistoryWorkspace.js').then(m => ({ default: m.HistoryWorkspace })));
 const CalendarWorkspace = lazy(() => import('./CalendarWorkspace.js').then(m => ({ default: m.CalendarWorkspace })));
+const StudentAccessWorkspace = lazy(() => import('./StudentAccessWorkspace.js').then(m => ({ default: m.StudentAccessWorkspace })));
 const AuditWorkspace = lazy(() => import('./AuditWorkspace.js').then(m => ({ default: m.AuditWorkspace })));
 export {SessionPanel} from './InstitutionalShell.js';
 export function SessionShell() {
@@ -46,6 +48,7 @@ export function SessionShell() {
   const weeks=useMemo(()=>createWeeksClient(()=>session.csrfToken()??''),[session]);
   const calendars=useMemo(()=>createCalendarClient(()=>session.csrfToken()??''),[session]);
   const accounts=useMemo(()=>createAccountClient(()=>session.csrfToken()??''),[session]);
+  const studentAccess=useMemo(()=>createStudentAccessClient(()=>session.csrfToken()??''),[session]);
   const notices=useMemo(()=>createNotificationClient(()=>session.csrfToken()??''),[session]);
   const [unread,setUnread]=useState<number|null>(null);
   const [studentSnapshot,setStudentSnapshot]=useState<StudentDashboardData|null>(null),[studentError,setStudentError]=useState(false),[studentRevision,setStudentRevision]=useState(0);
@@ -90,6 +93,7 @@ export function SessionShell() {
       case 'institution':return role==='director_admin'?<DirectorInstitution academic={academic} onExpired={controller.invalidate}/>:<InstitutionReadView client={academic} onExpired={controller.invalidate}/>;
       case 'reports':return role==='director_admin'?<DirectorMonitoring academic={academic} reports={reports} onExpired={controller.invalidate}/>:<ReportWorkspace client={reports} academic={academic} onExpired={controller.invalidate}/>;
       case 'history':return <HistoryWorkspace client={academic} kinds={role==='director_admin'||role==='vice_principal'?['enrollments','assignments']:role==='student'?['enrollments']:['assignments']} onExpired={controller.invalidate}/>;
+      case 'student_access':return <StudentAccessWorkspace client={studentAccess} onExpired={controller.invalidate}/>;
       case 'audit':return <AuditWorkspace client={academic} onExpired={controller.invalidate}/>;
       case 'periods':case 'catalog':return <FoundationWorkspace key={safeSelected} section={safeSelected} client={academic} onExpired={controller.invalidate}/>;
       case 'enrollments':return <EnrollmentWorkspace client={academic} initialStudent={role==='vice_principal'?enrollmentTarget:null} onExpired={controller.invalidate}/>;
@@ -102,5 +106,5 @@ export function SessionShell() {
     }
     return <p>Esta sección no está disponible para tu perfil.</p>;
   }
-  return <ActionFeedbackProvider enabled={!!role} scope={String(own?.id??'')+':'+role+':'+safeSelected}><SessionPanel role={role??undefined} account={own} profileLabel={role?roleLabels[role]+(role==='director_admin'?' · Solo lectura':''):undefined} onNotifications={role&&role!=='director_admin'&&!own?.must_change_password?()=>choose('notifications'):undefined} unread={unread} pendingTasks={role==='student'?studentSnapshot?.overview.pending??null:null} studentSnapshot={role==='student'?studentSnapshot:null} onCourseSearch={id=>{setCourseTarget(id);choose('my_enrollments',undefined,true);}} onActivitySearch={id=>{choose('activities','all');setActivityTarget(id);}} activeLabel={activeLabel} view={view} onLogin={controller.login} onLogout={controller.logout} onRefresh={controller.refresh} selected={own?.must_change_password?null:safeSelected} onSelect={choose} navigation={role&&context.phase==='ready'&&!own?.must_change_password?<nav className="eval-navigation" aria-label="Secciones académicas"><NavButton aria-pressed={safeSelected===null} onClick={()=>choose(null)}>Inicio</NavButton>{menu.map(entry=><NavButton key={entry.id} icon={entry.icon} aria-pressed={safeSelected===entry.id} onClick={()=>choose(entry.id)}>{entry.label}</NavButton>)}</nav>:undefined}><Suspense fallback={<div className="p-8 text-center text-xs text-text-muted animate-pulse">Cargando sección institucional…</div>}>{role==='vice_principal'&&safeSelected!==null&&!own?.must_change_password&&<VicePrincipalModuleGuide section={safeSelected} />}{role==='vice_principal'&&safeSelected!==null&&safeSelected!=='catalog'&&!own?.must_change_password?<VicePrincipalWorkspace key={safeSelected+(enrollmentTarget?.id??'')} section={safeSelected} initialTask={safeSelected==='enrollments'&&enrollmentTarget?'create':null}>{content()}</VicePrincipalWorkspace>:content()}</Suspense></SessionPanel></ActionFeedbackProvider>;
+  return <ActionFeedbackProvider enabled={!!role} scope={String(own?.id??'')+':'+role+':'+safeSelected}><SessionPanel role={role??undefined} account={own} profileLabel={role?roleLabels[role]+(role==='director_admin'?' · Solo lectura':''):undefined} onNotifications={role&&role!=='director_admin'&&!own?.must_change_password?()=>choose('notifications'):undefined} unread={unread} pendingTasks={role==='student'?studentSnapshot?.overview.pending??null:null} studentSnapshot={role==='student'?studentSnapshot:null} onCourseSearch={id=>{setCourseTarget(id);choose('my_enrollments',undefined,true);}} onActivitySearch={id=>{choose('activities','all');setActivityTarget(id);}} activeLabel={activeLabel} view={view} onLogin={controller.login} onQrLogin={controller.qrLogin} onPinLogin={controller.pinLogin} onLogout={controller.logout} onRefresh={controller.refresh} selected={own?.must_change_password?null:safeSelected} onSelect={choose} navigation={role&&context.phase==='ready'&&!own?.must_change_password?<nav className="eval-navigation" aria-label="Secciones académicas"><NavButton aria-pressed={safeSelected===null} onClick={()=>choose(null)}>Inicio</NavButton>{menu.map(entry=><NavButton key={entry.id} icon={entry.icon} aria-pressed={safeSelected===entry.id} onClick={()=>choose(entry.id)}>{entry.label}</NavButton>)}</nav>:undefined}><Suspense fallback={<div className="p-8 text-center text-xs text-text-muted animate-pulse">Cargando sección institucional…</div>}>{role==='vice_principal'&&safeSelected!==null&&!own?.must_change_password&&<VicePrincipalModuleGuide section={safeSelected} />}{role==='vice_principal'&&safeSelected!==null&&safeSelected!=='catalog'&&!own?.must_change_password?<VicePrincipalWorkspace key={safeSelected+(enrollmentTarget?.id??'')} section={safeSelected} initialTask={safeSelected==='enrollments'&&enrollmentTarget?'create':null}>{content()}</VicePrincipalWorkspace>:content()}</Suspense></SessionPanel></ActionFeedbackProvider>;
 }

@@ -1,5 +1,6 @@
 import type { DashboardRole } from './role-dashboards.js';
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { QrScanner } from './QrScanner.js';
 import type { SessionView } from './session.js';
 import type { OwnAccount } from './accounts.js';
 import { Icon, SchoolBrand, Spinner } from './InstitutionalUI.js';
@@ -8,12 +9,15 @@ import { AppHeader } from './layout/AppHeader.js';
 import { MobileNavBar } from './layout/MobileNavBar.js';
 import { CommandPalette } from './layout/CommandPalette.js';
 import type {StudentDashboard} from './student-dashboard.js';
-import { BookOpen, Calendar, CheckSquare, Lock, RefreshCw, User } from 'lucide-react';
+import { BookOpen, Calendar, CheckSquare, KeyRound, Lock, QrCode, RefreshCw, User } from 'lucide-react';
 
 type Props = {
   role?: DashboardRole | undefined;
   view: SessionView;
   onLogin: (input: { login: string; password: string }) => Promise<void>;
+  /** Student quick access (school network only). */
+  onQrLogin?: ((code: string) => Promise<void>) | undefined;
+  onPinLogin?: ((input: { dni: string; pin: string }) => Promise<void>) | undefined;
   onLogout: () => Promise<void>;
   onRefresh: () => Promise<void>;
   children?: ReactNode;
@@ -49,6 +53,8 @@ export function SessionPanel({
   role,
   view,
   onLogin,
+  onQrLogin,
+  onPinLogin,
   onLogout,
   onRefresh,
   children,
@@ -68,6 +74,11 @@ export function SessionPanel({
   const [commandOpen, setCommandOpen] = useState(false);
   const [login, setLogin] = useState('');
   const [password, setPassword] = useState('');
+  const [mode, setMode] = useState<'password' | 'qr' | 'pin'>('password');
+  const [scanning, setScanning] = useState(false);
+  const [dni, setDni] = useState('');
+  const [pin, setPin] = useState('');
+  const scanned = useCallback((code: string) => { setScanning(false); void onQrLogin?.(code); }, [onQrLogin]);
 
   const [isDark, setIsDark] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -99,6 +110,13 @@ export function SessionPanel({
     const input = { login, password };
     setPassword('');
     await onLogin(input);
+  }
+
+  async function submitPin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const input = { dni, pin };
+    setPin('');
+    await onPinLogin?.(input);
   }
 
   // Checking, expired, or unavailable recovery state
@@ -340,7 +358,55 @@ export function SessionPanel({
             </p>
           </header>
 
-          <form onSubmit={(event) => void submit(event)} className="space-y-4 relative">
+          {(onQrLogin || onPinLogin) && (
+            <div className="eval-login-modes grid grid-cols-3 gap-1 p-1 mb-4 rounded-xl bg-white/5 border border-white/10 relative" role="tablist" aria-label="Forma de ingreso">
+              {([['password', 'Contraseña', Lock], ...(onQrLogin ? [['qr', 'Tarjeta QR', QrCode]] : []), ...(onPinLogin ? [['pin', 'DNI y PIN', KeyRound]] : [])] as Array<[typeof mode, string, typeof Lock]>).map(([id, label, ModeIcon]) => (
+                <button key={id} type="button" role="tab" aria-selected={mode === id} disabled={pending}
+                  onClick={() => { setMode(id); setScanning(false); }}
+                  className={'flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg text-[11px] font-semibold transition-colors ' + (mode === id ? 'bg-accent text-navy-950' : 'text-slate-300 hover:bg-white/10')}>
+                  <ModeIcon className="w-3.5 h-3.5" aria-hidden="true" />{label}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {mode === 'qr' && onQrLogin && (
+            <div className="relative">
+              {scanning ? <QrScanner onCode={scanned} onCancel={() => setScanning(false)} /> : (
+                <div className="space-y-3 text-center">
+                  <p className="text-xs text-slate-300">Muestra a la cámara la tarjeta QR que te entregó tu docente.</p>
+                  <button type="button" disabled={pending} onClick={() => setScanning(true)}
+                    className="w-full bg-accent hover:bg-accent-hover text-navy-950 font-bold py-3 px-6 rounded-full shadow-lg shadow-accent/25 flex items-center justify-center gap-2 text-sm disabled:opacity-50">
+                    {pending ? <Spinner /> : <QrCode className="w-4 h-4" aria-hidden="true" />}
+                    <span>{pending ? 'Iniciando sesión…' : 'Escanear mi tarjeta'}</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {mode === 'pin' && onPinLogin && (
+            <form onSubmit={(event) => void submitPin(event)} className="space-y-4 relative">
+              <div>
+                <label htmlFor="eval-dni" className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">DNI</label>
+                <input id="eval-dni" name="dni" inputMode="numeric" pattern="[0-9]{8}" maxLength={8} autoComplete="username" required disabled={pending}
+                  value={dni} onChange={(event) => setDni(event.target.value.replace(/\D/g, ''))} placeholder="8 dígitos"
+                  className="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-accent" />
+              </div>
+              <div>
+                <label htmlFor="eval-pin" className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">PIN de tu tarjeta</label>
+                <input id="eval-pin" name="pin" type="password" inputMode="numeric" pattern="[0-9]{4}" maxLength={4} autoComplete="off" required disabled={pending}
+                  value={pin} onChange={(event) => setPin(event.target.value.replace(/\D/g, ''))} placeholder="4 dígitos"
+                  className="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2.5 text-sm text-white tracking-[0.5em] placeholder-slate-400 placeholder:tracking-normal focus:outline-none focus:ring-2 focus:ring-accent" />
+              </div>
+              <button type="submit" disabled={pending}
+                className="w-full mt-2 bg-accent hover:bg-accent-hover text-navy-950 font-bold py-3 px-6 rounded-full shadow-lg shadow-accent/25 flex items-center justify-center gap-2 text-sm disabled:opacity-50">
+                {pending && <Spinner />}<span>{pending ? 'Iniciando sesión…' : 'Ingresar'}</span>
+              </button>
+            </form>
+          )}
+
+          {mode === 'password' && <form onSubmit={(event) => void submit(event)} className="space-y-4 relative">
             <div>
               <label
                 htmlFor="eval-login"
@@ -401,7 +467,7 @@ export function SessionPanel({
               {pending && <Spinner />}
               <span>{pending ? 'Iniciando sesión…' : 'Ingresar'}</span>
             </button>
-          </form>
+          </form>}
 
           {/* Botón secundario retirado: el acceso se realiza directamente con 'Ingresar' y la verificación ocurre en segundo plano */}
 

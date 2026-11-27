@@ -21,7 +21,13 @@ try{
     $sessionMinutes=(int)(getenv('EVAL_SESSION_MINUTES')?:30);
     $auth=new \App\Infrastructure\Authentication\LocalSessionAuthentication($db,
         new \Illuminate\Encryption\Encrypter(base64_decode(getenv('EVAL_RUNTIME_KEY')?:'',true),'AES-256-CBC'),
-        $origin,$sessionMinutes,5,60,new \Illuminate\Hashing\BcryptHasher(['rounds'=>4]));
+        $origin,$sessionMinutes,5,60,new \Illuminate\Hashing\BcryptHasher(['rounds'=>4]),
+        // Student QR/PIN sign-in: only on school LAN origins (defaults to every runtime origin; leave the
+        // teachers' outside subdomain out of EVAL_STUDENT_LOGIN_ORIGINS). Cloudflare requests are always refused.
+        new \App\Infrastructure\Authentication\StudentQuickLogin($db,
+            \App\Application\Accounts\StudentAccess\StudentQrResolvers::fromConfiguration($db,getenv('EVAL_STUDENT_QR_SOURCES')?:'eval'),
+            explode(',',getenv('EVAL_STUDENT_LOGIN_ORIGINS')?:$origin),null,
+            getenv('EVAL_STUDENT_PASSWORD_LOGIN')?:'until_card'));
     // Retained local profiles support authorized history; no public U10/U11 writer is exposed.
     $compose=require dirname(__DIR__).'/routes/academic.php';
     $handler=$compose($auth,new \App\Http\Controllers\Academic\FoundationController($db,new \App\Infrastructure\Persistence\Academic\PersistedAcademicReferences($db),

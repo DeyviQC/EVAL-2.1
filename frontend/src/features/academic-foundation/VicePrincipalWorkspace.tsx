@@ -12,6 +12,7 @@ export const vicePrincipalTasks:Record<string,{title:string;choices:Choice[]}>= 
  reports:{title:'Reportes',choices:[{id:'classroom',label:'Reporte de aula',description:'Consultar resultados y descargar reportes.',icon:FileText},{id:'bimesters',label:'Cierre de bimestres',description:'Revisar el estado de las calificaciones.',icon:LockKeyhole}]},
  history:{title:'Historial',choices:[{id:'enrollments',label:'Matrículas anteriores',description:'Consultar la trayectoria de las estudiantes.',icon:GraduationCap},{id:'assignments',label:'Asignaciones anteriores',description:'Consultar los cambios de docentes.',icon:History}]},
  audit:{title:'Bitácora de auditoría',choices:[{id:'all',label:'Consultar movimientos',description:'Buscar operaciones y ver sus detalles.',icon:Search}]},
+ student_access:{title:'Tarjetas QR de estudiantes',choices:[{id:'cards',label:'Tarjetas por sección',description:'Imprimir, reimprimir o anular tarjetas de ingreso.',icon:GraduationCap}]},
  notifications:{title:'Notificaciones',choices:[{id:'inbox',label:'Ver avisos',description:'Consultar las novedades de tu cuenta.',icon:FileText}]},
  account:{title:'Mi cuenta',choices:[{id:'profile',label:'Mis datos',description:'Consultar tu nombre y usuario.',icon:Users},{id:'security',label:'Cambiar contraseña',description:'Actualizar tu acceso personal.',icon:LockKeyhole}]},
 };
