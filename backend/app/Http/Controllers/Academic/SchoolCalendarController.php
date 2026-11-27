@@ -35,6 +35,6 @@ final class SchoolCalendarController
    $response=new JsonResponse(['data'=>$data],$status);$response->headers->set('Cache-Control','private, no-store');return $response;
   }catch(\InvalidArgumentException){return FoundationController::failure(new AcademicCommandFailure('invalid_input'));}
   catch(AcademicCommandFailure|AcademicTransactionFailure $error){return FoundationController::failure($error);}
-  catch(\Throwable){return FoundationController::failure(new AcademicTransactionFailure('database_unavailable',bin2hex(random_bytes(16))));}
+  catch(\Throwable $e){return FoundationController::failure(new AcademicTransactionFailure('database_unavailable',bin2hex(random_bytes(16)),$e));}
  }
 }

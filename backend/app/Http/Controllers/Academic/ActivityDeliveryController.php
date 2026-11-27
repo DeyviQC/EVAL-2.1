@@ -46,6 +46,6 @@ final class ActivityDeliveryController {
    }return new JsonResponse(['data'=>$data],201);
   }catch(\InvalidArgumentException){return FoundationController::failure(new AcademicCommandFailure('invalid_input'));}
   catch(AcademicCommandFailure|AcademicTransactionFailure $e){return FoundationController::failure($e);}
-  catch(\Throwable){return FoundationController::failure(new AcademicTransactionFailure('database_unavailable',bin2hex(random_bytes(16))));}
+  catch(\Throwable $e){return FoundationController::failure(new AcademicTransactionFailure('database_unavailable',bin2hex(random_bytes(16)),$e));}
  }
 }

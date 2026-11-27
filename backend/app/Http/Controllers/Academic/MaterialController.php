@@ -54,6 +54,6 @@ final class MaterialController {
             throw new AcademicCommandFailure('not_found');
         }catch(\InvalidArgumentException){return FoundationController::failure(new AcademicCommandFailure('invalid_input'));}
         catch(AcademicCommandFailure|AcademicTransactionFailure $error){return FoundationController::failure($error);}
-        catch(\Throwable){return FoundationController::failure(new AcademicTransactionFailure('material_unavailable',bin2hex(random_bytes(16))));}
+        catch(\Throwable $e){return FoundationController::failure(new AcademicTransactionFailure('material_unavailable',bin2hex(random_bytes(16)),$e));}
     }
 }

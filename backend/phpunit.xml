@@ -12,6 +12,10 @@
             <file>tests/Unit/Academic/DeliveryTimingTest.php</file>
             <file>tests/Unit/Academic/SchoolCalendarPlanTest.php</file>
             <file>tests/Unit/Academic/DocumentIntegrityTest.php</file>
+            <file>tests/Unit/Runtime/EvalLogTest.php</file>
+            <file>tests/Unit/Runtime/HealthCheckTest.php</file>
+            <file>tests/Unit/Runtime/ProductionConfigTest.php</file>
+            <file>tests/Unit/Runtime/FailureLoggingTest.php</file>
         </testsuite>
     </testsuites>
 </phpunit>

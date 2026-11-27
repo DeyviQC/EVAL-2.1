@@ -16,34 +16,13 @@ try{
     $reqHost=$_SERVER['HTTP_X_FORWARDED_HOST']??($_SERVER['HTTP_HOST']??($parts['host'].':'.$parts['port']));
     $_SERVER['HTTPS']='on';$_SERVER['HTTP_HOST']=$reqHost;$_SERVER['SERVER_PORT']=(string)$parts['port'];
     \Illuminate\Http\Request::setTrustedProxies([],0);
-    $request=\Illuminate\Http\Request::capture();
-    $db=\Illuminate\Database\Capsule\Manager::connection();
-    $sessionMinutes=(int)(getenv('EVAL_SESSION_MINUTES')?:30);
-    $auth=new \App\Infrastructure\Authentication\LocalSessionAuthentication($db,
-        new \Illuminate\Encryption\Encrypter(base64_decode(getenv('EVAL_RUNTIME_KEY')?:'',true),'AES-256-CBC'),
-        $origin,$sessionMinutes,5,60,new \Illuminate\Hashing\BcryptHasher(['rounds'=>4]));
-    // Retained local profiles support authorized history; no public U10/U11 writer is exposed.
-    $compose=require dirname(__DIR__).'/routes/academic.php';
-    $handler=$compose($auth,new \App\Http\Controllers\Academic\FoundationController($db,new \App\Infrastructure\Persistence\Academic\PersistedAcademicReferences($db),
-        new \App\Infrastructure\Persistence\Academic\LocalIdentityLabels($db)));
-    $app=new \Illuminate\Foundation\Application(dirname(__DIR__));
-    // Explicit harness providers only; do not auto-discover packages or write repository caches.
-    $manifest=new \Illuminate\Foundation\PackageManifest(new \Illuminate\Filesystem\Filesystem,dirname(__DIR__),null);
-    $manifest->manifest=[];$app->instance(\Illuminate\Foundation\PackageManifest::class,$manifest);
-    $app->instance('config',new \Illuminate\Config\Repository(['app'=>['name'=>'EVAL','env'=>'testing','debug'=>false,'providers'=>[]]]));
-    $app->instance(\Illuminate\Contracts\Debug\ExceptionHandler::class,new class implements \Illuminate\Contracts\Debug\ExceptionHandler {
-        public function report(\Throwable $e){}
-        public function shouldReport(\Throwable $e){return false;}
-        public function render($request,\Throwable $e){return new \Symfony\Component\HttpFoundation\JsonResponse(['error'=>'local_runtime_unavailable','correlation_id'=>bin2hex(random_bytes(16)),'automatic_retry'=>false],503);}
-        public function renderForConsole($output,\Throwable $e){$output->writeln('Isolated runtime unavailable');}
-    });
-    $router=$app->make('router');
-    $router->any('/{path?}',static fn(\Illuminate\Http\Request $request)=>$handler($request))->where('path','.*');
-    $kernel=new class($app,$router) extends \Illuminate\Foundation\Http\Kernel {
-        protected $bootstrappers=[\Illuminate\Foundation\Bootstrap\RegisterFacades::class,\Illuminate\Foundation\Bootstrap\BootProviders::class];
-    };
-    $response=$kernel->handle($request);$response->send();$kernel->terminate($request,$response);
+    // Same composition as the production entry point (public/index.php).
+    \App\Http\EvalHttpApplication::run(\Illuminate\Http\Request::capture(),$origin);
 }catch(\Throwable $e){
+    $correlation=bin2hex(random_bytes(16));
+    if(class_exists(\App\Infrastructure\Observability\EvalLog::class)){\App\Infrastructure\Observability\EvalLog::error($correlation,'bootstrap_failed',$e);}
+    else{error_log('EVAL bootstrap_failed '.$correlation.' '.get_class($e).': '.$e->getMessage());}
     http_response_code(503);header('Content-Type: application/json');
-    echo json_encode(['error'=>'local_runtime_unavailable','correlation_id'=>bin2hex(random_bytes(16)),'automatic_retry'=>false]);
+    foreach(['X-Content-Type-Options: nosniff','Referrer-Policy: no-referrer','X-Frame-Options: SAMEORIGIN','Permissions-Policy: camera=(self), microphone=(), geolocation=()'] as $h)header($h);
+    echo json_encode(['error'=>'local_runtime_unavailable','correlation_id'=>$correlation,'automatic_retry'=>false]);
 }

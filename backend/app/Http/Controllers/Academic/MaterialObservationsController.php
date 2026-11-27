@@ -25,6 +25,6 @@ final class MaterialObservationsController {
     if(preg_match('#^/supervision/materials/([1-9][0-9]*)/observations$#',$path,$m))$data=$service->execute($actor,$m[1],'observe',$input);
     elseif(preg_match('#^/supervision/observations/([1-9][0-9]*)/(reply|review)$#',$path,$m))$data=$service->execute($actor,$m[1],$m[2],$input);else throw new AcademicCommandFailure('not_found');
    }else throw new AcademicCommandFailure('not_found');$response=new JsonResponse(['data'=>$data]);$response->headers->set('Cache-Control','private, no-store');return $response;
-  }catch(\InvalidArgumentException){return FoundationController::failure(new AcademicCommandFailure('invalid_input'));}catch(AcademicCommandFailure|AcademicTransactionFailure $e){return FoundationController::failure($e);}catch(\Throwable){return FoundationController::failure(new AcademicTransactionFailure('database_unavailable',bin2hex(random_bytes(16))));}
+  }catch(\InvalidArgumentException){return FoundationController::failure(new AcademicCommandFailure('invalid_input'));}catch(AcademicCommandFailure|AcademicTransactionFailure $e){return FoundationController::failure($e);}catch(\Throwable $e){return FoundationController::failure(new AcademicTransactionFailure('database_unavailable',bin2hex(random_bytes(16)),$e));}
  }
 }
