@@ -118,7 +118,7 @@ export function SessionPanel({
         <div className="relative z-10 flex flex-col items-center text-center max-w-sm">
           <div className="p-3 bg-white/10 rounded-2xl border border-white/15 backdrop-blur-md shadow-xl mb-4">
             <img
-              src="/assets/nsm.png"
+              src="/assets/nsm.webp"
               width="60"
               height="85"
               alt="Escudo de I.E. Nuestra Señora de las Mercedes"
@@ -256,7 +256,7 @@ export function SessionPanel({
       <header className="relative z-20 w-full max-w-6xl mx-auto px-4 pt-6 sm:pt-8 flex justify-between items-center">
         <div className="mx-auto sm:mx-0 inline-flex items-center gap-3 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/15 shadow-xl shadow-black/20 text-white">
           <img
-            src="/assets/nsm.png"
+            src="/assets/nsm.webp"
             width="24"
             height="34"
             alt="Escudo de I.E. Nuestra Señora de las Mercedes"

@@ -33,6 +33,28 @@ test('IIS rewrites: root to index.html, existing assets static, everything else 
   assert.match(iis, /scriptProcessor="__PHP_CGI__\|__PHP_ARGS__"/);
 });
 
+test('static asset routes support font and vector files without matching API or traversal paths', () => {
+  const proxy = read('backend/dev-runtime/https-proxy.mjs');
+  const iis = read('deploy/windows/iis/web.config');
+  const proxyPattern = proxy.match(/const filename=path===.*?:(\/\^\\\/assets\\\/.*?\$\/)\.test\(path\)/)?.[1];
+  const iisPattern = iis.match(/<rule name="EVAL static".*?<match url="([^"]+)"/s)?.[1];
+  assert.ok(proxyPattern, 'proxy static route');
+  assert.ok(iisPattern, 'IIS static route');
+  const acceptsProxy = new RegExp(proxyPattern.slice(1, -1));
+  const acceptsIis = new RegExp(iisPattern);
+  for (const name of ['main.woff', 'main.woff2', 'icon.svg', 'main.js', 'main.css', 'logo.png', 'photo.webp']) {
+    assert.ok(acceptsProxy.test(`/assets/${name}`), `proxy ${name}`);
+    assert.ok(acceptsIis.test(`assets/${name}`), `IIS ${name}`);
+  }
+  for (const name of ['/assets/../index.php', '/assets/other/file.svg', '/auth/login']) {
+    assert.equal(acceptsProxy.test(name), false, `proxy rejects ${name}`);
+    assert.equal(acceptsIis.test(name.slice(1)), false, `IIS rejects ${name}`);
+  }
+  for (const extension of ['.woff', '.woff2', '.svg', '.webp']) {
+    assert.ok(iis.includes(`fileExtension="${extension}"`), `IIS MIME ${extension}`);
+  }
+});
+
 test('production entry point has no proxy key and uses the Production unit', () => {
   const entry = read('backend/public/index.php');
   const config = read('backend/runtime/production-config.php');

@@ -38,7 +38,7 @@ type Props = {
   onToggleCollapsed?: (() => void) | undefined;
 };
 
-const crest = '/assets/nsm.png';
+const crest = '/assets/nsm.webp';
 
 export function AppSidebar({
   role = 'student',
