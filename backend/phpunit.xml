@@ -19,6 +19,7 @@
             <file>tests/Unit/Runtime/StorageLocateTest.php</file>
             <file>tests/Unit/Runtime/SchemaPresenceTest.php</file>
             <file>tests/Unit/Runtime/StoredFileResponseTest.php</file>
+            <file>tests/Unit/Runtime/ProxyClientAddressTest.php</file>
         </testsuite>
     </testsuites>
 </phpunit>

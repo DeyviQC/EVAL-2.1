@@ -87,6 +87,8 @@ function forward(request,response,lease,offload){
   // Reinstall the server-owned secrets after removing client hop-by-hop headers (clients can never
   // send x-eval-* headers: those requests were refused above).
   headers['x-eval-proxy-key']=process.env.EVAL_PROXY_KEY;
+  // The TCP peer, so PHP can limit logins per device instead of per proxy.
+  headers['x-eval-client-ip']=request.socket.remoteAddress??'';
   if(offload) headers['x-eval-file-offload']='1';
   forwardToUpstream({request,response,lease,headers,errorHeaders:securityHeaders,
     sendStoredFile:offload?sendStoredFile:null,onStoredFileUnavailable:fallBackToPhp});

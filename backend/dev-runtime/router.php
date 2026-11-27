@@ -8,6 +8,9 @@ if(!in_array(getenv('EVAL_UNIT'),['U11','Dev'],true) || getenv('EVAL_DB_ROLE')!=
 }
 try{
     require dirname(__DIR__).'/bootstrap.php';
+    // The proxy key is valid, so the proxy-owned client address can replace the loopback peer.
+    $_SERVER['REMOTE_ADDR']=AppHttpProxyClientAddress::fromProxy($_SERVER)??'127.0.0.1';
+    unset($_SERVER['HTTP_X_EVAL_CLIENT_IP']);
     // A4: the persistent dev runtime is fully migrated; skip per-request information_schema checks.
     if(getenv('EVAL_UNIT')==='Dev')putenv('EVAL_SCHEMA_COMPLETE=1');
     $origin=getenv('EVAL_RUNTIME_ORIGIN')?:'';
