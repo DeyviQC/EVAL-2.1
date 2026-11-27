@@ -6,7 +6,8 @@ import net from 'node:net';
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 // End-to-end wiring of https-proxy.mjs with a fake PHP upstream: offload on GET, fallback to PHP
 // for files outside the storage roots, no offload on POST, and refused underscore headers.
@@ -53,7 +54,7 @@ test('proxy offloads stored files, falls back to PHP outside its roots and never
   });
   await new Promise(done => upstream.listen(0, '127.0.0.1', done));
   const port = await freePort();
-  const proxyPath = resolve('backend/dev-runtime/https-proxy.mjs');
+  const proxyPath = fileURLToPath(new URL('../https-proxy.mjs', import.meta.url));
   const proxy = spawn(process.execPath, [proxyPath, String(port), String(upstream.address().port), cert, key], {
     env: { ...process.env, EVAL_PROXY_KEY: KEY, EVAL_MATERIAL_ROOT: materials, EVAL_UI_ENABLED: '' },
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -78,6 +79,8 @@ test('proxy offloads stored files, falls back to PHP outside its roots and never
     assert.equal(fallback.body.toString(), 'bytes from php');
     assert.equal(fallback.headers['x-eval-file'], undefined);
     assert.deepEqual(seen.slice(before).map(s => s.offload), ['1', undefined]);
+    // stderr arrives on its own pipe; wait for the line instead of racing it.
+    for (const deadline = Date.now() + 2000; !/outside proxy roots/.test(stderr) && Date.now() < deadline;) await new Promise(r => setTimeout(r, 20));
     assert.match(stderr, /outside proxy roots/);
 
     await request(port, '/post', { method: 'POST', headers: { 'content-length': '1' } });
