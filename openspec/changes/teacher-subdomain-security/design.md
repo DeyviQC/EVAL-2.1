@@ -12,10 +12,10 @@
 
 | Bucket | Key | Counts | Limit (default) | Cleared by |
 | --- | --- | --- | --- | --- |
-| Account | `sha256('login-account|' + normalized login)` | failures | 5 per 300 s | a successful login for that account |
+| Account | `sha256('login-account|' + login)` | failures | 5 per 300 s | a successful login for that account |
 | Device | `sha256('login-device|' + client address)` | failures | 30 per 300 s | window expiry |
 
-- A request is refused before the password check when either bucket is full.
+- Each attempt is reserved under a row lock before the password check, so parallel guesses cannot exceed a limit; a success (or a refusal before any guess) hands its place back. A request is refused when either bucket is full.
 - Malformed bodies count against the device bucket only.
 - Both buckets reuse `local_login_limits` (same columns, sha256 ids), so the table and migrations do not change. The A3 cleanup keeps working.
 - Thresholds stay constructor arguments with these defaults; the auth feature tests use smaller values.
@@ -57,7 +57,7 @@
 
 **Roles.**
 
-- On the external host, `POST /auth/login` succeeds only for an account with the teacher role. Any other account gets the same 401 `invalid_credentials` as a wrong password, so roles are not revealed.
+- On the external host, `POST /auth/login` succeeds only for an account whose single role is teacher. Supervision and account commands re-read role grants, so a teacher who is also vice principal or director would bring those powers along; such accounts use the LAN (verifier finding B1, 2026-11-27). Any other account gets the same 401 `invalid_credentials` as a wrong password, so roles are not revealed.
 - A session created on a LAN host is not valid on the external host, because the `__Host-` cookie is host-bound. A request with a teacher session but without the teacher role in use is refused with 403 `teacher_role_required`.
 
 ## Open decisions (recommended default in bold)

@@ -48,10 +48,10 @@ EVAL SHALL answer a request for a host listed in `EVAL_EXTERNAL_HOSTS` only when
 - AND no session, login attempt or route handler runs.
 
 ### Requirement: Only teacher routes on the external host
-On the external host, EVAL SHALL answer only the anonymous session and login routes and the approved teacher allowlist. Login there SHALL succeed only for accounts with the teacher role, and every other path SHALL answer 404. LAN hosts SHALL keep their current routes.
+On the external host, EVAL SHALL answer only the anonymous session and login routes and the approved teacher allowlist. Login and sessions there SHALL be accepted only for accounts whose single role is teacher, because role-dependent commands re-read role grants; every other path SHALL answer 404. LAN hosts SHALL keep their current routes.
 
 #### Scenario: A director account from the Internet
-- WHEN a director, vice principal or student account logs in on the external host with a correct password
+- WHEN a director, vice principal, student, or teacher-and-vice-principal account logs in on the external host with a correct password
 - THEN EVAL answers 401 `invalid_credentials`, the same as a wrong password.
 
 #### Scenario: A teacher from the Internet

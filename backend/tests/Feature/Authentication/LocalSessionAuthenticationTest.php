@@ -215,6 +215,34 @@ final class LocalSessionAuthenticationTest extends TestCase
         $this->assertSame(403,$refused->getStatusCode());
         $this->assertSame('{"error":"teacher_role_required"}',$refused->getContent());
     }
+    public function testExternalHostRefusesTeachersWhoAlsoHoldAnotherRole():void
+    {
+        // Supervision and account commands re-read role grants, so a teacher who is also a vice
+        // principal would bring those powers to the Internet: only single-role teachers sign in there.
+        $this->migration->table('local_role_grants')->insert(['identity_id'=>$this->actor,'role'=>'vice_principal']);
+        $this->app=new LocalSessionAuthentication($this->db,$this->encrypter,'https://eval.test',5,3,60,new BcryptHasher(['rounds'=>4]),requiredRole:'teacher');
+        $this->request('/auth/session');
+        $refused=$this->request('/auth/login','POST',['login'=>$this->login,'password'=>$this->password]);
+        $this->assertSame(401,$refused->getStatusCode());
+        $this->assertSame('{"error":"invalid_credentials"}',$refused->getContent());
+        // A session opened on the LAN does not carry the extra role outside either.
+        $this->app=new LocalSessionAuthentication($this->db,$this->encrypter,'https://eval.test',5,3,60,new BcryptHasher(['rounds'=>4]));
+        $this->cookie=null;$this->csrf=null;$this->request('/auth/session');
+        $this->assertSame(200,$this->request('/auth/login','POST',['login'=>$this->login,'password'=>$this->password])->getStatusCode());
+        $this->app=new LocalSessionAuthentication($this->db,$this->encrypter,'https://eval.test',5,3,60,new BcryptHasher(['rounds'=>4]),requiredRole:'teacher');
+        $this->assertSame(403,$this->request('/protected')->getStatusCode());
+    }
+    public function testAttemptsAreReservedBeforeThePasswordIsChecked():void
+    {
+        // Concurrent guesses must not all pass the check before any of them is counted.
+        $limits=new \App\Infrastructure\Authentication\LoginLimits($this->db);
+        $key=\App\Infrastructure\Authentication\LoginLimits::key('login-account','race-'.bin2hex(random_bytes(6)));
+        for($i=0;$i<3;$i++){$this->assertNull($limits->attempt($key,3,60));}
+        $this->assertGreaterThanOrEqual(1,$limits->attempt($key,3,60));
+        $limits->release($key);
+        $this->assertNull($limits->attempt($key,3,60),'a released attempt frees its place');
+        $this->assertGreaterThanOrEqual(1,$limits->attempt($key,3,60));
+    }
     public function testConfiguredThrottleAndWindowAreApplied():void
     {
         $this->request('/auth/session');

@@ -6,7 +6,7 @@ Los docentes pueden usar EVAL fuera del colegio a través de un subdominio, por 
 
 - Toda petición necesita un token válido de Cloudflare Access (`Cf-Access-Jwt-Assertion`). EVAL lo verifica por su cuenta: firma RS256 con los certificados del equipo, `aud` de la aplicación, emisor del equipo y vigencia. Sin token válido, la respuesta es **403 `access_required`**, antes de cualquier ruta.
 - Responden solo las rutas del trabajo docente: sesión y cuenta, cursos y semanas, materiales, actividades, entregas y evaluaciones, notificaciones, respuestas de supervisión y reporte de aula. Todo lo demás devuelve **404**: usuarios, catálogo, matrículas, asignaciones, auditoría, dirección, subdirección, `/student-access`, el ingreso por QR o PIN y `/health`.
-- Solo pueden iniciar sesión las cuentas con rol docente. Cualquier otra cuenta recibe el mismo 401 que una contraseña incorrecta.
+- Solo pueden iniciar sesión las cuentas cuyo único rol es docente. Cualquier otra cuenta recibe el mismo 401 que una contraseña incorrecta. Un docente que además es subdirector o director debe usar EVAL desde la red del colegio, porque fuera de ella llevaría consigo esos permisos.
 - La red del colegio no cambia: estudiantes, dirección y subdirección siguen entrando por la LAN como siempre.
 
 ## Configuración en Cloudflare (la hace quien administra la cuenta)

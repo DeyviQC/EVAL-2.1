@@ -83,9 +83,15 @@ final class ExternalTeacherGate
             ? null : new JsonResponse(['error' => 'not_found'], 404, ['Cache-Control' => 'no-store, private']);
     }
 
-    /** The visitor's address as Cloudflare saw it; only read after the Access token is valid. */
+    /**
+     * The visitor's address as Cloudflare saw it; read only after the Access token is valid and only
+     * when the connection comes from cloudflared on this server (a loopback peer).
+     */
     public static function clientAddress(Request $request): ?string
     {
+        if (!in_array($request->server->get('REMOTE_ADDR'), ['127.0.0.1', '::1'], true)) {
+            return null;
+        }
         $value = $request->headers->get('Cf-Connecting-IP');
         return is_string($value) && filter_var($value, FILTER_VALIDATE_IP) !== false ? $value : null;
     }

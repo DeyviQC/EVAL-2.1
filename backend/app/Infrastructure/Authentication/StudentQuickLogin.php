@@ -80,9 +80,11 @@ final class StudentQuickLogin
     {
         if(array_keys($body)!==['code']||!is_string($body['code']))return $this->error('invalid_request',400);
         $bucket=LoginLimits::key('student-qr',$request->getClientIp()??'unknown');
-        if(($wait=$this->limits()->retryAfter($bucket,self::QR_FAILURES,self::QR_WINDOW))!==null)return $this->tooMany($wait);
+        // Reserved before the lookup so parallel scans cannot exceed the limit; a valid card hands it back.
+        if(($wait=$this->limits()->attempt($bucket,self::QR_FAILURES,self::QR_WINDOW))!==null)return $this->tooMany($wait);
         $id=$this->resolver->resolve($body['code']);
-        if($id===null||!$this->isActiveStudent($id)){$this->limits()->fail($bucket,self::QR_WINDOW);return $this->error('invalid_credentials',401);}
+        if($id===null||!$this->isActiveStudent($id))return $this->error('invalid_credentials',401);
+        $this->limits()->release($bucket);
         return $id;
     }
 
@@ -93,12 +95,12 @@ final class StudentQuickLogin
         $dni=trim($body['dni']);$pin=trim($body['pin']);
         if(!preg_match('/^[0-9]{8}$/D',$dni)||!preg_match('/^[0-9]{4}$/D',$pin))return $this->error('invalid_credentials',401);
         $device=LoginLimits::key('student-pin',$request->getClientIp()??'unknown');
-        if(($wait=$this->limits()->retryAfter($device,self::PIN_DEVICE_FAILURES,self::PIN_DEVICE_WINDOW))!==null)return $this->tooMany($wait);
+        if(($wait=$this->limits()->attempt($device,self::PIN_DEVICE_FAILURES,self::PIN_DEVICE_WINDOW))!==null)return $this->tooMany($wait);
         return $this->db->transaction(function()use($dni,$pin,$device){
             $id=$this->db->table('local_credentials')->where('login',$dni)->value('id');
             $row=$id===null?null:$this->db->table('student_access_pins')->where('identity_id',$id)->lockForUpdate()->first();
             $now=$this->now();
-            if($row!==null&&$row->locked_until!==null&&(int)$row->locked_until>$now)return $this->tooMany((int)$row->locked_until-$now);
+            if($row!==null&&$row->locked_until!==null&&(int)$row->locked_until>$now){$this->limits()->release($device);return $this->tooMany((int)$row->locked_until-$now);}
             // Always pay the hash cost so unknown DNIs and wrong PINs look the same.
             $ok=password_verify($pin,$row->pin_hash??'$2y$10$RlsuqhXUFRmC4zPqBBQZIuN9RAvRUzWOtcOFCw2xt3hMxBqg.J/SK');
             if(!$ok||!$this->isActiveStudent((string)$id)){
@@ -107,10 +109,10 @@ final class StudentQuickLogin
                     $this->db->table('student_access_pins')->where('identity_id',$id)->update($failed>=self::PIN_FAILURES_BEFORE_LOCK
                         ?['failed_attempts'=>0,'locked_until'=>$now+self::PIN_LOCK_SECONDS]:['failed_attempts'=>$failed]);
                 }
-                $this->limits()->fail($device,self::PIN_DEVICE_WINDOW);
                 return $this->error('invalid_credentials',401);
             }
             $this->db->table('student_access_pins')->where('identity_id',$id)->update(['failed_attempts'=>0,'locked_until'=>null]);
+            $this->limits()->release($device);
             return (string)$id;
         });
     }

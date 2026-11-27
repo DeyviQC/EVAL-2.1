@@ -65,6 +65,10 @@ final class ExternalTeacherGateTest extends TestCase
     public function testClientAddressComesFromCloudflareOnlyWhenValid(): void
     {
         $this->assertSame('190.42.1.7', ExternalTeacherGate::clientAddress($this->request('/auth/session', headers: ['HTTP_CF_CONNECTING_IP' => '190.42.1.7'])));
+        // Only cloudflared on this server (a loopback peer) may name the visitor; a LAN device with a
+        // copied Access cookie cannot rotate the address to escape its device limit.
+        $this->assertNull(ExternalTeacherGate::clientAddress($this->request('/auth/session', headers: ['HTTP_CF_CONNECTING_IP' => '190.42.1.7', 'REMOTE_ADDR' => '192.168.0.50'])));
+        $this->assertSame('190.42.1.7', ExternalTeacherGate::clientAddress($this->request('/auth/session', headers: ['HTTP_CF_CONNECTING_IP' => '190.42.1.7', 'REMOTE_ADDR' => '::1'])));
         $this->assertNull(ExternalTeacherGate::clientAddress($this->request('/auth/session', headers: ['HTTP_CF_CONNECTING_IP' => '1.1.1.1, 2.2.2.2'])));
         $this->assertNull(ExternalTeacherGate::clientAddress($this->request('/auth/session', headers: [])));
     }
