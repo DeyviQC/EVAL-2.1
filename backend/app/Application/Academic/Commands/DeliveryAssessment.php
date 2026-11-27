@@ -22,7 +22,7 @@ final class DeliveryAssessment {
  }
  private function view(array $r):array {return ['id'=>(string)$r['id'],'version_id'=>(string)$r['version_id'],'grade'=>$r['grade'],'feedback'=>$r['feedback'],'recorded_at'=>$r['recorded_at']];}
  private function resolveBimesterNumber(string $periodId, string $activityId): ?int {
-  if ($this->db->getSchemaBuilder()->hasTable('activity_week_states')) {
+  if (\App\Infrastructure\Persistence\SchemaPresence::has($this->db,'activity_week_states')) {
    $weekChange = $this->db->table('activity_week_states as s')
        ->join('activity_week_changes as c', 'c.id', '=', 's.change_id')
        ->where('s.resource_id', $activityId)
@@ -47,7 +47,7 @@ final class DeliveryAssessment {
        }
    }
   }
-  if ($this->db->getSchemaBuilder()->hasTable('activity_contents')) {
+  if (\App\Infrastructure\Persistence\SchemaPresence::has($this->db,'activity_contents')) {
    $content = $this->db->table('activity_contents')->where('activity_id', $activityId)->first(['due_on', 'published_at']);
    $actDate = $content?->due_on ?? ($content?->published_at ? substr((string)$content->published_at, 0, 10) : null);
    if ($actDate) {
@@ -73,7 +73,7 @@ final class DeliveryAssessment {
   return null;
  }
  private function assertBimesterAssessmentAllowed(string $periodId, string $activityId): void {
-  if (!$this->db->getSchemaBuilder()->hasTable('bimester_grade_closures')) return;
+  if (!\App\Infrastructure\Persistence\SchemaPresence::has($this->db,'bimester_grade_closures')) return;
   $bimesterNumber = $this->resolveBimesterNumber($periodId, $activityId);
   if ($bimesterNumber !== null) {
    $isLocked = $this->db->table('bimester_grade_closures')
@@ -91,7 +91,7 @@ final class DeliveryAssessment {
   if ($anyLocked) throw new AcademicCommandFailure('unmapped_bimester');
  }
  private function isBimesterLocked(string $periodId, string $activityId): bool {
-  if (!$this->db->getSchemaBuilder()->hasTable('bimester_grade_closures')) return false;
+  if (!\App\Infrastructure\Persistence\SchemaPresence::has($this->db,'bimester_grade_closures')) return false;
   $bimesterNumber = $this->resolveBimesterNumber($periodId, $activityId);
   if ($bimesterNumber !== null) {
    return $this->db->table('bimester_grade_closures')
@@ -106,11 +106,11 @@ final class DeliveryAssessment {
       ->exists();
  }
  public function projection(AuthenticatedActor $actor,string $id):array {
-  $r=$this->delivery($id);$roles=$this->authorize($actor,$r);$current=null;if(!$this->db->getSchemaBuilder()->hasTable('delivery_assessments'))return ['assessment'=>null,'can_assess'=>false];
+  $r=$this->delivery($id);$roles=$this->authorize($actor,$r);$current=null;if(!\App\Infrastructure\Persistence\SchemaPresence::has($this->db,'delivery_assessments'))return ['assessment'=>null,'can_assess'=>false];
   if($r['current_assessment_id']!==null){$row=$this->db->table('delivery_assessments')->where('id',$r['current_assessment_id'])->where('submission_id',$id)->first();if(!$row)throw new AcademicCommandFailure('reference_unavailable');$current=$this->view((array)$row);}
   // Match the command's compatibility rule: an installation without the
   // optional closure table has no stored locks. Never query that absent table.
-  $hasClosures=$this->db->getSchemaBuilder()->hasTable('bimester_grade_closures');
+  $hasClosures=\App\Infrastructure\Persistence\SchemaPresence::has($this->db,'bimester_grade_closures');
   $bimester=$hasClosures?$this->resolveBimesterNumber((string)$r['academic_period_id'],(string)$r['activity_id']):null;
   $anyLocked=$hasClosures&&$this->db->table('bimester_grade_closures')->where('period_id',(string)$r['academic_period_id'])->where('state','locked')->exists();
   $isLocked=$hasClosures&&($bimester!==null?$this->db->table('bimester_grade_closures')->where('period_id',(string)$r['academic_period_id'])->where('bimester_number',$bimester)->where('state','locked')->exists():$anyLocked);
@@ -119,9 +119,9 @@ final class DeliveryAssessment {
  }
  public function projections(AuthenticatedActor $actor,array $rows,array $assignment,array $roles,string $activityId):array {
   if(!$rows)return [];
-  if(!$this->db->getSchemaBuilder()->hasTable('delivery_assessments')){$empty=[];foreach($rows as $r)$empty[(string)$r->submission_id]=['assessment'=>null,'can_assess'=>false];return $empty;}
+  if(!\App\Infrastructure\Persistence\SchemaPresence::has($this->db,'delivery_assessments')){$empty=[];foreach($rows as $r)$empty[(string)$r->submission_id]=['assessment'=>null,'can_assess'=>false];return $empty;}
   $periodId=(string)$assignment['academic_period_id'];$periodActive=$this->db->table('academic_periods')->where('id',$periodId)->value('state')==='active';
-  $hasClosures=$this->db->getSchemaBuilder()->hasTable('bimester_grade_closures');
+  $hasClosures=\App\Infrastructure\Persistence\SchemaPresence::has($this->db,'bimester_grade_closures');
   $bimester=$hasClosures?$this->resolveBimesterNumber($periodId,$activityId):null;
   $anyLocked=$hasClosures&&$this->db->table('bimester_grade_closures')->where('period_id',$periodId)->where('state','locked')->exists();
   $isLocked=$hasClosures&&($bimester!==null?$this->db->table('bimester_grade_closures')->where('period_id',$periodId)->where('bimester_number',$bimester)->where('state','locked')->exists():$anyLocked);

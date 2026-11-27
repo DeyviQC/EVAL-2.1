@@ -8,7 +8,7 @@ use App\Infrastructure\Persistence\Academic\{AcademicLockSet,AcademicWriteTransa
 final class MaterialFiles {
  public function __construct(private Connection $db,private LocalMaterialStorage $storage){}
  public static function at(Connection $db,array $base,?string $revision):array {
-  if($revision===null||!$db->getSchemaBuilder()->hasTable('material_file_versions'))return $base;
+  if($revision===null||!\App\Infrastructure\Persistence\SchemaPresence::has($db,'material_file_versions'))return $base;
   $selected=$db->table('material_revisions')->where('id',$revision)->where('material_id',$base['id'])->first();if(!$selected)throw new AcademicCommandFailure('not_found');
   $f=$db->table('material_file_versions as f')->join('material_revisions as r','r.id','=','f.revision_id')->where('f.material_id',$base['id'])->where('r.operation_key','<=',$selected->operation_key)->orderByDesc('r.operation_key')->first('f.*');
   return $f?array_replace($base,array_intersect_key((array)$f,array_flip(['filename','mime','bytes','sha256','storage_key']))):$base;

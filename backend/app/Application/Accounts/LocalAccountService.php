@@ -19,7 +19,7 @@ final class LocalAccountService {
         $roles=$this->db->table('local_role_grants')->where('identity_id',$actor->identityId)->pluck('role')->all();
         $isDirector=in_array('director_admin',$roles,true);$isStudent=count($roles)===1&&$roles[0]==='student';
         $mustChange=false;
-        if(!$isDirector&&!$isStudent&&$this->db->getSchemaBuilder()->hasTable('local_account_events')){
+        if(!$isDirector&&!$isStudent&&\App\Infrastructure\Persistence\SchemaPresence::has($this->db,'local_account_events')){
             $lastProvision=$this->db->table('local_account_events')->where('target_id',$actor->identityId)->whereIn('operation',['created','password_reset'])->max('id');
             if($lastProvision!==null){
                 $lastChanged=$this->db->table('local_account_events')->where('target_id',$actor->identityId)->where('operation','password_changed')->max('id');

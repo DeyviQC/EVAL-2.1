@@ -48,6 +48,7 @@ function evalProductionEnvironment(array $config): array
         'EVAL_UNIT' => 'Production',
         'EVAL_APP_ENV' => 'production',
         'EVAL_APP_DEBUG' => '0',
+        'EVAL_SCHEMA_COMPLETE' => '1',   // A4: production is fully migrated; no per-request schema checks
         'EVAL_DB_HOST' => '127.0.0.1',
         'EVAL_DB_PORT' => $config['EVAL_DB_PORT'],
         'EVAL_DB_NAME' => $config['EVAL_DB_NAME'],

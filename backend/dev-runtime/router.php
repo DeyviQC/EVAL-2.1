@@ -8,6 +8,8 @@ if(!in_array(getenv('EVAL_UNIT'),['U11','Dev'],true) || getenv('EVAL_DB_ROLE')!=
 }
 try{
     require dirname(__DIR__).'/bootstrap.php';
+    // A4: the persistent dev runtime is fully migrated; skip per-request information_schema checks.
+    if(getenv('EVAL_UNIT')==='Dev')putenv('EVAL_SCHEMA_COMPLETE=1');
     $origin=getenv('EVAL_RUNTIME_ORIGIN')?:'';
     $origins=array_values(array_filter(array_map('trim',explode(',',$origin))));
     if(empty($origins))throw new RuntimeException('Invalid isolated origin');

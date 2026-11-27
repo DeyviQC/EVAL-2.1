@@ -7,12 +7,25 @@ use RuntimeException;
 /** Revocation tombstones stop stale concurrent requests from restoring a logged-out session. */
 final class LocalSessionHandler extends DatabaseSessionHandler
 {
+    /** A4: the row read by usable() is reused by read() in the same request (one query, not two). */
+    private ?object $checked=null;
     public function usable(string $id):bool
     {
         $row=$this->connection->table($this->table)->where('id',$id)->first();
-        return $row!==null && $row->revoked_at===null && !$this->expired($row);
+        $this->checked=$row!==null && $row->revoked_at===null && !$this->expired($row)?$row:null;
+        return $this->checked!==null;
     }
-    public function read($sessionId):string|false {return $this->usable($sessionId)?parent::read($sessionId):'';}
+    public function read($sessionId):string|false
+    {
+        $row=$this->checked;$this->checked=null;
+        if($row===null || $row->id!==$sessionId){
+            if(!$this->usable($sessionId))return '';
+            $row=$this->checked;$this->checked=null;
+        }
+        if(!isset($row->payload))return '';
+        $this->exists=true;   // same contract as DatabaseSessionHandler::read
+        return base64_decode($row->payload);
+    }
     public function write($sessionId,$data):bool
     {
         return $this->connection->transaction(function()use($sessionId,$data){

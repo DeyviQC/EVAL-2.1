@@ -9,7 +9,7 @@ final class ActivityDelivery {
  private ?bool $attachmentsTableExists=null;
  public function __construct(private Connection $db,private LocalMaterialStorage $storage,private ?LocalMaterialStorage $materialStorage=null){}
  private function attachmentStorage():LocalMaterialStorage {return $this->materialStorage??$this->storage;}
- private function hasAttachmentsTable():bool {return $this->attachmentsTableExists??=$this->db->getSchemaBuilder()->hasTable('activity_attachments');}
+ private function hasAttachmentsTable():bool {return $this->attachmentsTableExists??=\App\Infrastructure\Persistence\SchemaPresence::has($this->db,'activity_attachments');}
  private function attachmentView(array $r):array {return ['id'=>(string)$r['id'],'activity_id'=>(string)$r['activity_id'],'filename'=>$r['filename'],'mime'=>$r['mime'],'bytes'=>(int)$r['bytes'],'created_at'=>$r['created_at']];}
  private function attachmentsForActivity(string $activityId):array {
   if(!$this->hasAttachmentsTable())return [];
