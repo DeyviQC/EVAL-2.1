@@ -8,7 +8,7 @@ function evalDevBinding(array $environment): bool
     return ($environment['EVAL_UNIT'] ?? null) === 'Dev'
         && ($environment['EVAL_DB_HOST'] ?? null) === '127.0.0.1'
         && ($environment['EVAL_DB_PORT'] ?? null) === '3307'
-        && in_array($dbName, ['eval_dev', 'eval_institucional', 'eval_clean', 'eval_disposable_test'], true)
+        && in_array($dbName, ['eval_dev', 'eval_institucional', 'eval_clean', 'eval_disposable_test', 'eval_carga'], true)
         && in_array($role, ['runtime', 'migration'], true)
         && ($environment['EVAL_DB_USER'] ?? null) === ($dbName.'_'.$role);
 }
