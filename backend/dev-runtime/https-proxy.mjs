@@ -35,21 +35,22 @@ const server=https.createServer({cert:readFileSync(certPath),key:readFileSync(ke
     const path=new URL(request.url,`https://127.0.0.1:${port}`).pathname;
     // Browser auxiliary requests must not bootstrap a competing anonymous session.
     if(path==='/favicon.ico') { response.writeHead(204,{'Cache-Control':'no-store'});response.end();return; }
-    const filename=path==='/'?'index.html':/^\/assets\/[A-Za-z0-9_-]+\.(js|css|png)$/.test(path)?path.slice(1):null;
+    const filename=path==='/'?'index.html':/^\/assets\/[A-Za-z0-9_-]+\.(js|css|png|webp|woff|woff2|svg)$/.test(path)?path.slice(1):null;
     if(filename!==null) {
       const target=resolve(uiRoot,filename);
       if(!existsSync(target)||!realpathSync(target).startsWith(realpathSync(uiRoot)+sep)) {
         response.writeHead(404,{'Content-Type':'application/json'});response.end('{"error":"ui_asset_unavailable"}');return;
       }
-      const mime=filename.endsWith('.png')?'image/png':filename.endsWith('.js')?'text/javascript':filename.endsWith('.css')?'text/css':'text/html';
+      const mime=filename.endsWith('.png')?'image/png':filename.endsWith('.webp')?'image/webp':filename.endsWith('.woff2')?'font/woff2':filename.endsWith('.woff')?'font/woff':filename.endsWith('.svg')?'image/svg+xml':filename.endsWith('.js')?'text/javascript':filename.endsWith('.css')?'text/css':'text/html';
+      const contentType=/\.(webp|woff2?|svg)$/.test(filename)?mime:`${mime}; charset=utf-8`;
       const asset=loadUiAsset(target);
       const gzip=asset.gzip!==null && /\bgzip\b/i.test(String(request.headers['accept-encoding']??''));
       const body=gzip?asset.gzip:asset.raw;
       // Build output names under /assets/ are content-hashed, so they never change in place.
       const cacheControl=filename==='index.html'?'no-store':'public, max-age=31536000, immutable';
-      response.writeHead(200,{'Content-Type':`${mime}; charset=utf-8`,'Cache-Control':cacheControl,'X-Content-Type-Options':'nosniff',
+      response.writeHead(200,{'Content-Type':contentType,'Cache-Control':cacheControl,'X-Content-Type-Options':'nosniff',
         'Vary':'Accept-Encoding','Content-Length':body.length,...(gzip?{'Content-Encoding':'gzip'}:{}),
-        'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; media-src 'self'; frame-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"});
+        'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self'; media-src 'self'; frame-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"});
       response.end(body);return;
     }
   }
