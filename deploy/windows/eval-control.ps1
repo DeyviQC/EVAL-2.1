@@ -40,14 +40,10 @@ function Show-Status {
         $alive = @($records | Where-Object { Get-Process -Id $_.pid -ErrorAction SilentlyContinue })
         Write-Host "Processes:   $($alive.Count) of $($records.Count) running ($((($records | ForEach-Object { $_.name }) -join ', ')))"
     }
-    try {
-        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-        [Net.ServicePointManager]::ServerCertificateValidationCallback = { $true }
-        $response = Invoke-WebRequest -Uri "https://127.0.0.1:$port/auth/session" -UseBasicParsing -TimeoutSec 10
-        Write-Host "Health:      HTTP $($response.StatusCode) from /auth/session" -ForegroundColor Green
-    } catch {
-        Write-Host ("Health:      FAILED (" + $_.Exception.Message + ")") -ForegroundColor Red
-    } finally { [Net.ServicePointManager]::ServerCertificateValidationCallback = $null }
+    $health = Invoke-EvalHealth $config
+    $detail = if ($health.checks) { ($health.checks.PSObject.Properties | ForEach-Object { $_.Name + '=' + $_.Value }) -join ', ' } else { 'no answer' }
+    Write-Host "Health:      HTTP $($health.status) from /health ($detail)" -ForegroundColor $(if ($health.ok) { 'Green' } else { 'Red' })
+    Write-Host "Web server:  $(Get-EvalWebServer $config)$(if (Get-EvalMysqlServiceName $config) { ', MySQL service ' + (Get-EvalMysqlServiceName $config) })"
     foreach ($h in (Get-EvalPublicHosts $config)) { Write-Host "Tablets:     https://${h}:$port" }
     Write-Host "Logs:        $logs"
 }

@@ -54,13 +54,21 @@ function Write-EvalConfig {
     foreach ($key in $Config.Keys) { $lines.Add($key + '=' + [string]$Config[$key]) }
     $temp = $Path + '.tmp'
     [IO.File]::WriteAllLines($temp, $lines, [Text.UTF8Encoding]::new($false))
-    Protect-EvalPath $temp
+    $readers = @(Get-EvalConfigReaderSids $Config)
+    Protect-EvalPath $temp -ExtraSids $readers
     Move-Item -LiteralPath $temp -Destination $Path -Force
-    Protect-EvalPath $Path
+    Protect-EvalPath $Path -ExtraSids $readers
+}
+
+function Get-EvalConfigReaderSids {
+    # With IIS, the EVAL application pool identity must keep reading eval.env after every rewrite.
+    param($Config)
+    if (!($Config.Contains('EVAL_WEB_SERVER') -and $Config['EVAL_WEB_SERVER'] -eq 'iis')) { return @() }
+    try { return @((New-Object Security.Principal.NTAccount('IIS AppPool\EVAL')).Translate([Security.Principal.SecurityIdentifier]).Value) } catch { return @() }
 }
 
 function Protect-EvalPath {
-    # Leaves access only to SYSTEM, local Administrators and optional extra SIDs.
+    # Leaves access only to SYSTEM, local Administrators and optional extra SIDs (read only).
     param([Parameter(Mandatory)][string]$Path, [switch]$Directory, [string[]]$ExtraSids = @())
     $item = Get-Item -LiteralPath $Path -Force
     if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "Protected path cannot be a link: $Path" }
@@ -72,7 +80,9 @@ function Protect-EvalPath {
     foreach ($id in (@($script:SystemSid, $script:AdministratorsSid) + $ExtraSids)) {
         if (!$id) { continue }
         $principal = New-Object Security.Principal.SecurityIdentifier($id)
-        $rule = New-Object Security.AccessControl.FileSystemAccessRule($principal, [Security.AccessControl.FileSystemRights]::FullControl, $inherit, [Security.AccessControl.PropagationFlags]::None, [Security.AccessControl.AccessControlType]::Allow)
+        # SYSTEM and Administrators: full control. Extra SIDs (the IIS pool): read only.
+        $rights = $(if ($id -eq $script:SystemSid -or $id -eq $script:AdministratorsSid) { [Security.AccessControl.FileSystemRights]::FullControl } else { [Security.AccessControl.FileSystemRights]::ReadAndExecute })
+        $rule = New-Object Security.AccessControl.FileSystemAccessRule($principal, $rights, $inherit, [Security.AccessControl.PropagationFlags]::None, [Security.AccessControl.AccessControlType]::Allow)
         $acl.AddAccessRule($rule)
     }
     if ($Directory) { [IO.Directory]::SetAccessControl($Path, $acl) } else { [IO.File]::SetAccessControl($Path, $acl) }
@@ -262,5 +272,81 @@ function Wait-EvalPort {
 }
 
 function Get-EvalTaskName { return 'EVAL Servidor' }
+
+# ---- Phase 1: IIS, MySQL service, health ----------------------------------------------------
+function Get-EvalWebServer {
+    # 'node' (php -S workers + https-proxy.mjs, step A) or 'iis' (FastCGI, phase 1).
+    param($Config)
+    if ($Config.Contains('EVAL_WEB_SERVER') -and $Config['EVAL_WEB_SERVER'] -eq 'iis') { return 'iis' }
+    return 'node'
+}
+
+function Get-EvalMysqlServiceName {
+    # Empty when the supervisor runs mysqld as its child; otherwise the Windows service name.
+    param($Config)
+    if ($Config.Contains('EVAL_MYSQL_SERVICE') -and $Config['EVAL_MYSQL_SERVICE']) { return $Config['EVAL_MYSQL_SERVICE'] }
+    return ''
+}
+
+function Get-EvalMysqlOptions {
+    # Same server options for the supervised child and for the Windows service (my.ini). $null = flag.
+    param($Config)
+    $paths = Get-EvalPaths $Config
+    $options = [ordered]@{
+        basedir = $paths.mysqlBase; datadir = $Config['EVAL_MYSQL_DATADIR']; 'bind-address' = '127.0.0.1'; port = $Config['EVAL_DB_PORT']
+        mysqlx = 'OFF'; 'skip-log-bin' = $null; 'require-secure-transport' = 'ON'
+        'ssl-ca' = $paths.dbCa; 'ssl-cert' = $paths.dbCert; 'ssl-key' = $paths.dbKey
+        'log-error' = (Join-Path (Get-EvalLogDirectory $Config) 'mysql-error.log'); 'max-connections' = '200'
+    }
+    if ($Config.Contains('EVAL_MYSQL_BUFFER_POOL') -and $Config['EVAL_MYSQL_BUFFER_POOL']) { $options['innodb-buffer-pool-size'] = $Config['EVAL_MYSQL_BUFFER_POOL'] }
+    return $options
+}
+
+function Get-EvalPhpCgiPath { param($Config) return (Join-Path $Config['EVAL_RUNTIME_ROOT'] 'php\php-cgi.exe') }
+
+function Get-EvalPhpCgiArguments {
+    # Must be byte-identical in the fastCgi application entry and in the web.config handler.
+    param($Config)
+    $paths = Get-EvalPaths $Config
+    $uploadMax = '155M'; $postMax = '160M'
+    if ($Config.Contains('EVAL_UPLOAD_MAX') -and $Config['EVAL_UPLOAD_MAX']) { $uploadMax = $Config['EVAL_UPLOAD_MAX'] }
+    if ($Config.Contains('EVAL_POST_MAX') -and $Config['EVAL_POST_MAX']) { $postMax = $Config['EVAL_POST_MAX'] }
+    $list = @('-c', $paths.phpIni, '-d', 'display_errors=0', '-d', 'log_errors=1', '-d', ('error_log=' + (Join-Path (Get-EvalLogDirectory $Config) 'php-errors.log')),
+        '-d', 'expose_php=0', '-d', 'cgi.fix_pathinfo=1', '-d', "upload_max_filesize=$uploadMax", '-d', "post_max_size=$postMax", '-d', 'max_execution_time=120')
+    if (!($Config.Contains('EVAL_OPCACHE') -and $Config['EVAL_OPCACHE'] -eq '0')) {
+        if ([IO.File]::ReadAllText($paths.phpIni) -notmatch '(?im)^\s*zend_extension\s*=\s*(php_)?opcache') { $list += @('-d', 'zend_extension=opcache') }
+        # validate_timestamps=1 + revalidate_freq=60: a publish takes effect within a minute without recycling the pool.
+        $list += @('-d', 'opcache.enable=1', '-d', 'opcache.memory_consumption=128', '-d', 'opcache.max_accelerated_files=20000', '-d', 'opcache.validate_timestamps=1', '-d', 'opcache.revalidate_freq=60')
+    }
+    foreach ($a in $list) { if ($a -match '[\s,|"]') { throw "FastCGI argument contains a space, comma, pipe or quote: $a (keep EVAL under a path without spaces)." } }
+    return ($list -join ' ')
+}
+
+function Invoke-EvalHealth {
+    # GET https://127.0.0.1:<port>/health; returns @{ ok; status; checks } and never throws.
+    param($Config, [int]$TimeoutSeconds = 10)
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+    $request = [Net.HttpWebRequest]::Create("https://127.0.0.1:$($Config['EVAL_HTTPS_PORT'])/health")
+    $request.Timeout = $TimeoutSeconds * 1000
+    $request.ServerCertificateValidationCallback = { $true }   # loopback probe of our own certificate
+    $status = 0; $body = ''; $response = $null
+    try { $response = $request.GetResponse() } catch [Net.WebException] { $response = $_.Exception.Response } catch { $response = $null }
+    if ($response) {
+        $status = [int]$response.StatusCode
+        $reader = New-Object IO.StreamReader($response.GetResponseStream()); $body = $reader.ReadToEnd(); $reader.Dispose(); $response.Dispose()
+    }
+    $checks = $null
+    try { $checks = ($body | ConvertFrom-Json).checks } catch { $checks = $null }
+    return [pscustomobject]@{ ok = ($status -eq 200); status = $status; checks = $checks }
+}
+
+function Write-EvalEvent {
+    # Windows Application event log, source "EVAL" (registered by install-iis.ps1); falls back to the log file.
+    param($Config, [string]$Message, [ValidateSet('Error', 'Warning', 'Information')][string]$Type = 'Error', [int]$EventId = 1001)
+    try {
+        if ([Diagnostics.EventLog]::SourceExists('EVAL')) { Write-EventLog -LogName Application -Source 'EVAL' -EntryType $Type -EventId $EventId -Message $Message; return }
+    } catch { }
+    Write-EvalLog $Config ("EVENT($Type) $Message")
+}
 
 Export-ModuleMember -Function *
