@@ -90,7 +90,7 @@ $phpEnv['EVAL_MATERIAL_ROOT'] = $paths.materials
 $sessionMinutes = '30'
 if ($config.Contains('EVAL_SESSION_MINUTES') -and $config['EVAL_SESSION_MINUTES']) { $sessionMinutes = $config['EVAL_SESSION_MINUTES'] }
 $phpEnv['EVAL_SESSION_MINUTES'] = $sessionMinutes
-foreach ($passThrough in @('EVAL_LAN_CIDRS', 'EVAL_EXTERNAL_HOSTS', 'EVAL_STUDENT_LOGIN_ORIGINS', 'EVAL_STUDENT_QR_SOURCES', 'EVAL_STUDENT_PASSWORD_LOGIN')) {
+foreach ($passThrough in @('EVAL_LAN_CIDRS', 'EVAL_EXTERNAL_HOSTS', 'EVAL_ACCESS_TEAM_DOMAIN', 'EVAL_ACCESS_AUD', 'EVAL_STUDENT_LOGIN_ORIGINS', 'EVAL_STUDENT_QR_SOURCES', 'EVAL_STUDENT_PASSWORD_LOGIN')) {
     if ($config.Contains($passThrough) -and $config[$passThrough]) { $phpEnv[$passThrough] = $config[$passThrough] }
 }
 

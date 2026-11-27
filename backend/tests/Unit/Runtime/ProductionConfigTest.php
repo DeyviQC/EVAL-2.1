@@ -33,6 +33,16 @@ final class ProductionConfigTest extends TestCase
         }
     }
 
+    public function testPassesTheTeacherSubdomainAccessSettingsThrough(): void
+    {
+        $env = evalProductionEnvironment($this->config(['EVAL_EXTERNAL_HOSTS' => 'docentes.example.org',
+            'EVAL_ACCESS_TEAM_DOMAIN' => 'mercedes.cloudflareaccess.com', 'EVAL_ACCESS_AUD' => 'aud-123']));
+        $this->assertSame('docentes.example.org', $env['EVAL_EXTERNAL_HOSTS']);
+        $this->assertSame('mercedes.cloudflareaccess.com', $env['EVAL_ACCESS_TEAM_DOMAIN']);
+        $this->assertSame('aud-123', $env['EVAL_ACCESS_AUD']);
+        $this->assertArrayNotHasKey('EVAL_ACCESS_AUD', evalProductionEnvironment($this->config()));
+    }
+
     public function testMapsRuntimeRoleLikeGetEvalDbEnvironment(): void
     {
         $env = evalProductionEnvironment($this->config());

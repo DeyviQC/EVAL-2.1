@@ -302,6 +302,14 @@ try {
             $environment.EVAL_RUNTIME_ORIGIN=$state.origin
         }
         $environment.EVAL_UI_ENABLED='1';$environment.EVAL_MATERIAL_ROOT=Join-Path $devRoot 'materials'
+        # Optional teacher subdomain through Cloudflare (docs/operaciones/subdominio-docente.md), taken from
+        # the launching environment: only teacher routes answer there, behind a Cloudflare Access token.
+        $externalHosts=@(([string]$env:EVAL_EXTERNAL_HOSTS).Split(',')|ForEach-Object{$_.Trim().ToLowerInvariant()}|Where-Object{$_ -match '^[a-z0-9.-]+$'})
+        if($externalHosts.Count -gt 0){
+            $environment.EVAL_RUNTIME_ORIGIN+=','+(($externalHosts|ForEach-Object{"https://$_"}) -join ',')
+            $environment.EVAL_EXTERNAL_HOSTS=$externalHosts -join ','
+            foreach($name in @('EVAL_ACCESS_TEAM_DOMAIN','EVAL_ACCESS_AUD')){$value=[Environment]::GetEnvironmentVariable($name);if($value){$environment[$name]=$value}}
+        }
         $router=Join-Path $repo 'backend\dev-runtime\router.php';$proxy=Join-Path $repo 'backend\dev-runtime\https-proxy.mjs'
         $stage='php_start'
         $phpWorkers = @()
@@ -311,6 +319,7 @@ try {
         }
         $state.workers = $phpWorkers;Save-State $state
         $proxyEnv=@{EVAL_PROXY_KEY=$secret;EVAL_UI_ENABLED='1';EVAL_MATERIAL_ROOT=$environment.EVAL_MATERIAL_ROOT}
+        if($externalHosts.Count -gt 0){$proxyEnv.EVAL_EXTERNAL_HOSTS=$environment.EVAL_EXTERNAL_HOSTS}
         if($Tablet -or $LanIp){
             $proxyEnv.EVAL_BIND_ADDRESS='0.0.0.0'
             $proxyEnv.EVAL_ALLOWED_HOSTS="127.0.0.1,localhost,$actualLanIp"
