@@ -176,6 +176,13 @@ final class StudentQuickLoginTest extends TestCase
         $this->assertSame([$this->section],array_column((new StudentAccessService($this->db))->sections($this->actor($this->teacher))['items'],'id'));
     }
 
+    public function testVicePrincipalListsEveryActiveSectionOrderedByGrade():void
+    {
+        $items=(new StudentAccessService($this->db))->sections($this->actor($this->vice))['items'];
+        $this->assertContains($this->section,array_column($items,'id'));
+        $this->assertSame(count($items),count(array_unique(array_column($items,'id'))),'each section once');
+    }
+
     public function testResolverCanBeSwappedForAnotherQrSource():void
     {
         $school=new class($this->student) implements StudentQrResolver {

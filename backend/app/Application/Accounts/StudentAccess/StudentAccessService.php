@@ -24,7 +24,9 @@ final class StudentAccessService
         if($this->db->table('retained_identities')->where('id',$actor->identityId)->value('credential_status')!=='active')throw new AcademicCommandFailure('actor_inactive');
         $roles=$this->db->table('local_role_grants')->where('identity_id',$actor->identityId)->pluck('role')->all();
         $query=$this->db->table('sections as s')->join('grades as g','g.id','=','s.grade_id')->where('s.is_active',1)
-            ->select(['s.id','s.name','g.name as grade_name'])->distinct()->orderBy('g.id')->orderBy('s.name');
+            // Each section joins exactly one grade and the teacher filter is an EXISTS, so rows never
+            // repeat: no DISTINCT (MySQL rejects DISTINCT ordered by a column outside the select list).
+            ->select(['s.id','s.name','g.name as grade_name'])->orderBy('g.id')->orderBy('s.name');
         if(!in_array('vice_principal',$roles,true)){
             if(!in_array('teacher',$roles,true))throw new AcademicCommandFailure('forbidden');
             $query->whereExists(fn($q)=>$q->selectRaw('1')->from('teaching_assignments as a')->whereColumn('a.section_id','s.id')
