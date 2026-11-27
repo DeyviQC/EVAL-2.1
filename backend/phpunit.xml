@@ -18,6 +18,7 @@
             <file>tests/Unit/Runtime/FailureLoggingTest.php</file>
             <file>tests/Unit/Runtime/StorageLocateTest.php</file>
             <file>tests/Unit/Runtime/SchemaPresenceTest.php</file>
+            <file>tests/Unit/Runtime/StoredFileResponseTest.php</file>
         </testsuite>
     </testsuites>
 </phpunit>

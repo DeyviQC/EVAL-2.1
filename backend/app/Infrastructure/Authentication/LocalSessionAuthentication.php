@@ -120,7 +120,10 @@ final class LocalSessionAuthentication
         $session->save();
         $response->headers->setCookie(Cookie::create(self::COOKIE,$this->encrypter->encryptString($session->getId()),
             0,'/',null,true,true,false,Cookie::SAMESITE_LAX));
-        $response->headers->set('Cache-Control','no-store, private');
+        // A6: authorized stored files (immutable content addressed by SHA-256) keep their private cache policy.
+        if(!($response->headers->has('ETag') && $response->headers->hasCacheControlDirective('immutable') && $response->headers->hasCacheControlDirective('private'))){
+            $response->headers->set('Cache-Control','no-store, private');
+        }
         return $response;
     }
 

@@ -1,0 +1,48 @@
+<?php
+declare(strict_types=1);
+namespace App\Http;
+
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * A6: responses for stored files (materials, attachments, delivery versions). The caller has
+ * already authorized the actor for this exact file. The storage key content never changes for a
+ * given SHA-256, so the hash is a strong ETag: the browser may keep a private copy (max-age one
+ * year, immutable) and revalidations get 304 without a body. Range/206 is handled by
+ * BinaryFileResponse::prepare() (also with If-Range against this ETag).
+ */
+final class StoredFileResponse
+{
+    public const CACHE_CONTROL = 'private, max-age=31536000, immutable';
+
+    public static function make(Request $request, string $path, array $row, string $disposition, string $fallbackName, string $csp): Response
+    {
+        $etag = '"'.strtolower((string) $row['sha256']).'"';
+        $headers = ['Content-Type' => $row['mime'], 'X-Content-Type-Options' => 'nosniff', 'Content-Security-Policy' => $csp, 'ETag' => $etag];
+        if (self::matches($request->headers->get('If-None-Match'), $etag)) {
+            $response = new Response('', 304, $headers);
+        } else {
+            $response = new BinaryFileResponse($path, 200, $headers, false, null, false, false);
+            $response->setContentDisposition($disposition, $row['filename'], $fallbackName);
+            $response->headers->set('Accept-Ranges', 'bytes');
+        }
+        $response->headers->set('Cache-Control', self::CACHE_CONTROL);
+        return $response;
+    }
+
+    private static function matches(?string $header, string $etag): bool
+    {
+        if ($header === null || $header === '') {
+            return false;
+        }
+        foreach (explode(',', $header) as $candidate) {
+            $candidate = trim($candidate);
+            if ($candidate === '*' || $candidate === $etag || $candidate === 'W/'.$etag) {
+                return true;
+            }
+        }
+        return false;
+    }
+}
