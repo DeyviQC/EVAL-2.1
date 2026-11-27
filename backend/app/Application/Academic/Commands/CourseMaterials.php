@@ -88,5 +88,5 @@ final class CourseMaterials {
         $more=count($items)>50;$items=array_slice($items,0,50);
         return ['items'=>$items,'next_after'=>$more?$items[49]['id']:null];
     }
-    public function file(AuthenticatedActor $actor,string $id):array {$row=$this->material($actor,$id);return [$this->storage->verify($row),$row];}
+    public function file(AuthenticatedActor $actor,string $id):array {$row=$this->material($actor,$id);return [$this->storage->locate($row),$row];}
 }
