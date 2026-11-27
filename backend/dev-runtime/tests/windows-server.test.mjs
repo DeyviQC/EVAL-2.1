@@ -40,6 +40,17 @@ test('server task runs as SYSTEM at boot with a watchdog and restart policy', ()
   assert.match(install, /-MultipleInstances IgnoreNew/);
 });
 
+test('daily authentication cleanup uses the configured migration binding without credentials in arguments', () => {
+  const install = read('install-server.ps1');
+  const cleanup = read('cleanup-auth-server.ps1');
+  assert.match(install, /New-ScheduledTaskTrigger -Daily -At '02:30'/);
+  assert.match(install, /cleanup-auth-server\.ps1/);
+  assert.match(cleanup, /Get-EvalDbEnvironment \$config 'migration'/);
+  assert.match(cleanup, /EVAL_UNIT\s*=\s*'Production'/);
+  assert.match(cleanup, /cleanup-auth\.php/);
+  assert.doesNotMatch(cleanup, /--password=|-p\$|ConvertTo-SecureString|ConvertFrom-SecureString/);
+});
+
 test('secrets stay out of command lines', () => {
   const backup = read('backup-server.ps1');
   assert.ok(!/-p\$|--password=/.test(backup), 'mysqldump password must come from a defaults file');
