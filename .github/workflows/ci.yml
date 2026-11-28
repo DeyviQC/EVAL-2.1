@@ -131,7 +131,6 @@ jobs:
             CREATE USER IF NOT EXISTS 'eval_dev_migration'@'%' IDENTIFIED BY 'ci_mig_password';
             CREATE USER IF NOT EXISTS 'eval_dev_runtime'@'%' IDENTIFIED BY 'ci_run_password';
             GRANT ALL PRIVILEGES ON eval_dev.* TO 'eval_dev_migration'@'%';
-            GRANT SELECT, INSERT, UPDATE, DELETE, EXECUTE, TRIGGER, CREATE TEMPORARY TABLES, LOCK TABLES ON eval_dev.* TO 'eval_dev_runtime'@'%';
             FLUSH PRIVILEGES;
           "
 
@@ -152,6 +151,9 @@ jobs:
           EVAL_DB_SSL_VERIFY: '0'
           EVAL_SEED_PASSWORD: DefaultDevPassword2026!
         run: php dev-runtime/ci-prepare.php
+
+      - name: Apply Production Runtime Grants (column-level least privilege)
+        run: php scripts/runtime-grants.php eval_dev "'eval_dev_runtime'@'%'" | mysql -h 127.0.0.1 -P 3307 -u root -proot_ci_password
 
       - name: Verify Clean Schema & Migration Count
         run: |
@@ -227,9 +229,9 @@ jobs:
             CREATE USER IF NOT EXISTS 'eval_dev_migration'@'%' IDENTIFIED BY 'ci_mig_password';
             CREATE USER IF NOT EXISTS 'eval_dev_runtime'@'%' IDENTIFIED BY 'ci_run_password';
             GRANT ALL PRIVILEGES ON eval_dev.* TO 'eval_dev_migration'@'%';
-            GRANT SELECT, INSERT, UPDATE, DELETE, EXECUTE, TRIGGER, CREATE TEMPORARY TABLES, LOCK TABLES ON eval_dev.* TO 'eval_dev_runtime'@'%';
             FLUSH PRIVILEGES;"
           php backend/dev-runtime/ci-prepare.php
+          php backend/scripts/runtime-grants.php eval_dev "'eval_dev_runtime'@'%'" | mysql -h 127.0.0.1 -P 3307 -u root -proot_ci_password
 
       - name: Start the local HTTPS runtime
         env:
