@@ -79,3 +79,12 @@ test('vice_principal home at phone width keeps an icon-only search button with a
   expect((await search.boundingBox())?.width).toBe(44);
   await expectAccessible(page, 'vice_principal home (phone)');
 });
+
+test('privacy notice opened from the sign-in screen', async ({ page }) => {
+  await page.goto(uiUrl());
+  await page.getByRole('button', { name: 'Privacidad', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Aviso de privacidad' })).toContainText(
+    'Borrador pendiente de aprobación',
+  );
+  await expectAccessible(page, 'privacy notice');
+});

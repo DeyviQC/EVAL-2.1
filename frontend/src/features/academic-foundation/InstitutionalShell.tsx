@@ -4,6 +4,7 @@ import { QrScanner } from './QrScanner.js';
 import type { SessionView } from './session.js';
 import type { OwnAccount } from './accounts.js';
 import { Spinner } from './InstitutionalUI.js';
+import { PrivacyNoticeDialog } from '../privacy/PrivacyNoticeDialog.js';
 import { AppSidebar } from './layout/AppSidebar.js';
 import { AppHeader } from './layout/AppHeader.js';
 import { MobileNavBar } from './layout/MobileNavBar.js';
@@ -72,6 +73,8 @@ export function SessionPanel({
   const onQrLogin = external ? undefined : offeredQrLogin;
   const onPinLogin = external ? undefined : offeredPinLogin;
   const [collapsed, setCollapsed] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
+  const privacy = privacyOpen ? <PrivacyNoticeDialog onClose={() => setPrivacyOpen(false)} /> : null;
   const [commandOpen, setCommandOpen] = useState(false);
   const [login, setLogin] = useState('');
   const [password, setPassword] = useState('');
@@ -211,6 +214,7 @@ export function SessionPanel({
           onToggleTheme={toggleTheme}
           collapsed={collapsed}
           onToggleCollapsed={() => setCollapsed((v) => !v)}
+          onPrivacy={() => setPrivacyOpen(true)}
         />
 
         {/* Content area with floating header */}
@@ -261,6 +265,7 @@ export function SessionPanel({
           onCourse={role === 'student' ? onCourseSearch : undefined}
           onActivity={role === 'student' ? onActivitySearch : undefined}
         />
+        {privacy}
       </div>
     );
   }
@@ -561,8 +566,16 @@ export function SessionPanel({
       {/* 3. FOOTER INSTITUCIONAL */}
       <footer className="relative z-10 w-full max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400 border-t border-white/10 gap-2">
         <span>I.E. Nuestra Señora de las Mercedes · Ayacucho, Perú</span>
+        <button
+          type="button"
+          onClick={() => setPrivacyOpen(true)}
+          className="underline underline-offset-2 hover:text-white"
+        >
+          Privacidad
+        </button>
         <span>EVAL · Sistema de Gestión de Aprendizaje</span>
       </footer>
+      {privacy}
     </main>
   );
 }
