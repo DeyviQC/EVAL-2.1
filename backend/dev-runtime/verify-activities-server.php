@@ -143,7 +143,7 @@ try {
     echo json_encode(['checks' => $checks, 'atomicRollback' => true, 'originalRouting' => true, 'transferDenial' => true, 'closedPeriod' => true, 'concurrentVersions' => true, 'privateEvidence' => true]).PHP_EOL;
 } catch (Throwable $error) {
     while ($error) {
-        fwrite(STDERR,get_class($error).' at '.basename($error->getFile()).':'.$error->getLine().($error instanceof QueryException ? ' MySQL '.($error->errorInfo[1] ?? 'unknown') : '').PHP_EOL);
+        fwrite(STDERR, get_class($error).' at '.basename($error->getFile()).':'.$error->getLine().($error instanceof QueryException ? ' MySQL '.($error->errorInfo[1] ?? 'unknown') : '').PHP_EOL);
         $error = $error->getPrevious();
     }exit(2);
 }

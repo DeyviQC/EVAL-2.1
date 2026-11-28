@@ -220,9 +220,9 @@ try {
                 return new AcademicMutationResult($id, []);
             });
         } finally {
-            $storage->release($fileKey,$lock);
-        }$denied('forbidden',fn () => $files->replace($teacher,$closed,['expected_revision_id' => null],$input,'closed-denied.pdf'));
-        [$path] = $files->file($teacher,$closed,null);
+            $storage->release($fileKey, $lock);
+        }$denied('forbidden', fn () => $files->replace($teacher, $closed, ['expected_revision_id' => null], $input, 'closed-denied.pdf'));
+        [$path] = $files->file($teacher, $closed, null);
         $assert(file_get_contents($path) === file_get_contents($input));
         echo json_encode(['checks' => $checks, 'retainedFiles' => true, 'historicalPrivacy' => true, 'observedFileContext' => true, 'rollback' => true, 'concurrentStaleDenial' => true, 'pagination' => true, 'reconciliation' => true]).PHP_EOL;
     } finally {
@@ -232,7 +232,7 @@ try {
     }
 } catch (Throwable $error) {
     while ($error) {
-        fwrite(STDERR,get_class($error).' at '.basename($error->getFile()).':'.$error->getLine().($error instanceof QueryException ? ' MySQL '.($error->errorInfo[1] ?? 'unknown') : '').PHP_EOL);
+        fwrite(STDERR, get_class($error).' at '.basename($error->getFile()).':'.$error->getLine().($error instanceof QueryException ? ' MySQL '.($error->errorInfo[1] ?? 'unknown') : '').PHP_EOL);
         $error = $error->getPrevious();
     }exit(2);
 }

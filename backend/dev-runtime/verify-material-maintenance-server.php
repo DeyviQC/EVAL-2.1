@@ -199,7 +199,7 @@ try {
                 $assert(true);
             }
         }
-        $assert((array) $db->table('course_materials')->where('id',$id)->first() === $original);
+        $assert((array) $db->table('course_materials')->where('id', $id)->first() === $original);
         echo json_encode(['checks' => $checks, 'retainedOriginal' => true, 'historicalMetadata' => true, 'withdrawRestore' => true, 'atomicRollback' => true, 'concurrentStaleDenial' => true, 'historyPagination' => true]).PHP_EOL;
     } finally {
         if (is_file($input)) {
@@ -208,7 +208,7 @@ try {
     }
 } catch (Throwable $error) {
     while ($error) {
-        fwrite(STDERR,get_class($error).' at '.basename($error->getFile()).':'.$error->getLine().($error instanceof QueryException ? ' MySQL '.($error->errorInfo[1] ?? 'unknown') : '').PHP_EOL);
+        fwrite(STDERR, get_class($error).' at '.basename($error->getFile()).':'.$error->getLine().($error instanceof QueryException ? ' MySQL '.($error->errorInfo[1] ?? 'unknown') : '').PHP_EOL);
         $error = $error->getPrevious();
     }exit(2);
 }

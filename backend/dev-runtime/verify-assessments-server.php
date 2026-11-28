@@ -118,7 +118,7 @@ try {
             $results[] = $out;
         }
 
-return $results;
+        return $results;
     };
     $beforeCount = count($service->history($student, $first['id'], null)['items']);
     $raceResults = $raceWorkers([[$teacher->identityId, 'assess', $first['id'], $second['version_id'], $corrected['assessment_id']], [$teacher->identityId, 'assess', $first['id'], $second['version_id'], $corrected['assessment_id']]]);
@@ -181,7 +181,7 @@ return $results;
     echo json_encode(['checks' => $checks, 'retainedCorrections' => true, 'assessedEvidenceLocked' => true, 'originalTeacher' => true, 'privateHistory' => true, 'closedPeriodDenial' => true]).PHP_EOL;
 } catch (Throwable $error) {
     while ($error) {
-        fwrite(STDERR,get_class($error).' at '.basename($error->getFile()).':'.$error->getLine().($error instanceof QueryException ? ' MySQL '.($error->errorInfo[1] ?? 'unknown') : '').PHP_EOL);
+        fwrite(STDERR, get_class($error).' at '.basename($error->getFile()).':'.$error->getLine().($error instanceof QueryException ? ' MySQL '.($error->errorInfo[1] ?? 'unknown') : '').PHP_EOL);
         $error = $error->getPrevious();
     }exit(2);
 }

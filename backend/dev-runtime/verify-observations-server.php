@@ -220,8 +220,8 @@ try {
             }
         }
         $controller = new MaterialObservationsController($db, $storage);
-        $assert($controller->handle(Request::create('/supervision/observations/'.$first,'GET',['recipient_id' => $teacher->identityId]),$vice)->getStatusCode() === 422);
-        $assert((array) $db->table('course_materials')->where('id',$material)->first() === $original);
+        $assert($controller->handle(Request::create('/supervision/observations/'.$first, 'GET', ['recipient_id' => $teacher->identityId]), $vice)->getStatusCode() === 422);
+        $assert((array) $db->table('course_materials')->where('id', $material)->first() === $original);
         echo json_encode(['checks' => $checks, 'privateScope' => true, 'revisionSnapshots' => true, 'workflow' => true, 'rollback' => true, 'concurrentStaleDenial' => true, 'pagination' => true, 'historicalReadOnly' => true]).PHP_EOL;
     } finally {
         if (is_file($input)) {
@@ -230,7 +230,7 @@ try {
     }
 } catch (Throwable $error) {
     while ($error) {
-        fwrite(STDERR,get_class($error).' at '.basename($error->getFile()).':'.$error->getLine().($error instanceof QueryException ? ' MySQL '.($error->errorInfo[1] ?? 'unknown') : '').PHP_EOL);
+        fwrite(STDERR, get_class($error).' at '.basename($error->getFile()).':'.$error->getLine().($error instanceof QueryException ? ' MySQL '.($error->errorInfo[1] ?? 'unknown') : '').PHP_EOL);
         $error = $error->getPrevious();
     }exit(2);
 }
