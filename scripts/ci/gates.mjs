@@ -7,7 +7,8 @@
 //
 // The base defaults to GATES_BASE or origin/main. Locally, uncommitted and untracked files count too.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -57,6 +58,17 @@ function changedFiles(base) {
   return [...files].filter(f => existsSync(join(root, f)));
 }
 
+// Pint can need a second pass to converge on dense legacy files.
+export const PINT_FIX_PASSES = 2;
+
+/**
+ * Pint arguments with a cache private to this run: a shared cache would remember files a previous
+ * `fix` marked as clean and let `check` pass locally while CI, with no cache, fails.
+ */
+export function pintArgs(mode, cacheDir) {
+  return [...(mode === 'check' ? ['--test'] : []), `--cache-file=${cacheDir}/pint.cache`];
+}
+
 function run(label, command, args, cwd, files) {
   if (files.length === 0) return true;
   let ok = true;
@@ -81,9 +93,18 @@ function main(argv) {
   const inBackend = files => files.map(f => relative(backend, join(root, f)));
   const inFrontend = files => files.map(f => relative(frontend, join(root, f)));
   const node = process.execPath;
+  // EVAL_PHP / EVAL_PHP_INI point at the bundled runtime on Windows (it needs mbstring from its php.ini).
+  const pint = () => {
+    const cacheDir = mkdtempSync(join(tmpdir(), 'eval-pint-'));
+    try {
+      return run('pint', process.env.EVAL_PHP || 'php', [...(process.env.EVAL_PHP_INI ? ['-c', process.env.EVAL_PHP_INI] : []), join(backend, 'vendor', 'bin', 'pint'), ...pintArgs(mode, cacheDir)], backend, inBackend(php));
+    } finally {
+      rmSync(cacheDir, { recursive: true, force: true });
+    }
+  };
+  if (mode === 'fix') for (let pass = 1; pass < PINT_FIX_PASSES; pass++) pint();
   const results = [
-    // EVAL_PHP / EVAL_PHP_INI point at the bundled runtime on Windows (it needs mbstring from its php.ini).
-    run('pint', process.env.EVAL_PHP || 'php', [...(process.env.EVAL_PHP_INI ? ['-c', process.env.EVAL_PHP_INI] : []), join(backend, 'vendor', 'bin', 'pint'), ...(mode === 'check' ? ['--test'] : [])], backend, inBackend(php)),
+    pint(),
     run('prettier', node, [join(frontend, 'node_modules', 'prettier', 'bin', 'prettier.cjs'), mode === 'check' ? '--check' : '--write'], frontend, inFrontend(prettier)),
     run('oxlint', node, [join(frontend, 'node_modules', 'oxlint', 'bin', 'oxlint'), '-c', '.oxlintrc.json', '--deny-warnings'], frontend, inFrontend(lint)),
   ];

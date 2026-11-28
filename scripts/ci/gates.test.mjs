@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { selectFiles } from './gates.mjs';
+import { selectFiles, pintArgs, PINT_FIX_PASSES } from './gates.mjs';
 
 // Gradual gates only look at the files a pull request adds or modifies, inside the EVAL code.
 test('selects changed EVAL source files by tool and skips everything else', () => {
@@ -35,4 +35,13 @@ test('a base that no longer exists falls back to origin/main', async () => {
   const { resolveBase } = await import('./gates.mjs');
   assert.equal(resolveBase('abc123', () => true), 'abc123');
   assert.equal(resolveBase('deadbeef', () => false), 'origin/main');
+});
+
+test('pint check never reuses a previous cache and fix runs until it converges', () => {
+  const check = pintArgs('check', 'C:/tmp/run-1');
+  assert.ok(check.includes('--test'));
+  assert.deepEqual(check.filter(a => a.startsWith('--cache-file=')), ['--cache-file=C:/tmp/run-1/pint.cache']);
+  assert.notDeepEqual(pintArgs('check', 'C:/tmp/run-2'), check);
+  assert.ok(!pintArgs('fix', 'C:/tmp/run-1').includes('--test'));
+  assert.equal(PINT_FIX_PASSES, 2);
 });
