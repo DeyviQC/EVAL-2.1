@@ -69,8 +69,10 @@ jobs:
           (cd backend && composer install --no-interaction --prefer-dist --no-progress --ignore-platform-reqs)
           (cd frontend && npm install --no-audit)
 
-      - name: Test the gate script
-        run: node --test scripts/ci/gates.test.mjs
+      - name: Test the gate script and the permission matrix coverage
+        env:
+          EVAL_PHP: php
+        run: node --test scripts/ci/gates.test.mjs backend/dev-runtime/tests/permission-matrix.test.mjs
 
       - name: Pint, Prettier and oxlint on the files this change adds or modifies
         env:
