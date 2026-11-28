@@ -11,8 +11,8 @@ Runner: Playwright (axe), Node frontend tests, PHP server verifiers.
 
 ## Tasks
 - T0 [S1-S5] inline — OpenSpec `frontend-delivery`; approved (c1503c3).
-- T1 [S2] inline — axe dependency, spec, fixes, CI step.
-- T2 [S3] inline — channel field and sign-in methods.
+- T1 [S2] inline — axe dependency, spec, fixes, CI step; done (c5e3063, 4142d00), CI proof pending push.
+- T2 [S3] inline — channel field and sign-in methods; done.
 - T3 [S4] inline — notice text and screen; final after approval.
 - T4 [S5] inline — session script and template; results when returned.
 
@@ -20,3 +20,4 @@ Runner: Playwright (axe), Node frontend tests, PHP server verifiers.
 - L1 (2026-11-28): "Yes, draft Phase 5". Finding wording (M1, M4–M9, B4, B6, A11) not recoverable (only the codes survive in the audit plan); scope written from the exit condition and the 2026-11-28 Cloudflare test.
 - L2 (2026-11-28): Spec approved: "Approve as is" (axe gate on serious/critical with @axe-core/playwright, channel sign-in, privacy draft, real-user script).
 - L3 (2026-11-28): T1 axe gate. @axe-core/playwright 4.14.0 pinned (4.14.1 was 4 days old; axe-core overridden to 4.14.0). RED: every role home failed label-content-name-mismatch (search button, account button, director summary cards); with real eval_carga data, color-contrast on course chips (subject color text 2.34:1), green labels (3.46:1), the pressed course card (global pressed-button rule painted it primary while children kept dark text, 2.54:1) and the primary download link (global link blue on primary, 1.07:1). Fixes kept out of legacy files with pre-existing hook lint errors: new src/accessibility.css loaded last instead of reformatting styles.css/role-workflows.css/vice-principal.css (a contract test reads styles.css literally). GREEN locally: 8 axe screens + 5 smoke, 309 unit tests, gates on phase files. CI: ci-browser-fixture.php (runtime grants, idempotent, verified on a disposable DB) seeds one activity and delivery in the smoke job.
+- L4 (2026-11-28): T1 native review (risk, readability, reliability; lineage review-43fdb7bb58f16e95) approved and acknowledged. T2: session responses report channel (school/external) from the existing requiredRole; SessionPanel hides QR and PIN when external. Design correction: the frontend parser used an exact field list, so the field is optional there. RED/GREEN: PHP auth suite (42), frontend tests (312, the render test fails without the component change). Unused imports removed in InstitutionalShell so the touched file passes lint.

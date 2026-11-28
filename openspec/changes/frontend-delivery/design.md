@@ -11,7 +11,7 @@
 ## Sign-in by channel
 
 - `GET /auth/session`, and the session responses of `POST /auth/login` and `POST /auth/logout`, gain one optional field: `channel`, with the value `"school"` or `"external"`. `ExternalTeacherGate::isExternal()` already decides this per request; the response only reports it.
-- This adds an optional field and changes no existing field, so current clients keep working.
+- This adds a field and changes no existing one. Correction found while implementing: the current frontend validates the session response with an exact field list, so a client built before this change rejects the new field until the page reloads. The frontend ships from the same server, so they update together; the new parser accepts `channel` as optional (default `school`), so it keeps working against an older server.
 - `SessionShell` reads `channel`. When it is `"external"` it does not pass `onQrLogin` or `onPinLogin` to the sign-in screen, which then shows only the password form. On the school network nothing changes.
 - Tests: a backend check that the field is present with the right value for each host, and a frontend test that the external sign-in shows only the password method.
 
