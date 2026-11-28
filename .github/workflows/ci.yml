@@ -233,16 +233,29 @@ jobs:
           php backend/dev-runtime/ci-prepare.php
           php backend/scripts/runtime-grants.php eval_dev "'eval_dev_runtime'@'%'" | mysql -h 127.0.0.1 -P 3307 -u root -proot_ci_password
 
+      - name: Seed one activity and delivery for the browser checks
+        env:
+          EVAL_VENDOR_DIR: ${{ github.workspace }}/backend/vendor
+          EVAL_UNIT: Dev
+          EVAL_DB_HOST: 127.0.0.1
+          EVAL_DB_PORT: '3307'
+          EVAL_DB_NAME: eval_dev
+          EVAL_DB_USER: eval_dev_runtime
+          EVAL_DB_PASSWORD: ci_run_password
+          EVAL_DB_ROLE: runtime
+          EVAL_DB_SSL_VERIFY: '0'
+        run: php backend/dev-runtime/ci-browser-fixture.php
+
       - name: Start the local HTTPS runtime
         env:
           EVAL_RUNTIME_PASSWORD: ci_run_password
         run: bash scripts/ci/start-smoke-server.sh
 
-      - name: Run the smoke test
+      - name: Run the smoke test and the accessibility check (axe)
         working-directory: frontend
         env:
           EVAL_SMOKE_ACCOUNTS: '{"director_admin":{"login":"director","password":"DefaultDevPassword2026!"},"vice_principal":{"login":"subdirector","password":"DefaultDevPassword2026!"},"teacher":{"login":"docente","password":"DefaultDevPassword2026!"},"student":{"login":"estudiante","password":"DefaultDevPassword2026!"}}'
-        run: npx playwright test tests/e2e/smoke.spec.ts
+        run: npx playwright test tests/e2e/smoke.spec.ts tests/e2e/accessibility.spec.ts
 
       - name: Keep runtime logs on failure
         if: failure()

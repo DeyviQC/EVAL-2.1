@@ -10,7 +10,7 @@ Runner: Playwright (axe), Node frontend tests, PHP server verifiers.
 - S5: Guided test with 5 students and 3 teachers: script and anonymous results template; run by the school team on a disposable or training database.
 
 ## Tasks
-- T0 [S1-S5] inline — OpenSpec `frontend-delivery`; approval pending.
+- T0 [S1-S5] inline — OpenSpec `frontend-delivery`; approved (c1503c3).
 - T1 [S2] inline — axe dependency, spec, fixes, CI step.
 - T2 [S3] inline — channel field and sign-in methods.
 - T3 [S4] inline — notice text and screen; final after approval.
@@ -18,3 +18,5 @@ Runner: Playwright (axe), Node frontend tests, PHP server verifiers.
 
 ## Log
 - L1 (2026-11-28): "Yes, draft Phase 5". Finding wording (M1, M4–M9, B4, B6, A11) not recoverable (only the codes survive in the audit plan); scope written from the exit condition and the 2026-11-28 Cloudflare test.
+- L2 (2026-11-28): Spec approved: "Approve as is" (axe gate on serious/critical with @axe-core/playwright, channel sign-in, privacy draft, real-user script).
+- L3 (2026-11-28): T1 axe gate. @axe-core/playwright 4.14.0 pinned (4.14.1 was 4 days old; axe-core overridden to 4.14.0). RED: every role home failed label-content-name-mismatch (search button, account button, director summary cards); with real eval_carga data, color-contrast on course chips (subject color text 2.34:1), green labels (3.46:1), the pressed course card (global pressed-button rule painted it primary while children kept dark text, 2.54:1) and the primary download link (global link blue on primary, 1.07:1). Fixes kept out of legacy files with pre-existing hook lint errors: new src/accessibility.css loaded last instead of reformatting styles.css/role-workflows.css/vice-principal.css (a contract test reads styles.css literally). GREEN locally: 8 axe screens + 5 smoke, 309 unit tests, gates on phase files. CI: ci-browser-fixture.php (runtime grants, idempotent, verified on a disposable DB) seeds one activity and delivery in the smoke job.
