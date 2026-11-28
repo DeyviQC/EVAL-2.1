@@ -25,11 +25,31 @@ export function selectFiles(changed) {
 }
 
 function git(...args) {
-  return execFileSync('git', args, { cwd: root, encoding: 'utf8' }).split('\n').map(s => s.trim()).filter(Boolean);
+  // quotePath=false keeps non-ASCII paths readable instead of octal-escaped (and then skipped).
+  return execFileSync('git', ['-c', 'core.quotePath=false', ...args], { cwd: root, encoding: 'utf8' })
+    .split('\n')
+    .map(s => s.trim())
+    .filter(Boolean);
+}
+
+/** The diff base, or origin/main when it no longer exists (for example after a force-push). */
+export function resolveBase(base, exists) {
+  if (exists(base)) return base;
+  console.log(`gates: base ${base} is not available; comparing with origin/main`);
+  return 'origin/main';
+}
+
+function commitExists(ref) {
+  try {
+    execFileSync('git', ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`], { cwd: root, stdio: 'ignore' });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function changedFiles(base) {
-  const files = new Set(git('diff', '--name-only', '--diff-filter=ACMR', `${base}...HEAD`));
+  const files = new Set(git('diff', '--name-only', '--diff-filter=ACMR', `${resolveBase(base, commitExists)}...HEAD`));
   if (!process.env.CI) {
     for (const f of git('diff', '--name-only', '--diff-filter=ACMR', 'HEAD')) files.add(f);
     for (const f of git('ls-files', '--others', '--exclude-standard')) files.add(f);
@@ -55,6 +75,7 @@ function main(argv) {
   if (mode !== 'check' && mode !== 'fix') { console.error('usage: gates.mjs check|fix [--base <ref>]'); return 2; }
   const baseIndex = argv.indexOf('--base');
   const base = baseIndex >= 0 ? argv[baseIndex + 1] : (process.env.GATES_BASE || 'origin/main');
+  if (!base) { console.error('usage: gates.mjs check|fix [--base <ref>]'); return 2; }
   const { php, prettier, lint } = selectFiles(changedFiles(base));
   const backend = join(root, 'backend'), frontend = join(root, 'frontend');
   const inBackend = files => files.map(f => relative(backend, join(root, f)));

@@ -342,6 +342,10 @@ try {
         }
     }
 
+    // A killed or fatally failed earlier run cannot drop its triggers; remove any leftovers first.
+    foreach ($db->select("SELECT TRIGGER_NAME AS name FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = DATABASE() AND TRIGGER_NAME LIKE 'perm\_matrix\_%'") as $left) {
+        $db->unprepared('DROP TRIGGER IF EXISTS `'.str_replace('`', '', $left->name).'`');
+    }
     // Probe triggers: allowed writes reach the database and are refused, so nothing is retained.
     $signal = "SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Permission matrix rollback probe'";
     $guarded = [['academic_write_guard', 'UPDATE'], ['student_access_cards', 'INSERT'], ['student_access_cards', 'UPDATE'],

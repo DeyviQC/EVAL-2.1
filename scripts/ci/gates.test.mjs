@@ -30,3 +30,9 @@ test('selects changed EVAL source files by tool and skips everything else', () =
 test('nothing changed means nothing to check', () => {
   assert.deepEqual(selectFiles([]), { php: [], prettier: [], lint: [] });
 });
+
+test('a base that no longer exists falls back to origin/main', async () => {
+  const { resolveBase } = await import('./gates.mjs');
+  assert.equal(resolveBase('abc123', () => true), 'abc123');
+  assert.equal(resolveBase('deadbeef', () => false), 'origin/main');
+});
