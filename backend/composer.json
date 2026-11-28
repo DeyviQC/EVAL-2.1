@@ -41,6 +41,7 @@
         "sort-packages": true
     },
     "scripts": {
-        "format": "node ../scripts/ci/gates.mjs fix"
+        "format": "node ../scripts/ci/gates.mjs fix",
+        "analyse": "phpstan analyse --no-progress --memory-limit=1G"
     }
 }
