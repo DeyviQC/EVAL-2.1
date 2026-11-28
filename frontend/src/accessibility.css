@@ -1,0 +1,57 @@
+/*
+ * Accessibility corrections (WCAG 2.1 AA), checked by tests/e2e/accessibility.spec.ts.
+ * Loaded last so it can correct older theme rules without reformatting those files.
+ */
+
+/* Links styled as primary buttons keep white text: the workspace link blue on the primary fill is 1.07:1. */
+.eval-workspace-content a[href].bg-primary {
+  color: #fff;
+  border-color: transparent;
+}
+
+/* Green success labels on their pale tint: emerald-600 reaches only 3.5:1, so light mode uses emerald-700. */
+html:not(.dark):not([data-theme='dark']) .text-emerald-600.bg-emerald-50 {
+  color: #047857;
+}
+
+/*
+ * Pressed and primary buttons are painted white on the primary fill by role-workflows.css. Content
+ * inside them follows that: headings and theme text colors inherit, and nested primary marks turn white.
+ */
+.eval-layout:is([data-role='teacher'], [data-role='student'], [data-role='director_admin'])
+  .eval-workspace-content
+  button:is([aria-pressed='true'], [aria-selected='true'], .bg-primary, .eval-primary-action, [type='submit'])
+  :is(h2, h3, h4, h5, .text-text, .text-text-muted) {
+  color: inherit;
+}
+.eval-layout:is([data-role='teacher'], [data-role='student'], [data-role='director_admin'])
+  .eval-workspace-content
+  button:is([aria-pressed='true'], [aria-selected='true'], .bg-primary, .eval-primary-action, [type='submit'])
+  .bg-primary {
+  background-color: #fff;
+  color: #28599b;
+}
+
+/*
+ * Vice principal, narrow screens: the search button is icon-only. Its "Buscar..." text is hidden
+ * visually but kept as the accessible name (the button no longer carries a separate aria-label).
+ */
+@media (max-width: 520px) {
+  .eval-layout[data-role='vice_principal'] header.sticky button[aria-keyshortcuts='Control+K'] {
+    flex: 0 0 44px;
+    width: 44px;
+    max-width: 44px;
+    padding: 0.65rem;
+  }
+  .eval-layout[data-role='vice_principal'] header.sticky button[aria-keyshortcuts='Control+K'] > span > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}

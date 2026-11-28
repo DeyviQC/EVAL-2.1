@@ -24,29 +24,20 @@ export function CourseCard({
   className = '',
 }: CourseCardProps) {
   const clickable = Boolean(onOpen);
-  const accentBar = (
-    <div
-      className="absolute top-0 left-0 right-0 h-1.5"
-      style={{ backgroundColor: subjectColor }}
-    />
-  );
+  const accentBar = <div className="absolute top-0 left-0 right-0 h-1.5" style={{ backgroundColor: subjectColor }} />;
   const body = (
     <>
       {accentBar}
       <div className="relative">
         <div className="flex items-start justify-between gap-3 mb-3">
           <span
-            className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold"
-            style={{
-              backgroundColor: `${subjectColor}15`,
-              color: subjectColor,
-            }}
+            className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold text-text"
+            // The subject color tints the chip; the text keeps the theme color so it stays readable (WCAG AA).
+            style={{ backgroundColor: `${subjectColor}15` }}
           >
             {gradeAndSection ?? 'Curso activo'}
           </span>
-          {typeof progress === 'number' && (
-            <ProgressRing progress={progress} size={40} strokeWidth={3.5} />
-          )}
+          {typeof progress === 'number' && <ProgressRing progress={progress} size={40} strokeWidth={3.5} />}
         </div>
 
         <h4 className="font-semibold text-base text-text leading-snug group-hover:text-primary transition-colors line-clamp-2">
