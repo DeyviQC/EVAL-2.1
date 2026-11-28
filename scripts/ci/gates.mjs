@@ -61,7 +61,8 @@ function main(argv) {
   const inFrontend = files => files.map(f => relative(frontend, join(root, f)));
   const node = process.execPath;
   const results = [
-    run('pint', process.env.EVAL_PHP || 'php', [join(backend, 'vendor', 'bin', 'pint'), ...(mode === 'check' ? ['--test'] : [])], backend, inBackend(php)),
+    // EVAL_PHP / EVAL_PHP_INI point at the bundled runtime on Windows (it needs mbstring from its php.ini).
+    run('pint', process.env.EVAL_PHP || 'php', [...(process.env.EVAL_PHP_INI ? ['-c', process.env.EVAL_PHP_INI] : []), join(backend, 'vendor', 'bin', 'pint'), ...(mode === 'check' ? ['--test'] : [])], backend, inBackend(php)),
     run('prettier', node, [join(frontend, 'node_modules', 'prettier', 'bin', 'prettier.cjs'), mode === 'check' ? '--check' : '--write'], frontend, inFrontend(prettier)),
     run('oxlint', node, [join(frontend, 'node_modules', 'oxlint', 'bin', 'oxlint'), '-c', '.oxlintrc.json', '--deny-warnings'], frontend, inFrontend(lint)),
   ];
