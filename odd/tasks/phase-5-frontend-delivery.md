@@ -1,0 +1,20 @@
+# EVAL Phase 5: frontend for delivery
+Branch: claude/fase-5-frontend (from claude/fase-4-mantenible 1b7eb3d). Delivery: feature-branch-chain, local work-unit commits; push/PR only with explicit authorization.
+Runner: Playwright (axe), Node frontend tests, PHP server verifiers.
+
+## Specs
+- S1: Exit condition: "axe sin errores, prueba con 5 alumnos y 3 docentes reales, y aviso de privacidad aprobado."
+- S2: Accessibility gate: axe on sign-in and each role's main screens; fails on serious/critical WCAG 2.1 A/AA violations; runs in CI.
+- S3: Sign-in by channel: session reports `channel`; the teacher subdomain shows only password sign-in (observed 2026-11-28: QR and PIN tabs shown there answer 404).
+- S4: Privacy notice: reachable from sign-in and account menu, offline, marked as a draft until the school approves it.
+- S5: Guided test with 5 students and 3 teachers: script and anonymous results template; run by the school team on a disposable or training database.
+
+## Tasks
+- T0 [S1-S5] inline — OpenSpec `frontend-delivery`; approval pending.
+- T1 [S2] inline — axe dependency, spec, fixes, CI step.
+- T2 [S3] inline — channel field and sign-in methods.
+- T3 [S4] inline — notice text and screen; final after approval.
+- T4 [S5] inline — session script and template; results when returned.
+
+## Log
+- L1 (2026-11-28): "Yes, draft Phase 5". Finding wording (M1, M4–M9, B4, B6, A11) not recoverable (only the codes survive in the audit plan); scope written from the exit condition and the 2026-11-28 Cloudflare test.
