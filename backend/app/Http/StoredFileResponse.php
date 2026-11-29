@@ -1,5 +1,7 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Http;
 
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -16,8 +18,10 @@ use Symfony\Component\HttpFoundation\Response;
 final class StoredFileResponse
 {
     public const CACHE_CONTROL = 'private, max-age=31536000, immutable';
+
     /** Response header naming the authorized file for the local proxy to send itself. */
     public const OFFLOAD_HEADER = 'X-Eval-File';
+
     /** Request header the local proxy adds (behind its shared key) when it can send files. */
     public const OFFLOAD_REQUEST_HEADER = 'X-Eval-File-Offload';
 
@@ -38,6 +42,7 @@ final class StoredFileResponse
             $response->headers->set('Accept-Ranges', 'bytes');
         }
         $response->headers->set('Cache-Control', self::CACHE_CONTROL);
+
         return $response;
     }
 
@@ -52,6 +57,7 @@ final class StoredFileResponse
             return false;
         }
         $key = getenv('EVAL_PROXY_KEY');
+
         return is_string($key) && strlen($key) === 64
             && hash_equals($key, (string) $request->headers->get('X-Eval-Proxy-Key', ''));
     }
@@ -67,6 +73,7 @@ final class StoredFileResponse
                 return true;
             }
         }
+
         return false;
     }
 }

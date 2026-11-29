@@ -1,5 +1,7 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Http;
 
 /**
@@ -14,12 +16,13 @@ final class ProxyClientAddress
     public static function fromProxy(array $server): ?string
     {
         $value = $server['HTTP_X_EVAL_CLIENT_IP'] ?? null;
-        if (!is_string($value) || $value === '') {
+        if (! is_string($value) || $value === '') {
             return null;
         }
         if (str_starts_with(strtolower($value), '::ffff:') && filter_var(substr($value, 7), FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
             return substr($value, 7);
         }
+
         return filter_var($value, FILTER_VALIDATE_IP) === false ? null : $value;
     }
 }

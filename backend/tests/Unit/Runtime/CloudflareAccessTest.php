@@ -1,5 +1,7 @@
 <?php
+
 declare(strict_types=1);
+
 namespace Tests\Unit\Runtime;
 
 use App\Infrastructure\Authentication\AccessCertificateCache;
@@ -10,10 +12,14 @@ use PHPUnit\Framework\TestCase;
 final class CloudflareAccessTest extends TestCase
 {
     private const TEAM = 'mercedes.cloudflareaccess.com';
+
     private const AUD = 'aud-teacher-app';
+
     private string $dir;
+
     /** @var array<string, array{private: \OpenSSLAsymmetricKey, cert: string}> */
     private array $keys = [];
+
     private int $now = 1_800_000_000;
 
     protected function setUp(): void
@@ -32,17 +38,23 @@ final class CloudflareAccessTest extends TestCase
 
     protected function tearDown(): void
     {
-        foreach (glob($this->dir.'/*') ?: [] as $file) { unlink($file); }
+        foreach (glob($this->dir.'/*') ?: [] as $file) {
+            unlink($file);
+        }
         rmdir($this->dir);
     }
 
-    private static function b64(string $raw): string { return rtrim(strtr(base64_encode($raw), '+/', '-_'), '='); }
+    private static function b64(string $raw): string
+    {
+        return rtrim(strtr(base64_encode($raw), '+/', '-_'), '=');
+    }
 
     private function token(array $claims = [], string $kid = 'kid-1', array $header = [], ?string $signWith = null): string
     {
         $head = self::b64(json_encode($header + ['alg' => 'RS256', 'kid' => $kid, 'typ' => 'JWT']));
         $body = self::b64(json_encode($claims + ['aud' => [self::AUD], 'iss' => 'https://'.self::TEAM, 'exp' => $this->now + 300, 'iat' => $this->now, 'nbf' => $this->now, 'email' => 'docente@example.test']));
         openssl_sign($head.'.'.$body, $signature, $this->keys[$signWith ?? $kid]['private'], OPENSSL_ALGO_SHA256);
+
         return $head.'.'.$body.'.'.self::b64($signature);
     }
 
@@ -51,19 +63,24 @@ final class CloudflareAccessTest extends TestCase
     {
         $refreshes = 0;
         $certs = function (bool $refresh) use ($published, &$refreshes): array {
-            if ($refresh) { $refreshes++; $published = array_keys($this->keys); }
+            if ($refresh) {
+                $refreshes++;
+                $published = array_keys($this->keys);
+            }
+
             return array_intersect_key(array_map(fn ($k) => $k['cert'], $this->keys), array_flip($published));
         };
+
         return new AccessTokenVerifier(self::TEAM, self::AUD, $certs, fn () => $this->now);
     }
 
-    public function testAcceptsATokenForThisApplication(): void
+    public function test_accepts_a_token_for_this_application(): void
     {
         $this->assertTrue($this->verifier()->verify($this->token()));
         $this->assertTrue($this->verifier()->verify($this->token(['aud' => self::AUD])));
     }
 
-    public function testRejectsWrongAudienceIssuerOrTime(): void
+    public function test_rejects_wrong_audience_issuer_or_time(): void
     {
         $v = $this->verifier();
         $this->assertFalse($v->verify($this->token(['aud' => ['another-app']])));
@@ -74,7 +91,7 @@ final class CloudflareAccessTest extends TestCase
         $this->assertTrue($v->verify($this->token(['exp' => $this->now - 30])), 'clock leeway of 60 s');
     }
 
-    public function testRejectsForgedOrMalformedTokens(): void
+    public function test_rejects_forged_or_malformed_tokens(): void
     {
         $v = $this->verifier(['kid-1', 'kid-2']);
         $this->assertFalse($v->verify($this->token(signWith: 'kid-2')), 'signed by another key');
@@ -83,10 +100,12 @@ final class CloudflareAccessTest extends TestCase
         [$h, $b] = explode('.', $this->token());
         $this->assertFalse($v->verify($h.'.'.$b.'.'));
         $this->assertFalse($v->verify($h.'.'.self::b64(json_encode(['aud' => [self::AUD], 'iss' => 'https://'.self::TEAM, 'exp' => $this->now + 9999])).'.'.explode('.', $this->token())[2]), 'payload swapped');
-        foreach (['', 'abc', 'a.b', 'a.b.c.d', '!!.??.**'] as $junk) { $this->assertFalse($v->verify($junk)); }
+        foreach (['', 'abc', 'a.b', 'a.b.c.d', '!!.??.**'] as $junk) {
+            $this->assertFalse($v->verify($junk));
+        }
     }
 
-    public function testAnUnknownKeyIdRefreshesTheCertificatesOnce(): void
+    public function test_an_unknown_key_id_refreshes_the_certificates_once(): void
     {
         $v = $this->verifier(['kid-1'], $refreshes);
         $this->assertTrue($v->verify($this->token(kid: 'kid-2')), 'rotated key published after a refresh');
@@ -94,18 +113,23 @@ final class CloudflareAccessTest extends TestCase
         $this->assertFalse($v->verify($this->token(kid: 'kid-3', signWith: 'kid-1')));
     }
 
-    public function testMissingConfigurationRejectsEverything(): void
+    public function test_missing_configuration_rejects_everything(): void
     {
         $certs = fn (bool $refresh): array => array_map(fn ($k) => $k['cert'], $this->keys);
         $this->assertFalse((new AccessTokenVerifier('', self::AUD, $certs, fn () => $this->now))->verify($this->token()));
         $this->assertFalse((new AccessTokenVerifier(self::TEAM, '', $certs, fn () => $this->now))->verify($this->token()));
     }
 
-    public function testCertificateCacheFetchesOnceAnHourAndSurvivesFetchFailures(): void
+    public function test_certificate_cache_fetches_once_an_hour_and_survives_fetch_failures(): void
     {
         $fetches = 0;
         $body = json_encode(['public_certs' => [['kid' => 'kid-1', 'cert' => $this->keys['kid-1']['cert']]]]);
-        $fetch = function (string $url) use (&$fetches, &$body): ?string { $fetches++; $this->assertSame('https://'.self::TEAM.'/cdn-cgi/access/certs', $url); return $body; };
+        $fetch = function (string $url) use (&$fetches, &$body): ?string {
+            $fetches++;
+            $this->assertSame('https://'.self::TEAM.'/cdn-cgi/access/certs', $url);
+
+            return $body;
+        };
         $cache = new AccessCertificateCache(self::TEAM, $this->dir.'/access-certs.json', $fetch, fn () => $this->now);
         $this->assertSame(['kid-1'], array_keys($cache(false)));
         $this->assertSame(['kid-1'], array_keys($cache(false)));

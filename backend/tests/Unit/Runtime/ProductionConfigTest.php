@@ -1,5 +1,7 @@
 <?php
+
 declare(strict_types=1);
+
 namespace Tests\Unit\Runtime;
 
 use PHPUnit\Framework\TestCase;
@@ -19,7 +21,7 @@ final class ProductionConfigTest extends TestCase
         ];
     }
 
-    public function testParsesEnvFileLikeReadEvalConfig(): void
+    public function test_parses_env_file_like_read_eval_config(): void
     {
         $file = tempnam(sys_get_temp_dir(), 'evalenv');
         file_put_contents($file, "# comment\r\nEVAL_DB_NAME = eval_institucional\r\n\r\nEVAL_EMPTY=\r\nEVAL_X=a=b\r\n");
@@ -33,7 +35,7 @@ final class ProductionConfigTest extends TestCase
         }
     }
 
-    public function testPassesTheTeacherSubdomainAccessSettingsThrough(): void
+    public function test_passes_the_teacher_subdomain_access_settings_through(): void
     {
         $env = evalProductionEnvironment($this->config(['EVAL_EXTERNAL_HOSTS' => 'docentes.example.org',
             'EVAL_ACCESS_TEAM_DOMAIN' => 'mercedes.cloudflareaccess.com', 'EVAL_ACCESS_AUD' => 'aud-123']));
@@ -43,7 +45,7 @@ final class ProductionConfigTest extends TestCase
         $this->assertArrayNotHasKey('EVAL_ACCESS_AUD', evalProductionEnvironment($this->config()));
     }
 
-    public function testMapsRuntimeRoleLikeGetEvalDbEnvironment(): void
+    public function test_maps_runtime_role_like_get_eval_db_environment(): void
     {
         $env = evalProductionEnvironment($this->config());
         $this->assertSame('Production', $env['EVAL_UNIT']);
@@ -58,7 +60,7 @@ final class ProductionConfigTest extends TestCase
         $this->assertArrayNotHasKey('EVAL_PROXY_KEY', $env);
     }
 
-    public function testOriginsFollowGetEvalOriginsOrder(): void
+    public function test_origins_follow_get_eval_origins_order(): void
     {
         $this->assertSame(['https://127.0.0.1:8443', 'https://10.10.0.10:8443', 'https://eval.mercedes.internal:8443', 'https://docentes.example.org'],
             evalOrigins($this->config(['EVAL_EXTERNAL_HOSTS' => 'docentes.example.org'])));
@@ -66,13 +68,13 @@ final class ProductionConfigTest extends TestCase
             evalOrigins($this->config(['EVAL_HTTPS_PORT' => '443', 'EVAL_PUBLIC_HOSTS' => 'eval.mercedes.internal'])));
     }
 
-    public function testAllowedHostsMatchOrigins(): void
+    public function test_allowed_hosts_match_origins(): void
     {
         $this->assertSame(['127.0.0.1:8443', 'eval.mercedes.internal:8443', 'docentes.example.org', 'docentes.example.org:443'],
             evalAllowedHosts('https://127.0.0.1:8443,https://EVAL.mercedes.internal:8443,https://docentes.example.org'));
     }
 
-    public function testMissingSecretIsRejected(): void
+    public function test_missing_secret_is_rejected(): void
     {
         $this->expectException(RuntimeException::class);
         evalProductionEnvironment($this->config(['EVAL_DB_RUNTIME_PASSWORD' => '']));

@@ -1,5 +1,7 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Infrastructure\Authentication;
 
 use Illuminate\Database\Connection;
@@ -31,17 +33,20 @@ final class LoginLimits
     public function attempt(string $key, int $max, int $window): ?int
     {
         $now = ($this->clock)();
+
         return $this->db->transaction(function () use ($key, $max, $window, $now): ?int {
             $this->db->table('local_login_limits')->insertOrIgnore(['id' => $key, 'attempts' => 0, 'window_started' => $now]);
             $row = $this->db->table('local_login_limits')->where('id', $key)->lockForUpdate()->first();
             if ($now - (int) $row->window_started >= $window) {
                 $this->db->table('local_login_limits')->where('id', $key)->update(['attempts' => 1, 'window_started' => $now]);
+
                 return null;
             }
             if ((int) $row->attempts >= $max) {
                 return max(1, (int) $row->window_started + $window - $now);
             }
             $this->db->table('local_login_limits')->where('id', $key)->update(['attempts' => (int) $row->attempts + 1]);
+
             return null;
         });
     }

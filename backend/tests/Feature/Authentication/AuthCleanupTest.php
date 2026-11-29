@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace Tests\Feature\Authentication;
@@ -8,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 
 final class AuthCleanupTest extends TestCase
 {
-    public function testMaintenanceCommandRejectsRuntimeBindingBeforeDatabaseAccess(): void
+    public function test_maintenance_command_rejects_runtime_binding_before_database_access(): void
     {
         self::assertSame('eval_carga', getenv('EVAL_DB_NAME'));
         $db = DB::connection();
@@ -35,7 +36,7 @@ final class AuthCleanupTest extends TestCase
         }
     }
 
-    public function testMaintenanceCommandDeletesOnlyRowsOlderThanSevenDays(): void
+    public function test_maintenance_command_deletes_only_rows_older_than_seven_days(): void
     {
         self::assertSame('eval_carga', getenv('EVAL_DB_NAME'), 'Run this test only against disposable eval_carga.');
         self::assertSame('migration', getenv('EVAL_DB_ROLE'));

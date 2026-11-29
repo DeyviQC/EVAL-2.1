@@ -1,5 +1,7 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Infrastructure\Authentication;
 
 use Closure;
@@ -12,6 +14,7 @@ use Closure;
 final class AccessTokenVerifier
 {
     private const LEEWAY = 60;
+
     /** @var Closure(): int */
     private Closure $clock;
 
@@ -35,14 +38,15 @@ final class AccessTokenVerifier
         $claims = self::json($body);
         $raw = self::decode($signature);
         if ($header === null || $claims === null || $raw === null || $raw === ''
-            || ($header['alg'] ?? null) !== 'RS256' || !is_string($kid = $header['kid'] ?? null) || $kid === '') {
+            || ($header['alg'] ?? null) !== 'RS256' || ! is_string($kid = $header['kid'] ?? null) || $kid === '') {
             return false;
         }
         $pem = ($this->certificates)(false)[$kid] ?? (($this->certificates)(true)[$kid] ?? null);
-        if (!is_string($pem) || ($key = openssl_pkey_get_public($pem)) === false
+        if (! is_string($pem) || ($key = openssl_pkey_get_public($pem)) === false
             || openssl_verify($head.'.'.$body, $raw, $key, OPENSSL_ALGO_SHA256) !== 1) {
             return false;
         }
+
         return $this->claimsHold($claims);
     }
 
@@ -51,17 +55,18 @@ final class AccessTokenVerifier
     {
         $now = ($this->clock)();
         $audiences = is_array($claims['aud'] ?? null) ? $claims['aud'] : [$claims['aud'] ?? null];
-        if (!in_array($this->audience, $audiences, true) || ($claims['iss'] ?? null) !== 'https://'.$this->teamDomain) {
+        if (! in_array($this->audience, $audiences, true) || ($claims['iss'] ?? null) !== 'https://'.$this->teamDomain) {
             return false;
         }
-        if (!is_int($claims['exp'] ?? null) || $claims['exp'] + self::LEEWAY < $now) {
+        if (! is_int($claims['exp'] ?? null) || $now > $claims['exp'] + self::LEEWAY) {
             return false;
         }
         foreach (['nbf', 'iat'] as $name) {
-            if (isset($claims[$name]) && (!is_int($claims[$name]) || $claims[$name] - self::LEEWAY > $now)) {
+            if (isset($claims[$name]) && (! is_int($claims[$name]) || $now < $claims[$name] - self::LEEWAY)) {
                 return false;
             }
         }
+
         return true;
     }
 
@@ -73,15 +78,17 @@ final class AccessTokenVerifier
             return null;
         }
         $value = json_decode($raw, true);
-        return is_array($value) && !array_is_list($value) ? $value : null;
+
+        return is_array($value) && ! array_is_list($value) ? $value : null;
     }
 
     private static function decode(string $part): ?string
     {
-        if (!preg_match('/^[A-Za-z0-9_-]*$/D', $part)) {
+        if (! preg_match('/^[A-Za-z0-9_-]*$/D', $part)) {
             return null;
         }
         $raw = base64_decode(strtr($part, '-_', '+/').str_repeat('=', (4 - strlen($part) % 4) % 4), true);
+
         return $raw === false ? null : $raw;
     }
 }

@@ -1,5 +1,7 @@
 <?php
+
 declare(strict_types=1);
+
 namespace Tests\Unit\Runtime;
 
 use App\Infrastructure\Observability\EvalLog;
@@ -20,13 +22,15 @@ final class EvalLogTest extends TestCase
 
     protected function tearDown(): void
     {
-        foreach (glob($this->dir.DIRECTORY_SEPARATOR.'*') ?: [] as $file) { unlink($file); }
+        foreach (glob($this->dir.DIRECTORY_SEPARATOR.'*') ?: [] as $file) {
+            unlink($file);
+        }
         rmdir($this->dir);
         putenv('EVAL_LOG_DIR');
         putenv('EVAL_LOG_RETENTION_DAYS');
     }
 
-    public function testErrorLineCarriesCorrelationIdAndFullExceptionChain(): void
+    public function test_error_line_carries_correlation_id_and_full_exception_chain(): void
     {
         $cause = new RuntimeException('database down');
         EvalLog::error('abc123', 'database_unavailable', new RuntimeException('wrapper', 0, $cause));
@@ -40,18 +44,20 @@ final class EvalLogTest extends TestCase
         $this->assertNotEmpty($record['exception'][0]['trace']);
     }
 
-    public function testTraceNeverContainsCallArguments(): void
+    public function test_trace_never_contains_call_arguments(): void
     {
         $secret = 'Sup3r-Secret-Value';
         try {
-            (static function (string $password): void { throw new RuntimeException('login failed'); })($secret);
+            (static function (string $password): void {
+                throw new RuntimeException('login failed');
+            })($secret);
         } catch (RuntimeException $error) {
             EvalLog::error('id', 'login', $error);
         }
         $this->assertStringNotContainsString($secret, file_get_contents($this->dir.DIRECTORY_SEPARATOR.'error-'.gmdate('Y-m-d').'.log'));
     }
 
-    public function testAccessLineHasMethodPathWithoutQueryStatusAndMs(): void
+    public function test_access_line_has_method_path_without_query_status_and_ms(): void
     {
         EvalLog::access('POST', '/auth/login?user=ana&password=x', 401, 12.345);
         $record = json_decode(file_get_contents($this->dir.DIRECTORY_SEPARATOR.'access-'.gmdate('Y-m-d').'.log'), true, flags: JSON_THROW_ON_ERROR);
@@ -59,7 +65,7 @@ final class EvalLogTest extends TestCase
         $this->assertArrayNotHasKey('correlation_id', $record);
     }
 
-    public function testNewDailyFilePurgesFilesOlderThanRetention(): void
+    public function test_new_daily_file_purges_files_older_than_retention(): void
     {
         $old = $this->dir.DIRECTORY_SEPARATOR.'error-'.gmdate('Y-m-d', time() - 31 * 86400).'.log';
         $kept = $this->dir.DIRECTORY_SEPARATOR.'error-'.gmdate('Y-m-d', time() - 29 * 86400).'.log';
@@ -70,7 +76,7 @@ final class EvalLogTest extends TestCase
         $this->assertFileExists($kept);
     }
 
-    public function testWithoutDirectoryFallsBackToErrorLog(): void
+    public function test_without_directory_falls_back_to_error_log(): void
     {
         putenv('EVAL_LOG_DIR='.$this->dir.DIRECTORY_SEPARATOR.'missing');
         $target = $this->dir.DIRECTORY_SEPARATOR.'php-error.log';

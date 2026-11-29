@@ -1,5 +1,7 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Infrastructure\Persistence\Academic;
 
 use App\Infrastructure\Observability\EvalLog;
@@ -17,14 +19,13 @@ final class StorageIntegrityAudit
         'activity_attachments' => 'materials', 'delivery_versions' => 'deliveries'];
 
     public function __construct(private readonly Connection $db, private readonly LocalMaterialStorage $materials,
-        private readonly LocalMaterialStorage $deliveries)
-    {
-    }
+        private readonly LocalMaterialStorage $deliveries) {}
 
     /** @return array{checked:int,mismatched:int} */
     public function run(): array
     {
-        $checked = 0; $mismatched = 0;
+        $checked = 0;
+        $mismatched = 0;
         foreach (self::SOURCES as $table => $root) {
             $storage = $root === 'materials' ? $this->materials : $this->deliveries;
             $rows = $this->db->table($table)->whereNotNull('storage_key')->orderBy('id')->get(['id', 'storage_key', 'bytes', 'sha256']);
@@ -38,6 +39,7 @@ final class StorageIntegrityAudit
                 }
             }
         }
+
         return ['checked' => $checked, 'mismatched' => $mismatched];
     }
 }

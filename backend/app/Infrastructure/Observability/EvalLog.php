@@ -1,5 +1,7 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Infrastructure\Observability;
 
 use Throwable;
@@ -42,6 +44,7 @@ final class EvalLog
     {
         $path = explode('#', explode('?', $path, 2)[0], 2)[0];
         $path = preg_replace('/[^\x21-\x7E]/', '?', $path) ?? '';
+
         return substr($path, 0, 512);
     }
 
@@ -58,6 +61,7 @@ final class EvalLog
             $chain[] = ['class' => $current::class, 'message' => substr($current->getMessage(), 0, 2000),
                 'file' => $current->getFile(), 'line' => $current->getLine(), 'trace' => $trace];
         }
+
         return $chain;
     }
 
@@ -71,11 +75,12 @@ final class EvalLog
         $directory = getenv('EVAL_LOG_DIR') ?: '';
         if ($directory !== '' && is_dir($directory)) {
             $file = rtrim($directory, '\\/').DIRECTORY_SEPARATOR.$channel.'-'.gmdate('Y-m-d').'.log';
-            $isNew = !is_file($file);
+            $isNew = ! is_file($file);
             if (@file_put_contents($file, $line.PHP_EOL, FILE_APPEND | LOCK_EX) !== false) {
                 if ($isNew) {
                     self::purge($directory, $channel);
                 }
+
                 return;
             }
         }

@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 // Daily maintenance, never a request-time session garbage collector.

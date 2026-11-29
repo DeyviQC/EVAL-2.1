@@ -1,5 +1,7 @@
 <?php
+
 declare(strict_types=1);
+
 namespace Tests\Unit\Runtime;
 
 use App\Application\Academic\AcademicCommandFailure;
@@ -9,7 +11,9 @@ use PHPUnit\Framework\TestCase;
 final class StorageLocateTest extends TestCase
 {
     private string $root;
+
     private LocalMaterialStorage $storage;
+
     private array $row;
 
     protected function setUp(): void
@@ -25,30 +29,36 @@ final class StorageLocateTest extends TestCase
 
     protected function tearDown(): void
     {
-        foreach (glob($this->root.DIRECTORY_SEPARATOR.'*') ?: [] as $file) { @unlink($file); }
+        foreach (glob($this->root.DIRECTORY_SEPARATOR.'*') ?: [] as $file) {
+            @unlink($file);
+        }
         @rmdir($this->root);
     }
 
     private function rejects(callable $call): void
     {
-        try { $call(); $this->fail('expected storage_unavailable'); }
-        catch (AcademicCommandFailure $e) { $this->assertSame('storage_unavailable', $e->category); }
+        try {
+            $call();
+            $this->fail('expected storage_unavailable');
+        } catch (AcademicCommandFailure $e) {
+            $this->assertSame('storage_unavailable', $e->category);
+        }
     }
 
-    public function testLocateReturnsThePathOfAnIntactFile(): void
+    public function test_locate_returns_the_path_of_an_intact_file(): void
     {
         $this->assertSame($this->storage->path($this->row['storage_key']), $this->storage->locate($this->row));
         $this->assertSame($this->storage->path($this->row['storage_key']), $this->storage->verify($this->row));
     }
 
-    public function testLocateRejectsMissingFilesAndSizeChangesWithoutHashing(): void
+    public function test_locate_rejects_missing_files_and_size_changes_without_hashing(): void
     {
         $this->rejects(fn () => $this->storage->locate(array_replace($this->row, ['storage_key' => str_repeat('0', 64)])));
         file_put_contents($this->storage->path($this->row['storage_key']), 'short');
         $this->rejects(fn () => $this->storage->locate($this->row));
     }
 
-    public function testSameSizeCorruptionIsLeftToTheFullVerify(): void
+    public function test_same_size_corruption_is_left_to_the_full_verify(): void
     {
         file_put_contents($this->storage->path($this->row['storage_key']), str_repeat('b', 4096));
         $this->assertNotSame('', $this->storage->locate($this->row), 'download path does not hash');

@@ -1,5 +1,7 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Http\Controllers;
 
 use App\Application\Academic\AcademicCommandFailure;
@@ -19,29 +21,59 @@ use Symfony\Component\HttpFoundation\Request;
  */
 final class StudentAccessController
 {
-    public function __construct(private Connection $db){}
-    public static function matches(string $path):bool {return str_starts_with($path,'/student-access/');}
+    public function __construct(private Connection $db) {}
 
-    public function handle(Request $request,AuthenticatedActor $actor):JsonResponse
+    public static function matches(string $path): bool
     {
-        try{
-            $service=new StudentAccessService($this->db);$path=$request->getPathInfo();
-            if($request->query->all()!==[])throw new AcademicCommandFailure('invalid_input');
-            if($request->isMethod('GET')&&$path==='/student-access/sections')$data=$service->sections($actor);
-            elseif($request->isMethod('GET')&&preg_match('#^/student-access/sections/([1-9][0-9]*)$#D',$path,$m))$data=$service->classroom($actor,$m[1]);
-            elseif($request->isMethod('POST')&&preg_match('#^/student-access/sections/([1-9][0-9]*)/issue$#D',$path,$m))$data=$service->issue($actor,$m[1],$this->input($request));
-            elseif($request->isMethod('POST')&&preg_match('#^/student-access/students/([1-9][0-9]*)/revoke$#D',$path,$m)){$this->input($request);$data=$service->revoke($actor,$m[1]);}
-            else throw new AcademicCommandFailure('not_found');
-            $response=new JsonResponse(['data'=>$data]);$response->headers->set('Cache-Control','no-store, private');return $response;
-        }catch(AcademicCommandFailure|AcademicTransactionFailure $e){return FoundationController::failure($e);}
-        catch(\Throwable){return FoundationController::failure(new AcademicTransactionFailure('database_unavailable',bin2hex(random_bytes(16))));}
+        return str_starts_with($path, '/student-access/');
     }
 
-    private function input(Request $request):array
+    public function handle(Request $request, AuthenticatedActor $actor): JsonResponse
     {
-        $raw=trim($request->getContent());if($raw==='')return [];
-        try{$input=json_decode($raw,true,flags:JSON_THROW_ON_ERROR);}catch(\JsonException){throw new AcademicCommandFailure('invalid_input');}
-        if(!str_starts_with($raw,'{')||!is_array($input))throw new AcademicCommandFailure('invalid_input');
+        try {
+            $service = new StudentAccessService($this->db);
+            $path = $request->getPathInfo();
+            if ($request->query->all() !== []) {
+                throw new AcademicCommandFailure('invalid_input');
+            }
+            if ($request->isMethod('GET') && $path === '/student-access/sections') {
+                $data = $service->sections($actor);
+            } elseif ($request->isMethod('GET') && preg_match('#^/student-access/sections/([1-9][0-9]*)$#D', $path, $m)) {
+                $data = $service->classroom($actor, $m[1]);
+            } elseif ($request->isMethod('POST') && preg_match('#^/student-access/sections/([1-9][0-9]*)/issue$#D', $path, $m)) {
+                $data = $service->issue($actor, $m[1], $this->input($request));
+            } elseif ($request->isMethod('POST') && preg_match('#^/student-access/students/([1-9][0-9]*)/revoke$#D', $path, $m)) {
+                $this->input($request);
+                $data = $service->revoke($actor, $m[1]);
+            } else {
+                throw new AcademicCommandFailure('not_found');
+            }
+            $response = new JsonResponse(['data' => $data]);
+            $response->headers->set('Cache-Control', 'no-store, private');
+
+            return $response;
+        } catch (AcademicCommandFailure|AcademicTransactionFailure $e) {
+            return FoundationController::failure($e);
+        } catch (\Throwable) {
+            return FoundationController::failure(new AcademicTransactionFailure('database_unavailable', bin2hex(random_bytes(16))));
+        }
+    }
+
+    private function input(Request $request): array
+    {
+        $raw = trim($request->getContent());
+        if ($raw === '') {
+            return [];
+        }
+        try {
+            $input = json_decode($raw, true, flags: JSON_THROW_ON_ERROR);
+        } catch (\JsonException) {
+            throw new AcademicCommandFailure('invalid_input');
+        }
+        if (! str_starts_with($raw, '{') || ! is_array($input)) {
+            throw new AcademicCommandFailure('invalid_input');
+        }
+
         return $input;
     }
 }

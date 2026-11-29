@@ -1,5 +1,10 @@
 <?php
+
 declare(strict_types=1);
+use App\Http\EvalHttpApplication;
+use App\Infrastructure\Observability\EvalLog;
+use Illuminate\Http\Request;
+
 // Production entry point (IIS + FastCGI). No proxy key: IIS terminates TLS and serves static files.
 // Configuration comes from eval.env (EVAL_CONFIG or C:\EVAL\config\eval.env) with the same mapping
 // as Get-EvalDbEnvironment / Get-EvalOrigins in deploy\windows\EvalServer.psm1.
@@ -25,17 +30,18 @@ try {
         }
     }
     $forwarded = array_filter(array_keys($_SERVER), static fn ($k) => is_string($k) && ($k === 'HTTP_FORWARDED' || str_starts_with($k, 'HTTP_X_FORWARDED_')));
-    if (!in_array($host, $allowedHosts, true) || $forwarded !== []) {
+    if (! in_array($host, $allowedHosts, true) || $forwarded !== []) {
         evalPlainResponse(400, ['error' => 'invalid_host']);
+
         return;
     }
     require dirname(__DIR__).'/bootstrap.php';
-    \Illuminate\Http\Request::setTrustedProxies([], 0);
-    \App\Http\EvalHttpApplication::run(\Illuminate\Http\Request::capture(), $environment['EVAL_RUNTIME_ORIGIN']);
-} catch (\Throwable $e) {
+    Request::setTrustedProxies([], 0);
+    EvalHttpApplication::run(Request::capture(), $environment['EVAL_RUNTIME_ORIGIN']);
+} catch (Throwable $e) {
     $correlation = bin2hex(random_bytes(16));
-    if (class_exists(\App\Infrastructure\Observability\EvalLog::class, false)) {
-        \App\Infrastructure\Observability\EvalLog::error($correlation, 'bootstrap_failed', $e);
+    if (class_exists(EvalLog::class, false)) {
+        EvalLog::error($correlation, 'bootstrap_failed', $e);
     } else {
         error_log('EVAL bootstrap_failed '.$correlation.' '.get_class($e).': '.$e->getMessage());
     }

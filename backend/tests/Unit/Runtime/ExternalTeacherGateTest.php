@@ -1,5 +1,7 @@
 <?php
+
 declare(strict_types=1);
+
 namespace Tests\Unit\Runtime;
 
 use App\Http\ExternalTeacherGate;
@@ -11,6 +13,7 @@ final class ExternalTeacherGateTest extends TestCase
     private function gate(?bool $tokenValid = true): ExternalTeacherGate
     {
         $verify = $tokenValid === null ? null : fn (string $token): bool => $tokenValid && $token === 'signed-token';
+
         return new ExternalTeacherGate(ExternalTeacherGate::hostsFrom(' Docentes.Mercedes.edu.pe , '), $verify);
     }
 
@@ -19,7 +22,7 @@ final class ExternalTeacherGateTest extends TestCase
         return Request::create('https://'.$host.$path, $method, [], [], [], $headers);
     }
 
-    public function testRecognizesOnlyTheConfiguredExternalHost(): void
+    public function test_recognizes_only_the_configured_external_host(): void
     {
         $this->assertSame(['docentes.mercedes.edu.pe'], ExternalTeacherGate::hostsFrom('docentes.mercedes.edu.pe:443, ,DOCENTES.mercedes.edu.pe'));
         $gate = $this->gate();
@@ -29,7 +32,7 @@ final class ExternalTeacherGateTest extends TestCase
         $this->assertFalse((new ExternalTeacherGate([], null))->isExternal($this->request('/auth/session')));
     }
 
-    public function testRequiresAValidAccessTokenBeforeAnyRoute(): void
+    public function test_requires_a_valid_access_token_before_any_route(): void
     {
         foreach ([$this->gate(false), $this->gate(null)] as $gate) {
             $refused = $gate->refuse($this->request('/auth/session'));
@@ -41,7 +44,7 @@ final class ExternalTeacherGateTest extends TestCase
         $this->assertNull($this->gate()->refuse($this->request('/auth/session')));
     }
 
-    public function testAnswersOnlyTeacherRoutes(): void
+    public function test_answers_only_teacher_routes(): void
     {
         $allowed = [['GET', '/auth/session'], ['POST', '/auth/login'], ['POST', '/auth/logout'], ['GET', '/account'], ['POST', '/account/password'],
             ['GET', '/academic/navigation'], ['GET', '/academic/my-courses'], ['GET', '/academic/my-courses/12/weeks'], ['POST', '/academic/my-courses/12/materials'],
@@ -62,7 +65,7 @@ final class ExternalTeacherGateTest extends TestCase
         }
     }
 
-    public function testClientAddressComesFromCloudflareOnlyWhenValid(): void
+    public function test_client_address_comes_from_cloudflare_only_when_valid(): void
     {
         $this->assertSame('190.42.1.7', ExternalTeacherGate::clientAddress($this->request('/auth/session', headers: ['HTTP_CF_CONNECTING_IP' => '190.42.1.7'])));
         // Only cloudflared on this server (a loopback peer) may name the visitor; a LAN device with a

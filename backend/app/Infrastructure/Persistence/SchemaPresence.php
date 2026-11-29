@@ -1,5 +1,7 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Infrastructure\Persistence;
 
 use Illuminate\Database\Connection;
@@ -16,6 +18,7 @@ final class SchemaPresence
         if (getenv('EVAL_SCHEMA_COMPLETE') === '1') {
             return true;
         }
+
         return $db->getSchemaBuilder()->hasTable($table);
     }
 }

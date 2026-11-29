@@ -1,5 +1,7 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Infrastructure\Authentication;
 
 use Closure;
@@ -12,9 +14,12 @@ use Closure;
 final class AccessCertificateCache
 {
     private const TTL = 3600;
+
     private const MIN_REFRESH = 60;
+
     /** @var Closure(string): ?string */
     private Closure $fetch;
+
     /** @var Closure(): int */
     private Closure $clock;
 
@@ -23,6 +28,7 @@ final class AccessCertificateCache
         $this->fetch = $fetch ?? static function (string $url): ?string {
             $context = stream_context_create(['http' => ['timeout' => 5, 'ignore_errors' => false], 'ssl' => ['verify_peer' => true, 'verify_peer_name' => true]]);
             $body = @file_get_contents($url, false, $context);
+
             return is_string($body) ? $body : null;
         };
         $this->clock = $clock ?? static fn (): int => time();
@@ -33,7 +39,7 @@ final class AccessCertificateCache
     {
         $now = ($this->clock)();
         $cached = $this->read();
-        if ($cached !== null && $now - $cached['fetched_at'] < self::TTL && !$refresh) {
+        if ($cached !== null && $now - $cached['fetched_at'] < self::TTL && ! $refresh) {
             return $cached['certs'];
         }
         // At most one call to Cloudflare a minute, whatever happened last time.
@@ -44,9 +50,11 @@ final class AccessCertificateCache
         if ($fetched === null) {
             // Keep serving the last good set instead of locking teachers out.
             $this->write(['fetched_at' => $cached['fetched_at'] ?? 0, 'attempted_at' => $now, 'certs' => $cached['certs'] ?? []]);
+
             return $cached['certs'] ?? [];
         }
         $this->write(['fetched_at' => $now, 'attempted_at' => $now, 'certs' => $fetched]);
+
         return $fetched;
     }
 
@@ -54,7 +62,7 @@ final class AccessCertificateCache
     private function parse(?string $body): ?array
     {
         $data = $body === null ? null : json_decode($body, true);
-        if (!is_array($data) || !is_array($data['public_certs'] ?? null)) {
+        if (! is_array($data) || ! is_array($data['public_certs'] ?? null)) {
             return null;
         }
         $certs = [];
@@ -63,6 +71,7 @@ final class AccessCertificateCache
                 $certs[$entry['kid']] = $entry['cert'];
             }
         }
+
         return $certs === [] ? null : $certs;
     }
 
@@ -70,6 +79,7 @@ final class AccessCertificateCache
     private function read(): ?array
     {
         $data = is_file($this->cacheFile) ? json_decode((string) file_get_contents($this->cacheFile), true) : null;
+
         return is_array($data) && is_int($data['fetched_at'] ?? null) && is_int($data['attempted_at'] ?? null) && is_array($data['certs'] ?? null) ? $data : null;
     }
 

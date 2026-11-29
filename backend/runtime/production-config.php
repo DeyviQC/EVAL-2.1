@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 // Pure helpers for the production entry point; no I/O except reading eval.env.
 
@@ -20,11 +21,12 @@ function evalReadConfig(string $path): array
             throw new RuntimeException('Invalid EVAL configuration line '.($number + 1).'.');
         }
         $key = trim(substr($line, 0, $index));
-        if (!preg_match('/^EVAL_[A-Z0-9_]+$/D', $key)) {
+        if (! preg_match('/^EVAL_[A-Z0-9_]+$/D', $key)) {
             throw new RuntimeException('Invalid EVAL configuration key on line '.($number + 1).'.');
         }
         $config[$key] = trim(substr($line, $index + 1));
     }
+
     return $config;
 }
 
@@ -39,7 +41,7 @@ function evalProductionEnvironment(array $config): array
     }
     $join = static fn (string $base, string $child): string => rtrim($base, '\\/').DIRECTORY_SEPARATOR.$child;
     $vendor = $join($config['EVAL_APP_ROOT'], 'backend'.DIRECTORY_SEPARATOR.'vendor');
-    if (!is_dir($vendor)) {
+    if (! is_dir($vendor)) {
         $vendor = $join($config['EVAL_RUNTIME_ROOT'], 'vendor');
     }
     $logDir = ($config['EVAL_LOG_DIR'] ?? '') !== '' ? $config['EVAL_LOG_DIR'] : (($config['EVAL_HOME'] ?? '') !== '' ? $join($config['EVAL_HOME'], 'logs') : '');
@@ -68,6 +70,7 @@ function evalProductionEnvironment(array $config): array
             $environment[$passThrough] = $config[$passThrough];
         }
     }
+
     return $environment;
 }
 
@@ -83,6 +86,7 @@ function evalOrigins(array $config): array
     foreach (array_filter(array_map('trim', explode(',', $config['EVAL_EXTERNAL_HOSTS'] ?? ''))) as $host) {
         $origins[] = 'https://'.$host;
     }
+
     return array_values(array_unique($origins));
 }
 
@@ -92,15 +96,16 @@ function evalAllowedHosts(string $origins): array
     $hosts = [];
     foreach (array_filter(array_map('trim', explode(',', $origins))) as $origin) {
         $parts = parse_url($origin);
-        if (!isset($parts['host'])) {
+        if (! isset($parts['host'])) {
             continue;
         }
         $host = strtolower($parts['host']);
         $hosts[] = isset($parts['port']) ? $host.':'.$parts['port'] : $host;
-        if (!isset($parts['port'])) {
+        if (! isset($parts['port'])) {
             $hosts[] = $host.':443';
         }
     }
+
     return array_values(array_unique($hosts));
 }
 

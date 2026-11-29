@@ -1,5 +1,7 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Application\Accounts\StudentAccess;
 
 /**
@@ -14,8 +16,8 @@ namespace App\Application\Accounts\StudentAccess;
 interface StudentQrResolver
 {
     /** Stable short name stored with issued cards, e.g. "eval". */
-    public function source():string;
+    public function source(): string;
 
     /** Returns the retained identity id, or null when this resolver does not recognize the QR. */
-    public function resolve(#[\SensitiveParameter] string $scanned):?string;
+    public function resolve(#[\SensitiveParameter] string $scanned): ?string;
 }
