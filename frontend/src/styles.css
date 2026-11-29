@@ -895,7 +895,9 @@ body { background:var(--bg); }
 .eval-access .eval-qr-scanner :is(input,button) { min-height: 44px; color: var(--text); border: 1px solid var(--text-muted); }
 .eval-access .eval-qr-scanner input::placeholder, .eval-access .eval-qr-scanner > p:not([role]) { color: var(--text-muted); }
 .eval-access .eval-qr-scanner [role="alert"] { color: var(--danger); background: var(--surface-2); border-color: currentColor; }
-.eval-access-footer { border-top: 1px solid #ffffff29; padding-top: .75rem; }
+.eval-access-footer { border-top: 1px solid #ffffff29; padding-top: .75rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1rem; }
+.eval-access-privacy { min-height: 44px; padding-inline: .25rem; color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.eval-access-privacy:hover { color: #fff; }
 .eval-access-panel { container-type: inline-size; }
 .eval-access .eval-access-mode:focus-visible { outline-color: var(--primary); outline-offset: 2px; position: relative; z-index: 1; }
 @container (max-width: 360px) {

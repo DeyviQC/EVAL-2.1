@@ -20,3 +20,6 @@ eval_database.sql
 *.sql.gz
 *.7z
 /reportes/
+
+# PHPStan result cache
+backend/.phpstan-cache/

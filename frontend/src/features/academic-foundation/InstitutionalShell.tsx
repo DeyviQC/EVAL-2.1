@@ -3,13 +3,14 @@ import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from
 import { QrScanner } from './QrScanner.js';
 import type { SessionView } from './session.js';
 import type { OwnAccount } from './accounts.js';
-import { Icon, SchoolBrand, Spinner } from './InstitutionalUI.js';
+import { Spinner } from './InstitutionalUI.js';
+import { PrivacyNoticeDialog } from '../privacy/PrivacyNoticeDialog.js';
 import { AppSidebar } from './layout/AppSidebar.js';
 import { AppHeader } from './layout/AppHeader.js';
 import { MobileNavBar } from './layout/MobileNavBar.js';
 import { CommandPalette } from './layout/CommandPalette.js';
 import type {StudentDashboard} from './student-dashboard.js';
-import { Eye, EyeOff, KeyRound, Lock, QrCode, RefreshCw, User } from 'lucide-react';
+import { Eye, EyeOff, KeyRound, Lock, QrCode, User } from 'lucide-react';
 
 type Props = {
   role?: DashboardRole | undefined;
@@ -53,8 +54,8 @@ export function SessionPanel({
   role,
   view,
   onLogin,
-  onQrLogin,
-  onPinLogin,
+  onQrLogin: offeredQrLogin,
+  onPinLogin: offeredPinLogin,
   onLogout,
   onRefresh,
   children,
@@ -70,6 +71,12 @@ export function SessionPanel({
   onCourseSearch,
   onActivitySearch,
 }: Props) {
+  // On the teacher subdomain only password sign-in works: the QR and PIN routes answer 404 there.
+  const external = view.channel === 'external';
+  const onQrLogin = external ? undefined : offeredQrLogin;
+  const onPinLogin = external ? undefined : offeredPinLogin;
+  const [privacyOpen, setPrivacyOpen] = useState(false);
+  const privacy = privacyOpen ? <PrivacyNoticeDialog onClose={() => setPrivacyOpen(false)} /> : null;
   const [collapsed, setCollapsed] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [login, setLogin] = useState('');
@@ -194,6 +201,7 @@ export function SessionPanel({
           onToggleTheme={toggleTheme}
           collapsed={collapsed}
           onToggleCollapsed={() => setCollapsed((v) => !v)}
+          onPrivacy={() => setPrivacyOpen(true)}
         />
 
         {/* Content area with floating header */}
@@ -208,6 +216,7 @@ export function SessionPanel({
             isDark={isDark}
             onToggleTheme={toggleTheme}
             onOpenProfile={() => onSelect('account')}
+            onPrivacy={() => setPrivacyOpen(true)}
             onStudentLogout={role === 'student' ? onLogout : undefined}
           />
 
@@ -241,6 +250,7 @@ export function SessionPanel({
           onCourse={role==='student'?onCourseSearch:undefined}
           onActivity={role==='student'?onActivitySearch:undefined}
         />
+        {privacy}
       </div>
     );
   }
@@ -391,7 +401,13 @@ export function SessionPanel({
         </section>
       </div>
 
-      <footer className="eval-access-footer">EVAL · Ayacucho, Perú</footer>
+      <footer className="eval-access-footer">
+        <span>EVAL · Ayacucho, Perú</span>
+        <button type="button" className="eval-access-privacy" onClick={() => setPrivacyOpen(true)}>
+          Privacidad
+        </button>
+      </footer>
+      {privacy}
     </main>
   );
 }

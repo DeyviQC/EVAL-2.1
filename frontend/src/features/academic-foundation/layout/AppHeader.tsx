@@ -10,8 +10,9 @@ type Props = {
   onOpenCommand: () => void;
   isDark: boolean;
   onToggleTheme: () => void;
-  onStudentLogout?: (() => Promise<void>) | undefined;
   onOpenProfile?: (() => void) | undefined;
+  onPrivacy?: (() => void) | undefined;
+  onStudentLogout?: (() => Promise<void>) | undefined;
 };
 
 export function AppHeader({
@@ -24,10 +25,18 @@ export function AppHeader({
   isDark,
   onToggleTheme,
   onOpenProfile,
+  onPrivacy,
   onStudentLogout,
 }: Props) {
+  const studentMenu = !!onStudentLogout;
   const initials = account?.name
-    ? account.name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
+    ? account.name
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((w) => w[0])
+        .join('')
+        .toUpperCase()
     : 'E';
 
   return (
@@ -38,7 +47,9 @@ export function AppHeader({
           <span className="inline-flex items-center px-2.5 md:px-3 py-1 rounded-full text-xs font-semibold bg-primary-soft text-primary shrink-0">
             {activeLabel}
           </span>
-          <span className="text-border text-xs hidden sm:inline" aria-hidden="true">/</span>
+          <span className="text-border text-xs hidden sm:inline" aria-hidden="true">
+            /
+          </span>
           <h2 className="text-xs font-medium text-text-muted truncate hidden sm:block">Tu espacio académico</h2>
         </div>
 
@@ -47,7 +58,8 @@ export function AppHeader({
           type="button"
           onClick={onOpenCommand}
           className="flex items-center justify-between gap-2 md:gap-3 px-3 md:px-3.5 py-1.5 md:py-2 text-xs text-text-muted bg-surface-2/80 hover:bg-surface-2 border border-border/70 rounded-full flex-1 max-w-[200px] sm:max-w-[260px] lg:w-64 transition-colors text-left"
-          aria-label="Buscar o abrir comandos (Ctrl+K)"
+          aria-keyshortcuts="Control+K"
+          title="Buscar o abrir comandos (Ctrl+K)"
         >
           <span className="flex items-center gap-2 truncate">
             <Search className="w-4 h-4 md:w-3.5 md:h-3.5 text-text-muted shrink-0" />
@@ -68,7 +80,11 @@ export function AppHeader({
             title={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
             aria-label={isDark ? 'Modo claro' : 'Modo oscuro'}
           >
-            {isDark ? <Sun className="w-5 h-5 md:w-4 md:h-4 text-accent" /> : <Moon className="w-5 h-5 md:w-4 md:h-4" />}
+            {isDark ? (
+              <Sun className="w-5 h-5 md:w-4 md:h-4 text-accent" />
+            ) : (
+              <Moon className="w-5 h-5 md:w-4 md:h-4" />
+            )}
           </button>
 
           {/* Notifications button */}
@@ -82,8 +98,10 @@ export function AppHeader({
             >
               <Bell className="w-5 h-5 md:w-4 md:h-4" />
               {typeof unread === 'number' && unread > 0 && (
-                <span className={`absolute flex items-center justify-center min-w-4 h-4 px-1 text-[10px] font-bold bg-accent rounded-full ${onStudentLogout ? '-top-1 -right-1 text-navy-950 tabular-nums' : 'top-1 right-1 text-white animate-pulse'}`}>
-                  {onStudentLogout ? (unread > 99 ? '99+' : unread) : (unread > 9 ? '9+' : unread)}
+                <span
+                  className={`absolute flex items-center justify-center min-w-4 h-4 px-1 text-[10px] font-bold bg-accent rounded-full ${studentMenu ? '-top-1 -right-1 text-navy-950 tabular-nums' : 'top-1 right-1 text-white animate-pulse'}`}
+                >
+                  {studentMenu ? (unread > 99 ? '99+' : unread) : unread > 9 ? '9+' : unread}
                 </span>
               )}
             </button>
@@ -91,18 +109,50 @@ export function AppHeader({
 
           {onStudentLogout && (
             <details className="eval-student-profile relative md:hidden">
-              <summary className="grid min-h-11 min-w-11 cursor-pointer list-none place-items-center rounded-full" aria-label="Menú de cuenta">
-                <span className="grid h-8 w-8 place-items-center rounded-full bg-primary text-xs font-bold text-white">{initials}</span>
+              <summary
+                className="grid min-h-11 min-w-11 cursor-pointer list-none place-items-center rounded-full"
+                aria-label="Menú de cuenta"
+              >
+                <span
+                  aria-hidden="true"
+                  className="grid h-8 w-8 place-items-center rounded-full bg-primary text-xs font-bold text-white"
+                >
+                  {initials}
+                </span>
               </summary>
               <div className="absolute right-0 z-30 mt-2 grid min-w-40 rounded-xl border border-border bg-surface p-1 shadow-lg">
-                <button type="button" className="min-h-11 rounded-lg px-3 text-left text-sm hover:bg-surface-2" onClick={event => {
-                  event.currentTarget.closest('details')?.removeAttribute('open');
-                  onOpenProfile?.();
-                }}>Mi cuenta</button>
-                <button type="button" className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-left text-sm hover:bg-surface-2" onClick={event => {
-                  event.currentTarget.closest('details')?.removeAttribute('open');
-                  void onStudentLogout();
-                }}><LogOut size={16} aria-hidden="true" /> Cerrar sesión</button>
+                <button
+                  type="button"
+                  className="min-h-11 rounded-lg px-3 text-left text-sm hover:bg-surface-2"
+                  onClick={(event) => {
+                    event.currentTarget.closest('details')?.removeAttribute('open');
+                    onOpenProfile?.();
+                  }}
+                >
+                  Mi cuenta
+                </button>
+                {onPrivacy && (
+                  <button
+                    type="button"
+                    className="min-h-11 rounded-lg px-3 text-left text-sm hover:bg-surface-2"
+                    onClick={(event) => {
+                      event.currentTarget.closest('details')?.removeAttribute('open');
+                      onPrivacy();
+                    }}
+                  >
+                    Privacidad
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-left text-sm hover:bg-surface-2"
+                  onClick={(event) => {
+                    event.currentTarget.closest('details')?.removeAttribute('open');
+                    void onStudentLogout();
+                  }}
+                >
+                  <LogOut size={16} aria-hidden="true" /> Cerrar sesión
+                </button>
               </div>
             </details>
           )}
@@ -110,11 +160,14 @@ export function AppHeader({
           <button
             type="button"
             onClick={onOpenProfile}
-            aria-label="Abrir mi cuenta"
-            className={`items-center gap-2 pl-1 pr-2 py-1 rounded-full hover:bg-surface-2 border border-transparent hover:border-border transition-colors ${onStudentLogout ? 'hidden md:flex' : 'flex'}`}
+            className={`items-center gap-2 pl-1 pr-2 py-1 rounded-full hover:bg-surface-2 border border-transparent hover:border-border transition-colors ${studentMenu ? 'hidden md:flex' : 'flex'}`}
             title={account?.name ? `${account.name} (${profileLabel})` : 'Mi perfil'}
           >
-            <span className="w-8 h-8 md:w-7 md:h-7 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center shrink-0">
+            <span className="sr-only">Abrir mi cuenta</span>
+            <span
+              aria-hidden="true"
+              className="w-8 h-8 md:w-7 md:h-7 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center shrink-0"
+            >
               {initials}
             </span>
             <span className="hidden lg:inline text-xs font-medium text-text max-w-[120px] truncate text-left">
