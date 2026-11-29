@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useActionFeedback } from './ActionFeedback.js';
 import { AccountError } from './accounts.js';
 import { QrCodeSvg } from './QrCodeSvg.js';
@@ -36,21 +36,32 @@ export function StudentAccessWorkspace({ client, onExpired }: { client: StudentA
     );
   }
 
+  // Effect events read the latest props and state without restarting the effect that loads the sections.
+  const sectionsLoaded = useEffectEvent((items: AccessSection[]) => {
+    setSections(items);
+    if (items.length === 1) chooseSection(items[0]!.id);
+  });
+  const sectionsFailed = useEffectEvent((error: unknown) => fail(error, 'No se pudieron consultar tus secciones.'));
   useEffect(() => {
     alive.current = true;
     client
       .sections()
       .then((items) => {
-        if (alive.current) {
-          setSections(items);
-          if (items.length === 1) setSectionId(items[0]!.id);
-        }
+        if (alive.current) sectionsLoaded(items);
       })
-      .catch((error) => fail(error, 'No se pudieron consultar tus secciones.'));
+      .catch((error) => sectionsFailed(error));
     return () => {
       alive.current = false;
     };
   }, [client]);
+
+  /** A new section starts with no list and no printed cards until its students arrive. */
+  function chooseSection(id: string) {
+    setSectionId(id);
+    setStudents(null);
+    setPrinted(null);
+    if (id) void load(id);
+  }
 
   async function load(id = sectionId) {
     if (!id) return;
@@ -65,11 +76,6 @@ export function StudentAccessWorkspace({ client, onExpired }: { client: StudentA
       if (alive.current) setBusy(false);
     }
   }
-  useEffect(() => {
-    setStudents(null);
-    setPrinted(null);
-    if (sectionId) void load(sectionId);
-  }, [sectionId]);
 
   async function issue(ids?: string[]) {
     if (!sectionId || busy) return;
@@ -136,7 +142,7 @@ export function StudentAccessWorkspace({ client, onExpired }: { client: StudentA
           <select
             value={sectionId}
             disabled={busy || !sections}
-            onChange={(event) => setSectionId(event.target.value)}
+            onChange={(event) => chooseSection(event.target.value)}
             className="rounded-lg border border-eval-ink/30 px-3 py-2 bg-transparent"
           >
             <option value="">
