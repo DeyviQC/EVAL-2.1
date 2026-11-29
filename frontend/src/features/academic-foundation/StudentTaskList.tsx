@@ -113,7 +113,7 @@ const groups: { key: StudentTask['category'] | 'closed' | 'completed'; label: st
   { key: 'this_week', label: 'Esta semana', order: 3 },
   { key: 'later', label: 'Más adelante', order: 4 },
   { key: 'closed', label: 'Cerradas', order: 5 },
-  { key: 'completed', label: 'Entregadas y calificadas', order: 6 },
+  { key: 'completed', label: 'Entregadas', order: 6 },
 ];
 
 export function StudentTaskList({
@@ -360,7 +360,7 @@ function StudentTaskCard({ task, index, onOpen }: { task: StudentTask; index: nu
 
   return (
     <article
-      className="group relative flex min-h-[88px] items-center gap-3 overflow-hidden rounded-2xl border border-border bg-surface p-3 shadow-xs transition-[transform,box-shadow] duration-200 ease-out hover:scale-[1.005] hover:shadow-sm motion-reduce:transform-none"
+      className="eval-student-task-card group relative flex min-h-[88px] items-center gap-3 overflow-hidden rounded-2xl border border-border bg-surface p-3 shadow-xs transition-[transform,box-shadow] duration-200 ease-out hover:scale-[1.005] hover:shadow-sm motion-reduce:transform-none"
       style={{ animationDelay: `${Math.min(index, 8) * 30}ms` }}
     >
       <button

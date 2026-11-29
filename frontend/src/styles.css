@@ -3006,6 +3006,15 @@ body {
 .eval-student-task-extra[open] {
   flex: 1 0 100%;
 }
+/* The whole task card is one target: the inner button must not look like a second card. */
+.eval-layout[data-role] .eval-workspace-content article.eval-student-task-card > button,
+.eval-layout[data-role] .eval-workspace-content article.eval-student-task-card > button:hover:not(:disabled) {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
 @container (min-width: 560px) {
   .eval-student-task-pills {
     display: flex;

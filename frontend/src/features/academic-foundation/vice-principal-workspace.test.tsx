@@ -23,6 +23,13 @@ export const vicePrincipalFlowCases: readonly (readonly [string, () => void])[] 
             html.includes('role="tablist"') && html.includes('role="tab"') && html.includes('aria-selected="true"'),
             'segmented tabs missing',
           );
+          // Complete tab pattern: tabs control a labelled panel and only the selected tab is in the tab order.
+          assert(html.includes('role="tabpanel"') && html.includes('aria-controls='), 'tab panel wiring missing');
+          assert(/role="tabpanel"[^>]*aria-labelledby=/.test(html), 'tab panel is not labelled by its tab');
+          assert(
+            html.match(/tabindex="0"/g)?.length === 1 && html.includes('tabindex="-1"'),
+            'roving tab order missing',
+          );
         }
       }
     },

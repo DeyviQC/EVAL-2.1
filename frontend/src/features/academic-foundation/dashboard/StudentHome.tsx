@@ -359,9 +359,9 @@ export function StudentHome({ name, onSelect, onCourseSelect, onActivitySelect, 
       </section>
 
       {/* 4. Grid 2/3 + 1/3 */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Izquierda (2/3) */}
-        <div className="md:col-span-2 space-y-6">
+        <div className="lg:col-span-2 space-y-6">
           {/* Mis cursos */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
@@ -387,7 +387,7 @@ export function StudentHome({ name, onSelect, onCourseSelect, onActivitySelect, 
                 description="Cuando tus docentes asignen tus cursos, aparecerán aquí."
               />
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
                 {courses.map((course) => (
                   <CourseCard
                     key={course.id}

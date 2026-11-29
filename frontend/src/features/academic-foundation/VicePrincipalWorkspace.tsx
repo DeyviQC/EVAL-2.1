@@ -1,4 +1,13 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import {
   ArrowRight,
   CalendarDays,
@@ -167,6 +176,36 @@ export function VicePrincipalWorkspace({
   const [task, setTask] = useState<string | null>(defaultTask);
   const root = useRef<HTMLElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
+  const tabsId = useId();
+  const panelId = tabsId + '-panel';
+  const tabId = (id: string) => tabsId + '-tab-' + id;
+
+  function chooseTask(id: string) {
+    // A running request keeps its form mounted; the tab stays focusable but does not switch.
+    if (pending || root.current?.querySelector('[aria-busy="true"]')) return;
+    setTask(id);
+  }
+
+  // Manual activation: arrows, Home and End move focus between tabs; Enter or Space opens one.
+  function moveBetweenTabs(event: KeyboardEvent<HTMLDivElement>) {
+    const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const index = tabs.indexOf(document.activeElement as HTMLButtonElement);
+    if (index < 0) return;
+    const next =
+      event.key === 'ArrowRight' || event.key === 'ArrowDown'
+        ? (index + 1) % tabs.length
+        : event.key === 'ArrowLeft' || event.key === 'ArrowUp'
+          ? (index - 1 + tabs.length) % tabs.length
+          : event.key === 'Home'
+            ? 0
+            : event.key === 'End'
+              ? tabs.length - 1
+              : -1;
+    if (next < 0) return;
+    event.preventDefault();
+    tabs.forEach((tab, position) => (tab.tabIndex = position === next ? 0 : -1));
+    tabs[next]?.focus();
+  }
 
   useEffect(() => {
     const node = root.current;
@@ -196,21 +235,26 @@ export function VicePrincipalWorkspace({
           {current && <p>{current.description}</p>}
         </div>
         {config.choices.length > 1 && (
-          <div className="vp-task-tabs" role="tablist" aria-label={'Acciones de ' + config.title}>
+          <div
+            className="vp-task-tabs"
+            role="tablist"
+            aria-label={'Acciones de ' + config.title}
+            onKeyDown={moveBetweenTabs}
+          >
             {config.choices.map(({ id, label, icon: Icon }) => {
               const selected = task === id;
               return (
                 <button
                   key={id}
+                  id={tabId(id)}
                   type="button"
                   role="tab"
                   aria-selected={selected}
-                  disabled={pending}
+                  aria-controls={panelId}
+                  aria-disabled={pending || undefined}
+                  tabIndex={selected ? 0 : -1}
                   className="vp-task-tab"
-                  onClick={() => {
-                    if (root.current?.querySelector('[aria-busy="true"]')) return;
-                    setTask(id);
-                  }}
+                  onClick={() => chooseTask(id)}
                 >
                   <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
                   <span>{label}</span>
@@ -226,7 +270,12 @@ export function VicePrincipalWorkspace({
         </div>
       )}
       {task && (
-        <div className="vp-task-content">
+        <div
+          className="vp-task-content"
+          {...(config.choices.length > 1
+            ? { id: panelId, role: 'tabpanel', 'aria-labelledby': tabId(task), tabIndex: -1 }
+            : {})}
+        >
           <FlowContext.Provider value={task}>{children}</FlowContext.Provider>
         </div>
       )}

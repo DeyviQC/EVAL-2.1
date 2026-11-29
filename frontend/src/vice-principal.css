@@ -73,7 +73,7 @@
   outline-offset: 1px;
   border-color: var(--primary);
 }
-.eval-layout[data-role='vice_principal'] .eval-workspace :is(.vp-home-hero, .vp-organization) {
+.eval-layout[data-role='vice_principal'] .eval-workspace .vp-organization {
   box-shadow: var(--vp-panel-shadow);
 }
 .eval-layout[data-role='vice_principal'] .eval-workspace :is(.vp-shortcut, .eval-summary-grid button) {
@@ -901,33 +901,6 @@
 .eval-layout[data-role='vice_principal'] .vp-workflow {
   color: var(--text);
 }
-.eval-layout[data-role='vice_principal'] .vp-workflow[data-section='enrollments'] {
-  --vp-module-color: #7c3aed;
-}
-.eval-layout[data-role='vice_principal'] .vp-workflow[data-section='assignments'] {
-  --vp-module-color: #2563eb;
-}
-.eval-layout[data-role='vice_principal'] .vp-workflow[data-section='users'] {
-  --vp-module-color: #0891b2;
-}
-.eval-layout[data-role='vice_principal'] .vp-workflow[data-section='calendar'] {
-  --vp-module-color: #c2410c;
-}
-.eval-layout[data-role='vice_principal'] .vp-workflow[data-section='supervision'] {
-  --vp-module-color: #059669;
-}
-.eval-layout[data-role='vice_principal'] .vp-workflow[data-section='reports'] {
-  --vp-module-color: #b45309;
-}
-.eval-layout[data-role='vice_principal'] .vp-workflow[data-section='history'] {
-  --vp-module-color: #6366f1;
-}
-.eval-layout[data-role='vice_principal'] .vp-workflow[data-section='audit'] {
-  --vp-module-color: #be185d;
-}
-.eval-layout[data-role='vice_principal'] .vp-workflow[data-section='periods'] {
-  --vp-module-color: #0f766e;
-}
 .eval-layout[data-role='vice_principal'] .vp-workflow {
   --vp-module-color: var(--primary);
 }
@@ -935,12 +908,6 @@
   border-bottom: 1px solid var(--border);
   padding: 0 0 1.4rem;
   margin-bottom: 1.6rem;
-}
-.eval-layout[data-role='vice_principal'] .vp-workflow-eyebrow {
-  font-size: 0.75rem;
-  letter-spacing: 0.1em;
-  font-weight: 700;
-  color: var(--vp-module-color);
 }
 .eval-layout[data-role='vice_principal'] .vp-workflow-heading h2 {
   font-size: clamp(1.6rem, 2.5vw, 2rem);
@@ -1005,26 +972,6 @@
 .eval-layout[data-role='vice_principal'] .vp-action-grid button > svg {
   margin-top: auto;
 }
-.eval-layout[data-role='vice_principal'] .vp-flow-path {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 1rem;
-  padding-bottom: 1rem;
-  margin-bottom: 1.2rem;
-}
-.eval-layout[data-role='vice_principal'] .vp-flow-path > span {
-  color: var(--text-muted);
-  font-size: 0.95rem;
-  overflow-wrap: anywhere;
-}
-.eval-layout[data-role='vice_principal'] .vp-flow-path button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  font-size: 1rem;
-}
 .eval-layout[data-role='vice_principal'] .vp-task-content {
   min-width: 0;
   background: var(--surface);
@@ -1086,29 +1033,8 @@
   color: var(--text);
   box-shadow: 0 2px 8px rgb(15 23 42 / 5%);
 }
-.eval-layout[data-role='vice_principal'] .vp-choice-grid .vp-choice-badge {
-  display: inline-flex;
-  padding: 0.25rem 0.65rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--primary) 10%, var(--surface));
-  color: var(--primary);
-  font-size: 0.75rem;
-  font-weight: 650;
-}
 .eval-layout[data-role='vice_principal'] .vp-choice-grid strong {
   font-size: 1rem;
-}
-.eval-layout[data-role='vice_principal'] .vp-choice-grid .vp-choice-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  align-self: stretch;
-  margin-top: auto;
-  padding-top: 0.65rem;
-  border-top: 1px solid var(--border);
-  color: var(--primary);
-  font-size: 0.8rem;
-  font-weight: 650;
 }
 .eval-layout[data-role='vice_principal'] .eval-workspace .vp-choice-grid > button:hover {
   border-color: var(--primary);
@@ -1304,9 +1230,6 @@
   .eval-layout[data-role='vice_principal'] .vp-task-content form[aria-label='Crear matrícula'] fieldset,
   .eval-layout[data-role='vice_principal'] .vp-task-content form[aria-label='Planificar asignación'] fieldset {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .eval-layout[data-role='vice_principal'] .vp-flow-path > span {
-    width: 100%;
   }
   .eval-layout[data-role='vice_principal'] .vp-profile-card {
     grid-template-columns: minmax(0, 1fr);
@@ -1525,14 +1448,6 @@
 .eval-layout[data-role='vice_principal'] .eval-workspace .vp-choice-grid > button:nth-child(4n + 4) {
   --vp-choice-color: #059669;
 }
-.eval-layout[data-role='vice_principal'] .vp-choice-grid .vp-choice-badge {
-  background: color-mix(in srgb, var(--vp-choice-color) 14%, var(--surface));
-  color: var(--vp-choice-color);
-}
-.eval-layout[data-role='vice_principal'] .vp-choice-grid .vp-choice-footer {
-  color: var(--vp-choice-color);
-  padding-top: 0.45rem;
-}
 .eval-layout[data-role='vice_principal'] .vp-task-content [aria-label^='Confirmar cambio'] {
   border: 1px solid #d4af37;
   background: var(--surface-2);
@@ -1591,10 +1506,14 @@
     color 140ms ease,
     box-shadow 140ms ease;
 }
-.eval-layout[data-role='vice_principal'] .vp-task-tab:hover:not(:disabled) {
+.eval-layout[data-role='vice_principal'] .vp-task-tab:hover:not([aria-disabled='true']) {
   color: var(--text);
   background: color-mix(in srgb, var(--surface) 70%, transparent);
   box-shadow: none;
+}
+.eval-layout[data-role='vice_principal'] .vp-task-tab[aria-disabled='true']:not([aria-selected='true']) {
+  cursor: wait;
+  opacity: 0.6;
 }
 .eval-layout[data-role='vice_principal'] .vp-task-tab[aria-selected='true'] {
   background: var(--surface);

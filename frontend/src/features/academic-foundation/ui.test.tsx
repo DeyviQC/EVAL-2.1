@@ -474,6 +474,22 @@ export const uiCases: readonly Case[] = [
     },
   ],
   [
+    'vice-principal More menu reaches history and QR cards and is wired to its toggle',
+    () => {
+      const html = renderToStaticMarkup(
+        <MobileNavBar role="vice_principal" selected="history" onSelect={() => {}} initialMoreOpen />,
+      );
+      const panel = /id="([^"]+)"[^>]*aria-label="Más secciones"|aria-label="Más secciones"[^>]*id="([^"]+)"/.exec(
+        html,
+      );
+      const panelId = panel?.[1] ?? panel?.[2];
+      assert(Boolean(panelId));
+      assert(html.includes(`aria-controls="${panelId}"`));
+      assert(html.includes('Historial') && html.includes('Tarjetas QR'));
+      assert(/aria-current="page"[^>]*>(?:(?!<\/button>).)*Historial/.test(html));
+    },
+  ],
+  [
     'library restores a course query on return without exposing another course',
     () => {
       const html = renderToStaticMarkup(

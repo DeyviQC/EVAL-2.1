@@ -85,7 +85,8 @@ export const studentTaskFlowCases: readonly (readonly [string, () => void])[] = 
       );
       assert(
         html.includes('1 vencida') &&
-          html.includes('Entregadas y calificadas') &&
+          html.includes('aria-label="Entregadas"') &&
+          !html.includes('Entregadas y calificadas') &&
           html.includes('Entregada el') &&
           html.includes('Trabajo pendiente'),
       );

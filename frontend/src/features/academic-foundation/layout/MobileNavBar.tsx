@@ -1,16 +1,20 @@
-import { useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
   Home,
   BookOpen,
   ClipboardList,
   Calendar,
+  CalendarDays,
+  CalendarRange,
+  History,
   Library,
   TrendingUp,
   Users,
+  UserCog,
   ShieldAlert,
-  Settings,
   Layers,
   MoreHorizontal,
+  QrCode,
   X,
 } from 'lucide-react';
 import type { DashboardRole } from '../role-dashboards.js';
@@ -20,10 +24,36 @@ type Props = {
   selected: string | null;
   onSelect: (id: string | null) => void;
   pendingCount?: number | null | undefined;
+  /** Opens the vice-principal "Más" panel on first render; used by tests. */
+  initialMoreOpen?: boolean | undefined;
 };
 
-export function MobileNavBar({ role = 'student', selected, onSelect, pendingCount }: Props) {
-  const [moreOpen, setMoreOpen] = useState(false);
+export function MobileNavBar({ role = 'student', selected, onSelect, pendingCount, initialMoreOpen = false }: Props) {
+  const [moreOpen, setMoreOpen] = useState(initialMoreOpen);
+  const morePanelId = useId();
+  const morePanel = useRef<HTMLDivElement>(null);
+  const moreButton = useRef<HTMLButtonElement>(null);
+
+  // Escape or a tap outside closes the panel; Escape returns focus to its toggle.
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setMoreOpen(false);
+      moreButton.current?.focus();
+    };
+    const onPointer = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (morePanel.current?.contains(target) || moreButton.current?.contains(target)) return;
+      setMoreOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onPointer);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onPointer);
+    };
+  }, [moreOpen]);
 
   // 4–5 elementos principales por rol (sin calendario para estudiante ni docente)
   const items =
@@ -53,7 +83,7 @@ export function MobileNavBar({ role = 'student', selected, onSelect, pendingCoun
             ]
           : [
               { id: null, label: 'Inicio', icon: Home },
-              { id: 'users', label: 'Usuarios', icon: Settings },
+              { id: 'users', label: 'Usuarios', icon: UserCog },
               { id: 'enrollments', label: 'Matrículas', icon: Users },
               { id: 'supervision', label: 'Supervisión', icon: ShieldAlert },
             ];
@@ -61,9 +91,11 @@ export function MobileNavBar({ role = 'student', selected, onSelect, pendingCoun
   const vpExtraItems = [
     { id: 'assignments', label: 'Docentes', icon: BookOpen },
     { id: 'reports', label: 'Reportes', icon: TrendingUp },
-    { id: 'periods', label: 'Períodos', icon: Calendar },
-    { id: 'calendar', label: 'Calendario', icon: Calendar },
+    { id: 'periods', label: 'Períodos', icon: CalendarRange },
+    { id: 'calendar', label: 'Calendario', icon: CalendarDays },
     { id: 'catalog', label: 'Catálogo', icon: Layers },
+    { id: 'history', label: 'Historial', icon: History },
+    { id: 'student_access', label: 'Tarjetas QR', icon: QrCode },
     { id: 'audit', label: 'Auditoría', icon: ShieldAlert },
   ];
   const vpExtraActive = role === 'vice_principal' && vpExtraItems.some((item) => item.id === selected);
@@ -71,16 +103,24 @@ export function MobileNavBar({ role = 'student', selected, onSelect, pendingCoun
   return (
     <>
       {role === 'vice_principal' && moreOpen && (
-        <div className="md:hidden fixed inset-x-3 bottom-20 z-40 rounded-2xl bg-navy-950/95 backdrop-blur-xl border border-white/10 p-3 shadow-2xl">
+        <div
+          ref={morePanel}
+          id={morePanelId}
+          role="region"
+          aria-label="Más secciones"
+          className="md:hidden fixed inset-x-3 bottom-20 z-40 rounded-2xl bg-navy-950/95 backdrop-blur-xl border border-white/10 p-3 shadow-2xl"
+        >
           <div className="flex items-center justify-between px-2 pb-2 mb-2 border-b border-white/10">
-            <span className="text-xs font-semibold text-white">Más secciones</span>
+            <span className="text-xs font-semibold text-white" aria-hidden="true">
+              Más secciones
+            </span>
             <button
               type="button"
               onClick={() => setMoreOpen(false)}
               className="p-1 rounded-lg text-slate-400 hover:text-white"
               aria-label="Cerrar menú"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
           <div className="grid grid-cols-3 gap-1.5">
@@ -95,14 +135,14 @@ export function MobileNavBar({ role = 'student', selected, onSelect, pendingCoun
                     onSelect(item.id);
                     setMoreOpen(false);
                   }}
-                  aria-pressed={isActive}
-                  className={`flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl text-[11px] transition-colors ${
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`flex flex-col items-center justify-center gap-1 min-h-11 py-2.5 px-2 rounded-xl text-[11px] transition-colors ${
                     isActive
                       ? 'bg-white/10 text-accent font-semibold'
                       : 'text-slate-300 hover:text-white hover:bg-white/5'
                   }`}
                 >
-                  <IconComponent className="w-4 h-4" />
+                  <IconComponent className="w-4 h-4" aria-hidden="true" />
                   <span className="truncate max-w-full">{item.label}</span>
                 </button>
               );
@@ -158,9 +198,10 @@ export function MobileNavBar({ role = 'student', selected, onSelect, pendingCoun
         {role === 'vice_principal' && (
           <button
             type="button"
+            ref={moreButton}
             onClick={() => setMoreOpen((prev) => !prev)}
             aria-expanded={moreOpen}
-            aria-pressed={vpExtraActive}
+            aria-controls={morePanelId}
             className={`relative flex flex-col items-center justify-center min-w-[56px] min-h-[46px] px-2 py-1 rounded-full transition-all ${
               moreOpen || vpExtraActive ? 'text-accent font-semibold' : 'text-slate-400 hover:text-white'
             }`}

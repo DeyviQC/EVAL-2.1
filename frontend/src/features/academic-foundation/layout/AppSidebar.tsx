@@ -187,7 +187,7 @@ export function AppSidebar({
               aria-pressed={isActive}
               aria-label={effectiveCollapsed ? item.label : undefined}
               aria-current={role === 'student' && isActive ? 'page' : undefined}
-              className={`w-full flex items-center gap-3 min-h-[48px] lg:min-h-[44px] pr-3 text-sm rounded-r-xl transition-all duration-150 ${
+              className={`relative w-full flex items-center gap-3 min-h-[48px] lg:min-h-[44px] pr-3 text-sm rounded-r-xl transition-all duration-150 ${
                 isActive
                   ? 'bg-white/[0.08] text-white font-semibold border-l-[3px] border-accent pl-3 shadow-inner'
                   : 'text-slate-300 hover:text-white hover:bg-white/[0.04] border-l-[3px] border-transparent pl-3'
