@@ -45,3 +45,27 @@ test('pint check never reuses a previous cache and fix runs until it converges',
   assert.ok(!pintArgs('fix', 'C:/tmp/run-1').includes('--test'));
   assert.equal(PINT_FIX_PASSES, 2);
 });
+
+// oxlint checks whole files, so findings already on the base must not fail a change that only touches the file.
+test('lint fails only on findings the base did not already have', async () => {
+  const { newFindings } = await import('./gates.mjs');
+  const finding = (filename, code, line) => ({ filename, code, message: `${code} message`, labels: [{ span: { line } }] });
+  const base = [finding('src/A.tsx', 'react(set-state-in-effect)', 10), finding('src/A.tsx', 'react-hooks(exhaustive-deps)', 20)];
+  const head = [
+    finding('src/A.tsx', 'react(set-state-in-effect)', 14), // same finding, moved down by new lines
+    finding('src/A.tsx', 'react-hooks(exhaustive-deps)', 24),
+    finding('src/A.tsx', 'react-hooks(exhaustive-deps)', 40), // a second occurrence is new
+    finding('src/B.tsx', 'react(set-state-in-effect)', 3), // new file or same rule in another file is new
+  ];
+  assert.deepEqual(newFindings(head, base).map(f => `${f.filename}:${f.labels[0].span.line}`), ['src/A.tsx:40', 'src/B.tsx:3']);
+  assert.deepEqual(newFindings(base, base), []);
+  assert.deepEqual(newFindings(head, []).length, 4);
+});
+
+test('a reformatted file keeps its old findings even when oxlint lists the names in another order', async () => {
+  const { newFindings } = await import('./gates.mjs');
+  const deps = message => ({ filename: 'src/A.tsx', code: 'react-hooks(exhaustive-deps)', message });
+  const base = [deps("React Hook useEffect has missing dependencies: 'fail', 'changeClassroom', and 'scope'")];
+  assert.deepEqual(newFindings([deps("React Hook useEffect has missing dependencies: 'scope', 'fail', and 'changeClassroom'")], base), []);
+  assert.equal(newFindings([deps("React Hook useEffect has missing dependencies: 'scope', 'fail', and 'other'")], base).length, 1);
+});
