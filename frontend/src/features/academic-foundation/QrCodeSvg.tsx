@@ -15,7 +15,14 @@ export function QrCodeSvg({ value, size = 160, label }: { value: string; size?: 
   }
   const total = count + quiet * 2;
   return (
-    <svg role="img" aria-label={label} width={size} height={size} viewBox={`0 0 ${total} ${total}`} shapeRendering="crispEdges">
+    <svg
+      role="img"
+      aria-label={label}
+      width={size}
+      height={size}
+      viewBox={`0 0 ${total} ${total}`}
+      shapeRendering="crispEdges"
+    >
       <rect width={total} height={total} fill="#ffffff" />
       <path d={path} fill="#000000" />
     </svg>

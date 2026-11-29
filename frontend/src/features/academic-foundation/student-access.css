@@ -1,13 +1,63 @@
-.eval-access-print { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; margin-top: 24px; }
-.eval-access-card { display: flex; gap: 12px; align-items: center; padding: 12px; border: 1px dashed #64748b; border-radius: 10px; background: #fff; color: #0f172a; break-inside: avoid; page-break-inside: avoid; }
-.eval-access-card svg { flex-shrink: 0; }
-.eval-access-card-text { display: flex; flex-direction: column; gap: 2px; font-size: 12px; line-height: 1.3; }
-.eval-access-card-text strong { font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: #334155; }
-.eval-access-card-name { font-size: 15px; font-weight: 700; }
-.eval-access-card-text small { font-size: 9px; color: #475569; }
+.eval-access-print {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px;
+  margin-top: 24px;
+}
+.eval-access-card {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  border: 1px dashed #64748b;
+  border-radius: 10px;
+  background: #fff;
+  color: #0f172a;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.eval-access-card svg {
+  flex-shrink: 0;
+}
+.eval-access-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  line-height: 1.3;
+}
+.eval-access-card-text strong {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #334155;
+}
+.eval-access-card-name {
+  font-size: 15px;
+  font-weight: 700;
+}
+.eval-access-card-text small {
+  font-size: 9px;
+  color: #475569;
+}
 @media print {
-  body * { visibility: hidden !important; }
-  .eval-access-print, .eval-access-print * { visibility: visible !important; }
-  .eval-access-print { position: absolute; inset: 0 auto auto 0; width: 100%; margin: 0; grid-template-columns: 1fr 1fr; gap: 6mm; padding: 8mm; }
-  .eval-access-card { border-color: #000; }
+  body * {
+    visibility: hidden !important;
+  }
+  .eval-access-print,
+  .eval-access-print * {
+    visibility: visible !important;
+  }
+  .eval-access-print {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    margin: 0;
+    grid-template-columns: 1fr 1fr;
+    gap: 6mm;
+    padding: 8mm;
+  }
+  .eval-access-card {
+    border-color: #000;
+  }
 }
