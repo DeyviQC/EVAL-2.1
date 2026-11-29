@@ -22,8 +22,9 @@ test('classroom CSP permits same-origin frames without relaxing scripts or defau
  assert.doesNotMatch(proxy,/frame-src[^;"\n]*(?:https?:|\*|blob:|data:)/);
 });
 test('classroom inherits institutional tokens and keeps both motion paths progressive',()=>{
- const css=readFileSync('src/styles.css','utf8');
- for(const value of ['var(--eval-paper)','var(--primary)','var(--eval-accent)','var(--text)','var(--surface)','var(--border)','@supports (animation-timeline:view())','::view-transition-old(eval-projection-resource)','prefers-reduced-motion:reduce'])assert.ok(css.includes(value),value);
+ // Compare without whitespace so formatting (for example Prettier's "a: b") does not break the contract.
+ const css=readFileSync('src/styles.css','utf8').replace(/\s+/g,'');
+ for(const value of ['var(--eval-paper)','var(--primary)','var(--eval-accent)','var(--text)','var(--surface)','var(--border)','@supports (animation-timeline:view())','::view-transition-old(eval-projection-resource)','prefers-reduced-motion:reduce'])assert.ok(css.includes(value.replace(/\s+/g,'')),value);
 });
 import {classroomPresentationCases} from '../.test-build/features/academic-foundation/classroom-presentation.test.js';
 for(const [name,run] of classroomPresentationCases)test(name,run);

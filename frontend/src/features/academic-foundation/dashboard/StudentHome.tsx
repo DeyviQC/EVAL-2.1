@@ -1,18 +1,5 @@
 import { useState, useEffect } from 'react';
-import {
-  ClipboardList,
-  CheckCircle2,
-  TrendingUp,
-  BookOpen,
-  ArrowRight,
-  Sparkles,
-  Calendar,
-  MessageSquare,
-  Clock,
-  AlertCircle,
-  RefreshCw,
-  User,
-} from 'lucide-react';
+import { BookOpen, ArrowRight, Calendar, MessageSquare, Clock, AlertCircle } from 'lucide-react';
 import type { AccountClient } from '../accounts.js';
 import type { StudentDashboard } from '../student-dashboard.js';
 import type { CourseClassroomSelection } from '../course-classrooms.js';
@@ -26,23 +13,8 @@ import {
   EmptyState,
   Skeleton,
   StatCardSkeleton,
-  CourseCardSkeleton,
 } from '../ui/index.js';
 import type { TaskItemProps } from '../ui/TaskItem.js';
-
-/** Misma paleta que MyCourses: el color lo determina la asignatura, no la posición en la lista. */
-const subjectPalette: Array<[RegExp, string]> = [
-  [/matem[aá]tic/i, '#3B82F6'],
-  [/comunicac/i, '#8B5CF6'],
-  [/ciencia y tecn|tecnolog/i, '#10B981'],
-  [/ciencias sociales|social|historia/i, '#F59E0B'],
-  [/personal|c[ií]vica/i, '#F43F5E'],
-  [/arte|cultura/i, '#14B8A6'],
-];
-function subjectColor(subject: string): string {
-  for (const [pattern, color] of subjectPalette) if (pattern.test(subject)) return color;
-  return '#3B82F6';
-}
 
 type Props = {
   name: string;
@@ -63,7 +35,7 @@ const emptyStudentDashboard: StudentDashboard = {
   agenda: { current_week: null, slots: [] },
 };
 
-export function StudentHome({ name, onSelect, onCourseSelect, onActivitySelect, client, academic }: Props) {
+export function StudentHome({ name, onSelect, onCourseSelect, onActivitySelect, client }: Props) {
   const [data, setData] = useState<StudentDashboard | null>(() => (client ? null : emptyStudentDashboard));
   const [loading, setLoading] = useState(Boolean(client));
   const [error, setError] = useState(false);
@@ -102,8 +74,8 @@ export function StudentHome({ name, onSelect, onCourseSelect, onActivitySelect, 
     hour >= 5 && hour < 12
       ? `Buenos días, ${firstName}`
       : hour >= 12 && hour < 19
-      ? `Buenas tardes, ${firstName}`
-      : `Buenas noches, ${firstName}`;
+        ? `Buenas tardes, ${firstName}`
+        : `Buenas noches, ${firstName}`;
 
   // Formatted date in Spanish
   const todayRaw = new Intl.DateTimeFormat('es-PE', {
@@ -124,7 +96,7 @@ export function StudentHome({ name, onSelect, onCourseSelect, onActivitySelect, 
 
   const dueStatusLabel = (
     category: 'today' | 'tomorrow' | 'later' | 'overdue',
-    dueOn: string | null
+    dueOn: string | null,
   ): string | undefined => {
     if (category === 'overdue') return 'Vencida';
     if (category === 'today') return 'Vence hoy';
@@ -132,9 +104,7 @@ export function StudentHome({ name, onSelect, onCourseSelect, onActivitySelect, 
     return formatDueDate(dueOn);
   };
 
-  const dueCategoryForTask = (
-    category: 'today' | 'tomorrow' | 'later' | 'overdue'
-  ): TaskItemProps['dueCategory'] => {
+  const dueCategoryForTask = (category: 'today' | 'tomorrow' | 'later' | 'overdue'): TaskItemProps['dueCategory'] => {
     if (category === 'overdue') return 'today';
     return category;
   };
@@ -144,16 +114,10 @@ export function StudentHome({ name, onSelect, onCourseSelect, onActivitySelect, 
       <div className="space-y-4 sm:space-y-5 max-w-6xl mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 pb-1 border-b border-border/40">
           <div>
-            <h2 className="font-editorial text-2xl sm:text-3xl font-medium tracking-tight text-text">
-              {greeting}
-            </h2>
-            <p className="text-xs text-text-muted mt-0.5">
-              Bienvenida a tu espacio de aprendizaje en EVAL.
-            </p>
+            <h2 className="font-editorial text-2xl sm:text-3xl font-medium tracking-tight text-text">{greeting}</h2>
+            <p className="text-xs text-text-muted mt-0.5">Bienvenida a tu espacio de aprendizaje en EVAL.</p>
           </div>
-          <span className="text-xs font-medium text-text-muted">
-            {todayFormatted}
-          </span>
+          <span className="text-xs font-medium text-text-muted">{todayFormatted}</span>
           <span className="sr-only">¿Qué quieres hacer hoy?</span>
         </div>
         <Skeleton className="h-40 w-full" />
@@ -218,13 +182,16 @@ export function StudentHome({ name, onSelect, onCourseSelect, onActivitySelect, 
           onAction={() => {
             setLoading(true);
             setError(false);
-            client?.studentDashboard().then((res) => {
-              setData(res);
-              setLoading(false);
-            }).catch(() => {
-              setError(true);
-              setLoading(false);
-            });
+            client
+              ?.studentDashboard()
+              .then((res) => {
+                setData(res);
+                setLoading(false);
+              })
+              .catch(() => {
+                setError(true);
+                setLoading(false);
+              });
           }}
         />
       </div>
@@ -249,54 +216,56 @@ export function StudentHome({ name, onSelect, onCourseSelect, onActivitySelect, 
       {/* 1. Greeting & Date */}
       <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 pb-1 border-b border-border/40">
         <div>
-          <h2 className="font-editorial text-2xl sm:text-3xl font-medium tracking-tight text-text">
-            {greeting}
-          </h2>
-          <p className="text-xs text-text-muted mt-0.5">
-            Bienvenida a tu espacio de aprendizaje en EVAL.
-          </p>
+          <h2 className="font-editorial text-2xl sm:text-3xl font-medium tracking-tight text-text">{greeting}</h2>
+          <p className="text-xs text-text-muted mt-0.5">Bienvenida a tu espacio de aprendizaje en EVAL.</p>
         </div>
-        <span className="text-xs font-medium text-text-muted">
-          {todayFormatted}
-        </span>
+        <span className="text-xs font-medium text-text-muted">{todayFormatted}</span>
         <span className="sr-only">¿Qué quieres hacer hoy?</span>
       </div>
 
       {upcoming.length > 0 || overview.pending > 0 ? (
-          <section className="space-y-3" aria-label="Próximas entregas">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-primary" />
-                <h3 className="font-semibold text-base text-text">Próximas entregas</h3>
-              </div>
-              <button
-                  type="button"
-                  onClick={() => onSelect('activities', 'pending')}
-                  className="text-xs font-semibold text-primary hover:text-primary-hover transition-colors"
-                >
-                  Ver todas →
-                </button>
+        <section className="space-y-3" aria-label="Próximas entregas">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Clock className="w-4 h-4 text-primary" />
+              <h3 className="font-semibold text-base text-text">Próximas entregas</h3>
             </div>
+            <button
+              type="button"
+              onClick={() => onSelect('activities', 'pending')}
+              className="text-xs font-semibold text-primary hover:text-primary-hover transition-colors"
+            >
+              Ver todas →
+            </button>
+          </div>
 
-            {upcoming.length > 0 ? (
-              <div className="space-y-2.5">
-                {upcoming.slice(0, 1).map((task) => (
-                  <TaskItem
-                    key={task.id}
-                    id={task.id}
-                    actionLabel="Abrir tarea"
-                    className={task.category === 'overdue' ? 'border-s-4 border-s-danger' : task.category === 'today' || task.category === 'tomorrow' ? 'border-s-4 border-s-warning' : 'border-s-4 border-s-primary'}
-                    title={task.title}
-                    courseTitle={task.course}
-                    dueDate={formatDueDate(task.due_on)}
-                    dueCategory={dueCategoryForTask(task.category)}
-                    statusLabel={dueStatusLabel(task.category, task.due_on)}
-                    onClick={() => onActivitySelect ? onActivitySelect(task.id) : onSelect('activities', 'pending')}
-                  />
-                ))}
-              </div>
-            ) : <p className="text-sm text-text-muted">Consulta la lista para ver tus tareas pendientes.</p>}
-          </section>
+          {upcoming.length > 0 ? (
+            <div className="space-y-2.5">
+              {upcoming.slice(0, 1).map((task) => (
+                <TaskItem
+                  key={task.id}
+                  id={task.id}
+                  actionLabel="Abrir tarea"
+                  className={
+                    task.category === 'overdue'
+                      ? 'border-s-4 border-s-danger'
+                      : task.category === 'today' || task.category === 'tomorrow'
+                        ? 'border-s-4 border-s-warning'
+                        : 'border-s-4 border-s-primary'
+                  }
+                  title={task.title}
+                  courseTitle={task.course}
+                  dueDate={formatDueDate(task.due_on)}
+                  dueCategory={dueCategoryForTask(task.category)}
+                  statusLabel={dueStatusLabel(task.category, task.due_on)}
+                  onClick={() => (onActivitySelect ? onActivitySelect(task.id) : onSelect('activities', 'pending'))}
+                />
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-text-muted">Consulta la lista para ver tus tareas pendientes.</p>
+          )}
+        </section>
       ) : resume ? (
         <Card className="relative overflow-hidden bg-gradient-to-r from-navy-950 via-navy-900 to-navy-800 text-white p-5 sm:p-6 border-0 shadow-lg">
           <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -366,18 +335,26 @@ export function StudentHome({ name, onSelect, onCourseSelect, onActivitySelect, 
         </Card>
       )}
 
-      <section aria-label="Resumen académico" className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-4">
+      <section
+        aria-label="Resumen académico"
+        className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-4"
+      >
         <button type="button" className="eval-student-summary-item" onClick={() => onSelect('activities', 'pending')}>
-          <span>Pendientes</span><strong>{overview.pending}</strong>
+          <span>Pendientes</span>
+          <strong>{overview.pending}</strong>
         </button>
         <button type="button" className="eval-student-summary-item" onClick={() => onSelect('activities', 'submitted')}>
-          <span>Entregadas</span><strong>{overview.deliveries}</strong>
+          <span>Entregadas</span>
+          <strong>{overview.deliveries}</strong>
         </button>
         <button type="button" className="eval-student-summary-item" onClick={() => onSelect('history')}>
-          <span>Promedio</span><strong>{average.grade ?? average.label}</strong>{average.grade && <span>{average.label}</span>}
+          <span>Promedio</span>
+          <strong>{average.grade ?? average.label}</strong>
+          {average.grade && <span>{average.label}</span>}
         </button>
         <button type="button" className="eval-student-summary-item" onClick={() => onSelect('my_enrollments')}>
-          <span>Mis cursos</span><strong>{overview.courses}</strong>
+          <span>Mis cursos</span>
+          <strong>{overview.courses}</strong>
         </button>
       </section>
 
@@ -456,25 +433,20 @@ export function StudentHome({ name, onSelect, onCourseSelect, onActivitySelect, 
             ) : (
               <div className="space-y-3 text-xs">
                 {notices.map((notice) => (
-                  <div
-                    key={notice.id}
-                    className="p-3 rounded-xl bg-surface-2/60 border border-border/60 space-y-1"
-                  >
+                  <div key={notice.id} className="p-3 rounded-xl bg-surface-2/60 border border-border/60 space-y-1">
                     <div className="flex justify-between items-center text-text-muted text-[11px]">
                       <strong className="text-text font-semibold">
                         {notice.event === 'activity_published'
                           ? 'Nueva actividad'
                           : notice.event === 'delivery_assessed'
-                          ? 'Calificación'
-                          : 'Aviso'}
+                            ? 'Calificación'
+                            : 'Aviso'}
                       </strong>
                       <span>{new Date(notice.created_at).toLocaleDateString('es-PE')}</span>
                     </div>
                     <p className="text-text leading-relaxed">{notice.message}</p>
                     {notice.course && (
-                      <span className="inline-block text-[10px] text-primary font-medium">
-                        {notice.course}
-                      </span>
+                      <span className="inline-block text-[10px] text-primary font-medium">{notice.course}</span>
                     )}
                   </div>
                 ))}

@@ -9,7 +9,7 @@ import { AppSidebar } from './layout/AppSidebar.js';
 import { AppHeader } from './layout/AppHeader.js';
 import { MobileNavBar } from './layout/MobileNavBar.js';
 import { CommandPalette } from './layout/CommandPalette.js';
-import type {StudentDashboard} from './student-dashboard.js';
+import type { StudentDashboard } from './student-dashboard.js';
 import { Eye, EyeOff, KeyRound, Lock, QrCode, User } from 'lucide-react';
 
 type Props = {
@@ -32,14 +32,11 @@ type Props = {
   selected?: string | null;
   onSelect?: (id: string | null) => void;
   studentSnapshot?: StudentDashboard | null;
-  onCourseSearch?: (id:string)=>void;
-  onActivitySearch?: (id:string)=>void;
+  onCourseSearch?: (id: string) => void;
+  onActivitySearch?: (id: string) => void;
 };
 
-export function resolveInitialDarkMode(
-  storage: Pick<Storage, 'getItem'>,
-  media: { matches: boolean } | null,
-): boolean {
+export function resolveInitialDarkMode(storage: Pick<Storage, 'getItem'>, media: { matches: boolean } | null): boolean {
   const stored = storage.getItem('eval-theme');
   if (stored === 'dark') return true;
   if (stored === 'light') return false;
@@ -86,7 +83,13 @@ export function SessionPanel({
   const [scanning, setScanning] = useState(false);
   const [dni, setDni] = useState('');
   const [pin, setPin] = useState('');
-  const scanned = useCallback((code: string) => { setScanning(false); void onQrLogin?.(code); }, [onQrLogin]);
+  const scanned = useCallback(
+    (code: string) => {
+      setScanning(false);
+      void onQrLogin?.(code);
+    },
+    [onQrLogin],
+  );
 
   const [isDark, setIsDark] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -156,12 +159,13 @@ export function SessionPanel({
             </div>
           ) : (
             <div className="flex flex-col items-center gap-3">
-              <p role="status" className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/20 px-3 py-1.5 rounded-lg">{view.message}</p>
-              <button
-                type="button"
-                onClick={() => void onRefresh()}
-                className="eval-access-submit"
+              <p
+                role="status"
+                className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/20 px-3 py-1.5 rounded-lg"
               >
+                {view.message}
+              </p>
+              <button type="button" onClick={() => void onRefresh()} className="eval-access-submit">
                 Reintentar conexión
               </button>
             </div>
@@ -220,7 +224,11 @@ export function SessionPanel({
             onStudentLogout={role === 'student' ? onLogout : undefined}
           />
 
-          <main id="eval-main" tabIndex={-1} className="eval-workspace flex-1 px-3 sm:px-4 md:px-6 lg:px-8 pt-20 sm:pt-24 max-w-6xl mx-auto w-full outline-none scroll-mt-24">
+          <main
+            id="eval-main"
+            tabIndex={-1}
+            className="eval-workspace flex-1 px-3 sm:px-4 md:px-6 lg:px-8 pt-20 sm:pt-24 max-w-6xl mx-auto w-full outline-none scroll-mt-24"
+          >
             <section className="eval-workspace-content">
               {children ?? <p className="text-text-muted">No hay información para mostrar.</p>}
             </section>
@@ -231,7 +239,7 @@ export function SessionPanel({
             role={role}
             selected={selected}
             onSelect={onSelect}
-            pendingCount={role === 'student' ? pendingTasks ?? null : unread}
+            pendingCount={role === 'student' ? (pendingTasks ?? null) : unread}
           />
         </div>
 
@@ -246,9 +254,9 @@ export function SessionPanel({
           onLogout={() => void onLogout()}
           isDark={isDark}
           onToggleTheme={toggleTheme}
-          studentSnapshot={role==='student'?studentSnapshot:null}
-          onCourse={role==='student'?onCourseSearch:undefined}
-          onActivity={role==='student'?onActivitySearch:undefined}
+          studentSnapshot={role === 'student' ? studentSnapshot : null}
+          onCourse={role === 'student' ? onCourseSearch : undefined}
+          onActivity={role === 'student' ? onActivitySearch : undefined}
         />
         {privacy}
       </div>
@@ -259,28 +267,48 @@ export function SessionPanel({
     <main className="eval-access bg-navy-950 text-white">
       <header className="eval-access-brand">
         <img src="/assets/nsm.webp" width="36" height="52" alt="" />
-        <div><strong>EVAL</strong><span>I.E. Nuestra Señora de las Mercedes</span></div>
+        <div>
+          <strong>EVAL</strong>
+          <span>I.E. Nuestra Señora de las Mercedes</span>
+        </div>
       </header>
 
       <div className="eval-access-layout">
         <div className="eval-access-welcome">
-
           <p className="font-serif">Tu comunidad escolar, en un solo lugar</p>
         </div>
 
         <section className="eval-access-panel" aria-labelledby="eval-access-title">
           <header>
             <h1 id="eval-access-title">Acceso a EVAL</h1>
-            <p className="eval-access-status" role="status" aria-live="polite">{view.message}</p>
+            <p className="eval-access-status" role="status" aria-live="polite">
+              {view.message}
+            </p>
           </header>
 
           {(onQrLogin || onPinLogin) && (
             <div className="eval-access-modes" role="group" aria-label="Forma de ingreso">
-              {([['password', 'Contraseña', Lock], ...(onQrLogin ? [['qr', 'Tarjeta QR', QrCode]] : []), ...(onPinLogin ? [['pin', 'DNI y PIN', KeyRound]] : [])] as Array<[typeof mode, string, typeof Lock]>).map(([id, label, ModeIcon]) => (
-                <button key={id} type="button" aria-pressed={mode === id} disabled={pending}
-                  onClick={() => { setMode(id); setScanning(false); setPasswordVisible(false); }}
-                  className="eval-access-mode">
-                  <ModeIcon className="w-3.5 h-3.5" aria-hidden="true" />{label}
+              {(
+                [
+                  ['password', 'Contraseña', Lock],
+                  ...(onQrLogin ? [['qr', 'Tarjeta QR', QrCode]] : []),
+                  ...(onPinLogin ? [['pin', 'DNI y PIN', KeyRound]] : []),
+                ] as Array<[typeof mode, string, typeof Lock]>
+              ).map(([id, label, ModeIcon]) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={mode === id}
+                  disabled={pending}
+                  onClick={() => {
+                    setMode(id);
+                    setScanning(false);
+                    setPasswordVisible(false);
+                  }}
+                  className="eval-access-mode"
+                >
+                  <ModeIcon className="w-3.5 h-3.5" aria-hidden="true" />
+                  {label}
                 </button>
               ))}
             </div>
@@ -288,11 +316,17 @@ export function SessionPanel({
 
           {mode === 'qr' && onQrLogin && (
             <div className="relative">
-              {scanning ? <QrScanner onCode={scanned} onCancel={() => setScanning(false)} /> : (
+              {scanning ? (
+                <QrScanner onCode={scanned} onCancel={() => setScanning(false)} />
+              ) : (
                 <div className="space-y-3 text-center">
                   <p className="eval-access-help">Usa la tarjeta QR que te entregó tu docente.</p>
-                  <button type="button" disabled={pending} onClick={() => setScanning(true)}
-                    className="eval-access-submit">
+                  <button
+                    type="button"
+                    disabled={pending}
+                    onClick={() => setScanning(true)}
+                    className="eval-access-submit"
+                  >
                     {pending ? <Spinner /> : <QrCode className="w-4 h-4" aria-hidden="true" />}
                     <span>{pending ? 'Iniciando sesión…' : 'Escanear mi tarjeta'}</span>
                   </button>
@@ -304,100 +338,116 @@ export function SessionPanel({
           {mode === 'pin' && onPinLogin && (
             <form onSubmit={(event) => void submitPin(event)} className="eval-access-form">
               <div>
-                <label htmlFor="eval-dni" className="eval-access-label">DNI</label>
-                <input id="eval-dni" name="dni" inputMode="numeric" pattern="[0-9]{8}" maxLength={8} autoComplete="username" required disabled={pending}
-                  value={dni} onChange={(event) => setDni(event.target.value.replace(/\D/g, ''))} placeholder="8 dígitos"
-                  className="eval-access-field" />
+                <label htmlFor="eval-dni" className="eval-access-label">
+                  DNI
+                </label>
+                <input
+                  id="eval-dni"
+                  name="dni"
+                  inputMode="numeric"
+                  pattern="[0-9]{8}"
+                  maxLength={8}
+                  autoComplete="username"
+                  required
+                  disabled={pending}
+                  value={dni}
+                  onChange={(event) => setDni(event.target.value.replace(/\D/g, ''))}
+                  placeholder="8 dígitos"
+                  className="eval-access-field"
+                />
               </div>
               <div>
-                <label htmlFor="eval-pin" className="eval-access-label">PIN de tu tarjeta</label>
-                <input id="eval-pin" name="pin" type="password" inputMode="numeric" pattern="[0-9]{4}" maxLength={4} autoComplete="off" required disabled={pending}
-                  value={pin} onChange={(event) => setPin(event.target.value.replace(/\D/g, ''))} placeholder="4 dígitos"
-                  className="eval-access-field" />
+                <label htmlFor="eval-pin" className="eval-access-label">
+                  PIN de tu tarjeta
+                </label>
+                <input
+                  id="eval-pin"
+                  name="pin"
+                  type="password"
+                  inputMode="numeric"
+                  pattern="[0-9]{4}"
+                  maxLength={4}
+                  autoComplete="off"
+                  required
+                  disabled={pending}
+                  value={pin}
+                  onChange={(event) => setPin(event.target.value.replace(/\D/g, ''))}
+                  placeholder="4 dígitos"
+                  className="eval-access-field"
+                />
               </div>
-              <button type="submit" disabled={pending}
-                className="eval-access-submit">
-                {pending && <Spinner />}<span>{pending ? 'Iniciando sesión…' : 'Ingresar'}</span>
+              <button type="submit" disabled={pending} className="eval-access-submit">
+                {pending && <Spinner />}
+                <span>{pending ? 'Iniciando sesión…' : 'Ingresar'}</span>
               </button>
             </form>
           )}
 
-          {mode === 'password' && <form onSubmit={(event) => void submit(event)} className="eval-access-form">
-            <div>
-              <label
-                htmlFor="eval-login"
-                className="eval-access-label"
-              >
-                Usuario
-              </label>
-              <div className="relative">
-                <div className="eval-access-input-icon">
-                  <User className="w-4 h-4" aria-hidden="true" />
+          {mode === 'password' && (
+            <form onSubmit={(event) => void submit(event)} className="eval-access-form">
+              <div>
+                <label htmlFor="eval-login" className="eval-access-label">
+                  Usuario
+                </label>
+                <div className="relative">
+                  <div className="eval-access-input-icon">
+                    <User className="w-4 h-4" aria-hidden="true" />
+                  </div>
+                  <input
+                    id="eval-login"
+                    name="login"
+                    autoComplete="username"
+                    value={login}
+                    onChange={(event) => setLogin(event.target.value)}
+                    required
+                    disabled={pending}
+                    placeholder="Número de DNI o usuario"
+                    className="eval-access-field"
+                  />
                 </div>
-                <input
-                  id="eval-login"
-                  name="login"
-                  autoComplete="username"
-                  value={login}
-                  onChange={(event) => setLogin(event.target.value)}
-                  required
-                  disabled={pending}
-                  placeholder="Número de DNI o usuario"
-                  className="eval-access-field"
-                />
               </div>
-            </div>
 
-            <div>
-              <label
-                htmlFor="eval-password"
-                className="eval-access-label"
-              >
-                Contraseña
-              </label>
-              <div className="relative">
-                <div className="eval-access-input-icon">
-                  <Lock className="w-4 h-4" aria-hidden="true" />
+              <div>
+                <label htmlFor="eval-password" className="eval-access-label">
+                  Contraseña
+                </label>
+                <div className="relative">
+                  <div className="eval-access-input-icon">
+                    <Lock className="w-4 h-4" aria-hidden="true" />
+                  </div>
+                  <input
+                    id="eval-password"
+                    name="password"
+                    type={passwordVisible ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    required
+                    disabled={pending}
+                    placeholder="••••••••"
+                    className="eval-access-field eval-access-password"
+                  />
+                  <button
+                    type="button"
+                    className="eval-access-reveal"
+                    aria-label={passwordVisible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                    aria-controls="eval-password"
+                    disabled={pending}
+                    onClick={() => setPasswordVisible((visible) => !visible)}
+                  >
+                    {passwordVisible ? <EyeOff size={19} aria-hidden="true" /> : <Eye size={19} aria-hidden="true" />}
+                  </button>
                 </div>
-                <input
-                  id="eval-password"
-                  name="password"
-                  type={passwordVisible ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  required
-                  disabled={pending}
-                  placeholder="••••••••"
-                  className="eval-access-field eval-access-password"
-                />
-                <button
-                  type="button"
-                  className="eval-access-reveal"
-                  aria-label={passwordVisible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                  aria-controls="eval-password"
-                  disabled={pending}
-                  onClick={() => setPasswordVisible(visible => !visible)}
-                >
-                  {passwordVisible ? <EyeOff size={19} aria-hidden="true" /> : <Eye size={19} aria-hidden="true" />}
-                </button>
               </div>
-            </div>
 
-            <button
-              type="submit"
-              disabled={pending}
-              className="eval-access-submit"
-            >
-              {pending && <Spinner />}
-              <span>{pending ? 'Iniciando sesión…' : 'Ingresar'}</span>
-            </button>
-          </form>}
+              <button type="submit" disabled={pending} className="eval-access-submit">
+                {pending && <Spinner />}
+                <span>{pending ? 'Iniciando sesión…' : 'Ingresar'}</span>
+              </button>
+            </form>
+          )}
 
-
-          <p className="eval-access-help">
-            Si necesitas ayuda para ingresar, consulta al personal del colegio.
-          </p>
+          <p className="eval-access-help">Si necesitas ayuda para ingresar, consulta al personal del colegio.</p>
         </section>
       </div>
 

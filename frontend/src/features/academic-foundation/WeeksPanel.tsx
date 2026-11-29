@@ -1,19 +1,38 @@
 import { Search } from 'lucide-react';
-import {todayInLima} from './form-gates.js';
-import {useActionFeedback} from './ActionFeedback.js';
+import { todayInLima } from './form-gates.js';
+import { useActionFeedback } from './ActionFeedback.js';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AcademicWeekNavigation } from './AcademicWeekNavigation.js';
 import { AcademicDialog } from './AcademicDialog.js';
 import { ClassroomPresentation } from './ClassroomPresentation.js';
 import { progressLabels } from './learning-progress.js';
 import { AcademicApiError } from './api.js';
-import { materialFileUrl, materialAccept, publicationForm, isVideoMime, isInlineMime, type createMaterialClient, type Material } from './materials.js';
+import {
+  materialFileUrl,
+  materialAccept,
+  publicationForm,
+  isVideoMime,
+  isInlineMime,
+  type createMaterialClient,
+  type Material,
+} from './materials.js';
 import { type Activity, type ActivityClient } from './activities.js';
 import { ActivityCard } from './ActivityWorkspace.js';
-import { ActivityAttachmentPicker, ActivityAttachmentsList, NoticeBanner, type UploadProgressState } from './ActivityAttachments.js';
+import {
+  ActivityAttachmentPicker,
+  ActivityAttachmentsList,
+  NoticeBanner,
+  type UploadProgressState,
+} from './ActivityAttachments.js';
 import { type Course } from './courses.js';
 import { initialWeek } from './weekly-navigation.js';
-import { type CourseCalendar, type WeeksClient, type WeekPage, type WeekSelection, type WeekAssociation } from './weeks.js';
+import {
+  type CourseCalendar,
+  type WeeksClient,
+  type WeekPage,
+  type WeekSelection,
+  type WeekAssociation,
+} from './weeks.js';
 
 export function WeeksPanel({
   course,
@@ -70,7 +89,9 @@ export function WeeksPanel({
         ? 'El recurso sigue publicado; no se pudo confirmar su semana. Consulta el resultado antes de continuar.'
         : error instanceof Error && !(error instanceof AcademicApiError)
           ? error.message
-          : teacherMode ? 'No se pudo consultar o guardar la organización. Consulta nuevamente.' : 'No se pudieron cargar los recursos de esta semana. Vuelve a intentarlo.'
+          : teacherMode
+            ? 'No se pudo consultar o guardar la organización. Consulta nuevamente.'
+            : 'No se pudieron cargar los recursos de esta semana. Vuelve a intentarlo.',
     );
     if (error instanceof AcademicApiError && [401, 419].includes(error.status ?? 0)) {
       onExpired();
@@ -150,7 +171,7 @@ export function WeeksPanel({
       const fresh = await client.consult(association.kind, association.resource_id);
       if (!alive.current) return;
       setEditing(fresh);
-      setChosen(fresh.calendar_revision_id === calendar?.current?.id ? fresh.week_id ?? '' : '');
+      setChosen(fresh.calendar_revision_id === calendar?.current?.id ? (fresh.week_id ?? '') : '');
     } catch (error) {
       if (alive.current) fail(error);
     } finally {
@@ -160,14 +181,22 @@ export function WeeksPanel({
 
   async function save() {
     if (!editing || busy || writing.current || !course.can_publish || client.isUncertain()) return;
-    if (chosen && !calendar?.current?.blocks.some(block=>block.weeks.some(week=>week.id===chosen))) return;
-    const token=generation.current;
+    if (chosen && !calendar?.current?.blocks.some((block) => block.weeks.some((week) => week.id === chosen))) return;
+    const token = generation.current;
     writing.current = true;
     setBusy(true);
     setNotice(null);
     try {
-      if (!await actionFeedback.confirm({title:'¿Cambiar la semana?',message:'Se actualizará la ubicación del recurso. Su contenido y entregas se conservarán.'}) || !alive.current || token!==generation.current) return;
-      await client.set(editing, chosen ? calendar?.current?.id ?? null : null, chosen || null);
+      if (
+        !(await actionFeedback.confirm({
+          title: '¿Cambiar la semana?',
+          message: 'Se actualizará la ubicación del recurso. Su contenido y entregas se conservarán.',
+        })) ||
+        !alive.current ||
+        token !== generation.current
+      )
+        return;
+      await client.set(editing, chosen ? (calendar?.current?.id ?? null) : null, chosen || null);
       if (!alive.current) return;
       setEditing(null);
       actionFeedback.success('Semana actualizada correctamente.');
@@ -210,24 +239,43 @@ export function WeeksPanel({
     }
   }
 
-  const currentWeeks = calendar?.current?.blocks.flatMap(b => b.weeks) ?? [];
-  const currentWeek = [...currentWeeks, ...(calendar?.retained.flatMap(r => r.blocks.flatMap(b => b.weeks)) ?? [])].find(
-    w => w.id === selection.week
-  );
+  const currentWeeks = calendar?.current?.blocks.flatMap((b) => b.weeks) ?? [];
+  const currentWeek = [
+    ...currentWeeks,
+    ...(calendar?.retained.flatMap((r) => r.blocks.flatMap((b) => b.weeks)) ?? []),
+  ].find((w) => w.id === selection.week);
   const heading =
     selection.bucket === 'unassigned'
       ? 'Sin semana'
       : selection.bucket === 'earlier'
-      ? 'Calendarios anteriores'
-      : 'Semana ' + (currentWeek?.number ?? calendar?.retained.flatMap(r => r.blocks.flatMap(b => b.weeks)).find(w => w.id === selection.week)?.number ?? '');
+        ? 'Calendarios anteriores'
+        : 'Semana ' +
+          (currentWeek?.number ??
+            calendar?.retained.flatMap((r) => r.blocks.flatMap((b) => b.weeks)).find((w) => w.id === selection.week)
+              ?.number ??
+            '');
 
   async function publish(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (writing.current || activities.isUncertain() || client.isUncertain() || !course.can_publish || selection.bucket !== 'week') return;
+    if (
+      writing.current ||
+      activities.isUncertain() ||
+      client.isUncertain() ||
+      !course.can_publish ||
+      selection.bucket !== 'week'
+    )
+      return;
     const form = event.currentTarget;
     const data = new FormData(form);
-    if (!form.checkValidity() || !String(data.get('title')??'').trim() || !String(data.get('instructions')??'').trim() || !selection.revision || !selection.week) return;
-    const token=generation.current;
+    if (
+      !form.checkValidity() ||
+      !String(data.get('title') ?? '').trim() ||
+      !String(data.get('instructions') ?? '').trim() ||
+      !selection.revision ||
+      !selection.week
+    )
+      return;
+    const token = generation.current;
     const queued = [...activityFiles];
     writing.current = true;
     setBusy(true);
@@ -236,13 +284,22 @@ export function WeeksPanel({
     let published = false;
     let uploadedCount = 0;
     try {
-      const filesSummary = queued.length > 0 ? ` · ${queued.length} ${queued.length === 1 ? 'archivo adjunto' : 'archivos adjuntos'}` : '';
-      if (!await actionFeedback.confirm({title:'¿Publicar esta actividad?',message:String(data.get('title'))+' · '+course.subject+' · '+heading+filesSummary}) || !alive.current || token!==generation.current) return;
+      const filesSummary =
+        queued.length > 0 ? ` · ${queued.length} ${queued.length === 1 ? 'archivo adjunto' : 'archivos adjuntos'}` : '';
+      if (
+        !(await actionFeedback.confirm({
+          title: '¿Publicar esta actividad?',
+          message: String(data.get('title')) + ' · ' + course.subject + ' · ' + heading + filesSummary,
+        })) ||
+        !alive.current ||
+        token !== generation.current
+      )
+        return;
       const result = await activities.publish(
         course.id,
         String(data.get('title')),
         String(data.get('instructions')),
-        String(data.get('due_on')) || null
+        String(data.get('due_on')) || null,
       );
       published = true;
 
@@ -251,7 +308,7 @@ export function WeeksPanel({
         if (alive.current) {
           setUploadProgress({ currentIndex: i + 1, totalFiles: queued.length, filename: file.name, percent: 0 });
         }
-        await activities.uploadAttachment(result.id, file, percent => {
+        await activities.uploadAttachment(result.id, file, (percent) => {
           if (alive.current) {
             setUploadProgress({ currentIndex: i + 1, totalFiles: queued.length, filename: file.name, percent });
           }
@@ -261,9 +318,10 @@ export function WeeksPanel({
 
       const association = await client.consult('activity', result.id);
       await client.set(association, selection.revision!, selection.week!);
-      const okMsg = queued.length > 0
-        ? `Actividad publicada en esta semana con ${queued.length} ${queued.length === 1 ? 'material adjunto' : 'materiales adjuntos'}.`
-        : 'Actividad publicada en esta semana.';
+      const okMsg =
+        queued.length > 0
+          ? `Actividad publicada en esta semana con ${queued.length} ${queued.length === 1 ? 'material adjunto' : 'materiales adjuntos'}.`
+          : 'Actividad publicada en esta semana.';
       actionFeedback.success(okMsg);
       if (!alive.current) return;
       form.reset();
@@ -277,10 +335,12 @@ export function WeeksPanel({
         setActivityFiles([]);
         if (queued.length > 0 && uploadedCount < queued.length) {
           showError(
-            `La actividad ya se publicó (${uploadedCount} de ${queued.length} adjuntos cargados), pero falló el archivo "${queued[uploadedCount]?.name ?? ''}". Revisa la actividad antes de volver a subirlo.`
+            `La actividad ya se publicó (${uploadedCount} de ${queued.length} adjuntos cargados), pero falló el archivo "${queued[uploadedCount]?.name ?? ''}". Revisa la actividad antes de volver a subirlo.`,
           );
         } else {
-          showError('La actividad ya está publicada. Revisa Otros recursos → Sin semana antes de confirmar su organización; no vuelvas a publicarla.');
+          showError(
+            'La actividad ya está publicada. Revisa Otros recursos → Sin semana antes de confirmar su organización; no vuelvas a publicarla.',
+          );
         }
         await load(selection, filter, true);
       } else {
@@ -297,7 +357,15 @@ export function WeeksPanel({
 
   async function publishMaterial(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!materialClient || writing.current || materialClient.isUncertain(course.id) || client.isUncertain() || !course.can_publish || selection.bucket !== 'week') return;
+    if (
+      !materialClient ||
+      writing.current ||
+      materialClient.isUncertain(course.id) ||
+      client.isUncertain() ||
+      !course.can_publish ||
+      selection.bucket !== 'week'
+    )
+      return;
     const form = event.currentTarget;
     const data = new FormData(form);
     const file = data.get('file');
@@ -318,7 +386,15 @@ export function WeeksPanel({
     setNotice(null);
     let published = false;
     try {
-      if (!await actionFeedback.confirm({ title: '¿Publicar este material?', message: String(data.get('title')) + ' · ' + course.subject + ' · ' + heading }) || !alive.current || token !== generation.current) return;
+      if (
+        !(await actionFeedback.confirm({
+          title: '¿Publicar este material?',
+          message: String(data.get('title')) + ' · ' + course.subject + ' · ' + heading,
+        })) ||
+        !alive.current ||
+        token !== generation.current
+      )
+        return;
       const result = await materialClient.publish(course.id, payload);
       published = true;
       const association = await client.consult('material', result.id);
@@ -332,7 +408,9 @@ export function WeeksPanel({
     } catch (error) {
       if (published) {
         setUploadingMaterial(false);
-        showError('El material ya está publicado. Revisa Otros recursos → Sin semana antes de confirmar su organización; no vuelvas a publicarlo.');
+        showError(
+          'El material ya está publicado. Revisa Otros recursos → Sin semana antes de confirmar su organización; no vuelvas a publicarlo.',
+        );
       } else {
         fail(error);
       }
@@ -342,8 +420,12 @@ export function WeeksPanel({
     }
   }
 
-  const title = selection.bucket === 'pending' ? (teacherMode ? 'Entregas por revisar' : 'Pendientes del curso') : heading;
-  const entries = [...(contentView === 'activity' ? [] : materials?.items ?? []), ...(contentView === 'material' ? [] : tasks?.items ?? [])];
+  const title =
+    selection.bucket === 'pending' ? (teacherMode ? 'Entregas por revisar' : 'Pendientes del curso') : heading;
+  const entries = [
+    ...(contentView === 'activity' ? [] : (materials?.items ?? [])),
+    ...(contentView === 'material' ? [] : (tasks?.items ?? [])),
+  ];
 
   return (
     <section aria-label="Semanas del curso" className="eval-weekly-content space-y-5" aria-busy={busy}>
@@ -353,7 +435,7 @@ export function WeeksPanel({
           calendar={calendar}
           selection={selection}
           busy={busy}
-          onSelect={next => {
+          onSelect={(next) => {
             setTerm('');
             setCreating(false);
             void load(next, '', true);
@@ -367,7 +449,7 @@ export function WeeksPanel({
           <button
             className="eval-primary-action inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-950 dark:bg-navy-800 text-white text-xs font-semibold shadow-xs transition-all cursor-pointer border border-white/10"
             disabled={busy}
-            onClick={event => {
+            onClick={(event) => {
               projectionTrigger.current = event.currentTarget;
               setProjecting(true);
             }}
@@ -392,7 +474,11 @@ export function WeeksPanel({
       {calendar && !calendar.current && (
         <div className="eval-empty-state rounded-xl border border-dashed border-amber-300 bg-amber-50/50 p-5 text-center text-xs text-amber-900">
           <strong className="block font-semibold text-sm mb-1">El calendario está por configurar</strong>
-          <p className="text-amber-800">{teacherMode ? 'Subdirección debe publicar los bimestres y semanas. Los recursos existentes siguen disponibles.' : 'Aún no hay semanas publicadas. Puedes consultar los materiales del curso.'}</p>
+          <p className="text-amber-800">
+            {teacherMode
+              ? 'Subdirección debe publicar los bimestres y semanas. Los recursos existentes siguen disponibles.'
+              : 'Aún no hay semanas publicadas. Puedes consultar los materiales del curso.'}
+          </p>
         </div>
       )}
 
@@ -424,7 +510,11 @@ export function WeeksPanel({
           </button>
 
           <button
-            aria-label={!teacherMode && notice?.tone === 'error' ? 'Reintentar carga del contenido semanal' : 'Actualizar contenido semanal'}
+            aria-label={
+              !teacherMode && notice?.tone === 'error'
+                ? 'Reintentar carga del contenido semanal'
+                : 'Actualizar contenido semanal'
+            }
             disabled={busy}
             className="px-3 py-1.5 rounded-lg border border-border bg-surface text-text hover:bg-surface-2 text-xs font-medium transition-all cursor-pointer"
             onClick={() => void load(selection, filter, true)}
@@ -466,7 +556,7 @@ export function WeeksPanel({
 
       {/* Content Types Filter Pills */}
       <nav className="eval-content-types flex flex-wrap gap-1.5" aria-label="Tipo de contenido semanal">
-        {(['all', 'material', 'activity'] as const).map(type => (
+        {(['all', 'material', 'activity'] as const).map((type) => (
           <button
             key={type}
             aria-pressed={contentView === type}
@@ -478,7 +568,11 @@ export function WeeksPanel({
             }`}
           >
             {type === 'all' ? 'Todo' : type === 'material' ? 'Materiales' : 'Actividades'}
-            {type === 'material' && materials ? ` (${materials.total})` : type === 'activity' && tasks ? ` (${tasks.total})` : ''}
+            {type === 'material' && materials
+              ? ` (${materials.total})`
+              : type === 'activity' && tasks
+                ? ` (${tasks.total})`
+                : ''}
           </button>
         ))}
       </nav>
@@ -498,7 +592,7 @@ export function WeeksPanel({
         <form
           className="eval-compact-form my-4 rounded-2xl border border-border bg-surface p-5 shadow-sm space-y-4 animate-in fade-in duration-200"
           aria-label="Publicar actividad en esta semana"
-          onSubmit={event => void publish(event)}
+          onSubmit={(event) => void publish(event)}
         >
           <fieldset disabled={busy || activities.isUncertain() || client.isUncertain()} className="space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-border">
@@ -514,11 +608,14 @@ export function WeeksPanel({
             </div>
 
             <div>
-              <label htmlFor={"weekly-title-"+course.id} className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1">
+              <label
+                htmlFor={'weekly-title-' + course.id}
+                className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1"
+              >
                 Título de la actividad
               </label>
               <input
-                id={"weekly-title-"+course.id}
+                id={'weekly-title-' + course.id}
                 name="title"
                 required
                 maxLength={200}
@@ -528,11 +625,14 @@ export function WeeksPanel({
             </div>
 
             <div>
-              <label htmlFor={"weekly-instructions-"+course.id} className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1">
+              <label
+                htmlFor={'weekly-instructions-' + course.id}
+                className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1"
+              >
                 Instrucciones
               </label>
               <textarea
-                id={"weekly-instructions-"+course.id}
+                id={'weekly-instructions-' + course.id}
                 name="instructions"
                 required
                 maxLength={10000}
@@ -543,19 +643,23 @@ export function WeeksPanel({
             </div>
 
             <div>
-              <label htmlFor={"weekly-due_on-"+course.id} className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1">
+              <label
+                htmlFor={'weekly-due_on-' + course.id}
+                className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1"
+              >
                 Fecha límite opcional
               </label>
               <input
-                id={"weekly-due_on-"+course.id}
-                name="due_on" min={todayInLima()}
+                id={'weekly-due_on-' + course.id}
+                name="due_on"
+                min={todayInLima()}
                 type="date"
                 className="block w-full sm:w-auto rounded-lg border border-border bg-surface text-text px-3 py-2 text-xs focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
               />
             </div>
 
             <ActivityAttachmentPicker
-              id={"weekly-attachments-"+course.id}
+              id={'weekly-attachments-' + course.id}
               files={activityFiles}
               onChange={setActivityFiles}
               error={attachmentError}
@@ -592,9 +696,12 @@ export function WeeksPanel({
         <form
           className="eval-compact-form my-4 rounded-2xl border border-border bg-surface p-5 shadow-sm space-y-4 animate-in fade-in duration-200"
           aria-label="Publicar material en esta semana"
-          onSubmit={event => void publishMaterial(event)}
+          onSubmit={(event) => void publishMaterial(event)}
         >
-          <fieldset disabled={busy || materialClient.isUncertain(course.id) || client.isUncertain()} className="space-y-4">
+          <fieldset
+            disabled={busy || materialClient.isUncertain(course.id) || client.isUncertain()}
+            className="space-y-4"
+          >
             <div className="flex items-center justify-between pb-2 border-b border-border">
               <legend className="text-sm font-semibold text-text">Material educativo · {title}</legend>
               <button
@@ -607,11 +714,14 @@ export function WeeksPanel({
               </button>
             </div>
             <div>
-              <label htmlFor={"weekly-material-title-"+course.id} className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1">
+              <label
+                htmlFor={'weekly-material-title-' + course.id}
+                className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1"
+              >
                 Título del material
               </label>
               <input
-                id={"weekly-material-title-"+course.id}
+                id={'weekly-material-title-' + course.id}
                 name="title"
                 required
                 maxLength={255}
@@ -620,11 +730,14 @@ export function WeeksPanel({
               />
             </div>
             <div>
-              <label htmlFor={"weekly-material-desc-"+course.id} className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1">
+              <label
+                htmlFor={'weekly-material-desc-' + course.id}
+                className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1"
+              >
                 Descripción o indicaciones (opcional)
               </label>
               <textarea
-                id={"weekly-material-desc-"+course.id}
+                id={'weekly-material-desc-' + course.id}
                 name="description"
                 maxLength={10000}
                 rows={2}
@@ -633,18 +746,23 @@ export function WeeksPanel({
               />
             </div>
             <div>
-              <label htmlFor={"weekly-material-file-"+course.id} className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1">
+              <label
+                htmlFor={'weekly-material-file-' + course.id}
+                className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1"
+              >
                 Archivo adjunto
               </label>
               <input
-                id={"weekly-material-file-"+course.id}
+                id={'weekly-material-file-' + course.id}
                 name="file"
                 type="file"
                 required
                 accept={materialAccept}
                 className="block w-full text-xs text-text-muted file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-primary file:text-white hover:file:bg-primary-hover file:cursor-pointer cursor-pointer border border-border rounded-lg bg-surface-2 p-1.5"
               />
-              <p className="mt-1 text-[11px] text-text-muted">PDF, Word, PowerPoint, Excel, JPG/PNG o Video (MP4/WebM/MOV/OGV) · Hasta 150 MiB · Sin macros</p>
+              <p className="mt-1 text-[11px] text-text-muted">
+                PDF, Word, PowerPoint, Excel, JPG/PNG o Video (MP4/WebM/MOV/OGV) · Hasta 150 MiB · Sin macros
+              </p>
             </div>
             <div className="flex flex-wrap gap-2 pt-1">
               <button
@@ -731,7 +849,7 @@ export function WeeksPanel({
       {editing && (
         <form
           className="eval-compact-form my-4 rounded-xl border border-border bg-surface p-4 shadow-sm"
-          onSubmit={event => {
+          onSubmit={(event) => {
             event.preventDefault();
             void save();
           }}
@@ -742,11 +860,11 @@ export function WeeksPanel({
               aria-label="Semana para este recurso"
               value={chosen}
               disabled={busy || client.isUncertain()}
-              onChange={event => setChosen(event.target.value)}
+              onChange={(event) => setChosen(event.target.value)}
               className="mt-1 block w-full rounded-lg border border-border bg-surface text-text p-2.5 text-xs font-normal"
             >
               <option value="">Sin semana</option>
-              {currentWeeks.map(week => (
+              {currentWeeks.map((week) => (
                 <option key={week.id} value={week.id}>
                   Semana {week.number} · {week.start_on}
                 </option>
@@ -776,7 +894,9 @@ export function WeeksPanel({
       {/* Empty State */}
       {!busy && materials && tasks && entries.length === 0 && (
         <div className="eval-empty-state rounded-2xl border border-dashed border-border p-10 text-center bg-surface-2/40 my-4">
-          <span aria-hidden="true" className="text-2xl block mb-2">✦</span>
+          <span aria-hidden="true" className="text-2xl block mb-2">
+            ✦
+          </span>
           <h5 className="font-semibold text-text text-sm sm:text-base">
             {selection.bucket === 'pending' ? 'Todo al día en este curso' : 'Esta semana todavía no tiene contenido'}
           </h5>
@@ -801,7 +921,13 @@ export function WeeksPanel({
                   <span>{association.kind === 'material' ? '📄 Material educativo' : '📝 Actividad'}</span>
                 </span>
                 {progress && (
-                  <span className={'eval-progress-pill eval-progress-' + progress.state + ' inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold'}>
+                  <span
+                    className={
+                      'eval-progress-pill eval-progress-' +
+                      progress.state +
+                      ' inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold'
+                    }
+                  >
                     {teacherMode && progress.state === 'graded' ? 'Revisadas' : progressLabels[progress.state]}
                     {progress.grade ? ' · ' + progress.grade : ''}
                   </span>
@@ -814,9 +940,7 @@ export function WeeksPanel({
 
               {association.kind === 'material' ? (
                 <div className="mt-2 space-y-2">
-                  <p className="text-xs text-text-muted break-all">
-                    {(resource as Material).filename}
-                  </p>
+                  <p className="text-xs text-text-muted break-all">{(resource as Material).filename}</p>
                   {isVideoMime((resource as Material).mime) && (
                     <video
                       controls
@@ -848,7 +972,10 @@ export function WeeksPanel({
               ) : (
                 <div className="mt-2 space-y-2">
                   <p className="text-xs text-text-muted">
-                    Fecha límite: <strong className="font-medium text-text">{(resource as Activity).due_on ?? 'Sin fecha límite'}</strong>
+                    Fecha límite:{' '}
+                    <strong className="font-medium text-text">
+                      {(resource as Activity).due_on ?? 'Sin fecha límite'}
+                    </strong>
                   </p>
                   <ActivityAttachmentsList attachments={(resource as Activity).attachments} compact />
                   {progress?.late && (
@@ -894,7 +1021,12 @@ export function WeeksPanel({
                       disabled={busy}
                       onClick={() => void openActivity(resource.id)}
                     >
-                      {teacherMode ? 'Revisar actividad y entregas' : progress?.state === 'pending' ? 'Abrir y entregar' : 'Ver entrega y calificación'} →
+                      {teacherMode
+                        ? 'Revisar actividad y entregas'
+                        : progress?.state === 'pending'
+                          ? 'Abrir y entregar'
+                          : 'Ver entrega y calificación'}{' '}
+                      →
                     </button>
                   </div>
                 </div>
@@ -906,7 +1038,9 @@ export function WeeksPanel({
                 <small className="text-text-muted font-medium bg-surface-2 px-2 py-0.5 rounded border border-border">
                   Calendario anterior
                 </small>
-              ) : <span />}
+              ) : (
+                <span />
+              )}
               {course.can_publish && association.assignment_id === course.id && (
                 <button
                   className="eval-secondary-link text-xs font-medium text-text-muted hover:text-primary transition-colors cursor-pointer"
@@ -944,13 +1078,16 @@ export function WeeksPanel({
       {/* Secondary Tools: Search & Previous Calendars */}
       <details className="eval-secondary-tools group rounded-xl border border-border bg-surface-2/60 p-4 transition-all">
         <summary className="text-xs font-semibold text-text cursor-pointer hover:text-primary transition-colors select-none flex items-center justify-between">
-          <span className="inline-flex items-center gap-2">{teacherMode ? <span>🔍</span> : <Search size={16} className="shrink-0" aria-hidden="true" />}Buscar y consultar otros recursos</span>
+          <span className="inline-flex items-center gap-2">
+            {teacherMode ? <span>🔍</span> : <Search size={16} className="shrink-0" aria-hidden="true" />}Buscar y
+            consultar otros recursos
+          </span>
           <span className="text-text-muted group-open:rotate-180 transition-transform">▼</span>
         </summary>
         <div className="mt-4 pt-3 border-t border-border space-y-4">
           <form
             className="eval-course-search flex flex-wrap gap-2"
-            onSubmit={event => {
+            onSubmit={(event) => {
               event.preventDefault();
               void load(selection, term);
             }}
@@ -961,7 +1098,7 @@ export function WeeksPanel({
                 value={term}
                 maxLength={100}
                 placeholder="Buscar recurso por título…"
-                onChange={event => setTerm(event.target.value)}
+                onChange={(event) => setTerm(event.target.value)}
                 className="w-full rounded-lg border border-border bg-surface text-text px-3 py-1.5 text-xs focus:ring-2 focus:ring-primary/20"
               />
             </label>
@@ -990,15 +1127,15 @@ export function WeeksPanel({
             </button>
           </div>
 
-          {calendar?.retained.map(revision => (
+          {calendar?.retained.map((revision) => (
             <details key={revision.id} className="rounded-lg border border-border/70 bg-surface p-3 text-xs">
               <summary className="cursor-pointer font-medium text-text">
                 Calendario anterior · {revision.recorded_at}
               </summary>
               <div className="eval-week-buttons flex flex-wrap gap-1.5 mt-2 pt-2 border-t border-border/50">
                 {revision.blocks
-                  .flatMap(block => block.weeks)
-                  .map(week => (
+                  .flatMap((block) => block.weeks)
+                  .map((week) => (
                     <button
                       key={week.id}
                       disabled={busy}
@@ -1016,7 +1153,11 @@ export function WeeksPanel({
 
       {/* Activity Details Dialog */}
       {opened && (
-        <AcademicDialog returnFocus={activityTrigger.current} label="Actividad y seguimiento" onClose={() => setOpened(null)}>
+        <AcademicDialog
+          returnFocus={activityTrigger.current}
+          label="Actividad y seguimiento"
+          onClose={() => setOpened(null)}
+        >
           <ActivityCard
             key={opened.id}
             activity={opened}

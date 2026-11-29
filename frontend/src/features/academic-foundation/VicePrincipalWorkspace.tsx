@@ -1,5 +1,16 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowRight, CalendarDays, FileText, FolderOpen, GraduationCap, History, LockKeyhole, Search, UserPlus, Users } from 'lucide-react';
+import {
+  ArrowRight,
+  CalendarDays,
+  FileText,
+  FolderOpen,
+  GraduationCap,
+  History,
+  LockKeyhole,
+  Search,
+  UserPlus,
+  Users,
+} from 'lucide-react';
 
 type Choice = { id: string; label: string; description: string; icon: typeof Users };
 
@@ -14,7 +25,12 @@ export const vicePrincipalTasks: Record<string, { title: string; choices: Choice
   enrollments: {
     title: 'Matrículas',
     choices: [
-      { id: 'list', label: 'Estudiantes por aula', description: 'Consultar, trasladar o cerrar matrículas.', icon: GraduationCap },
+      {
+        id: 'list',
+        label: 'Estudiantes por aula',
+        description: 'Consultar, trasladar o cerrar matrículas.',
+        icon: GraduationCap,
+      },
       { id: 'create', label: 'Nueva matrícula', description: 'Matricular a una estudiante.', icon: UserPlus },
     ],
   },
@@ -36,41 +52,86 @@ export const vicePrincipalTasks: Record<string, { title: string; choices: Choice
   calendar: {
     title: 'Calendario institucional',
     choices: [
-      { id: 'published', label: 'Calendario publicado', description: 'Consultar bimestres y semanas.', icon: CalendarDays },
-      { id: 'drafts', label: 'Revisar borradores', description: 'Abrir, editar o publicar un borrador.', icon: FileText },
+      {
+        id: 'published',
+        label: 'Calendario publicado',
+        description: 'Consultar bimestres y semanas.',
+        icon: CalendarDays,
+      },
+      {
+        id: 'drafts',
+        label: 'Revisar borradores',
+        description: 'Abrir, editar o publicar un borrador.',
+        icon: FileText,
+      },
       { id: 'create', label: 'Nuevo borrador', description: 'Preparar las fechas del colegio.', icon: UserPlus },
     ],
   },
   supervision: {
     title: 'Supervisión de materiales',
     choices: [
-      { id: 'review', label: 'Revisar materiales', description: 'Elegir un aula y acompañar al docente.', icon: FolderOpen },
+      {
+        id: 'review',
+        label: 'Revisar materiales',
+        description: 'Elegir un aula y acompañar al docente.',
+        icon: FolderOpen,
+      },
     ],
   },
   reports: {
     title: 'Reportes',
     choices: [
-      { id: 'classroom', label: 'Reporte de aula', description: 'Consultar resultados y descargar reportes.', icon: FileText },
-      { id: 'bimesters', label: 'Cierre de bimestres', description: 'Revisar el estado de las calificaciones.', icon: LockKeyhole },
+      {
+        id: 'classroom',
+        label: 'Reporte de aula',
+        description: 'Consultar resultados y descargar reportes.',
+        icon: FileText,
+      },
+      {
+        id: 'bimesters',
+        label: 'Cierre de bimestres',
+        description: 'Revisar el estado de las calificaciones.',
+        icon: LockKeyhole,
+      },
     ],
   },
   history: {
     title: 'Historial',
     choices: [
-      { id: 'enrollments', label: 'Matrículas anteriores', description: 'Consultar la trayectoria de las estudiantes.', icon: GraduationCap },
-      { id: 'assignments', label: 'Asignaciones anteriores', description: 'Consultar los cambios de docentes.', icon: History },
+      {
+        id: 'enrollments',
+        label: 'Matrículas anteriores',
+        description: 'Consultar la trayectoria de las estudiantes.',
+        icon: GraduationCap,
+      },
+      {
+        id: 'assignments',
+        label: 'Asignaciones anteriores',
+        description: 'Consultar los cambios de docentes.',
+        icon: History,
+      },
     ],
   },
   audit: {
     title: 'Bitácora de auditoría',
     choices: [
-      { id: 'all', label: 'Consultar movimientos', description: 'Buscar operaciones y ver sus detalles.', icon: Search },
+      {
+        id: 'all',
+        label: 'Consultar movimientos',
+        description: 'Buscar operaciones y ver sus detalles.',
+        icon: Search,
+      },
     ],
   },
   student_access: {
     title: 'Tarjetas QR de estudiantes',
     choices: [
-      { id: 'cards', label: 'Tarjetas por sección', description: 'Imprimir, reimprimir o anular tarjetas de ingreso.', icon: GraduationCap },
+      {
+        id: 'cards',
+        label: 'Tarjetas por sección',
+        description: 'Imprimir, reimprimir o anular tarjetas de ingreso.',
+        icon: GraduationCap,
+      },
     ],
   },
   notifications: {
@@ -129,7 +190,9 @@ export function VicePrincipalWorkspace({
     <section ref={root} className="vp-workflow" aria-label={'Opciones de ' + config.title}>
       <header className="vp-workflow-heading">
         <div>
-          <h2 ref={title} tabIndex={-1}>{config.title}</h2>
+          <h2 ref={title} tabIndex={-1}>
+            {config.title}
+          </h2>
           {current && <p>{current.description}</p>}
         </div>
         {config.choices.length > 1 && (
@@ -243,7 +306,10 @@ export function ClassroomSteps({
                       : onChange(period, grade, item.id)
                 }
               >
-                <span>{step === 'Sección' ? 'Sección ' : ''}{item.name}</span>
+                <span>
+                  {step === 'Sección' ? 'Sección ' : ''}
+                  {item.name}
+                </span>
                 <ArrowRight size={17} aria-hidden="true" />
               </button>
             ))}

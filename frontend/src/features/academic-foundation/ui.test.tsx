@@ -109,9 +109,18 @@ export const uiCases: readonly Case[] = [
       assert(html.includes('aria-pressed="true"') && html.includes('Tarjeta QR') && html.includes('DNI y PIN'));
       assert(/<button[^>]*>Privacidad<\/button>/.test(html));
       const passwordOnly = renderToStaticMarkup(
-        <SessionPanel view={{ phase: 'anonymous', message: '' }} onLogin={noAction} onLogout={noAction} onRefresh={noAction} />,
+        <SessionPanel
+          view={{ phase: 'anonymous', message: '' }}
+          onLogin={noAction}
+          onLogout={noAction}
+          onRefresh={noAction}
+        />,
       );
-      assert(!passwordOnly.includes('Tarjeta QR') && !passwordOnly.includes('DNI y PIN') && passwordOnly.includes('Ingresar'));
+      assert(
+        !passwordOnly.includes('Tarjeta QR') &&
+          !passwordOnly.includes('DNI y PIN') &&
+          passwordOnly.includes('Ingresar'),
+      );
     },
   ],
   ['session client is established', () => assert(createSessionClient(fetch))],
