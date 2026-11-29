@@ -70,13 +70,21 @@ function daysUntil(due: string) {
   return Math.max(1, Math.round((end - start) / (1000 * 60 * 60 * 24)));
 }
 
-const groups: { key: StudentTask['category'] | 'closed'; label: string; order: number }[] = [
+const statusFilters = [
+  ['all', 'Todas'], ['pending', 'Pendientes'], ['delivered', 'Entregadas'],
+  ['graded', 'Calificadas'], ['overdue', 'Vencidas'],
+] as const;
+
+const isOverdue = (task: StudentTask) => task.state === 'open' && task.category === 'overdue' && !task.delivery.has_delivery;
+
+const groups: { key: StudentTask['category'] | 'closed' | 'completed'; label: string; order: number }[] = [
   { key: 'overdue', label: 'Vencidas', order: 0 },
   { key: 'today', label: 'Hoy', order: 1 },
   { key: 'tomorrow', label: 'Mañana', order: 2 },
   { key: 'this_week', label: 'Esta semana', order: 3 },
   { key: 'later', label: 'Más adelante', order: 4 },
   { key: 'closed', label: 'Cerradas', order: 5 },
+  { key: 'completed', label: 'Entregadas y calificadas', order: 6 },
 ];
 
 export function StudentTaskList({
@@ -98,6 +106,7 @@ export function StudentTaskList({
   const [expanded, setExpanded] = useState<Set<string>>(new Set(groups.map((g) => g.key)));
 
   const allTasks = data?.items ?? [];
+  const overdueCount = allTasks.filter(isOverdue).length;
   const courses = useMemo(
     () => Array.from(new Map(allTasks.map((t) => [t.course.id, t.course])).values()).sort((a, b) => a.subject.localeCompare(b.subject, 'es-PE')),
     [allTasks]
@@ -108,7 +117,7 @@ export function StudentTaskList({
     if (filter === 'pending') rows = rows.filter((t) => !t.delivery.has_delivery);
     if (filter === 'delivered') rows = rows.filter((t) => t.delivery.has_delivery && !t.delivery.is_graded);
     if (filter === 'graded') rows = rows.filter((t) => t.delivery.is_graded);
-    if (filter === 'overdue') rows = rows.filter((t) => t.category === 'overdue');
+    if (filter === 'overdue') rows = rows.filter(isOverdue);
     if (course !== 'all') rows = rows.filter((t) => t.course.id === course);
     if (order === 'course') rows = [...rows].sort((a, b) => a.course.subject.localeCompare(b.course.subject, 'es-PE') || a.title.localeCompare(b.title, 'es-PE'));
     if (order === 'recent') rows = [...rows].sort((a, b) => (b.delivery.delivered_at ?? '').localeCompare(a.delivery.delivered_at ?? '') || a.title.localeCompare(b.title, 'es-PE'));
@@ -118,7 +127,7 @@ export function StudentTaskList({
   const grouped = useMemo(() => {
     const map = new Map<string, StudentTask[]>();
     for (const task of filtered) {
-      const key = task.state === 'closed' ? 'closed' : task.category;
+      const key = task.state === 'closed' ? 'closed' : task.delivery.has_delivery ? 'completed' : task.category;
       if (!map.has(key)) map.set(key, []);
       map.get(key)!.push(task);
     }
@@ -151,26 +160,25 @@ export function StudentTaskList({
 
   return (
     <div className="space-y-6">
-      <header className="rounded-2xl border border-border bg-surface p-5 shadow-xs">
+      <header className="border-b border-border pb-3">
         <p className="text-xs font-bold uppercase tracking-widest text-primary">Tareas</p>
-        <h2 className="mt-1 text-2xl font-bold sm:text-3xl">Tus tareas</h2>
+        <h2 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Tus tareas</h2>
         <p className="mt-1 text-sm text-text-muted">
-          {data?.overview.pending === 0 ? 'Estás al día.' : `${data?.overview.pending} pendientes · ${data?.overview.overdue} vencidas · ${data?.overview.graded} calificadas`}
+          {data?.overview.pending === 0 ? 'Estás al día.' : `${data?.overview.pending} pendientes · ${overdueCount} ${overdueCount === 1 ? 'vencida' : 'vencidas'} · ${data?.overview.graded} calificadas`}
         </p>
       </header>
 
       <div className="sticky top-[72px] z-10 -mx-4 bg-bg/95 px-4 py-3 backdrop-blur-xl sm:mx-0 sm:rounded-2xl sm:border sm:border-border sm:bg-surface/95 sm:px-4 md:-mx-0">
-        <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-          <div className="flex gap-2 overflow-x-auto pb-1 md:overflow-visible md:flex-wrap" role="group" aria-label="Filtrar tareas">
-            {(
-              [
-                ['all', 'Todas'],
-                ['pending', 'Pendientes'],
-                ['delivered', 'Entregadas'],
-                ['graded', 'Calificadas'],
-                ['overdue', 'Vencidas'],
-              ] as const
-            ).map(([value, label]) => (
+        <div className="eval-student-task-controls">
+          <label className="eval-student-task-status">
+            <span className="sr-only">Estado de las tareas</span>
+            <select value={filter} onChange={e => setFilter(e.target.value as typeof filter)}
+              className={control + ' w-full border border-border bg-surface text-text'}>
+              {statusFilters.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </label>
+          <div className="eval-student-task-pills" role="group" aria-label="Filtrar tareas">
+            {statusFilters.map(([value, label]) => (
               <button
                 key={value}
                 className={`${control} whitespace-nowrap border ${filter === value ? 'border-primary bg-primary text-white' : 'border-border bg-surface text-text hover:bg-surface-2'}`}
@@ -181,7 +189,9 @@ export function StudentTaskList({
               </button>
             ))}
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <details className="eval-student-task-extra">
+            <summary className={control + ' flex items-center border border-border bg-surface'}>Filtros</summary>
+            <div className="mt-2 grid grid-cols-2 gap-2">
             <label htmlFor="task-course-filter" className="sr-only">
               Curso
             </label>
@@ -189,7 +199,7 @@ export function StudentTaskList({
               id="task-course-filter"
               value={course}
               onChange={(e) => setCourse(e.target.value)}
-              className={`${control} border border-border bg-surface text-text`}
+              className={`${control} min-w-0 border border-border bg-surface text-text`}
             >
               <option value="all">Todos los cursos</option>
               {courses.map((c) => (
@@ -205,13 +215,14 @@ export function StudentTaskList({
               id="task-order"
               value={order}
               onChange={(e) => setOrder(e.target.value as typeof order)}
-              className={`${control} border border-border bg-surface text-text`}
+              className={`${control} min-w-0 border border-border bg-surface text-text`}
             >
               <option value="urgency">Por urgencia</option>
               <option value="course">Por curso</option>
               <option value="recent">Más recientes</option>
             </select>
           </div>
+          </details>
         </div>
       </div>
 
@@ -268,7 +279,7 @@ export function StudentTaskList({
 function StudentTaskCard({ task, index, onOpen }: { task: StudentTask; index: number; onOpen: () => void }) {
   const { Icon, color, ground } = subjectIdentity(task.course.subject);
   const status = taskStatus(task);
-  const due = relativeDate(task);
+  const due = status === 'pending' ? relativeDate(task) : {text: task.delivery.delivered_at ? `Entregada el ${formatDay(task.delivery.delivered_at.slice(0, 10))}` : 'Entrega registrada', tone: 'muted' as const};
   const toneClass =
     due.tone === 'danger'
       ? 'text-red-700 dark:text-red-300'
@@ -285,15 +296,15 @@ function StudentTaskCard({ task, index, onOpen }: { task: StudentTask; index: nu
       <button
         type="button"
         onClick={onOpen}
-        className="flex min-h-[72px] flex-1 items-center gap-3 text-left focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-primary"
+        className="flex min-h-[72px] min-w-0 flex-1 items-center gap-3 text-left focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-primary"
         aria-label={`Abrir tarea ${task.title} de ${task.course.subject}`}
       >
         <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${ground} ${color}`}>
           <Icon size={22} strokeWidth={1.8} aria-hidden="true" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block line-clamp-2 pr-7 text-sm font-bold leading-snug text-text">{task.title}</span>
-          <span className="block truncate text-xs text-text-muted">
+          <span className="block line-clamp-2 text-sm font-bold leading-snug text-text">{task.title}</span>
+          <span className="block break-words text-xs text-text-muted">
             {task.course.subject} · {task.course.teacher}
           </span>
           <span className="mt-1 flex flex-wrap items-center gap-2 text-xs">
@@ -312,15 +323,10 @@ function StudentTaskCard({ task, index, onOpen }: { task: StudentTask; index: nu
             )}
           </span>
         </span>
+        <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-primary sm:hidden">
+          {status === 'pending' ? <Send size={18} /> : <Eye size={18} />}
+        </span>
         <ArrowUpRight aria-hidden="true" className="hidden shrink-0 text-primary opacity-0 transition-opacity duration-200 group-hover:opacity-100 sm:block" size={18} />
-      </button>
-      <button
-        type="button"
-        onClick={onOpen}
-        className="absolute right-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-xl text-primary transition-colors hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-primary sm:hidden"
-        aria-label={`Abrir ${task.title}`}
-      >
-        {status === 'pending' ? <Send size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
       </button>
     </article>
   );

@@ -7,26 +7,26 @@ import {assignmentPage,assignmentRow} from './assignments.js';
 type Kind='enrollments'|'assignments';
 type Row=ReturnType<typeof enrollmentRow>|ReturnType<typeof assignmentRow>;
 const labels={active:'Activo',planned:'Planificado',closed:'Cerrado',transferred:'Trasladado'};
-export function HistoryWorkspace({client,kinds,onExpired}:{client:AcademicClient;kinds:Kind[];onExpired:()=>void}){
+export function HistoryWorkspace({client,kinds,onExpired,studentView=false}:{client:AcademicClient;kinds:Kind[];onExpired:()=>void;studentView?:boolean}){
  const task=useVicePrincipalTask();
  const [search,setSearch]=useState(''),[stateFilter,setStateFilter]=useState(''),[periodFilter,setPeriodFilter]=useState('');
  const [kind,setKind]=useState<Kind>(kinds[0]!),[rows,setRows]=useState<Row[]>([]),[after,setAfter]=useState<string|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');const generation=useRef(0);
  useEffect(()=>{if(task==='enrollments'||task==='assignments')setKind(task);},[task]);
  async function load(cursor:string|null=null){const current=++generation.current;setBusy(true);setError('');setRows([]);setAfter(null);try{const page=kind==='enrollments'?await client.history(kind,enrollmentPage,cursor):await client.history(kind,assignmentPage,cursor);if(current!==generation.current)return;setRows(page.items);setAfter(page.next_after);}catch(e){if(current!==generation.current)return;if(e instanceof AcademicApiError&&[401,419].includes(e.status??0)){onExpired();return;}setError('No se pudo consultar el historial. Vuelve a consultar.');}finally{if(current===generation.current)setBusy(false);}}
  useEffect(()=>{void load();return ()=>{generation.current++;};},[client,kind]);
- const shown=rows.filter(r=>consultationMatch(search,r.period_name,r.grade_name,r.section_name,'entry_name' in r?r.entry_name:r.student_name,'teacher_name' in r?r.teacher_name:'')&&(!stateFilter||r.state===stateFilter)&&(!periodFilter||r.academic_period_id===periodFilter));
- return <section aria-label="Historial académico" aria-busy={busy} className="space-y-6">
+ const shown=rows.filter(r=>consultationMatch(search,r.period_name,r.grade_name,r.section_name,studentView?'':'entry_name' in r?r.entry_name:r.student_name,studentView?'':'teacher_name' in r?r.teacher_name:'')&&(!stateFilter||r.state===stateFilter)&&(!periodFilter||r.academic_period_id===periodFilter));
+ return <section aria-label={studentView ? 'Mi historial' : 'Historial académico'} aria-busy={busy} className="space-y-6">
    <header className="border-b border-border/80 pb-5">
      <div className="flex items-center gap-2 mb-1.5">
        <span className="text-[11px] font-bold uppercase tracking-wider text-accent bg-accent-soft/60 px-2.5 py-0.5 rounded-full">
          TRAYECTORIA ESCOLAR
        </span>
      </div>
-     <h2 className="font-serif text-2xl sm:text-3xl font-normal text-text tracking-tight">Historial académico</h2>
-     <p className="text-xs sm:text-sm text-text-muted mt-1">Encuentra cursos, docentes y aulas; conserva el contexto de cada registro.</p>
+     <h2 className="font-serif text-2xl sm:text-3xl font-normal text-text tracking-tight">{studentView ? 'Mi historial' : 'Historial académico'}</h2>
+     <p className="text-xs sm:text-sm text-text-muted mt-1">{studentView ? 'Consulta tus matrículas por período y aula.' : 'Encuentra cursos, docentes y aulas; conserva el contexto de cada registro.'}</p>
    </header>
 
-   <div className="bg-surface border border-border rounded-xl p-4 shadow-xs flex flex-wrap items-end gap-3 max-w-lg">
+   {!studentView && <div className="bg-surface border border-border rounded-xl p-4 shadow-xs flex flex-wrap items-end gap-3 max-w-lg">
      {task===null&&<div className="flex-1 min-w-[200px]">
        <label className="block text-xs font-semibold text-text uppercase tracking-wider mb-1" htmlFor="history-kind">Tipo de historial</label>
        <select id="history-kind" className="w-full rounded-xl border border-border bg-surface text-text p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-primary" value={kind} disabled={busy} onChange={e=>setKind(e.target.value as Kind)}>
@@ -36,12 +36,12 @@ export function HistoryWorkspace({client,kinds,onExpired}:{client:AcademicClient
      <button className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface-2 hover:bg-surface text-text px-4 py-2.5 text-xs font-semibold shadow-xs transition-all cursor-pointer disabled:opacity-50" disabled={busy} onClick={()=>void load()}>
        Consultar historial
      </button>
-   </div>
+   </div>}
 
-   <div className="eval-find-panel"><label>Buscar curso, docente, estudiante o aula<input value={search} maxLength={100} onChange={e=>setSearch(e.target.value)} placeholder="Ej.: Matemática o nombre del docente" /></label><label>Período en esta página<select value={periodFilter} onChange={e=>setPeriodFilter(e.target.value)}><option value="">Todos</option>{[...new Map(rows.map(r=>[r.academic_period_id,r.period_name])).entries()].map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label><label>Estado<select value={stateFilter} onChange={e=>setStateFilter(e.target.value)}><option value="">Todos</option>{Object.entries(labels).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label><button onClick={()=>{setSearch('');setStateFilter('');setPeriodFilter('');}}>Limpiar filtros</button><p role="status">{shown.length} de {rows.length} registros de esta página. Los filtros se aplican a la página visible.</p></div>
+   <div className="eval-find-panel"><label>{studentView ? 'Buscar período o aula' : 'Buscar curso, docente, estudiante o aula'}<input value={search} maxLength={100} onChange={e=>setSearch(e.target.value)} placeholder={studentView ? 'Ej.: 2026 o 2.º A' : 'Ej.: Matemática o nombre del docente'} /></label><label>Período en esta página<select value={periodFilter} onChange={e=>setPeriodFilter(e.target.value)}><option value="">Todos</option>{[...new Map(rows.map(r=>[r.academic_period_id,r.period_name])).entries()].map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label><label>Estado<select value={stateFilter} onChange={e=>setStateFilter(e.target.value)}><option value="">Todos</option>{Object.entries(labels).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label><button onClick={()=>{setSearch('');setStateFilter('');setPeriodFilter('');}}>Limpiar filtros</button><p role="status">{shown.length} de {rows.length} registros de esta página. Los filtros se aplican a la página visible.</p></div>
    {!busy&&!error&&rows.length>0&&shown.length===0&&<p>No hay coincidencias en esta página. Limpia los filtros o consulta la siguiente página.</p>}
    {busy&&<div className="p-4 rounded-xl bg-surface border border-border text-xs text-text-muted flex items-center gap-2"><div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" /><p role="status">Consultando historial…</p></div>}
-   {error&&<div className="p-4 rounded-xl bg-danger/10 border border-danger/20 text-danger text-xs"><p role="alert">{error}</p></div>}
+   {error&&<div className="p-4 rounded-xl bg-danger/10 border border-danger/20 text-danger text-xs"><p role="alert">{error}</p>{studentView&&<button type="button" className="mt-2 min-h-11 rounded-lg border border-border bg-surface px-3 text-text focus-visible:outline-2 focus-visible:outline-primary" onClick={()=>void load()}>Reintentar</button>}</div>}
    {!busy&&!error&&rows.length===0&&<div className="p-8 text-center bg-surface border border-border rounded-xl"><p className="text-xs text-text-muted">No hay registros para esta consulta.</p></div>}
 
    <div className="eval-history-results space-y-4">

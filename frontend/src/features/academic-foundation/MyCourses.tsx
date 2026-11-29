@@ -1,3 +1,4 @@
+import { Lightbulb } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { AcademicApiError, type createAcademicClient } from './api.js';
 import { course, coursesPage, type Course } from './courses.js';
@@ -90,7 +91,7 @@ export function MyCourses({client,materials,weeks,activities,onExpired,materials
 
       {(materialsOnly||libraryOnly)&&!selected&&(!teacherMode||activeClassroom)&&(
         <div className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary-soft/50 border border-primary/20 text-xs text-primary">
-          <span>💡</span>
+          {teacherMode ? <span>💡</span> : <Lightbulb size={16} className="shrink-0" aria-hidden="true" />}
           <p>{libraryOnly?'Elige un curso para buscar y consultar sus recursos.':'Selecciona un curso para consultar sus materiales.'}</p>
         </div>
       )}

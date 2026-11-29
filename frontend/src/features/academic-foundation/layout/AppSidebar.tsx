@@ -74,7 +74,7 @@ export function AppSidebar({
     { id: 'my_enrollments', label: 'Cursos', icon: BookOpen },
     { id: 'activities', label: 'Tareas', icon: ClipboardList, badge: pendingTasks },
     { id: 'library', label: 'Biblioteca', icon: Library },
-    { id: 'history', label: 'Progreso', icon: TrendingUp },
+    { id: 'history', label: 'Mi historial', icon: TrendingUp },
   ] : role === 'teacher' ? [
     { id: null, label: 'Inicio', icon: Home },
     { id: 'my_assignments', label: 'Cursos y aulas', icon: BookOpen },
@@ -183,7 +183,7 @@ export function AppSidebar({
 
       {/* Profile Block with Dropdown */}
       <div className="relative mt-auto pt-3 border-t border-white/[0.08]" ref={menuRef}>
-        {profileMenuOpen && (
+        {role !== 'student' && profileMenuOpen && (
            <div className={`absolute bottom-full left-0 mb-2 p-1.5 bg-navy-900 border border-white/10 rounded-2xl shadow-2xl backdrop-blur-xl animate-in fade-in slide-in-from-bottom-2 duration-150 z-50 ${effectiveCollapsed?'w-56':'right-0'}`}>
             <button
               type="button"
@@ -245,7 +245,8 @@ export function AppSidebar({
           </div>
         )}
 
-        {/* Profile Card Trigger */}
+        {role !== 'student' && (
+
         <button
           type="button"
           onClick={() => setProfileMenuOpen((prev) => !prev)}
@@ -266,6 +267,8 @@ export function AppSidebar({
           </div>
           <ChevronDown className={`w-4 h-4 text-slate-400 shrink-0 ${effectiveCollapsed ? 'hidden' : ''}`} />
         </button>
+
+        )}
 
         {/* Quick logout button */}
         <button

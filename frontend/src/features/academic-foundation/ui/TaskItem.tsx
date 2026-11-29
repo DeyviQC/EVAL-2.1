@@ -7,6 +7,7 @@ export type TaskItemProps = {
   courseTitle?: string | undefined;
   dueDate: string; // YYYY-MM-DD or formatted string
   dueCategory?: 'today' | 'tomorrow' | 'later' | 'submitted' | 'graded' | undefined;
+  actionLabel?: string | undefined;
   statusLabel?: string | undefined;
   onClick?: (() => void) | undefined;
   className?: string | undefined;
@@ -18,6 +19,7 @@ export function TaskItem({
   dueDate,
   dueCategory = 'later',
   statusLabel,
+  actionLabel,
   onClick,
   className = '',
 }: TaskItemProps) {
@@ -63,7 +65,7 @@ export function TaskItem({
         </div>
 
         <div className="min-w-0">
-          <h5 className="text-sm font-semibold text-text group-hover:text-primary transition-colors truncate">
+          <h5 className={`text-sm font-semibold text-text group-hover:text-primary transition-colors ${actionLabel ? 'break-words' : 'truncate'}`}>
             {title}
           </h5>
           <div className="flex items-center gap-2 mt-1 flex-wrap">
@@ -79,7 +81,7 @@ export function TaskItem({
         </div>
       </div>
 
-      <ChevronRight className="w-4 h-4 text-text-muted group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0" />
+      {actionLabel ? <span className="shrink-0 rounded-lg bg-accent px-2.5 py-2 text-xs font-bold text-navy-950">{actionLabel}</span> : <ChevronRight className="w-4 h-4 text-text-muted group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0" />}
     </Wrapper>
   );
 }

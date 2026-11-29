@@ -26,15 +26,23 @@ let browser,mode='ready',writes=0,external=0,queries=0;
 try{
  browser=await chromium.launch({channel:'chrome'});
  const page=await browser.newPage({viewport:{width:1440,height:900}});
+ page.setDefaultTimeout(8000);
  const errors=[];page.on('pageerror',e=>errors.push(String(e)));
  await page.route('**/*',route=>{
   const request=route.request(),url=new URL(request.url()),p=url.pathname;
-  if(!request.url().startsWith(origin)){external++;return route.abort();}
+  if(url.origin!==origin){external++;return route.abort();}
   if(request.method()!=='GET')writes++;
   const json=(body,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(body)});
   const data=body=>json({data:body});
   if(p==='/auth/session')return json({authenticated:true,csrf_token:'synthetic-test-token'});
   if(p==='/account/bootstrap')return data({account:{id:'1',name:'Estudiante de prueba',username:'estudiante',can_manage:false},role:'student',navigation:{sections:['my_enrollments']}});
+  if(p==='/account/student-dashboard')return data({
+   overview:{courses:1,pending:1,deliveries:0,graded:0,unread:0},
+   average:{grade:null,label:'En progreso'},
+   resume:null,upcoming:[],
+   courses:[{id:course.id,subject:course.subject,grade:course.grade,section:course.section,teacher:course.teacher,progress:0,subject_color:'#28599B',pending_count:1,next_due:null,latest_published_at:null}],
+   notices:[],agenda:{current_week:null,slots:[]},
+  });
   if(p==='/account')return data({id:'1',name:'Estudiante de prueba',username:'estudiante',can_manage:false});
   if(p==='/academic/navigation')return data({sections:['my_enrollments']});
   if(p==='/academic/my-courses')return data({items:[course],next_after:null});
@@ -52,14 +60,15 @@ try{
   if(p.startsWith('/academic/materials/1/file'))return route.fulfill({contentType:'text/html',headers:{'Content-Security-Policy':"sandbox; default-src 'none'"},body:'<p>Same-origin retained file fixture</p>'});
   return route.continue();
  });
+ await page.clock.setFixedTime(new Date('2026-03-18T15:00:00Z'));
  await page.goto(origin);
  await page.getByRole('button',{name:'Cursos',exact:true}).first().waitFor({timeout:7000}).catch(async error=>{console.error(JSON.stringify({body:await page.locator('body').innerText(),errors}));throw error;});
  await page.getByRole('button',{name:'Cursos',exact:true}).first().click();
- await page.getByRole('button',{name:'Entrar al curso',exact:true}).click();
+ await page.getByRole('button',{name:'Abrir curso de '+course.subject,exact:true}).click();
  // Explicit selection avoids coupling the test to the current date's initial-week heuristic.
  const weekButton=page.getByRole('button',{name:/Semana 1\b/}).first();
  if(await weekButton.count())await weekButton.click();
- const opener=page.getByRole('button',{name:'Proyectar semana',exact:true});
+ const opener=page.getByRole('button',{name:/Proyectar semana/});
  await opener.click();
  const dialog=page.getByRole('dialog',{name:'Pantalla de Aula'});
  await dialog.getByRole('heading',{name:material.title,exact:true}).waitFor();
@@ -104,7 +113,7 @@ try{
  mode='expired';await opener.click();
  await dialog.waitFor({state:'detached'});
  assert.equal(await page.locator('.eval-projection iframe').count(),0);
- assert.equal(await page.getByRole('button',{name:'Proyectar semana',exact:true}).count(),0);
+ assert.equal(await page.getByRole('button',{name:/Proyectar semana/}).count(),0);
  assert.equal(writes,0);assert.equal(external,0);assert.deepEqual(errors,[]);
  console.log(JSON.stringify({result:'pass',weeklyQueries:queries,writes,externalRequests:external,checks:['integrated-file','activity','keyboard','focus-restoration','empty','denied','reduced-motion','desktop-tablet-mobile']}));
 }finally{await browser?.close();await new Promise(done=>server.close(done));}

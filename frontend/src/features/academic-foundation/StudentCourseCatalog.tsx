@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {BookOpen, Calculator, FlaskConical, Languages, Palette, History, Star, ArrowUpRight, LayoutGrid, List, CalendarDays, GraduationCap} from 'lucide-react';
+import {BookOpen, Compass, Hammer, Calculator, FlaskConical, Languages, Palette, History, Star, ArrowUpRight, LayoutGrid, List, CalendarDays, GraduationCap} from 'lucide-react';
 import type {Course} from './courses.js';
 import type {StudentDashboard, StudentDashboardCourse, UpcomingActivity} from './student-dashboard.js';
 
@@ -10,12 +10,14 @@ const control='min-h-11 md:min-h-12 rounded-xl px-4 md:px-5 text-sm md:text-base
 
 function subjectIdentity(subject:string){
   const name=subject.toLocaleLowerCase('es-PE');
-  if(name.includes('matem'))return {Icon:Calculator,color:'text-blue-700 dark:text-blue-300',ground:'from-blue-100 to-blue-50 dark:from-blue-950 dark:to-blue-900/40'};
-  if(name.includes('ciencia')||name.includes('tecnolog'))return {Icon:FlaskConical,color:'text-emerald-700 dark:text-emerald-300',ground:'from-emerald-100 to-emerald-50 dark:from-emerald-950 dark:to-emerald-900/40'};
-  if(name.includes('comunica')||name.includes('ingl'))return {Icon:Languages,color:'text-violet-700 dark:text-violet-300',ground:'from-violet-100 to-violet-50 dark:from-violet-950 dark:to-violet-900/40'};
-  if(name.includes('arte')||name.includes('cultura'))return {Icon:Palette,color:'text-rose-700 dark:text-rose-300',ground:'from-rose-100 to-rose-50 dark:from-rose-950 dark:to-rose-900/40'};
-  if(name.includes('historia')||name.includes('social'))return {Icon:History,color:'text-amber-800 dark:text-amber-300',ground:'from-amber-100 to-amber-50 dark:from-amber-950 dark:to-amber-900/40'};
-  return {Icon:BookOpen,color:'text-primary',ground:'from-primary-soft to-surface-2'};
+  if(name.includes('matem'))return {Icon:Calculator,color:'text-indigo-700 dark:text-indigo-300',ground:'bg-indigo-50 dark:bg-indigo-950/60',fill:'bg-indigo-600 dark:bg-indigo-400'};
+  if(name.includes('historia')||name.includes('social'))return {Icon:History,color:'text-teal-800 dark:text-teal-300',ground:'bg-teal-50 dark:bg-teal-950/60',fill:'bg-teal-700 dark:bg-teal-400'};
+  if(name.includes('ciencia')||name.includes('tecnolog'))return {Icon:FlaskConical,color:'text-emerald-700 dark:text-emerald-300',ground:'bg-emerald-50 dark:bg-emerald-950/60',fill:'bg-emerald-700 dark:bg-emerald-400'};
+  if(name.includes('comunica')||name.includes('ingl'))return {Icon:Languages,color:'text-orange-800 dark:text-orange-300',ground:'bg-orange-50 dark:bg-orange-950/60',fill:'bg-orange-700 dark:bg-orange-400'};
+  if(name.includes('arte')||name.includes('cultura'))return {Icon:Palette,color:'text-fuchsia-700 dark:text-fuchsia-300',ground:'bg-fuchsia-50 dark:bg-fuchsia-950/60',fill:'bg-fuchsia-700 dark:bg-fuchsia-400'};
+  if(name.includes('ciudadan')||name.includes('cívica')||name.includes('civica'))return {Icon:Compass,color:'text-violet-700 dark:text-violet-300',ground:'bg-violet-50 dark:bg-violet-950/60',fill:'bg-violet-700 dark:bg-violet-400'};
+  if(name.includes('trabajo'))return {Icon:Hammer,color:'text-cyan-800 dark:text-cyan-300',ground:'bg-cyan-50 dark:bg-cyan-950/60',fill:'bg-cyan-700 dark:bg-cyan-400'};
+  return {Icon:BookOpen,color:'text-primary',ground:'bg-primary-soft',fill:'bg-primary'};
 }
 
 function dueText(due:string|null,category:UpcomingActivity['category']){
@@ -59,9 +61,9 @@ export function StudentCourseCatalog({accountId,name,courses,snapshot,onOpen,onA
     try{localStorage.setItem(favoritesKey(accountId),JSON.stringify(next));}catch{setNotice('Favorito actualizado en esta sesión; no se pudo guardarlo en este dispositivo.');}
   }
   return <div className="eval-student-courses space-y-7 text-text">
-    <header className={`${surface} overflow-hidden p-5 sm:p-7`}>
+    <header className="border-b border-border pb-3">
       <p className="text-xs font-bold uppercase tracking-widest text-primary">Tus cursos · EVAL</p>
-      <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Hola, {name.trim().split(/\s+/)[0]}</h2>
+      <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">Hola, {name.trim().split(/\s+/)[0]}</h2>
       <p className="mt-2 text-sm text-text-muted">{dueWeek!==null&&dueWeek>0?`${dueWeek} ${dueWeek===1?'tarea vence':'tareas vencen'} esta semana.`:snapshot.overview.pending===0?'Estás al día con tus entregas.':`${snapshot.overview.pending} ${snapshot.overview.pending===1?'tarea pendiente':'tareas pendientes'} en tus cursos.`}</p>
       <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
         {sharedClassroom&&<span className="rounded-full bg-surface-2 px-3 py-2">{sharedClassroom}</span>}
@@ -93,18 +95,18 @@ export function StudentCourseCatalog({accountId,name,courses,snapshot,onOpen,onA
 }
 
 function StudentCourseTile({item,state,periodState,favorite,onOpen,onFavorite,index,list}:{item:StudentDashboardCourse;state?:Course['state']|undefined;periodState?:Course['period_state']|undefined;favorite:boolean;onOpen:()=>void;onFavorite:()=>void;index:number;list:boolean}){
-  const {Icon,color,ground}=subjectIdentity(item.subject);
+  const {Icon,color,ground,fill}=subjectIdentity(item.subject);
   const urgent=item.next_due?.category==='overdue'?'Vencida':item.next_due?.category==='today'||item.next_due?.category==='tomorrow'?'Vence pronto':null;
   return <article className={`${surface} group relative min-w-0 overflow-hidden transition-[transform,box-shadow] duration-200 ease-out hover:scale-[1.01] hover:shadow-md motion-reduce:transform-none ${list?'sm:flex sm:items-center':''}`} style={{animationDelay:`${Math.min(index,6)*35}ms`}}>
     <button type="button" onClick={onOpen} aria-label={`Abrir curso de ${item.subject}`} className={`flex min-h-52 w-full flex-col gap-3 p-5 text-left focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-primary ${list?'sm:min-h-28 sm:flex-row sm:items-center sm:pr-20':''}`}>
-      <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${ground} ${color}`}><Icon size={28} strokeWidth={1.8} aria-hidden="true"/></span>
-      <span className="min-w-0 flex-1 space-y-2"><span className="block line-clamp-2 pr-8 text-lg font-bold leading-tight text-text">{item.subject}</span>
-        {item.teacher&&item.teacher!=='Docente'&&<span className="flex items-center gap-2 text-xs text-text-muted"><span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-full bg-surface-2 font-bold text-primary">{item.teacher.trim().split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase()}</span>{item.teacher}</span>}
+      <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-xl ${ground} ${color}`}><Icon size={28} strokeWidth={1.8} aria-hidden="true"/></span>
+      <span className="min-w-0 flex-1 space-y-2"><span className="block break-words pr-8 text-lg font-bold leading-tight text-text">{item.subject}</span>
+        {item.teacher&&item.teacher!=='Docente'&&<span className="flex items-center gap-2 text-xs text-text-muted"><span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-2 font-bold text-primary">{item.teacher.trim().split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase()}</span>{item.teacher}</span>}
         {state&&state!=='active'&&<span className="block text-xs font-semibold text-text-muted">{state==='closed'||periodState==='closed'?'Finalizado':'Planificado'}</span>}
         {typeof item.pending_count==='number'&&item.pending_count>0&&<span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${urgent==='Vencida'?'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200':urgent?'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200':'bg-surface-2 text-text'}`}>{item.pending_count} {item.pending_count===1?'tarea pendiente':'tareas pendientes'}{urgent?` · ${urgent}`:''}</span>}
-        {item.next_due?.due_on&&<span className="block truncate text-xs text-text-muted">Próxima: {item.next_due.title} · {dueText(item.next_due.due_on,item.next_due.category)}</span>}
+        {item.next_due?.due_on&&<span className="block break-words text-xs text-text-muted">Próxima: {item.next_due.title} · {dueText(item.next_due.due_on,item.next_due.category)}</span>}
       </span>
-      <span className={`w-full border-t border-border pt-3 text-xs text-text-muted ${list?'sm:w-32 sm:shrink-0 sm:border-t-0 sm:pt-0':''}`}><span className="flex justify-between"><span>Progreso</span><strong className="text-text">{item.progress}%</strong></span><span role="progressbar" aria-label={`Progreso en ${item.subject}`} aria-valuenow={item.progress} aria-valuemin={0} aria-valuemax={100} className="mt-2 block h-2 overflow-hidden rounded-full bg-surface-2"><span className="block h-full rounded-full bg-primary" style={{width:`${item.progress}%`}}/></span></span>
+      <span className={`w-full border-t border-border pt-3 text-xs text-text-muted ${list?'sm:w-32 sm:shrink-0 sm:border-t-0 sm:pt-0':''}`}><span className="flex justify-between"><span>Progreso</span><strong className="text-text">{item.progress}%</strong></span><span role="progressbar" aria-label={`Progreso en ${item.subject}`} aria-valuenow={item.progress} aria-valuemin={0} aria-valuemax={100} className="mt-2 block h-2 overflow-hidden rounded-full bg-surface-2"><span className={`block h-full rounded-full ${fill}`} style={{width:`${item.progress}%`}}/></span></span>
       <ArrowUpRight aria-hidden="true" className="absolute bottom-5 right-5 hidden text-primary opacity-0 transition-opacity duration-200 group-hover:opacity-100 sm:block" size={18}/>
     </button>
     <button type="button" onClick={onFavorite} aria-label={favorite?`Quitar ${item.subject} de favoritos`:`Añadir ${item.subject} a favoritos`} aria-pressed={favorite} className="absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-xl text-primary transition-colors hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"><Star size={20} aria-hidden="true" fill={favorite?'currentColor':'none'}/></button>

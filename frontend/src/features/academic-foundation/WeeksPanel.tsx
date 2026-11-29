@@ -1,3 +1,4 @@
+import { Search } from 'lucide-react';
 import {todayInLima} from './form-gates.js';
 import {useActionFeedback} from './ActionFeedback.js';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
@@ -69,7 +70,7 @@ export function WeeksPanel({
         ? 'El recurso sigue publicado; no se pudo confirmar su semana. Consulta el resultado antes de continuar.'
         : error instanceof Error && !(error instanceof AcademicApiError)
           ? error.message
-          : 'No se pudo consultar o guardar la organización. Consulta nuevamente.'
+          : teacherMode ? 'No se pudo consultar o guardar la organización. Consulta nuevamente.' : 'No se pudieron cargar los recursos de esta semana. Vuelve a intentarlo.'
     );
     if (error instanceof AcademicApiError && [401, 419].includes(error.status ?? 0)) {
       onExpired();
@@ -391,7 +392,7 @@ export function WeeksPanel({
       {calendar && !calendar.current && (
         <div className="eval-empty-state rounded-xl border border-dashed border-amber-300 bg-amber-50/50 p-5 text-center text-xs text-amber-900">
           <strong className="block font-semibold text-sm mb-1">El calendario está por configurar</strong>
-          <p className="text-amber-800">Subdirección debe publicar los bimestres y semanas. Los recursos existentes siguen disponibles.</p>
+          <p className="text-amber-800">{teacherMode ? 'Subdirección debe publicar los bimestres y semanas. Los recursos existentes siguen disponibles.' : 'Aún no hay semanas publicadas. Puedes consultar los materiales del curso.'}</p>
         </div>
       )}
 
@@ -423,12 +424,12 @@ export function WeeksPanel({
           </button>
 
           <button
-            aria-label="Actualizar contenido semanal"
+            aria-label={!teacherMode && notice?.tone === 'error' ? 'Reintentar carga del contenido semanal' : 'Actualizar contenido semanal'}
             disabled={busy}
             className="px-3 py-1.5 rounded-lg border border-border bg-surface text-text hover:bg-surface-2 text-xs font-medium transition-all cursor-pointer"
             onClick={() => void load(selection, filter, true)}
           >
-            ↻ Actualizar
+            {!teacherMode && notice?.tone === 'error' ? 'Reintentar' : '↻ Actualizar'}
           </button>
 
           {teacherMode && course.can_publish && selection.bucket === 'week' && (
@@ -943,7 +944,7 @@ export function WeeksPanel({
       {/* Secondary Tools: Search & Previous Calendars */}
       <details className="eval-secondary-tools group rounded-xl border border-border bg-surface-2/60 p-4 transition-all">
         <summary className="text-xs font-semibold text-text cursor-pointer hover:text-primary transition-colors select-none flex items-center justify-between">
-          <span>🔍 Buscar y consultar otros recursos</span>
+          <span className="inline-flex items-center gap-2">{teacherMode ? <span>🔍</span> : <Search size={16} className="shrink-0" aria-hidden="true" />}Buscar y consultar otros recursos</span>
           <span className="text-text-muted group-open:rotate-180 transition-transform">▼</span>
         </summary>
         <div className="mt-4 pt-3 border-t border-border space-y-4">

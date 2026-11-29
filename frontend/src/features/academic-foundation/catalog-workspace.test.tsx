@@ -14,10 +14,11 @@ export const catalogWorkspaceCases:readonly (readonly [string,()=>void])[]=[
   assert(html.includes('aria-label="Crear cuenta"'));
   assert(html.includes('Completa el nombre, el usuario y el tipo de cuenta'));
  }],
- ['vice-principal options do not retain a hidden previous task',()=>{
-  const html=renderToStaticMarkup(<VicePrincipalWorkspace section="users"><div>Previous task state</div></VicePrincipalWorkspace>);
-  assert(!html.includes('Previous task state'));
+ ['vice-principal options default to the first task without retaining hidden previous state',()=>{
+  const html=renderToStaticMarkup(<VicePrincipalWorkspace section="users"><div>Default task state</div></VicePrincipalWorkspace>);
+  assert(html.includes('Default task state'));
   assert(html.includes('Crear una cuenta'));
+  assert(html.includes('role="tablist"'));
  }],
  ['student shortcut opens enrollment creation with the created identity selected',()=>{
   const html=renderToStaticMarkup(<VicePrincipalWorkspace section="enrollments" initialTask="create"><EnrollmentWorkspace client={{} as AcademicClient} onExpired={()=>{}} initialStudent={{id:'91',name:'Estudiante de prueba'}}/></VicePrincipalWorkspace>);

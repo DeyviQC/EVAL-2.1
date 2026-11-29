@@ -19,7 +19,6 @@ import type { CourseClassroomSelection } from '../course-classrooms.js';
 import type { AcademicClient } from '../api.js';
 import {
   Card,
-  StatCard,
   CourseCard,
   TaskItem,
   ProgressBar,
@@ -142,7 +141,7 @@ export function StudentHome({ name, onSelect, onCourseSelect, onActivitySelect, 
 
   if (loading) {
     return (
-      <div className="space-y-6 max-w-6xl mx-auto animate-in fade-in duration-300">
+      <div className="space-y-4 sm:space-y-5 max-w-6xl mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 pb-1 border-b border-border/40">
           <div>
             <h2 className="font-editorial text-2xl sm:text-3xl font-medium tracking-tight text-text">
@@ -152,13 +151,13 @@ export function StudentHome({ name, onSelect, onCourseSelect, onActivitySelect, 
               Bienvenida a tu espacio de aprendizaje en EVAL.
             </p>
           </div>
-          <span className="text-xs font-medium text-text-muted capitalize">
+          <span className="text-xs font-medium text-text-muted">
             {todayFormatted}
           </span>
           <span className="sr-only">¿Qué quieres hacer hoy?</span>
         </div>
         <Skeleton className="h-40 w-full" />
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="eval-student-stats grid grid-cols-2 gap-3 sm:gap-4">
           <StatCardSkeleton />
           <StatCardSkeleton />
           <StatCardSkeleton />
@@ -246,7 +245,7 @@ export function StudentHome({ name, onSelect, onCourseSelect, onActivitySelect, 
   const { overview, average, resume, upcoming, courses, notices, agenda } = data;
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto animate-in fade-in duration-300">
+    <div className="space-y-4 sm:space-y-5 max-w-6xl mx-auto">
       {/* 1. Greeting & Date */}
       <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 pb-1 border-b border-border/40">
         <div>
@@ -257,14 +256,48 @@ export function StudentHome({ name, onSelect, onCourseSelect, onActivitySelect, 
             Bienvenida a tu espacio de aprendizaje en EVAL.
           </p>
         </div>
-        <span className="text-xs font-medium text-text-muted capitalize">
+        <span className="text-xs font-medium text-text-muted">
           {todayFormatted}
         </span>
         <span className="sr-only">¿Qué quieres hacer hoy?</span>
       </div>
 
-      {/* 2. Resume card */}
-      {resume ? (
+      {upcoming.length > 0 || overview.pending > 0 ? (
+          <section className="space-y-3" aria-label="Próximas entregas">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Clock className="w-4 h-4 text-primary" />
+                <h3 className="font-semibold text-base text-text">Próximas entregas</h3>
+              </div>
+              <button
+                  type="button"
+                  onClick={() => onSelect('activities', 'pending')}
+                  className="text-xs font-semibold text-primary hover:text-primary-hover transition-colors"
+                >
+                  Ver todas →
+                </button>
+            </div>
+
+            {upcoming.length > 0 ? (
+              <div className="space-y-2.5">
+                {upcoming.slice(0, 1).map((task) => (
+                  <TaskItem
+                    key={task.id}
+                    id={task.id}
+                    actionLabel="Abrir tarea"
+                    className={task.category === 'overdue' ? 'border-s-4 border-s-danger' : task.category === 'today' || task.category === 'tomorrow' ? 'border-s-4 border-s-warning' : 'border-s-4 border-s-primary'}
+                    title={task.title}
+                    courseTitle={task.course}
+                    dueDate={formatDueDate(task.due_on)}
+                    dueCategory={dueCategoryForTask(task.category)}
+                    statusLabel={dueStatusLabel(task.category, task.due_on)}
+                    onClick={() => onActivitySelect ? onActivitySelect(task.id) : onSelect('activities', 'pending')}
+                  />
+                ))}
+              </div>
+            ) : <p className="text-sm text-text-muted">Consulta la lista para ver tus tareas pendientes.</p>}
+          </section>
+      ) : resume ? (
         <Card className="relative overflow-hidden bg-gradient-to-r from-navy-950 via-navy-900 to-navy-800 text-white p-5 sm:p-6 border-0 shadow-lg">
           <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-2 max-w-xl">
@@ -333,89 +366,25 @@ export function StudentHome({ name, onSelect, onCourseSelect, onActivitySelect, 
         </Card>
       )}
 
-      {/* 3. KPIs */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-        <StatCard
-          label="Pendientes"
-          value={overview.pending}
-          emptyMessage="¡Al día!"
-          icon={<ClipboardList className="w-5 h-5" />}
-          iconColor="text-amber-500"
-          onClick={() => onSelect('activities', 'pending')}
-        />
-        <StatCard
-          label="Entregadas"
-          value={overview.deliveries}
-          emptyMessage="Sin entregas"
-          icon={<CheckCircle2 className="w-5 h-5" />}
-          iconColor="text-emerald-500"
-          onClick={() => onSelect('activities', 'submitted')}
-        />
-        <StatCard
-          label="Promedio"
-          value={average.grade ?? average.label}
-          emptyMessage="En progreso"
-          icon={<TrendingUp className="w-5 h-5" />}
-          iconColor="text-primary"
-          trend={average.grade ? average.label : undefined}
-          onClick={() => onSelect('history')}
-        />
-        <StatCard
-          label="Mis cursos"
-          value={overview.courses}
-          emptyMessage="1 curso"
-          icon={<BookOpen className="w-5 h-5" />}
-          iconColor="text-blue-500"
-          onClick={() => onSelect('my_enrollments')}
-        />
-      </div>
+      <section aria-label="Resumen académico" className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-4">
+        <button type="button" className="eval-student-summary-item" onClick={() => onSelect('activities', 'pending')}>
+          <span>Pendientes</span><strong>{overview.pending}</strong>
+        </button>
+        <button type="button" className="eval-student-summary-item" onClick={() => onSelect('activities', 'submitted')}>
+          <span>Entregadas</span><strong>{overview.deliveries}</strong>
+        </button>
+        <button type="button" className="eval-student-summary-item" onClick={() => onSelect('history')}>
+          <span>Promedio</span><strong>{average.grade ?? average.label}</strong>{average.grade && <span>{average.label}</span>}
+        </button>
+        <button type="button" className="eval-student-summary-item" onClick={() => onSelect('my_enrollments')}>
+          <span>Mis cursos</span><strong>{overview.courses}</strong>
+        </button>
+      </section>
 
       {/* 4. Grid 2/3 + 1/3 */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Izquierda (2/3) */}
         <div className="md:col-span-2 space-y-6">
-          {/* Próximas entregas */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-primary" />
-                <h4 className="font-semibold text-base text-text">Próximas entregas</h4>
-              </div>
-              {upcoming.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => onSelect('activities', 'pending')}
-                  className="text-xs font-semibold text-primary hover:text-primary-hover transition-colors"
-                >
-                  Ver todas →
-                </button>
-              )}
-            </div>
-
-            {upcoming.length === 0 ? (
-              <EmptyState
-                icon={<CheckCircle2 className="w-6 h-6" />}
-                title="No hay entregas próximas"
-                description="Todas tus actividades están al día."
-              />
-            ) : (
-              <div className="space-y-2.5">
-                {upcoming.map((task) => (
-                  <TaskItem
-                    key={task.id}
-                    id={task.id}
-                    title={task.title}
-                    courseTitle={task.course}
-                    dueDate={formatDueDate(task.due_on)}
-                    dueCategory={dueCategoryForTask(task.category)}
-                    statusLabel={dueStatusLabel(task.category, task.due_on)}
-                    onClick={() => onActivitySelect ? onActivitySelect(task.id) : onSelect('activities', 'pending')}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
-
           {/* Mis cursos */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
@@ -462,7 +431,7 @@ export function StudentHome({ name, onSelect, onCourseSelect, onActivitySelect, 
         <div className="space-y-6">
           {/* Avisos de tus docentes */}
           <Card className="space-y-3">
-            <div className="flex items-center justify-between border-b border-border pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
               <div className="flex items-center gap-2">
                 <MessageSquare className="w-4 h-4 text-accent" />
                 <h4 className="font-semibold text-sm text-text">Avisos de tus docentes</h4>
@@ -471,7 +440,7 @@ export function StudentHome({ name, onSelect, onCourseSelect, onActivitySelect, 
                 <button
                   type="button"
                   onClick={() => onSelect('notifications')}
-                  className="text-[11px] font-semibold text-primary hover:text-primary-hover transition-colors"
+                  className="whitespace-nowrap text-[11px] font-semibold text-primary hover:text-primary-hover transition-colors"
                 >
                   Ver todos
                 </button>
@@ -515,7 +484,7 @@ export function StudentHome({ name, onSelect, onCourseSelect, onActivitySelect, 
 
           {/* Mini-agenda de la semana */}
           <Card className="space-y-3">
-            <div className="flex items-center justify-between border-b border-border pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
               <div className="flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-info" />
                 <h4 className="font-semibold text-sm text-text">Agenda semanal</h4>

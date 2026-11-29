@@ -36,7 +36,7 @@ export function CourseCard({
       <div className="relative">
         <div className="flex items-start justify-between gap-3 mb-3">
           <span
-            className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold"
+            className="eval-course-grade inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold"
             style={{
               backgroundColor: `${subjectColor}15`,
               color: subjectColor,
