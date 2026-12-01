@@ -133,7 +133,15 @@ export function AppSidebar({
           ? 'Menú de Docente'
           : 'Menú de Estudiante';
 
-  const isDesktop = typeof window !== 'undefined' ? window.innerWidth >= 1024 : true;
+  const [isDesktop, setIsDesktop] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 1024 : true));
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mql = window.matchMedia('(min-width: 1024px)');
+    const sync = () => setIsDesktop(mql.matches);
+    sync();
+    mql.addEventListener('change', sync);
+    return () => mql.removeEventListener('change', sync);
+  }, []);
   const effectiveCollapsed = !isDesktop ? true : collapsed;
 
   return (

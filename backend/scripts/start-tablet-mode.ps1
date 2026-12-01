@@ -5,7 +5,7 @@
 
 .DESCRIPTION
     Script integral de despliegue local para pruebas fisicas en tablets del colegio.
-    1. Detecta automaticamente la IP de la laptop en la red Wi-Fi/Ethernet escolar.
+    1. Selects a usable IPv4 address on an active physical Ethernet adapter.
     2. Genera el certificado TLS con soporte SAN para dicha IP y localhost.
     3. Verifica la regla de Windows Firewall para el puerto 8443.
     4. Inicia EVAL en modo Tablet/LAN (enlace 0.0.0.0 con soporte multi-origen).
@@ -60,24 +60,23 @@ $lanIp = $CustomIp
 $adapterName = 'Personalizado'
 
 if ([string]::IsNullOrWhiteSpace($lanIp)) {
-    $activeAdapters = @(Get-NetIPAddress -AddressFamily IPv4 | Where-Object {
-        $_.IPAddress -notlike '127.*' -and
-        $_.IPAddress -notlike '169.254.*' -and
-        $_.InterfaceAlias -notlike '*Loopback*' -and
-        $_.InterfaceAlias -notlike '*vEthernet*' -and
-        $_.InterfaceAlias -notlike '*Virtual*'
-    })
-
-    # Priorizar Wi-Fi si existe
-    $wifi = $activeAdapters | Where-Object { $_.InterfaceAlias -like '*Wi-Fi*' -or $_.InterfaceAlias -like '*Wireless*' } | Select-Object -First 1
-    $targetAdapter = if ($wifi) { $wifi } else { $activeAdapters | Select-Object -First 1 }
-
-    if ($targetAdapter) {
-        $lanIp = $targetAdapter.IPAddress
-        $adapterName = $targetAdapter.InterfaceAlias
-    } else {
-        $lanIp = '192.168.0.207'
-        $adapterName = 'Por defecto'
+    $wiredAdapters = Get-NetAdapter -Physical | Where-Object {
+        $_.Status -eq 'Up' -and $_.PhysicalMediaType -eq '802.3'
+    }
+    foreach ($adapter in $wiredAdapters) {
+        $address = (Get-NetIPConfiguration -InterfaceIndex $adapter.InterfaceIndex).IPv4Address |
+            Where-Object {
+                $_.AddressState -eq 'Preferred' -and -not $_.SkipAsSource -and
+                $_.IPAddress -and $_.IPAddress -notlike '169.254.*'
+            } | Select-Object -First 1
+        if ($address) {
+            $lanIp = $address.IPAddress
+            $adapterName = $adapter.Name
+            break
+        }
+    }
+    if (-not $lanIp) {
+        throw 'No active Ethernet adapter has a usable IPv4 address. Connect the network cable, wait for DHCP, and try again.'
     }
 }
 
