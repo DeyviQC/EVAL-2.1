@@ -22,8 +22,9 @@ test('classroom CSP permits same-origin frames without relaxing scripts or defau
  assert.doesNotMatch(proxy,/frame-src[^;"\n]*(?:https?:|\*|blob:|data:)/);
 });
 test('classroom inherits institutional tokens and keeps both motion paths progressive',()=>{
- const css=readFileSync('src/styles.css','utf8');
- for(const value of ['var(--eval-paper)','var(--primary)','var(--eval-accent)','var(--text)','var(--surface)','var(--border)','@supports (animation-timeline:view())','::view-transition-old(eval-projection-resource)','prefers-reduced-motion:reduce'])assert.ok(css.includes(value),value);
+ // Compare without whitespace so formatting (for example Prettier's "a: b") does not break the contract.
+ const css=readFileSync('src/styles.css','utf8').replace(/\s+/g,'');
+ for(const value of ['var(--eval-paper)','var(--primary)','var(--eval-accent)','var(--text)','var(--surface)','var(--border)','@supports (animation-timeline:view())','::view-transition-old(eval-projection-resource)','prefers-reduced-motion:reduce'])assert.ok(css.includes(value.replace(/\s+/g,'')),value);
 });
 import {classroomPresentationCases} from '../.test-build/features/academic-foundation/classroom-presentation.test.js';
 for(const [name,run] of classroomPresentationCases)test(name,run);
@@ -65,3 +66,27 @@ import {viewHistoryCases} from '../.test-build/features/academic-foundation/view
 for(const [name,run] of viewHistoryCases)test(name,run);
 import {workflowGateCases} from '../.test-build/features/academic-foundation/workflow-gates.test.js';
 for(const [name,run] of workflowGateCases)test(name,run);
+import {monitoringActivity} from '../.test-build/features/academic-foundation/DirectorMonitoring.js';
+test('director monitoring rejects inconsistent counts and invalid activity states',()=>{
+ const row={id:'1',title:'Actividad',instructions:'Consultar',due_on:null,state:'open',received:3,graded:1,pending:2};
+ assert.equal(monitoringActivity(row).pending,2);
+ for(const change of [{pending:3},{received:-1},{state:'draft'},{graded:0.5}])assert.throws(()=>monitoringActivity({...row,...change}));
+});
+import {consultationMatch} from '../.test-build/features/academic-foundation/consultation-search.js';
+test('consultation search matches accents and terms across course and teacher fields',()=>{
+ assert.equal(consultationMatch('matematica mercedes','Matemática','María Mercedes'),true);
+ assert.equal(consultationMatch('CIENCIAS','Ciencias Sociales'),true);
+ assert.equal(consultationMatch('historia','Matemática'),false);
+ assert.equal(consultationMatch('   ','Matemática'),true);
+});
+import {privacyCases} from '../.test-build/features/privacy/privacy.test.js';
+for(const [name,run] of privacyCases)test(name,run);
+import {privacyNotice} from '../.test-build/features/privacy/privacyNotice.js';
+test('the app shows the same privacy notice as docs/privacidad, section by section',()=>{
+ const plain=value=>value.replace(/\*\*/g,'').replace(/`/g,'').trim();const doc=new Map();let current=null;
+ for(const line of readFileSync('../docs/privacidad/aviso-de-privacidad.md','utf8').split(/\r?\n/)){
+  if(line.startsWith('## '))doc.set(line.slice(3).trim(),current=[]);else if(current&&line.trim())current.push(plain(line.replace(/^- /,'')));
+ }
+ assert.deepEqual([...doc.keys()],privacyNotice.sections.map(s=>s.heading));
+ for(const s of privacyNotice.sections)assert.deepEqual(doc.get(s.heading),[...s.paragraphs,...s.items.map(i=>i.label?`${i.label}: ${i.text}`:i.text),...(s.after??[])],s.heading);
+});

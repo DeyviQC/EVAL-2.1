@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     EVAL LAN & WLAN Deployment Setup Script
     Configures TLS certificates and network settings for school local network access.
@@ -21,7 +21,8 @@ $ErrorActionPreference = 'Stop'
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $repo = [IO.Path]::GetFullPath((Join-Path $scriptDir "..\.."))
 $devRoot = Join-Path $repo ".local\eval-dev"
-$runtimeRoot = Join-Path $repo ".local\runtime"
+$fallbackRoot = [IO.Path]::GetFullPath((Join-Path $repo "..\..\mercedeseval\.local\runtime"))
+$runtimeRoot = if (Test-Path -LiteralPath (Join-Path $repo ".local\runtime")) { Join-Path $repo ".local\runtime" } elseif (Test-Path -LiteralPath $fallbackRoot) { $fallbackRoot } else { Join-Path $repo ".local\runtime" }
 $php = Join-Path $runtimeRoot "php\php.exe"
 $ini = Join-Path $runtimeRoot "php.ini"
 
@@ -32,9 +33,9 @@ Write-Host "==========================================================" -Foregro
 # 1. Detect LAN IPv4 Address
 $lanIp = $CustomIp
 if ([string]::IsNullOrWhiteSpace($lanIp)) {
-    $activeAdapter = Get-NetIPAddress -AddressFamily IPv4 | Where-Object { 
-        $_.IPAddress -notlike "127.*" -and 
-        $_.IPAddress -notlike "169.254.*" -and 
+    $activeAdapter = Get-NetIPAddress -AddressFamily IPv4 | Where-Object {
+        $_.IPAddress -notlike "127.*" -and
+        $_.IPAddress -notlike "169.254.*" -and
         $_.InterfaceAlias -notlike "*Loopback*" -and
         $_.InterfaceAlias -notlike "*vEthernet*"
     } | Select-Object -First 1

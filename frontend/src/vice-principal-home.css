@@ -48,7 +48,9 @@
   font-weight: 600;
   color: #fff;
   box-shadow: 0 2px 8px color-mix(in srgb, var(--primary) 24%, transparent);
-  transition: background-color 150ms ease, transform 150ms ease;
+  transition:
+    background-color 150ms ease,
+    transform 150ms ease;
 }
 
 .vp-home .vp-home-main-action:hover {
@@ -85,7 +87,7 @@
   gap: 0.875rem;
 }
 
-.eval-layout[data-role="vice_principal"] .vp-home .eval-summary-grid button {
+.eval-layout[data-role='vice_principal'] .vp-home .eval-summary-grid button {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -95,10 +97,13 @@
   background: var(--surface);
   text-align: left;
   box-shadow: 0 1px 3px color-mix(in srgb, var(--text) 4%, transparent);
-  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease;
 }
 
-.eval-layout[data-role="vice_principal"] .vp-home .eval-summary-grid button:hover {
+.eval-layout[data-role='vice_principal'] .vp-home .eval-summary-grid button:hover {
   border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
   box-shadow: 0 4px 14px color-mix(in srgb, var(--primary) 8%, transparent);
   transform: translateY(-1px);
@@ -131,7 +136,7 @@
   gap: 0.875rem;
 }
 
-.eval-layout[data-role="vice_principal"] .vp-home .vp-shortcut {
+.eval-layout[data-role='vice_principal'] .vp-home .vp-shortcut {
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -141,10 +146,13 @@
   border: 1px solid var(--border);
   background: var(--surface);
   box-shadow: 0 1px 3px color-mix(in srgb, var(--text) 4%, transparent);
-  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease;
 }
 
-.eval-layout[data-role="vice_principal"] .vp-home .vp-shortcut:hover {
+.eval-layout[data-role='vice_principal'] .vp-home .vp-shortcut:hover {
   border-color: color-mix(in srgb, var(--vp-icon, var(--primary)) 45%, var(--border));
   box-shadow: 0 6px 18px color-mix(in srgb, var(--text) 6%, transparent);
   transform: translateY(-1px);
@@ -169,7 +177,9 @@
 
 .vp-shortcut-arrow {
   color: var(--text-muted);
-  transition: transform 150ms ease, color 150ms ease;
+  transition:
+    transform 150ms ease,
+    color 150ms ease;
 }
 
 .vp-shortcut:hover .vp-shortcut-arrow {
@@ -190,10 +200,18 @@
   color: var(--text-muted);
 }
 
-.vp-tone-blue { --vp-icon: var(--primary); }
-.vp-tone-violet { --vp-icon: #6f5cc4; }
-.vp-tone-cyan { --vp-icon: #1d7a99; }
-.vp-tone-green { --vp-icon: #1f845e; }
+.vp-tone-blue {
+  --vp-icon: var(--primary);
+}
+.vp-tone-violet {
+  --vp-icon: #6f5cc4;
+}
+.vp-tone-cyan {
+  --vp-icon: #1d7a99;
+}
+.vp-tone-green {
+  --vp-icon: #1f845e;
+}
 
 .vp-organization {
   background: var(--surface);
@@ -210,7 +228,7 @@
 
 .vp-organization .vp-section-heading > svg {
   color: var(--primary);
-  shrink: 0;
+  flex-shrink: 0;
 }
 
 .vp-organization-links {
@@ -230,7 +248,9 @@
   background: var(--surface-2);
   text-align: left;
   color: var(--text);
-  transition: background-color 150ms ease, border-color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
 }
 
 .vp-organization-links button:hover {

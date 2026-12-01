@@ -10,6 +10,7 @@ on:
   pull_request:
     branches:
       - main
+      - codex/team-main
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -43,6 +44,42 @@ jobs:
       - name: Build Production Bundle (Vite)
         run: npm run build
 
+  gates:
+    name: Formatting & Lint on Changed Files (gradual)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository (full history for the diff base)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl
+          coverage: none
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: |
+          (cd backend && composer install --no-interaction --prefer-dist --no-progress --ignore-platform-reqs)
+          (cd frontend && npm install --no-audit)
+
+      - name: Test the gate script and the permission matrix coverage
+        env:
+          EVAL_PHP: php
+        run: node --test scripts/ci/gates.test.mjs backend/dev-runtime/tests/permission-matrix.test.mjs
+
+      - name: Pint, Prettier and oxlint on the files this change adds or modifies
+        env:
+          GATES_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || (github.event.before != '0000000000000000000000000000000000000000' && github.event.before || 'origin/main') }}
+        run: node scripts/ci/gates.mjs check
+
   backend:
     name: Backend Quality, Migrations & Server Verification
     runs-on: ubuntu-latest
@@ -54,7 +91,7 @@ jobs:
           MYSQL_DATABASE: eval_dev
         ports:
           - 3307:3306
-        options: --health-cmd="mysqladmin ping -proot_ci_password" --health-interval=10s --health-timeout=5s --health-retries=5 --log-bin-trust-function-creators=1
+        options: --health-cmd="mysqladmin ping -proot_ci_password" --health-interval=10s --health-timeout=5s --health-retries=5
     defaults:
       run:
         working-directory: backend
@@ -83,6 +120,9 @@ jobs:
           EVAL_VENDOR_DIR: ${{ github.workspace }}/backend/vendor
         run: ./vendor/bin/phpunit -c phpunit.xml --testsuite Unit
 
+      - name: Static Analysis (PHPStan level 5, new findings only)
+        run: composer analyse
+
       - name: Provision MySQL Migration & Runtime Users (Least Privilege)
         run: |
           mysql -h 127.0.0.1 -P 3307 -u root -proot_ci_password -e "SET GLOBAL log_bin_trust_function_creators = 1;"
@@ -91,7 +131,6 @@ jobs:
             CREATE USER IF NOT EXISTS 'eval_dev_migration'@'%' IDENTIFIED BY 'ci_mig_password';
             CREATE USER IF NOT EXISTS 'eval_dev_runtime'@'%' IDENTIFIED BY 'ci_run_password';
             GRANT ALL PRIVILEGES ON eval_dev.* TO 'eval_dev_migration'@'%';
-            GRANT SELECT, INSERT, UPDATE, DELETE, EXECUTE, TRIGGER, CREATE TEMPORARY TABLES, LOCK TABLES ON eval_dev.* TO 'eval_dev_runtime'@'%';
             FLUSH PRIVILEGES;
           "
 
@@ -112,6 +151,9 @@ jobs:
           EVAL_DB_SSL_VERIFY: '0'
           EVAL_SEED_PASSWORD: DefaultDevPassword2026!
         run: php dev-runtime/ci-prepare.php
+
+      - name: Apply Production Runtime Grants (column-level least privilege)
+        run: php scripts/runtime-grants.php eval_dev "'eval_dev_runtime'@'%'" | mysql -h 127.0.0.1 -P 3307 -u root -proot_ci_password
 
       - name: Verify Clean Schema & Migration Count
         run: |
@@ -135,3 +177,91 @@ jobs:
           EVAL_DB_ROLE: runtime
           EVAL_DB_SSL_VERIFY: '0'
         run: php dev-runtime/verify-all-backend.php
+
+  smoke:
+    name: Browser Smoke Test (Playwright, every role)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root_ci_password
+          MYSQL_DATABASE: eval_dev
+        ports:
+          - 3307:3306
+        options: --health-cmd="mysqladmin ping -proot_ci_password" --health-interval=10s --health-timeout=5s --health-retries=5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl, pdo, pdo_mysql, openssl
+          coverage: none
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies and build the UI
+        run: |
+          (cd backend && composer install --no-interaction --prefer-dist --no-progress --ignore-platform-reqs)
+          (cd frontend && npm install --no-audit && npm run build && npx playwright install --with-deps chromium)
+
+      - name: Provision MySQL users and seed the CI database
+        env:
+          EVAL_VENDOR_DIR: ${{ github.workspace }}/backend/vendor
+          EVAL_UNIT: Dev
+          EVAL_DB_HOST: 127.0.0.1
+          EVAL_DB_PORT: '3307'
+          EVAL_DB_NAME: eval_dev
+          EVAL_DB_USER: eval_dev_migration
+          EVAL_DB_PASSWORD: ci_mig_password
+          EVAL_DB_ROLE: migration
+          EVAL_DB_SSL_VERIFY: '0'
+          EVAL_SEED_PASSWORD: DefaultDevPassword2026!
+        run: |
+          mysql -h 127.0.0.1 -P 3307 -u root -proot_ci_password -e "
+            SET GLOBAL log_bin_trust_function_creators = 1;
+            CREATE USER IF NOT EXISTS 'eval_dev_migration'@'%' IDENTIFIED BY 'ci_mig_password';
+            CREATE USER IF NOT EXISTS 'eval_dev_runtime'@'%' IDENTIFIED BY 'ci_run_password';
+            GRANT ALL PRIVILEGES ON eval_dev.* TO 'eval_dev_migration'@'%';
+            FLUSH PRIVILEGES;"
+          php backend/dev-runtime/ci-prepare.php
+          php backend/scripts/runtime-grants.php eval_dev "'eval_dev_runtime'@'%'" | mysql -h 127.0.0.1 -P 3307 -u root -proot_ci_password
+
+      - name: Seed one activity and delivery for the browser checks
+        env:
+          EVAL_VENDOR_DIR: ${{ github.workspace }}/backend/vendor
+          EVAL_UNIT: Dev
+          EVAL_DB_HOST: 127.0.0.1
+          EVAL_DB_PORT: '3307'
+          EVAL_DB_NAME: eval_dev
+          EVAL_DB_USER: eval_dev_runtime
+          EVAL_DB_PASSWORD: ci_run_password
+          EVAL_DB_ROLE: runtime
+          EVAL_DB_SSL_VERIFY: '0'
+        run: php backend/dev-runtime/ci-browser-fixture.php
+
+      - name: Start the local HTTPS runtime
+        env:
+          EVAL_RUNTIME_PASSWORD: ci_run_password
+        run: bash scripts/ci/start-smoke-server.sh
+
+      - name: Run the smoke test and the accessibility check (axe)
+        working-directory: frontend
+        env:
+          EVAL_SMOKE_ACCOUNTS: '{"director_admin":{"login":"director","password":"DefaultDevPassword2026!"},"vice_principal":{"login":"subdirector","password":"DefaultDevPassword2026!"},"teacher":{"login":"docente","password":"DefaultDevPassword2026!"},"student":{"login":"estudiante","password":"DefaultDevPassword2026!"}}'
+        run: npx playwright test tests/e2e/smoke.spec.ts tests/e2e/accessibility.spec.ts
+
+      - name: Keep runtime logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-runtime-logs
+          path: |
+            .local/eval-dev/logs
+            frontend/test-results

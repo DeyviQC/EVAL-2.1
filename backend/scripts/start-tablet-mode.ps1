@@ -24,7 +24,8 @@ $ErrorActionPreference = 'Stop'
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $repo = [IO.Path]::GetFullPath((Join-Path $scriptDir '..\..'))
 $devRoot = Join-Path $repo '.local\eval-dev'
-$runtimeRoot = Join-Path $repo '.local\runtime'
+$fallbackRoot = [IO.Path]::GetFullPath((Join-Path $repo '..\..\mercedeseval\.local\runtime'))
+$runtimeRoot = if (Test-Path -LiteralPath (Join-Path $repo '.local\runtime')) { Join-Path $repo '.local\runtime' } elseif (Test-Path -LiteralPath $fallbackRoot) { $fallbackRoot } else { Join-Path $repo '.local\runtime' }
 $manageDev = Join-Path $scriptDir 'manage-dev.ps1'
 $backupScript = Join-Path $scriptDir 'backup.ps1'
 
@@ -140,6 +141,9 @@ if ($OpenBrowser) {
     Start-Process 'https://127.0.0.1:8443'
 }
 
+$state = if (Test-Path (Join-Path $devRoot 'state.json')) { Get-Content (Join-Path $devRoot 'state.json') -Raw | ConvertFrom-Json } else { $null }
+$dbName = if ($state -and $state.database) { $state.database } else { 'eval_institucional' }
+
 # 6. Renderizar Panel de Control Interactivo
 Clear-Host
 Write-Host ''
@@ -152,7 +156,7 @@ Write-Host '  [ESTADO DEL SERVIDOR]' -ForegroundColor White
 Write-Host "    * Red:             $adapterName" -ForegroundColor Gray
 Write-Host "    * IP Servidor:     $lanIp" -ForegroundColor Gray
 Write-Host '    * Puerto:          8443 (HTTPS seguro con TLS multi-SAN)' -ForegroundColor Gray
-Write-Host '    * Base de Datos:   MySQL 8.4 (eval_dev, 38 tablas, 19 migraciones)' -ForegroundColor Gray
+Write-Host "    * Base de Datos:   MySQL 8.4 ($dbName, 40 tablas, 22 migraciones)" -ForegroundColor Gray
 Write-Host '    * Workers Backend: 8 procesos PHP paralelos (Balanceo Round-Robin)' -ForegroundColor Green
 Write-Host '    * Modo Offline:    100% OPERATIVO (sin dependencia de Internet)' -ForegroundColor Green
 Write-Host ''
@@ -163,13 +167,15 @@ Write-Host ''
 Write-Host '    >>> LAPTOP DEL SERVIDOR (LOCAL) <<<' -ForegroundColor Gray
 Write-Host '    https://127.0.0.1:8443' -ForegroundColor Cyan
 Write-Host ''
-Write-Host '  [CUENTAS DE DEMOSTRACION OFICIALES]' -ForegroundColor White
-Write-Host '    Rol           Usuario       Contrasena' -ForegroundColor DarkGray
-Write-Host '    -----------   ------------  ------------------------' -ForegroundColor DarkGray
-Write-Host "    Director:     director      $passDirector" -ForegroundColor Green
-Write-Host "    Subdirector:  subdirector   $passSubdirector" -ForegroundColor Green
-Write-Host "    Docente:      docente       $passDocente" -ForegroundColor Green
-Write-Host "    Estudiante:   estudiante    $passEstudiante" -ForegroundColor Green
+Write-Host '  [CUENTAS DE ACCESO OFICIALES]' -ForegroundColor White
+Write-Host '    Usuario                       Contrasena' -ForegroundColor DarkGray
+Write-Host '    ----------------------------  ------------------------' -ForegroundColor DarkGray
+foreach ($line in @($accountsRaw)) {
+    if ($line -match ':') {
+        $parts = $line.Split(':')
+        Write-Host "    $($parts[0].Trim().PadRight(28))  $($parts[1].Trim())" -ForegroundColor Green
+    }
+}
 Write-Host ''
 Write-Host '  [PASOS PARA CONECTAR LAS TABLETS EN EL COLEGIO]' -ForegroundColor White
 Write-Host '    1. Conectar la laptop y las tablets a la MISMA red Wi-Fi del colegio.' -ForegroundColor Gray

@@ -12,6 +12,16 @@
             <file>tests/Unit/Academic/DeliveryTimingTest.php</file>
             <file>tests/Unit/Academic/SchoolCalendarPlanTest.php</file>
             <file>tests/Unit/Academic/DocumentIntegrityTest.php</file>
+            <file>tests/Unit/Runtime/EvalLogTest.php</file>
+            <file>tests/Unit/Runtime/HealthCheckTest.php</file>
+            <file>tests/Unit/Runtime/ProductionConfigTest.php</file>
+            <file>tests/Unit/Runtime/FailureLoggingTest.php</file>
+            <file>tests/Unit/Runtime/StorageLocateTest.php</file>
+            <file>tests/Unit/Runtime/SchemaPresenceTest.php</file>
+            <file>tests/Unit/Runtime/StoredFileResponseTest.php</file>
+            <file>tests/Unit/Runtime/ProxyClientAddressTest.php</file>
+            <file>tests/Unit/Runtime/CloudflareAccessTest.php</file>
+            <file>tests/Unit/Runtime/ExternalTeacherGateTest.php</file>
         </testsuite>
     </testsuites>
 </phpunit>

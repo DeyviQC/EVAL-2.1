@@ -5,8 +5,8 @@ param(
     [switch]$BrowserOnly,
     [switch]$ServerOnly,
     [switch]$Sample,
-    [switch]$Tablet,
     [switch]$Console,
+    [switch]$Tablet,
     [string]$LanIp,
     [int]$Workers = 0,
     [ValidateSet('director_admin','vice_principal','teacher','student')][string]$Role='director_admin'
@@ -14,7 +14,8 @@ param(
 $ErrorActionPreference='Stop'
 if($BrowserOnly -and $Command -notin @('verify-reports','verify-notifications','verify-library','verify-material-maintenance','verify-observations','verify-file-replacement','verify-tablet-interface','verify-school-sample')){throw 'BrowserOnly is supported only for reports, notifications, library, material maintenance, observations and file replacement.'}
 $repo=[IO.Path]::GetFullPath((Split-Path (Split-Path $PSScriptRoot)))
-$ownedRoot=[IO.Path]::GetFullPath((Join-Path $repo '.local\runtime'))
+$fallbackRoot=[IO.Path]::GetFullPath((Join-Path $repo '..\..\mercedeseval\.local\runtime'))
+$ownedRoot=if(Test-Path -LiteralPath (Join-Path $repo '.local\runtime')){[IO.Path]::GetFullPath((Join-Path $repo '.local\runtime'))}elseif(Test-Path -LiteralPath $fallbackRoot){$fallbackRoot}else{Join-Path $repo '.local\runtime'}
 $devRoot=Join-Path $repo '.local\eval-dev'
 $stage='private_paths'
 $sid=[Security.Principal.WindowsIdentity]::GetCurrent().User
@@ -92,7 +93,9 @@ function Start-Child([string]$Exe,[string]$Arguments,$Environment,[string]$Log,$
     return $process
 }
 function Db-Environment([string]$Role){
-    return @{EVAL_VENDOR_DIR=(Join-Path $ownedRoot 'vendor');EVAL_UNIT='Dev';EVAL_DB_HOST='127.0.0.1';EVAL_DB_PORT='3307';EVAL_DB_NAME='eval_dev';EVAL_DB_USER=('eval_dev_'+$Role);EVAL_DB_PASSWORD=(Decrypt $state.$Role);EVAL_DB_CA=(Join-Path $ownedRoot 'tls\ca.pem');EVAL_DB_SSL_VERIFY='0';EVAL_DB_ROLE=$Role}
+    $dbName = if ($state -and $state.database) { $state.database } else { 'eval_dev' }
+    $vendorDir = if (Test-Path -LiteralPath (Join-Path $repo 'backend\vendor')) { Join-Path $repo 'backend\vendor' } else { Join-Path $ownedRoot 'vendor' }
+    return @{EVAL_VENDOR_DIR=$vendorDir;EVAL_UNIT='Dev';EVAL_DB_HOST='127.0.0.1';EVAL_DB_PORT='3307';EVAL_DB_NAME=$dbName;EVAL_DB_USER=($dbName+'_'+$Role);EVAL_DB_PASSWORD=(Decrypt $state.$Role);EVAL_DB_CA=(Join-Path $ownedRoot 'tls\ca.pem');EVAL_DB_SSL_VERIFY='0';EVAL_DB_ROLE=$Role}
 }
 function Verify-MySQL {
     $existingPath=Join-Path $ownedRoot 'database-state.json';Assert-Private $existingPath
@@ -254,7 +257,8 @@ try {
     } elseif($Command -eq 'status'){
         $running=@($state.workers | Where-Object {Owned-Process $_})
         Save-State $state
-        Write-Output ('EVAL database: eval_dev; URL: '+$state.origin+'; app running: '+($running.Count -ge 2))
+        $dbName = if ($state -and $state.database) { $state.database } else { 'eval_dev' }
+        Write-Output ('EVAL database: '+$dbName+'; URL: '+$state.origin+'; app running: '+($running.Count -ge 2))
         Write-Output ('Owned browser sessions: '+@($state.browsers | Where-Object {$_ -and (Owned-Process $_)}).Count)
     } elseif($Command -eq 'stop'){
         foreach($browserRecord in @($state.browsers)){
@@ -276,9 +280,9 @@ try {
         $actualLanIp = $LanIp
         if($Tablet -or $LanIp){
             if(!$actualLanIp){
-                $activeAdapter = Get-NetIPAddress -AddressFamily IPv4 | Where-Object { 
-                    $_.IPAddress -notlike "127.*" -and 
-                    $_.IPAddress -notlike "169.254.*" -and 
+                $activeAdapter = Get-NetIPAddress -AddressFamily IPv4 | Where-Object {
+                    $_.IPAddress -notlike "127.*" -and
+                    $_.IPAddress -notlike "169.254.*" -and
                     $_.InterfaceAlias -notlike "*Loopback*" -and
                     $_.InterfaceAlias -notlike "*vEthernet*"
                 } | Select-Object -First 1
@@ -298,15 +302,24 @@ try {
             $environment.EVAL_RUNTIME_ORIGIN=$state.origin
         }
         $environment.EVAL_UI_ENABLED='1';$environment.EVAL_MATERIAL_ROOT=Join-Path $devRoot 'materials'
+        # Optional teacher subdomain through Cloudflare (docs/operaciones/subdominio-docente.md), taken from
+        # the launching environment: only teacher routes answer there, behind a Cloudflare Access token.
+        $externalHosts=@(([string]$env:EVAL_EXTERNAL_HOSTS).Split(',')|ForEach-Object{$_.Trim().ToLowerInvariant()}|Where-Object{$_ -match '^[a-z0-9.-]+$'})
+        if($externalHosts.Count -gt 0){
+            $environment.EVAL_RUNTIME_ORIGIN+=','+(($externalHosts|ForEach-Object{"https://$_"}) -join ',')
+            $environment.EVAL_EXTERNAL_HOSTS=$externalHosts -join ','
+            foreach($name in @('EVAL_ACCESS_TEAM_DOMAIN','EVAL_ACCESS_AUD')){$value=[Environment]::GetEnvironmentVariable($name);if($value){$environment[$name]=$value}}
+        }
         $router=Join-Path $repo 'backend\dev-runtime\router.php';$proxy=Join-Path $repo 'backend\dev-runtime\https-proxy.mjs'
         $stage='php_start'
         $phpWorkers = @()
         foreach($port in $upstreamPorts){
-            $worker=Start-Child $php ('-c "'+$ini+'" -d display_errors=0 -d upload_max_filesize=25M -d post_max_size=27M -S 127.0.0.1:'+$port+' "'+$router+'"') $environment ''
+            $worker=Start-Child $php ('-c "'+$ini+'" -d display_errors=0 -d upload_max_filesize=155M -d post_max_size=160M -d max_execution_time=120 -S 127.0.0.1:'+$port+' "'+$router+'"') $environment ''
             $phpWorkers += (Record-Process $worker $router)
         }
         $state.workers = $phpWorkers;Save-State $state
-        $proxyEnv=@{EVAL_PROXY_KEY=$secret;EVAL_UI_ENABLED='1'}
+        $proxyEnv=@{EVAL_PROXY_KEY=$secret;EVAL_UI_ENABLED='1';EVAL_MATERIAL_ROOT=$environment.EVAL_MATERIAL_ROOT}
+        if($externalHosts.Count -gt 0){$proxyEnv.EVAL_EXTERNAL_HOSTS=$environment.EVAL_EXTERNAL_HOSTS}
         if($Tablet -or $LanIp){
             $proxyEnv.EVAL_BIND_ADDRESS='0.0.0.0'
             $proxyEnv.EVAL_ALLOWED_HOSTS="127.0.0.1,localhost,$actualLanIp"
@@ -335,8 +348,15 @@ try {
             }
         }
         $browserEnvironment=@{EVAL_DEV_ROOT=$devRoot;EVAL_OPEN_SAMPLE=$(if($Sample){'1'}else{'0'});PLAYWRIGHT_BROWSERS_PATH=(Join-Path $repo '.local\browsers')}
-        $login= switch($Role){'director_admin'{'director'} 'vice_principal'{'subdirector'} 'teacher'{'docente'} 'student'{'estudiante'}}
-        $account=@{role=$Role;login=$login;password=(Decrypt $state.passwords.$Role)}|ConvertTo-Json -Compress
+        $login= if ($state -and $state.accounts) {
+            $matched = @($state.accounts | Where-Object { $_.role -eq $Role }) | Select-Object -First 1
+            if ($matched) { $matched.username } else { switch($Role){'director_admin'{'director'} 'vice_principal'{'subdirector'} 'teacher'{'docente'} 'student'{'estudiante'}} }
+        } else { switch($Role){'director_admin'{'director'} 'vice_principal'{'subdirector'} 'teacher'{'docente'} 'student'{'estudiante'}} }
+        $pwd = if ($state -and $state.passwords -and $state.passwords.PSObject.Properties.Name -contains $Role) { Decrypt $state.passwords.$Role } elseif ($state -and $state.accounts) {
+            $matched = @($state.accounts | Where-Object { $_.role -eq $Role }) | Select-Object -First 1
+            if ($matched -and $matched.password) { Decrypt $matched.password } else { '' }
+        } else { '' }
+        $account=@{role=$Role;login=$login;password=$pwd}|ConvertTo-Json -Compress
         $readyPath=Join-Path $devRoot ('browser-ready-'+$Role)
         if(Test-Path -LiteralPath $readyPath){Remove-Item -LiteralPath $readyPath}
         $worker=Start-Child $node ('"'+$helper+'"') $browserEnvironment '' $account
@@ -418,15 +438,26 @@ try {
     } elseif($Command -eq 'accounts'){
         # This read-only dialog must not retain the maintenance lock while the human reads it.
         $lock.Dispose();$lock=$null
+        $accountPairs = if ($state -and $state.accounts) {
+            @($state.accounts)
+        } else {
+            @([pscustomobject]@{role='director_admin';username='director';name='Director'},[pscustomobject]@{role='vice_principal';username='subdirector';name='Subdirector'},[pscustomobject]@{role='teacher';username='docente';name='Docente'},[pscustomobject]@{role='student';username='estudiante';name='Estudiante'})
+        }
         if($Console){
-            foreach($pair in @(@('director_admin','director'),@('vice_principal','subdirector'),@('teacher','docente'),@('student','estudiante'))){
-                Write-Output ($pair[1]+' : '+(Decrypt $state.passwords.($pair[0])))
+            foreach($acc in $accountPairs){
+                $pwd = if ($acc.password) { Decrypt $acc.password } elseif ($state.passwords.($acc.role)) { Decrypt $state.passwords.($acc.role) } else { '' }
+                Write-Output ($acc.username+' : '+$pwd)
             }
         } else {
             Add-Type -AssemblyName System.Windows.Forms
-            $text="EVAL - cuentas locales de desarrollo`r`n`r`n"
-            foreach($pair in @(@('director_admin','director'),@('vice_principal','subdirector'),@('teacher','docente'),@('student','estudiante'))){$text+=$pair[1]+' : '+(Decrypt $state.passwords.($pair[0]))+"`r`n`r`n"}
-            $form=New-Object Windows.Forms.Form;$form.Text='EVAL - acceso local';$form.Width=650;$form.Height=340
+            $dbLabel = if ($state -and $state.database) { $state.database } else { 'eval_dev' }
+            $text="EVAL - cuentas locales ($dbLabel)`r`n`r`n"
+            foreach($acc in $accountPairs){
+                $pwd = if ($acc.password) { Decrypt $acc.password } elseif ($state.passwords.($acc.role)) { Decrypt $state.passwords.($acc.role) } else { '' }
+                $label = if ($acc.name) { $acc.name } else { $acc.role }
+                $text+="$($acc.username) ($label) : $pwd`r`n`r`n"
+            }
+            $form=New-Object Windows.Forms.Form;$form.Text="EVAL - acceso local ($dbLabel)";$form.Width=650;$form.Height=340
             $box=New-Object Windows.Forms.TextBox;$box.Multiline=$true;$box.ReadOnly=$true;$box.Dock='Fill';$box.Text=$text;$form.Controls.Add($box)
             [void]$form.ShowDialog();$box.Text='';$form.Dispose()
         }

@@ -3,20 +3,22 @@ import {createPortal,flushSync} from 'react-dom';
 import {AcademicApiError} from './api.js';
 import type {Activity} from './activities.js';
 import type {Course} from './courses.js';
-import {materialFileUrl,type Material} from './materials.js';
+import {materialFileUrl,isVideoMime,type Material} from './materials.js';
+import {ActivityAttachmentsList} from './ActivityAttachments.js';
 import type {WeekPage,WeekSelection,WeeksClient} from './weeks.js';
 
 type Entry=WeekPage['items'][number];
 export function PresentationResource({entry}:{entry:Entry}){
  if(entry.association.kind==='activity'){
   const activity=entry.resource as Activity;
-  return <article className="eval-projection-sheet"><span>Actividad · {activity.state==='closed'?'Cerrada':'Publicada'}</span><h2>{activity.title}</h2><p className="eval-projection-instructions">{activity.instructions}</p><p>Fecha límite: {activity.due_on??'Sin fecha límite'}</p></article>;
+  return <article className="eval-projection-sheet"><span>Actividad · {activity.state==='closed'?'Cerrada':'Publicada'}</span><h2>{activity.title}</h2><p className="eval-projection-instructions">{activity.instructions}</p><p>Fecha límite: {activity.due_on??'Sin fecha límite'}</p><ActivityAttachmentsList attachments={activity.attachments} compact/></article>;
  }
  const material=entry.resource as Material;
  const inline=materialFileUrl(material.id,'inline');
  return <div className="eval-projection-media">
   {material.mime==='application/pdf'?<iframe key={material.id} src={inline} title={material.title} referrerPolicy="same-origin"/>:
    ['image/jpeg','image/png'].includes(material.mime)?<img key={material.id} alt={material.title} src={inline}/>:
+   isVideoMime(material.mime)?<video key={material.id} src={inline} controls preload="metadata" className="max-h-full max-w-full rounded-xl bg-black"/>:
    <div className="eval-projection-sheet"><h2>{material.filename}</h2><p>Este formato se consulta descargando el archivo.</p></div>}
   <a href={materialFileUrl(material.id,'attachment')} download>Descargar {material.filename}</a>
  </div>;
