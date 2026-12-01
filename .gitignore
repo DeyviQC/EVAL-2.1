@@ -5,3 +5,21 @@
 /backend/.phpunit.cache/
 /backend/.phpunit.result.cache
 /backups/
+
+# Local secrets and operational files (never commit)
+accesos*.txt
+eval.env
+state.json
+bootstrap-result.json
+*.pem
+*.key
+*.pfx
+*.p12
+eval_database.sql
+*-dump.sql
+*.sql.gz
+*.7z
+/reportes/
+
+# PHPStan result cache
+backend/.phpstan-cache/

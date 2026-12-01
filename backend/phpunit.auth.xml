@@ -2,5 +2,6 @@
 <phpunit bootstrap="bootstrap.php" cacheResult="false" failOnEmptyTestSuite="true" failOnWarning="true" failOnRisky="true">
     <testsuites><testsuite name="Local authentication">
         <file>tests/Feature/Authentication/LocalSessionAuthenticationTest.php</file>
+        <file>tests/Feature/Authentication/StudentQuickLoginTest.php</file>
     </testsuite></testsuites>
 </phpunit>

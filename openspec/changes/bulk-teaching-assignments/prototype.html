@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>EVAL — Bulk assignment prototype</title>
+<style>body{font:1rem system-ui;max-width:50rem;margin:3rem auto;padding:0 1rem}button,select{font:inherit;padding:.45rem;margin:.3rem}table{border-collapse:collapse;width:100%;margin:1rem 0}th,td{text-align:left;border-bottom:1px solid #ccc;padding:.65rem}</style>
+<h1>Bulk teaching assignments</h1>
+<p>Prototype with fictional rows only. Can Subdirection tell what will be activated and what will be skipped when an assignment changes after preview?</p>
+<label>Walkthrough <select id="scenario"><option value="normal">Eligible assignment</option><option value="late">New conflict after preview</option><option value="retry">Run the same batch twice</option></select></label>
+<p><button id="preview">1. Preview</button><button id="conflict">Simulate another teacher taking the classroom</button><button id="apply" disabled>2. Confirm and activate</button></p>
+<table><thead><tr><th>Sample teacher</th><th>Area / classroom</th><th>Status</th></tr></thead><tbody id="items"></tbody></table>
+<p id="message" role="status"></p>
+<script>
+const sample=[['Teacher A','Science · Grade 4 B','Ready'],['Teacher B','Quechua · Grade 4 E','Conflict in report'],['Teacher C','Mathematics · Grade 5 A','Already active']];
+const outcome=(rows,occupied)=>rows.map(([teacher,room,status],i)=>[teacher,room,status!=='Ready'?status:i===0&&occupied?'Skipped: new conflict':'Activated']);
+const el=id=>document.getElementById(id); let rows,occupied,previewed;
+function render(note){el('items').replaceChildren(...rows.map(row=>{const tr=document.createElement('tr');for(const value of row){const td=document.createElement('td');td.textContent=value;tr.append(td)}return tr}));el('message').textContent=note;el('apply').disabled=!previewed;}
+function reset(){rows=sample.map(r=>[...r]);occupied=false;previewed=false;render('Start with Preview. No real data is used or changed.');}
+el('scenario').onchange=reset;
+el('preview').onclick=()=>{previewed=true;if(el('scenario').value==='late')occupied=true;render(el('scenario').value==='retry'?'Confirm, then preview and confirm again. The activated row will not be duplicated.':'Preview ready. No assignments written.');};
+el('conflict').onclick=()=>{occupied=true;render('Another user took the first classroom. Confirmation will recheck it.');};
+el('apply').onclick=()=>{if(!previewed)return;const count=outcome(rows,occupied).filter((r,i)=>r[2]==='Activated'&&rows[i][2]!=='Activated').length;rows=outcome(rows,occupied);previewed=false;render(`${count} newly activated in this simulation. Conflicts were not replaced.`);};
+reset();
+</script></html>

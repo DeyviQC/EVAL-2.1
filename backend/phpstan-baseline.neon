@@ -1,0 +1,229 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Match arm comparison between ''activity\.create'' and ''activity\.create'' is always true\.$#'
+			identifier: match.alwaysTrue
+			count: 1
+			path: app/Application/Academic/Authorization/AcademicAuthorization.php
+
+		-
+			message: '#^Match arm comparison between ''assignment\.create'' and ''assignment\.create'' is always true\.$#'
+			identifier: match.alwaysTrue
+			count: 1
+			path: app/Application/Academic/Authorization/AcademicAuthorization.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: mixed$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Application/Academic/Commands/AcademicNotifications.php
+
+		-
+			message: '#^If condition is always false\.$#'
+			identifier: if.alwaysFalse
+			count: 1
+			path: app/Application/Academic/Commands/ActivityDelivery.php
+
+		-
+			message: '#^Offset ''id'' does not exist on null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Application/Academic/Commands/ActivityDelivery.php
+
+		-
+			message: '#^Ternary operator condition is always false\.$#'
+			identifier: ternary.alwaysFalse
+			count: 1
+			path: app/Application/Academic/Commands/ActivityDelivery.php
+
+		-
+			message: '#^Method App\\Application\\Academic\\Commands\\DeliveryAssessment\:\:isBimesterLocked\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: app/Application/Academic/Commands/DeliveryAssessment.php
+
+		-
+			message: '#^Offset ''current_assessment_id'' does not exist on null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Application/Academic/Commands/DeliveryAssessment.php
+
+		-
+			message: '#^Offset ''current_version_id'' does not exist on null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Application/Academic/Commands/DeliveryAssessment.php
+
+		-
+			message: '#^Offset ''student_id'' does not exist on null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Application/Academic/Commands/DeliveryAssessment.php
+
+		-
+			message: '#^Offset ''teaching_assignment_id'' does not exist on null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Application/Academic/Commands/DeliveryAssessment.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>due_on" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Application/Academic/Commands/DeliveryAssessment.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: app/Application/Academic/Commands/MaterialFiles.php
+
+		-
+			message: '#^If condition is always false\.$#'
+			identifier: if.alwaysFalse
+			count: 1
+			path: app/Application/Academic/Commands/MaterialMaintenance.php
+
+		-
+			message: '#^Offset ''assignment_id'' does not exist on null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Application/Academic/Commands/MaterialMaintenance.php
+
+		-
+			message: '#^Offset ''description'' does not exist on null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Application/Academic/Commands/MaterialMaintenance.php
+
+		-
+			message: '#^Offset ''title'' does not exist on null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Application/Academic/Commands/MaterialMaintenance.php
+
+		-
+			message: '#^Offset ''title'' on null on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Application/Academic/Commands/MaterialMaintenance.php
+
+		-
+			message: '#^Ternary operator condition is always false\.$#'
+			identifier: ternary.alwaysFalse
+			count: 2
+			path: app/Application/Academic/Commands/MaterialMaintenance.php
+
+		-
+			message: '#^If condition is always false\.$#'
+			identifier: if.alwaysFalse
+			count: 1
+			path: app/Application/Academic/Commands/MaterialObservations.php
+
+		-
+			message: '#^Ternary operator condition is always false\.$#'
+			identifier: ternary.alwaysFalse
+			count: 1
+			path: app/Application/Academic/Commands/MaterialObservations.php
+
+		-
+			message: '#^Offset ''blocks'' does not exist on null\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Application/Academic/Commands/SchoolCalendarCommands.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Application/Academic/Queries/AuditLedgerQuery.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: mixed$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Application/Academic/Queries/StudentDashboardQuery.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Application/Academic/Queries/StudentDashboardQuery.php
+
+		-
+			message: '#^Method App\\Application\\Academic\\Queries\\StudentDashboardQuery\:\:estimatedProgress\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: app/Application/Academic/Queries/StudentDashboardQuery.php
+
+		-
+			message: '#^Variable \$courseMatch might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/Http/Controllers/Academic/FoundationController.php
+
+		-
+			message: '#^Invoking callable on an unknown class App\\Http\\Closure\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Http/EvalHttpApplication.php
+
+		-
+			message: '#^Method App\\Http\\EvalHttpApplication\:\:handle\(\) has invalid return type App\\Http\\Closure\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Http/EvalHttpApplication.php
+
+		-
+			message: '#^Parameter \#2 \$response of method Illuminate\\Foundation\\Http\\Kernel\:\:terminate\(\) expects Illuminate\\Http\\Response, Symfony\\Component\\HttpFoundation\\Response given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/EvalHttpApplication.php
+
+		-
+			message: '#^Parameter \#3 \$manifestPath of class Illuminate\\Foundation\\PackageManifest constructor expects string, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/EvalHttpApplication.php
+
+		-
+			message: '#^Method App\\Infrastructure\\Authentication\\LocalSessionHandler\:\:read\(\) never returns false so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Infrastructure/Authentication/LocalSessionHandler.php
+
+		-
+			message: '#^Parameter \#1 \$db of static method App\\Infrastructure\\Authentication\\CredentialRevision\:\:current\(\) expects Illuminate\\Database\\Connection, Illuminate\\Database\\ConnectionInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Infrastructure/Authentication/LocalUserProvider.php
+
+		-
+			message: '#^Offset ''function'' on array\{function\: string, line\?\: int, file\?\: string, class\?\: class\-string, type\?\: ''\-\>''\|''\:\:'', args\?\: list\<mixed\>, object\?\: object\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Infrastructure/Observability/EvalLog.php
+
+		-
+			message: '#^Instanceof between App\\Infrastructure\\Persistence\\Academic\\LifecycleEvent and App\\Infrastructure\\Persistence\\Academic\\LifecycleEvent will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: app/Infrastructure/Persistence/Academic/AcademicMutationResult.php
+
+		-
+			message: '#^Anonymous function has an unused use \$size\.$#'
+			identifier: closure.unusedUse
+			count: 1
+			path: app/Infrastructure/Persistence/Academic/MaterialFileValidator.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 3
+			path: app/Infrastructure/Persistence/Academic/MaterialFileValidator.php
+
+		-
+			message: '#^Offset ''mime'' on array\{0\: int\<0, max\>, 1\: int\<0, max\>, 2\: int, 3\: string, mime\: string, channels\?\: int, bits\?\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Infrastructure/Persistence/Academic/MaterialFileValidator.php
