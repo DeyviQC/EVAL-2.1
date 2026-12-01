@@ -107,12 +107,20 @@ export function AppSidebar({
 
   const roleNavLabel = role === 'director_admin' ? 'Menú de Director' : role === 'vice_principal' ? 'Menú de Subdirector' : role === 'teacher' ? 'Menú de Docente' : 'Menú de Estudiante';
 
-  const isDesktop = typeof window !== 'undefined' ? window.innerWidth >= 1024 : true;
+  const [isDesktop, setIsDesktop] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 1024 : true));
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mql = window.matchMedia('(min-width: 1024px)');
+    const sync = () => setIsDesktop(mql.matches);
+    sync();
+    mql.addEventListener('change', sync);
+    return () => mql.removeEventListener('change', sync);
+  }, []);
   const effectiveCollapsed = !isDesktop ? true : collapsed;
 
   return (
     <aside
-      className="hidden md:flex flex-col h-screen sticky top-0 bg-navy-950 text-white p-3 lg:p-4 border-r border-navy-900/50 select-none z-30 md:w-[72px] lg:w-64 transition-[width] duration-200"
+      className="hidden md:flex flex-col h-screen sticky top-0 bg-navy-950 text-white p-3 lg:p-4 border-r border-navy-900/50 select-none z-30 md:w-[72px] lg:w-64 overflow-hidden transition-[width] duration-200"
       aria-label="Barra lateral de navegación"
     >
       {/* Brand */}
@@ -162,6 +170,7 @@ export function AppSidebar({
               onClick={() => onSelect(item.id)}
               aria-pressed={isActive}
               aria-label={effectiveCollapsed?item.label:undefined}
+              title={effectiveCollapsed?item.label:undefined}
               aria-current={role === 'student' && isActive ? 'page' : undefined}
               className={`w-full flex items-center gap-3 min-h-[48px] lg:min-h-[44px] pr-3 text-sm rounded-r-xl transition-all duration-150 ${
                 isActive

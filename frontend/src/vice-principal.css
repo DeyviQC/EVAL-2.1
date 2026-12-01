@@ -157,64 +157,16 @@
 .eval-layout[data-role="vice_principal"] .vp-home-hero {
   background: linear-gradient(118deg, color-mix(in srgb, var(--primary) 13%, var(--surface)), color-mix(in srgb, #2db4a2 9%, var(--surface)) 55%, color-mix(in srgb, #e8a83c 8%, var(--surface)));
 }
-.eval-layout[data-role="vice_principal"] .vp-section-heading h4::after {
+.eval-layout[data-role="vice_principal"] .vp-section-heading h3::after {
   content: "";
   display: block;
-  width: 3.1rem;
-  height: 3px;
-  margin-top: .65rem;
+  width: 2.25rem;
+  height: 2px;
+  margin-top: .45rem;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--primary), #2db4a2, #e8a83c);
+  background: var(--primary);
 }
-.eval-layout[data-role="vice_principal"] .eval-workspace .vp-home .eval-summary-grid button {
-  --summary-accent: var(--primary);
-  background: linear-gradient(135deg, color-mix(in srgb, var(--summary-accent) 14%, var(--surface)), var(--surface) 78%);
-  box-shadow: inset 0 3px color-mix(in srgb, var(--summary-accent) 62%, transparent), 0 8px 24px color-mix(in srgb, var(--summary-accent) 10%, transparent);
-}
-.eval-layout[data-role="vice_principal"] .eval-workspace .vp-home .eval-summary-grid button:nth-child(4n + 2) { --summary-accent: #258a83; }
-.eval-layout[data-role="vice_principal"] .eval-workspace .vp-home .eval-summary-grid button:nth-child(4n + 3) { --summary-accent: #7856c5; }
-.eval-layout[data-role="vice_principal"] .eval-workspace .vp-home .eval-summary-grid button:nth-child(4n + 4) { --summary-accent: #bd811c; }
-.eval-layout[data-role="vice_principal"] .eval-workspace .vp-home .eval-summary-grid strong { color: color-mix(in srgb, var(--summary-accent) 80%, var(--text)); }
-.eval-layout[data-role="vice_principal"] .eval-workspace .vp-home .vp-shortcut {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--vp-icon) 8%, var(--surface)), var(--surface) 70%);
-  box-shadow: inset 0 3px color-mix(in srgb, var(--vp-icon) 58%, transparent), 0 8px 24px color-mix(in srgb, var(--vp-icon) 9%, transparent);
-}
-.eval-layout[data-role="vice_principal"] .vp-shortcut-icon {
-  background: color-mix(in srgb, var(--vp-icon) 18%, var(--surface));
-}
-.eval-layout[data-role="vice_principal"] .vp-tone-blue { --vp-icon: #2563c7; }
-.eval-layout[data-role="vice_principal"] .vp-tone-violet { --vp-icon: #7856c5; }
-.eval-layout[data-role="vice_principal"] .vp-tone-cyan { --vp-icon: #1687a8; }
-.eval-layout[data-role="vice_principal"] .vp-tone-green { --vp-icon: #27815d; }
-.eval-layout[data-role="vice_principal"] .vp-tone-amber { --vp-icon: #bd811c; }
-.eval-layout[data-role="vice_principal"] .vp-tone-rose { --vp-icon: #bd5d77; }
-.dark .eval-layout[data-role="vice_principal"] .eval-workspace-content article,
-.dark .eval-layout[data-role="vice_principal"] .eval-workspace-content form:not([aria-label*="confirmar" i]) {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--module-accent, var(--vp-icon)) 16%, var(--surface)), var(--surface) 74%);
-}
-.dark .eval-layout[data-role="vice_principal"] .vp-home .vp-shortcut {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--vp-icon) 16%, var(--surface)), var(--surface) 74%);
-}
-
-/* Gradients need their own interaction states; background-color alone is hidden underneath. */
-@media (hover: hover) and (pointer: fine) {
-  .eval-layout[data-role="vice_principal"] .eval-workspace button:hover:not(:disabled) {
-    box-shadow: 0 5px 14px color-mix(in srgb, var(--primary) 24%, transparent);
-  }
-  .eval-layout[data-role="vice_principal"] .eval-workspace .vp-home :is(.vp-shortcut,.eval-summary-grid button):hover:not(:disabled) {
-    background: linear-gradient(135deg, color-mix(in srgb, var(--vp-icon, var(--summary-accent)) 30%, var(--surface)), color-mix(in srgb, var(--vp-icon, var(--summary-accent)) 12%, var(--surface)));
-    box-shadow: inset 0 3px var(--vp-icon, var(--summary-accent)), 0 10px 24px color-mix(in srgb, var(--vp-icon, var(--summary-accent)) 24%, transparent);
-    transform: translateY(-3px);
-  }
-}
-.eval-layout[data-role="vice_principal"] .eval-workspace .vp-home :is(.vp-shortcut,.eval-summary-grid button):active:not(:disabled) {
-  background: color-mix(in srgb, var(--vp-icon, var(--summary-accent)) 40%, var(--surface));
-  box-shadow: inset 0 2px 6px color-mix(in srgb, var(--text) 16%, transparent);
-  transform: translateY(1px);
-}
-@media (prefers-reduced-motion: reduce) {
-  .eval-layout[data-role="vice_principal"] .eval-workspace .vp-home :is(.vp-shortcut,.eval-summary-grid button):is(:hover,:active) { transform: none; }
-}
+/* Home card styling is owned by vice-principal-home.css */
 
 .eval-layout[data-role="vice_principal"] .vp-module-guide {
   display: grid;
@@ -655,3 +607,62 @@
 .eval-layout[data-role="vice_principal"] .vp-task-content form button:not([type]) { background:#28599B; color:#fff; border-color:#28599B; }
 .eval-layout[data-role="vice_principal"] .vp-task-content [aria-label^="Confirmar cambio"] { border:1px solid #D4AF37; background:var(--surface-2); }
 .eval-layout[data-role="vice_principal"] .vp-catalog-confirm { border-left:4px solid #D4AF37; }
+
+/* Unified 1-click module header & segmented tabs */
+.eval-layout[data-role="vice_principal"] .vp-workflow-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.eval-layout[data-role="vice_principal"] .vp-workflow-heading h2 {
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: clamp(1.5rem, 2.5vw, 1.95rem);
+  font-weight: 400;
+  color: var(--text);
+  margin: 0;
+}
+.eval-layout[data-role="vice_principal"] .vp-workflow-heading p {
+  margin: 0.3rem 0 0;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+.eval-layout[data-role="vice_principal"] .vp-task-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.3rem;
+  border-radius: 0.85rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.eval-layout[data-role="vice_principal"] .vp-task-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 38px;
+  padding: 0.45rem 0.9rem;
+  border-radius: 0.65rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.825rem;
+  font-weight: 600;
+  box-shadow: none;
+  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+.eval-layout[data-role="vice_principal"] .vp-task-tab:hover:not(:disabled) {
+  color: var(--text);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  box-shadow: none;
+}
+.eval-layout[data-role="vice_principal"] .vp-task-tab[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--primary);
+  border-color: var(--border);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--text) 8%, transparent);
+}
