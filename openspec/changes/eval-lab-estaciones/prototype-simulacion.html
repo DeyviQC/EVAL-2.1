@@ -1,0 +1,1507 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>¿Por qué en enero es verano en Lima? · Laboratorio EVAL</title>
+<style>
+:root {
+  --bg: #f4f1ea;
+  --panel: #ffffff;
+  --panel-alt: #f7f4ec;
+  --ink: #1b2432;
+  --muted: #546173;
+  --line: #d6d0c2;
+  --space-top: #101928;
+  --space-bot: #1a273d;
+  --sun: #f59e0b;
+  --sun-glow: #fde68a;
+  --earth-ocean: #2c6ea3;
+  --earth-land: #5b9a68;
+  --earth-night: rgba(9, 14, 24, 0.58);
+  --lima: #0f766e;
+  --madrid: #c2410c;
+  --beam: #f59e0b;
+  --ground: #d9cfb9;
+  --accent: #0f766e;
+  --accent-ink: #ffffff;
+  --star: #d99100;
+  --good: #157a3c;
+  --warn: #b45309;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-body: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-data: ui-monospace, "Cascadia Mono", Consolas, "Roboto Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d131d;
+    --panel: #151e2c;
+    --panel-alt: #1c2738;
+    --ink: #e7eef8;
+    --muted: #9aa9be;
+    --line: #2b394e;
+    --space-top: #090e18;
+    --space-bot: #111b2c;
+    --sun: #fbbf24;
+    --sun-glow: #fef08a;
+    --earth-ocean: #3b82b8;
+    --earth-land: #6fb57d;
+    --earth-night: rgba(5, 8, 15, 0.66);
+    --lima: #2dd4bf;
+    --madrid: #fb923c;
+    --beam: #fbbf24;
+    --ground: #3b372e;
+    --accent: #2dd4bf;
+    --accent-ink: #062b27;
+    --star: #fbbf24;
+    --good: #4ade80;
+    --warn: #fbbf24;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0d131d;
+  --panel: #151e2c;
+  --panel-alt: #1c2738;
+  --ink: #e7eef8;
+  --muted: #9aa9be;
+  --line: #2b394e;
+  --space-top: #090e18;
+  --space-bot: #111b2c;
+  --sun: #fbbf24;
+  --sun-glow: #fef08a;
+  --earth-ocean: #3b82b8;
+  --earth-land: #6fb57d;
+  --earth-night: rgba(5, 8, 15, 0.66);
+  --lima: #2dd4bf;
+  --madrid: #fb923c;
+  --beam: #fbbf24;
+  --ground: #3b372e;
+  --accent: #2dd4bf;
+  --accent-ink: #062b27;
+  --star: #fbbf24;
+  --good: #4ade80;
+  --warn: #fbbf24;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; max-width: 100%; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.45 var(--font-body);
+  padding-left: max(14px, env(safe-area-inset-left, 0px));
+  padding-right: max(14px, env(safe-area-inset-right, 0px));
+  padding-block: 10px 24px;
+}
+
+.wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 10px; }
+
+header.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+.title-block { min-width: 0; }
+.grade {
+  font: 650 .72rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--accent);
+}
+h1 {
+  font: 700 clamp(1.16rem, 2.3vw, 1.58rem)/1.15 var(--font-display);
+  margin: 2px 0 0;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.top-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ghost-btn {
+  font: 600 .8rem var(--font-body);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 8px 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.score {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 10px 4px 12px;
+  font: 700 .9rem var(--font-data);
+  font-variant-numeric: tabular-nums;
+  min-height: 44px;
+}
+.score svg { width: 18px; height: 18px; fill: var(--star); flex: none; }
+.score .sep { width: 1px; height: 18px; background: var(--line); margin: 0 2px; }
+.score button {
+  font: 600 .76rem var(--font-body);
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 6px;
+  min-height: 36px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 410px;
+  gap: 12px;
+  align-items: start;
+}
+@media (max-width: 1120px) {
+  .layout { grid-template-columns: minmax(0, 1fr) 365px; }
+}
+
+.stage-col { display: grid; gap: 10px; min-width: 0; }
+.stage, .card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  min-width: 0;
+}
+.stage { overflow: hidden; }
+.stage canvas#sim {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 410px;
+  object-fit: contain;
+  touch-action: none;
+  cursor: grab;
+}
+.stage canvas#sim:active { cursor: grabbing; }
+@media (max-width: 939px) {
+  .wrap { gap: 8px; }
+  .stage canvas#sim { max-height: 342px; }
+  .readout-strip, .stagebar, .quick-dates { padding: 5px 10px; gap: 4px 8px; }
+  .quick-dates { flex-wrap: nowrap; overflow-x: auto; }
+  .quick-dates button.chip { flex: none; min-height: 34px; padding: 4px 9px; }
+  .card { padding: 10px 12px; gap: 7px; }
+  .ask { font-size: .87rem; line-height: 1.32; }
+}
+@media (min-width: 600px) {
+  header.top { flex-wrap: nowrap; }
+  .top-tools { flex-wrap: nowrap; flex: none; }
+}
+
+.readout-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  background: var(--panel-alt);
+  font-size: .83rem;
+  font-variant-numeric: tabular-nums;
+}
+.readout-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.pill strong { font-family: var(--font-data); }
+.dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex: none; }
+
+.stagebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+}
+.date-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.date-badge {
+  font: 700 .86rem var(--font-data);
+  font-variant-numeric: tabular-nums;
+  min-width: 78px;
+}
+.date-controls input[type="range"] { flex: 1 1 140px; min-width: 120px; min-height: 36px; accent-color: var(--accent); }
+.stage-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.quick-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+}
+button.chip {
+  font: 600 .78rem var(--font-body);
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel-alt);
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 38px;
+}
+button.chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 13%, var(--panel));
+  color: var(--accent);
+}
+
+button.btn {
+  font: 600 .85rem var(--font-body);
+  padding: 8px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+button.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+button.btn.primary.waiting-gate { background: var(--panel-alt); border-color: var(--accent); color: var(--accent); }
+button.btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+button:disabled { opacity: .48; cursor: not-allowed; }
+button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.panel { display: grid; gap: 10px; min-width: 0; }
+@media (max-width: 939px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .stage-col, .panel { display: contents; }
+  .stage { order: 1; }
+  .tabs { order: 2; }
+  #workspace-card { order: 3; }
+  .metrics-card { order: 4; }
+  details.rules { order: 5; }
+}
+
+.tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+@media (max-width: 440px) { .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tab {
+  font: 650 .82rem var(--font-body);
+  padding: 8px 6px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--muted);
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.tab[aria-selected="true"] {
+  border-color: var(--accent);
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 11%, var(--panel));
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.tab small { font: 600 .7rem var(--font-data); color: var(--accent); }
+
+.card { padding: 13px 14px; display: grid; gap: 10px; }
+.card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.kicker { font: 650 .7rem var(--font-data); text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
+.card h2 { margin: 2px 0 0; font: 700 1.03rem/1.2 var(--font-display); }
+.stars { display: flex; gap: 3px; flex: none; padding-top: 2px; }
+.stars svg { width: 18px; height: 18px; fill: var(--line); }
+.stars svg.on { fill: var(--star); }
+
+.ask { margin: 0; font-size: .9rem; }
+.opts { display: grid; gap: 6px; }
+.opts.pulse { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 10px; }
+.opt {
+  text-align: left;
+  font: 500 .86rem/1.3 var(--font-body);
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+}
+.opt.picked { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 11%, transparent); font-weight: 650; }
+.opt.right { border-color: var(--good); background: color-mix(in srgb, var(--good) 10%, transparent); }
+.opt.wrong { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, transparent); }
+
+.gate-row { display: grid; gap: 6px; }
+.goal {
+  font: 650 .81rem/1.35 var(--font-data);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--panel-alt);
+  border: 1px solid var(--line);
+}
+
+.reveal { border-top: 1px dashed var(--line); padding-top: 10px; display: grid; gap: 8px; }
+.verdict { font-weight: 700; font-size: .9rem; }
+.verdict.good { color: var(--good); }
+.verdict.bad { color: var(--warn); }
+.explain { margin: 0; font-size: .86rem; }
+
+.compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 390px) { .compare-grid { grid-template-columns: 1fr; } }
+.cmp-box {
+  background: var(--panel-alt);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: .81rem;
+  font-variant-numeric: tabular-nums;
+}
+.cmp-box .lbl { font: 700 .71rem var(--font-data); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 3px; }
+
+.metrics-card { padding: 11px 13px; display: grid; gap: 8px; }
+.metrics-card h2 { font: 700 .76rem var(--font-body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0; }
+.table-wrap { overflow-x: auto; max-width: 100%; }
+table.cmp { width: 100%; border-collapse: collapse; font-size: .81rem; font-variant-numeric: tabular-nums; }
+table.cmp th, table.cmp td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.cmp th { color: var(--muted); font-size: .71rem; text-transform: uppercase; letter-spacing: .05em; }
+
+.row { display: grid; gap: 4px; }
+.row label { display: flex; justify-content: space-between; font-size: .86rem; font-weight: 600; }
+.row output { font: 650 .85rem var(--font-data); color: var(--accent); font-variant-numeric: tabular-nums; }
+input[type="range"] { width: 100%; min-height: 36px; accent-color: var(--accent); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.note { font-size: .77rem; color: var(--muted); margin: 0; }
+
+details.rules {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 12px;
+  font-size: .82rem;
+}
+details.rules summary { cursor: pointer; font-weight: 650; color: var(--muted); min-height: 28px; display: flex; align-items: center; }
+details.rules ul { margin: 8px 0 2px; padding-left: 18px; display: grid; gap: 4px; }
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 16px);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-weight: 650;
+  font-size: .89rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s, transform .22s;
+  max-width: calc(100% - 28px);
+  text-align: center;
+  z-index: 30;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div class="title-block">
+      <div class="grade">Ciencia y Tecnología · 1.º–2.º de secundaria · Tierra y Universo</div>
+      <h1>¿Por qué en enero es verano en Lima?</h1>
+    </div>
+    <div class="top-tools">
+      <button class="ghost-btn" id="theme-btn" type="button">Tema</button>
+      <div class="score" aria-live="polite">
+        <svg aria-hidden="true"><use href="#star"/></svg>
+        <span id="score">0 / 9</span>
+        <span class="sep" aria-hidden="true"></span>
+        <button id="reset-progress" type="button">Reiniciar avance</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stage-col" aria-label="Órbita terrestre y rayos solares sobre Lima y Madrid">
+      <div class="stage">
+        <canvas id="sim" width="920" height="450" aria-label="Izquierda: órbita esquemática de la Tierra. Derecha: altura del Sol al mediodía y haz de luz sobre el suelo en Lima y Madrid"></canvas>
+
+        <div class="readout-strip" aria-live="polite">
+          <div class="readout-pills">
+            <span class="pill"><span class="dot" style="background:var(--sun)"></span> Distancia: <strong id="rd-dist">147,1 M km</strong> (<span id="rd-dist-pct">+3,4 % luz</span>)</span>
+            <span class="pill"><span class="dot" style="background:var(--accent)"></span> Eje: <strong id="rd-tilt">23,4°</strong></span>
+            <span class="pill"><span class="dot" style="background:var(--lima)"></span> Lima: <strong id="rd-lima-alt">78°</strong> · <strong id="rd-lima-h">12 h 47 min</strong></span>
+            <span class="pill"><span class="dot" style="background:var(--madrid)"></span> Madrid: <strong id="rd-mad-alt">27°</strong> · <strong id="rd-mad-h">9 h 24 min</strong></span>
+          </div>
+        </div>
+
+        <div class="stagebar">
+          <div class="date-controls">
+            <span class="date-badge" id="date-label">3 de ene</span>
+            <input id="day-slider" type="range" min="1" max="365" value="3" aria-label="Día del año">
+          </div>
+          <div class="stage-btns">
+            <button class="btn" id="sweep-btn" type="button">Recorrer año (6 s)</button>
+            <button class="btn" id="pause-btn" type="button">Pausar</button>
+          </div>
+        </div>
+
+        <div class="quick-dates" aria-label="Fechas clave">
+          <button class="chip" type="button" data-day="3" aria-pressed="true">3 ene (Perihelio)</button>
+          <button class="chip" type="button" data-day="79" aria-pressed="false">20 mar (Equinoccio)</button>
+          <button class="chip" type="button" data-day="172" aria-pressed="false">21 jun (Solsticio)</button>
+          <button class="chip" type="button" data-day="186" aria-pressed="false">5 jul (Afelio)</button>
+          <button class="chip" type="button" data-day="265" aria-pressed="false">22 sep (Equinoccio)</button>
+          <button class="chip" type="button" data-day="355" aria-pressed="false">21 dic (Solsticio)</button>
+        </div>
+      </div>
+
+      <section class="card metrics-card" aria-label="Comparación cuantitativa de las dos ciudades">
+        <h2>Comparación en la misma fecha (misma distancia al Sol)</h2>
+        <div class="table-wrap">
+          <table class="cmp">
+            <thead>
+              <tr><th>Ciudad</th><th>Altura Sol (12 h)</th><th>Área de la misma luz</th><th>Horas de luz</th><th>Energía diaria</th></tr>
+            </thead>
+            <tbody id="cmp-tbody"></tbody>
+          </table>
+        </div>
+        <p class="note">Modelo geométrico ilustrativo: la órbita a la izquierda es esquemática (tamaños y distancias no están a escala real); los ángulos y la mancha de luz a la derecha sí respetan la proporción matemática del mediodía.</p>
+      </section>
+    </section>
+
+    <aside class="panel" aria-label="Misiones y experimento de inclinación">
+      <div class="tabs" role="tablist" aria-label="Modo de trabajo">
+        <button class="tab" type="button" role="tab" data-mode="m1" aria-selected="true">Misión 1<small id="tab-m1">0/3 ★</small></button>
+        <button class="tab" type="button" role="tab" data-mode="m2" aria-selected="false">Misión 2<small id="tab-m2">0/3 ★</small></button>
+        <button class="tab" type="button" role="tab" data-mode="m3" aria-selected="false">Misión 3<small id="tab-m3">0/3 ★</small></button>
+        <button class="tab" type="button" role="tab" data-mode="free" aria-selected="false">Modo libre<small>Explorar</small></button>
+      </div>
+
+      <section class="card" id="workspace-card" aria-live="polite"></section>
+
+      <details class="rules">
+        <summary>¿Qué calcula el modelo y por qué es honesto?</summary>
+        <ul>
+          <li><strong>Distancia real (ley del inverso del cuadrado):</strong> en el perihelio (3 ene, 147,1 M km) la Tierra recibe solo <strong>+6,9 % (~7 %)</strong> más luz que en el afelio (5 jul, 152,1 M km).</li>
+          <li><strong>Inclinación del eje (23,4°):</strong> el eje apunta siempre hacia el mismo lado del espacio. En enero, el hemisferio sur se inclina hacia el Sol y el norte se aleja.</li>
+          <li><strong>Concentración en el suelo:</strong> un mismo haz de luz cubre un área proporcional a 1 / sen(altura del Sol). A 79° cubre 1,02× su ancho; a 27° se dispersa en 2,21×.</li>
+        </ul>
+      </details>
+    </aside>
+  </main>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. PURE ASTRONOMICAL MODEL (no DOM/Canvas dependencies)
+  // =========================================================================
+  const ASTRO = {
+    DEG: Math.PI / 180,
+    RAD: 180 / Math.PI,
+    ECCENTRICITY: 0.01671,
+    AU_MKM: 149.598,
+    REAL_TILT: 23.44,
+    LIMA_LAT: -12.05,
+    MADRID_LAT: 40.42,
+    SWEEP_DURATION_S: 6.0,
+  };
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : v > hi ? hi : v;
+  }
+
+  function wrapDay(d) {
+    let x = ((d - 1) % 365 + 365) % 365 + 1;
+    return x;
+  }
+
+  function computeOrbital(dayOfYear, tiltDeg = ASTRO.REAL_TILT) {
+    const d = wrapDay(dayOfYear);
+    const t = clamp(tiltDeg, 0, 45);
+    const anomaly = (2 * Math.PI * (d - 3)) / 365.25;
+    const rAU = (1 - ASTRO.ECCENTRICITY * ASTRO.ECCENTRICITY) / (1 + ASTRO.ECCENTRICITY * Math.cos(anomaly));
+    const distMkm = rAU * ASTRO.AU_MKM;
+    const distFactor = 1 / (rAU * rAU); // relative to 1 AU mean
+
+    const meanLong = (2 * Math.PI * (d - 80)) / 365.25;
+    const eclipticLong = meanLong + 2 * ASTRO.ECCENTRICITY * Math.sin(anomaly);
+    const sinDec = Math.sin(t * ASTRO.DEG) * Math.sin(eclipticLong);
+    const decRad = Math.asin(clamp(sinDec, -1, 1));
+    const decDeg = decRad * ASTRO.RAD;
+
+    return { dayOfYear: d, tiltDeg: t, anomaly, eclipticLong, rAU, distMkm, distFactor, decRad, decDeg };
+  }
+
+  function computeCityMetrics(orbital, latDeg) {
+    const latRad = latDeg * ASTRO.DEG;
+    const decRad = orbital.decRad;
+    const zenithDist = Math.abs(latDeg - orbital.decDeg);
+    const noonAltDeg = clamp(90 - zenithDist, 0.5, 90);
+    const concentration = Math.sin(noonAltDeg * ASTRO.DEG);
+    const areaFactor = 1 / Math.max(0.08, concentration);
+    const sunNorthOfZenith = orbital.decDeg >= latDeg;
+
+    // Daylight duration using -0.833 deg (refraction + solar semi-diameter)
+    const cosH0 = (Math.sin(-0.833 * ASTRO.DEG) - Math.sin(latRad) * Math.sin(decRad)) / (Math.cos(latRad) * Math.cos(decRad));
+    let dayHours;
+    if (cosH0 <= -1) dayHours = 24;
+    else if (cosH0 >= 1) dayHours = 0;
+    else dayHours = (24 / Math.PI) * Math.acos(cosH0);
+
+    // Daily integrated solar energy relative to equinox at equator (1 AU)
+    const geomOmega = Math.acos(clamp(-Math.tan(latRad) * Math.tan(decRad), -1, 1));
+    const dailyRaw = orbital.distFactor * (geomOmega * Math.sin(latRad) * Math.sin(decRad) + Math.cos(latRad) * Math.cos(decRad) * Math.sin(geomOmega));
+    const dailyPct = clamp(dailyRaw * 100, 0, 160);
+
+    return {
+      latDeg,
+      noonAltDeg,
+      concentration,
+      areaFactor,
+      sunNorthOfZenith,
+      dayHours,
+      dailyPct,
+    };
+  }
+
+  const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  const MONTH_NAMES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+  function formatDayOfYear(dayOfYear) {
+    let rem = Math.round(wrapDay(dayOfYear));
+    for (let i = 0; i < 12; i++) {
+      if (rem <= MONTH_DAYS[i]) return `${rem} de ${MONTH_NAMES[i]}`;
+      rem -= MONTH_DAYS[i];
+    }
+    return '31 de dic';
+  }
+
+  function formatHours(hours) {
+    const h = Math.floor(hours);
+    const m = Math.round((hours - h) * 60);
+    if (m === 60) return `${h + 1} h 00 min`;
+    return `${h} h ${String(m).padStart(2, '0')} min`;
+  }
+
+  globalThis.__EVAL_SEASONS__ = {
+    ASTRO,
+    computeOrbital,
+    computeCityMetrics,
+    formatDayOfYear,
+    formatHours,
+  };
+
+  // =========================================================================
+  // 2. UI, GAME LAYER & PERSISTENCE
+  // =========================================================================
+  const $ = (id) => document.getElementById(id);
+  const sim = $('sim');
+  const ctx = sim.getContext('2d');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const fontFamily = getComputedStyle(document.body).fontFamily;
+  const STAR_SVG = '<svg aria-hidden="true"><use href="#star"/></svg>';
+
+  const MISSIONS = [
+    {
+      id: 'm1',
+      kicker: 'Misión 1 · La trampa del perihelio',
+      title: 'Misma distancia, estaciones opuestas',
+      ask: 'El 3 de enero la Tierra pasa por su punto más cercano al Sol (147,1 millones de km). Si esa cercanía causara el verano, ¿qué estación tendría Madrid (40° N) en esa misma fecha?',
+      options: [
+        'También verano, porque está a la misma distancia del Sol',
+        'Invierno, porque la distancia no decide la estación: decide la inclinación del eje',
+        'Equinoccio con 12 h exactas de luz todo el día',
+      ],
+      correct: 1,
+      actionLabel: 'Ir al 3 de enero y comparar hemisferios',
+      targetDay: 3,
+      startDay: 172,
+      tilt: 23.44,
+      durationS: 4.8,
+      explain: 'El 3 de enero la Tierra sí está más cerca del Sol, pero ese cambio de distancia solo aumenta la luz en ~6,9 % entre julio y enero. Mientras Lima (12° S) está en verano con Sol alto (78°), Madrid (40° N) está en invierno con Sol bajo (27°) a la misma distancia.',
+      follow: {
+        ask: 'Entre el punto más cercano (3 de enero) y el más lejano (5 de julio), ¿cuánto cambia la energía solar solo por la distancia?',
+        options: [
+          'Cambia un 50 % o más',
+          'Apenas ~7 %, demasiado poco para explicar las estaciones',
+        ],
+        correct: 1,
+        feedback: 'Exacto: la órbita es casi circular. Ese ~7 % no explica por qué enero es verano en Lima e invierno en Madrid a la vez.',
+      },
+    },
+    {
+      id: 'm2',
+      kicker: 'Misión 2 · La misma linterna en el suelo',
+      title: 'Concentración de luz y horas del día',
+      ask: 'En enero entra el mismo haz de luz solar hacia Lima (~78° de altura) y hacia Madrid (~27°). ¿Por qué el mismo haz calienta mucho menos en Madrid?',
+      options: [
+        'Porque al llegar más inclinado se reparte en más del doble de área del suelo y el día dura menos',
+        'Porque la luz viaja mucho más lejos hasta Madrid que hasta Lima',
+        'Porque el suelo recibe exactamente la misma concentración en todo el planeta',
+      ],
+      correct: 0,
+      actionLabel: 'Comparar de enero a junio (5,2 s)',
+      targetDay: 172,
+      startDay: 3,
+      tilt: 23.44,
+      durationS: 5.2,
+      explain: 'Observa el ancho de la mancha luminosa en el suelo: en enero el mismo haz cubre 1,02× su ancho en Lima (98 % concentrado, 12 h 47 min) pero se estira a 2,21× en Madrid (45 % por metro cuadrado, 9 h 24 min). En junio ocurre lo inverso.',
+      follow: {
+        ask: '¿Qué dos efectos provoca la inclinación de 23,4° para hacer más cálido el verano de un hemisferio?',
+        options: [
+          'Rayos más verticales (luz más concentrada) y días con más horas de Sol',
+          'Acercar ese hemisferio miles de kilómetros al centro del Sol',
+        ],
+        correct: 0,
+        feedback: 'Correcto: mayor altura solar (más energía por m²) sumado a más horas de luz diaria.',
+      },
+    },
+    {
+      id: 'm3',
+      kicker: 'Misión 3 · Experimento imposible',
+      title: '¿Y si la Tierra no tuviera inclinación?',
+      ask: 'Vamos a poner la inclinación del eje en 0° (vertical respecto a su órbita) y recorrer todo un año completo. ¿Qué pasará en Lima y Madrid?',
+      options: [
+        'Seguirán alternando verano e invierno porque igual cambian de mes',
+        'Desaparecen las estaciones por inclinación: todo el año tendría ~12 h de luz y solo ~7 % de cambio por distancia',
+        'Madrid tendría 24 horas de oscuridad todo el año',
+      ],
+      correct: 1,
+      actionLabel: 'Poner eje en 0° y recorrer el año (6 s)',
+      targetDay: 365,
+      startDay: 1,
+      tilt: 0,
+      durationS: 6.0,
+      explain: 'Sin inclinación (0°), el Sol al mediodía queda siempre a la misma altura todo el año (78° en Lima, 50° en Madrid) y ambos hemisferios tienen ~12 h de luz cada día. La única variación anual es el leve ~7 % entre perihelio y afelio.',
+      follow: {
+        ask: 'Con el eje a 0°, ¿por qué enero sigue recibiendo ~7 % más energía solar que julio?',
+        options: [
+          'Por la pequeña diferencia de distancia entre perihelio y afelio',
+          'Porque el Sol se apaga parcialmente en julio',
+        ],
+        correct: 0,
+        feedback: '¡Muy bien! Así distingues el papel real y pequeño de la distancia (~7 %) frente al papel dominante de la inclinación (23,4°).',
+      },
+    },
+  ];
+  const TOTAL_STARS = MISSIONS.length * 3;
+
+  function loadStorage(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch { return fallback; }
+  }
+  function saveStorage(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch { /* ignore */ }
+  }
+
+  const defaultProgress = () => ({
+    m1: { pred: null, done: false, fol: null },
+    m2: { pred: null, done: false, fol: null },
+    m3: { pred: null, done: false, fol: null },
+  });
+  let progress = loadStorage('eval-estaciones-progress-v1', null) || defaultProgress();
+  if (!progress.m1 || !progress.m2 || !progress.m3) progress = defaultProgress();
+
+  const colors = {};
+  function readColors() {
+    const cs = getComputedStyle(document.documentElement);
+    for (const k of [
+      'bg', 'panel', 'panel-alt', 'ink', 'muted', 'line', 'space-top', 'space-bot',
+      'sun', 'sun-glow', 'earth-ocean', 'earth-land', 'earth-night', 'lima', 'madrid',
+      'beam', 'ground', 'accent', 'star', 'good', 'warn'
+    ]) {
+      colors[k] = cs.getPropertyValue('--' + k).trim();
+    }
+    state.dirty = true;
+  }
+
+  const state = {
+    mode: 'm1',
+    day: 3,
+    tilt: 23.44,
+    running: true,
+    anim: null, // { startDay, deltaDays, durationS, elapsedS, onDone }
+    draggingOrbit: false,
+    gatePulse: false,
+    confetti: [],
+    dirty: true,
+    orbitGeo: { cx: 210, cy: 238, rx: 148, ry: 126, ex: 0, ey: 0, er: 24 },
+  };
+
+  function starsFor(id) {
+    const p = progress[id];
+    const m = MISSIONS.find((x) => x.id === id);
+    return [Boolean(p.done), Boolean(p.done && p.pred === m.correct), Boolean(p.fol === m.follow.correct)];
+  }
+
+  function renderTabsAndScore() {
+    let total = 0;
+    for (const m of MISSIONS) {
+      const c = starsFor(m.id).filter(Boolean).length;
+      total += c;
+      const el = $('tab-' + m.id);
+      if (el) el.textContent = `${c}/3 ★`;
+    }
+    $('score').textContent = `${total} / ${TOTAL_STARS}`;
+    document.querySelectorAll('.tab[data-mode]').forEach((b) => {
+      b.setAttribute('aria-selected', String(b.dataset.mode === state.mode));
+    });
+  }
+
+  function renderOptions(list, picked, correct, action, reveal) {
+    return list.map((txt, i) => {
+      let cls = 'opt';
+      if (picked === i) cls += ' picked';
+      if (reveal && picked === i) cls += i === correct ? ' right' : ' wrong';
+      const locked = reveal && picked !== null ? 'disabled' : '';
+      return `<button class="${cls}" type="button" data-action="${action}" data-i="${i}" ${locked}>${txt}</button>`;
+    }).join('');
+  }
+
+  function renderWorkspace() {
+    renderTabsAndScore();
+    const card = $('workspace-card');
+
+    if (state.mode === 'free') {
+      const orb = computeOrbital(state.day, state.tilt);
+      const lima = computeCityMetrics(orb, ASTRO.LIMA_LAT);
+      const mad = computeCityMetrics(orb, ASTRO.MADRID_LAT);
+      card.innerHTML = `<div class="card-head">
+          <div><div class="kicker">Modo libre · Experimento imposible</div><h2>Inclinación del eje y fecha</h2></div>
+        </div>
+        <div class="row">
+          <label for="tilt-slider">Inclinación del eje terrestre <output id="tilt-out">${state.tilt.toFixed(1)}°</output></label>
+          <input id="tilt-slider" type="range" min="0" max="45" step="0.5" value="${state.tilt}">
+        </div>
+        <div class="actions">
+          <button class="btn" type="button" id="tilt-zero" data-action="set-tilt" data-val="0" aria-pressed="${Math.abs(state.tilt) < 0.2}">0° (Sin inclinación)</button>
+          <button class="btn" type="button" id="tilt-real" data-action="set-tilt" data-val="23.44" aria-pressed="${Math.abs(state.tilt - 23.44) < 0.3}">23,4° (Real)</button>
+          <button class="btn" type="button" id="tilt-ext" data-action="set-tilt" data-val="45" aria-pressed="${Math.abs(state.tilt - 45) < 0.3}">45° (Extrema)</button>
+        </div>
+        <div class="actions">
+          <button class="btn primary" type="button" id="free-sweep" data-action="free-sweep">Recorrer 12 meses (6 s)</button>
+        </div>
+        <div class="compare-grid">
+          <div class="cmp-box"><div class="lbl">Lima (12° S)</div>Sol: <strong>${lima.noonAltDeg.toFixed(1)}°</strong> · Área: <strong>${lima.areaFactor.toFixed(2)}×</strong> · Luz: <strong>${formatHours(lima.dayHours)}</strong></div>
+          <div class="cmp-box"><div class="lbl">Madrid (40° N)</div>Sol: <strong>${mad.noonAltDeg.toFixed(1)}°</strong> · Área: <strong>${mad.areaFactor.toFixed(2)}×</strong> · Luz: <strong>${formatHours(mad.dayHours)}</strong></div>
+        </div>
+        <p class="note">Arrastra la Tierra en la órbita o mueve los días para ver cómo cambia el haz de luz en ambas ciudades a la vez.</p>`;
+
+      $('tilt-slider').addEventListener('input', (e) => {
+        state.tilt = +e.target.value;
+        $('tilt-out').textContent = `${state.tilt.toFixed(1)}°`;
+        updateAllReadouts();
+        state.dirty = true;
+      });
+      return;
+    }
+
+    const m = MISSIONS.find((x) => x.id === state.mode);
+    const p = progress[state.mode];
+    const stars = starsFor(state.mode);
+    const starHtml = stars.map((on) => STAR_SVG.replace('<svg', `<svg class="${on ? 'on' : ''}"`)).join('');
+    const isRunning = Boolean(state.anim);
+
+    let body = `<p class="ask">${m.ask}</p>
+      <div class="opts ${state.gatePulse ? 'pulse' : ''}" id="pred-opts">${renderOptions(m.options, p.pred, m.correct, 'pred', p.done)}</div>`;
+
+    if (!p.done) {
+      const gated = p.pred === null;
+      const btnCls = gated ? 'btn primary waiting-gate' : 'btn primary';
+      let goalText = 'Paso 1: elige una predicción arriba para activar el experimento.';
+      if (!gated) {
+        if (isRunning) {
+          goalText = `Observando ${formatDayOfYear(state.day)} · Eje ${state.tilt.toFixed(1)}°`;
+        } else {
+          goalText = `Listo: presiona el botón para probar el modelo (${m.durationS.toFixed(1)} s).`;
+        }
+      }
+      body += `<div class="gate-row">
+        <button class="${btnCls}" type="button" id="mission-run-btn" data-action="run" ${isRunning ? 'disabled' : ''}>${isRunning ? 'Observando órbita y luz…' : m.actionLabel}</button>
+        <div class="goal">${goalText}</div>
+      </div>`;
+    } else {
+      const ok = p.pred === m.correct;
+      const orb = computeOrbital(state.day, state.tilt);
+      const lima = computeCityMetrics(orb, ASTRO.LIMA_LAT);
+      const mad = computeCityMetrics(orb, ASTRO.MADRID_LAT);
+
+      body += `<div class="reveal">
+        <div class="verdict ${ok ? 'good' : 'bad'}">${ok ? '¡Tu predicción coincidió con el modelo!' : 'El modelo mostró algo distinto a tu predicción. ¡Así se aprende!'}</div>
+        <div class="compare-grid">
+          <div class="cmp-box"><div class="lbl">Lima (12° S)</div>Sol: <strong>${lima.noonAltDeg.toFixed(1)}°</strong> · Área: <strong>${lima.areaFactor.toFixed(2)}×</strong> · Luz: <strong>${formatHours(lima.dayHours)}</strong></div>
+          <div class="cmp-box"><div class="lbl">Madrid (40° N)</div>Sol: <strong>${mad.noonAltDeg.toFixed(1)}°</strong> · Área: <strong>${mad.areaFactor.toFixed(2)}×</strong> · Luz: <strong>${formatHours(mad.dayHours)}</strong></div>
+        </div>
+        <p class="explain"><strong>Compara con el modelo:</strong> ${m.explain}</p>
+        <p class="ask"><strong>Pregunta final (+1 estrella):</strong> ${m.follow.ask}</p>
+        <div class="opts">${renderOptions(m.follow.options, p.fol, m.follow.correct, 'fol', true)}</div>
+        ${p.fol !== null ? `<p class="note" style="color:var(--ink)">${m.follow.feedback}</p>` : ''}
+        <div class="actions">
+          ${m.id === 'm3' ? `<button class="btn" type="button" data-action="set-tilt" data-val="23.44">Volver a 23,4° para comparar</button>` : ''}
+          ${m.id !== 'm3'
+            ? `<button class="btn primary" type="button" data-action="goto" data-mode="${m.id === 'm1' ? 'm2' : 'm3'}">Ir a Misión ${m.id === 'm1' ? '2' : '3'} →</button>`
+            : `<button class="btn primary" type="button" data-action="goto" data-mode="free">Explorar en modo libre →</button>`}
+          <button class="btn" type="button" data-action="replay">Repetir misión</button>
+        </div>
+      </div>`;
+    }
+
+    card.innerHTML = `<div class="card-head">
+      <div><div class="kicker">${m.kicker}</div><h2>${m.title}</h2></div>
+      <div class="stars" aria-label="${stars.filter(Boolean).length} de 3 estrellas">${starHtml}</div>
+    </div>${body}`;
+  }
+
+  function updateAllReadouts() {
+    const orb = computeOrbital(state.day, state.tilt);
+    const lima = computeCityMetrics(orb, ASTRO.LIMA_LAT);
+    const mad = computeCityMetrics(orb, ASTRO.MADRID_LAT);
+
+    const pctDiff = (orb.distFactor - 1) * 100;
+    const pctStr = `${pctDiff >= 0 ? '+' : ''}${pctDiff.toFixed(1)} % luz`;
+    $('rd-dist').textContent = `${orb.distMkm.toFixed(1)} M km`;
+    $('rd-dist-pct').textContent = pctStr;
+    $('rd-tilt').textContent = `${state.tilt.toFixed(1)}°`;
+    $('rd-lima-alt').textContent = `${Math.round(lima.noonAltDeg)}°`;
+    $('rd-lima-h').textContent = formatHours(lima.dayHours);
+    $('rd-mad-alt').textContent = `${Math.round(mad.noonAltDeg)}°`;
+    $('rd-mad-h').textContent = formatHours(mad.dayHours);
+
+    $('date-label').textContent = formatDayOfYear(state.day);
+    $('day-slider').value = String(Math.round(wrapDay(state.day)));
+    document.querySelectorAll('.chip[data-day]').forEach((c) => {
+      const d = +c.dataset.day;
+      c.setAttribute('aria-pressed', String(Math.abs(wrapDay(state.day) - d) <= 2));
+    });
+
+    $('cmp-tbody').innerHTML = [
+      { name: 'Lima (12° S)', color: 'var(--lima)', m: lima },
+      { name: 'Madrid (40° N)', color: 'var(--madrid)', m: mad },
+    ].map((row) => `<tr>
+      <td><span class="dot" style="background:${row.color}"></span> ${row.name}</td>
+      <td><strong>${row.m.noonAltDeg.toFixed(1)}°</strong></td>
+      <td>${row.m.areaFactor.toFixed(2)}× (${Math.round(row.m.concentration * 100)}%)</td>
+      <td>${formatHours(row.m.dayHours)}</td>
+      <td><strong>${Math.round(row.m.dailyPct)}%</strong></td>
+    </tr>`).join('');
+  }
+
+  // =========================================================================
+  // 3. CANVAS RENDERING (Schematic Orbit + Proportional Ground Beam View)
+  // =========================================================================
+  function drawOrbitPanel(orb) {
+    const OX = 0, OW = 420, H = 450;
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, colors['space-top']);
+    grad.addColorStop(1, colors['space-bot']);
+    ctx.fillStyle = grad;
+    ctx.fillRect(OX, 0, OW, H);
+
+    // Subtle fixed starfield
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    const stars = [[38, 62], [95, 92], [156, 56], [288, 66], [358, 86], [52, 378], [134, 405], [344, 386], [386, 174], [24, 232]];
+    for (const [sx, sy] of stars) {
+      ctx.beginPath();
+      ctx.arc(sx, sy, 1.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Header label
+    ctx.fillStyle = '#d7e3f4';
+    ctx.font = '700 12px ' + fontFamily;
+    ctx.textAlign = 'left';
+    ctx.fillText('1. ÓRBITA (ESQUEMÁTICA · NO A ESCALA REAL)', 16, 24);
+
+    // Schematic ellipse (slightly exaggerated eccentricity offset so perihelion vs aphelion is visible)
+    const cx = 212, cy = 236, rx = 148, ry = 122;
+    const sunX = cx - 22, sunY = cy; // Perihelion on left (Jan 3), Aphelion on right (Jul 5)
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Perihelion & Aphelion markers
+    ctx.fillStyle = '#9bb2cf';
+    ctx.font = '600 11px ' + fontFamily;
+    ctx.textAlign = 'center';
+    ctx.fillText('3 ene · Perihelio', 66, cy + ry + 32);
+    ctx.fillText('147,1 M km', 66, cy + ry + 46);
+    ctx.fillText('5 jul · Afelio', 350, cy + ry + 32);
+    ctx.fillText('152,1 M km', 350, cy + ry + 46);
+
+    // Sun glow & body
+    const sunGlow = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 54);
+    sunGlow.addColorStop(0, colors['sun-glow']);
+    sunGlow.addColorStop(0.45, colors.sun);
+    sunGlow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+    ctx.fillStyle = sunGlow;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, 54, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = colors.sun;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, 21, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 11px ' + fontFamily;
+    ctx.fillText('Sol', sunX, sunY + 34);
+
+    // Earth position on orbit: day 3 (perihelion) at angle PI (left), orbiting counter-clockwise
+    const theta = Math.PI - orb.anomaly; // counter-clockwise from left (Jan 3) -> bottom (Apr) -> right (Jul 5) -> top (Oct)
+    const ex = cx + Math.cos(theta) * rx;
+    const ey = cy + Math.sin(theta) * ry;
+    const er = 24;
+    state.orbitGeo = { cx, cy, rx, ry, ex, ey, er };
+
+    // Distance ray from Sun to Earth
+    ctx.strokeStyle = 'rgba(253, 230, 138, 0.35)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(sunX, sunY);
+    ctx.lineTo(ex, ey);
+    ctx.stroke();
+
+    // Earth sphere
+    ctx.save();
+    ctx.translate(ex, ey);
+
+    // Interactive touch ring around Earth (>= 44 CSS px target)
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, er + 6, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, er, 0, Math.PI * 2);
+    ctx.fillStyle = colors['earth-ocean'];
+    ctx.fill();
+    ctx.clip();
+
+    // Subtle stylized continents
+    ctx.fillStyle = colors['earth-land'];
+    ctx.beginPath();
+    ctx.ellipse(-6, 4, 8, 11, 0.2, 0, Math.PI * 2);
+    ctx.ellipse(8, -6, 7, 6, -0.3, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Night side shadow facing away from Sun
+    const toSunAngle = Math.atan2(sunY - ey, sunX - ex);
+    ctx.fillStyle = colors['earth-night'];
+    ctx.beginPath();
+    ctx.arc(0, 0, er + 1, toSunAngle + Math.PI / 2, toSunAngle - Math.PI / 2);
+    ctx.fill();
+
+    // Tilted equator line inside clipped Earth
+    // In this orbital view: on Dec 21/Jan 3 (Earth on left, Sun on right), Southern Hemisphere tilts toward Sun (+tilt to the left of vertical? Wait: top North Pole tilts AWAY from Sun on left -> top tilts LEFT!)
+    const tiltRad = -orb.tiltDeg * ASTRO.DEG;
+    ctx.rotate(tiltRad);
+    ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-er, 0);
+    ctx.lineTo(er, 0);
+    ctx.stroke();
+
+    // City markers on Earth
+    const drawDot = (lat, col) => {
+      const y = -Math.sin(lat * ASTRO.DEG) * er;
+      const x = Math.cos(lat * ASTRO.DEG) * er * 0.35;
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(x, y, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    };
+    drawDot(ASTRO.LIMA_LAT, colors.lima);
+    drawDot(ASTRO.MADRID_LAT, colors.madrid);
+    ctx.restore();
+
+    // Fixed spatial axis rod through Earth (north pole tilts left so Dec/Jan tilts South toward Sun on the right!)
+    ctx.save();
+    ctx.translate(ex, ey);
+    ctx.rotate(-orb.tiltDeg * ASTRO.DEG);
+    ctx.strokeStyle = '#f8fafc';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(0, -er - 12);
+    ctx.lineTo(0, er + 12);
+    ctx.stroke();
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '700 10px ' + fontFamily;
+    ctx.textAlign = 'center';
+    ctx.fillText('N', 0, -er - 15);
+    ctx.fillText('S', 0, er + 22);
+    ctx.restore();
+
+    // Bottom scale disclaimer
+    ctx.fillStyle = '#9bb2cf';
+    ctx.font = '500 11px ' + fontFamily;
+    ctx.textAlign = 'left';
+    ctx.fillText('Arrastra la Tierra por la órbita · Excentricidad exagerada para verla', 16, H - 12);
+  }
+
+  function drawGroundBeamCard(y0, h, title, accentColor, metrics, orb) {
+    const X0 = 434, W = 472;
+
+    // Sky/ground backdrop
+    ctx.fillStyle = colors['panel-alt'];
+    ctx.fillRect(X0, y0, W, h);
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(X0 + 0.5, y0 + 0.5, W - 1, h - 1);
+
+    // Header
+    ctx.fillStyle = accentColor;
+    ctx.font = '700 13px ' + fontFamily;
+    ctx.textAlign = 'left';
+    ctx.fillText(title, X0 + 14, y0 + 22);
+
+    ctx.fillStyle = colors.muted;
+    ctx.font = '600 12px ' + fontFamily;
+    ctx.textAlign = 'right';
+    ctx.fillText(`Sol al mediodía: ${metrics.noonAltDeg.toFixed(1)}° · Luz: ${formatHours(metrics.dayHours)}`, X0 + W - 14, y0 + 22);
+
+    // Ground horizon line
+    const groundY = y0 + h - 38;
+    ctx.fillStyle = colors.ground;
+    ctx.fillRect(X0 + 1, groundY, W - 2, 37);
+
+    // Horizon center point where flashlight beam strikes
+    const hitX = X0 + 200;
+    const altRad = metrics.noonAltDeg * ASTRO.DEG;
+    const beamHalfW = 24; // fixed incoming beam half-width = 24 px (same "linterna" in both cities!)
+    const footprintHalf = beamHalfW / Math.max(0.18, Math.sin(altRad));
+    const footprintLeft = hitX - footprintHalf;
+    const footprintRight = hitX + footprintHalf;
+
+    // Direction of incoming ray: from right-above at angle altRad
+    const rayLen = 145;
+    const dx = Math.cos(altRad);
+    const dy = -Math.sin(altRad);
+    const srcX = hitX + dx * rayLen;
+    const srcY = groundY + dy * rayLen;
+
+    // Perpendicular unit vector to beam
+    const px = -dy;
+    const py = dx;
+
+    // Beam polygon (clipped inside card)
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(X0 + 1, y0 + 28, W - 2, groundY - (y0 + 28));
+    ctx.clip();
+
+    ctx.fillStyle = colors.beam;
+    ctx.globalAlpha = 0.24 + 0.28 * metrics.concentration;
+    ctx.beginPath();
+    ctx.moveTo(srcX + px * beamHalfW, srcY + py * beamHalfW);
+    ctx.lineTo(srcX - px * beamHalfW, srcY - py * beamHalfW);
+    ctx.lineTo(footprintLeft, groundY);
+    ctx.lineTo(footprintRight, groundY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Parallel ray lines inside beam
+    ctx.globalAlpha = 0.72;
+    ctx.strokeStyle = colors.beam;
+    ctx.lineWidth = 1.6;
+    for (const off of [-16, 0, 16]) {
+      const gx = hitX + off / Math.max(0.18, Math.sin(altRad));
+      ctx.beginPath();
+      ctx.moveTo(srcX + px * off, srcY + py * off);
+      ctx.lineTo(gx, groundY);
+      ctx.stroke();
+    }
+
+    // Mini Sun icon along beam
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = colors.sun;
+    ctx.beginPath();
+    ctx.arc(srcX, srcY, 13, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Angle arc at ground
+    ctx.strokeStyle = accentColor;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(hitX, groundY, 34, -altRad, 0);
+    ctx.stroke();
+    ctx.restore();
+
+    // Proportional illuminated ground patch (clearly showing spread vs concentrated!)
+    ctx.fillStyle = colors.beam;
+    ctx.globalAlpha = 0.35 + 0.55 * metrics.concentration;
+    ctx.fillRect(footprintLeft, groundY - 3, footprintRight - footprintLeft, 8);
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = accentColor;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(footprintLeft, groundY + 12);
+    ctx.lineTo(footprintRight, groundY + 12);
+    ctx.stroke();
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = '700 11px ' + fontFamily;
+    ctx.textAlign = 'center';
+    ctx.fillText(`Área cubierta: ${metrics.areaFactor.toFixed(2)}× (${Math.round(metrics.concentration * 100)}% conc.)`, hitX, groundY + 27);
+  }
+
+  function drawStage() {
+    const W = 920, H = 450;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = colors.panel;
+    ctx.fillRect(0, 0, W, H);
+
+    const orb = computeOrbital(state.day, state.tilt);
+    const lima = computeCityMetrics(orb, ASTRO.LIMA_LAT);
+    const mad = computeCityMetrics(orb, ASTRO.MADRID_LAT);
+
+    drawOrbitPanel(orb);
+
+    ctx.fillStyle = colors.muted;
+    ctx.font = '700 12px ' + fontFamily;
+    ctx.textAlign = 'left';
+    ctx.fillText('2. MISMA LINTERNA EN EL SUELO (VISTA PROPORCIONAL)', 434, 24);
+
+    drawGroundBeamCard(34, 198, 'LIMA · 12° S (Hemisferio sur)', colors.lima, lima, orb);
+    drawGroundBeamCard(242, 198, 'MADRID · 40° N (Hemisferio norte)', colors.madrid, mad, orb);
+
+    // Celebration confetti
+    for (const c of state.confetti) {
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.a);
+      ctx.fillStyle = colors[c.color] || colors.star;
+      ctx.globalAlpha = clamp(c.life, 0, 1);
+      ctx.fillRect(-5, -2.5, 10, 5);
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // =========================================================================
+  // 4. ANIMATION LOOP & INTERACTION
+  // =========================================================================
+  let toastTimer = 0;
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function celebrate() {
+    if (reduceMotion.matches) return;
+    const palette = ['sun', 'lima', 'madrid', 'star', 'accent'];
+    for (let i = 0; i < 75; i++) {
+      state.confetti.push({
+        x: 460 + (Math.random() - 0.5) * 240,
+        y: 160,
+        vx: (Math.random() - 0.5) * 600,
+        vy: -170 - Math.random() * 380,
+        a: Math.random() * 6,
+        va: (Math.random() - 0.5) * 10,
+        life: 1.5,
+        color: palette[i % palette.length],
+      });
+    }
+  }
+
+  function startSweep(startDay, deltaDays, durationS, onDone) {
+    state.day = wrapDay(startDay);
+    state.running = true;
+    $('pause-btn').textContent = 'Pausar';
+    state.anim = { startDay, deltaDays, durationS, elapsedS: 0, onDone };
+    lastNow = performance.now();
+    updateAllReadouts();
+    renderWorkspace();
+    state.dirty = true;
+  }
+
+  function startMissionRun(id) {
+    const m = MISSIONS.find((x) => x.id === id);
+    const p = progress[id];
+    if (p.pred === null) {
+      state.gatePulse = true;
+      renderWorkspace();
+      toast('Primero elige una predicción arriba para iniciar.');
+      return;
+    }
+    state.gatePulse = false;
+    state.tilt = m.tilt;
+
+    let delta = m.targetDay - m.startDay;
+    if (delta <= 0) delta += 365;
+    if (id === 'm3') delta = 365;
+
+    startSweep(m.startDay, delta, m.durationS, () => {
+      p.done = true;
+      saveStorage('eval-estaciones-progress-v1', progress);
+      toast(`¡Misión completada: ${m.title}!`);
+      celebrate();
+      renderWorkspace();
+    });
+  }
+
+  const STEP = 1 / 60;
+  let lastNow = performance.now();
+  let acc = 0;
+
+  function tick(now) {
+    const real = Math.min(0.1, Math.max(0, (now - lastNow) / 1000));
+    lastNow = now;
+
+    if (state.confetti.length > 0) {
+      for (const c of state.confetti) {
+        c.vy += 850 * real;
+        c.x += c.vx * real;
+        c.y += c.vy * real;
+        c.a += c.va * real;
+        c.life -= real * 0.85;
+      }
+      state.confetti = state.confetti.filter((c) => c.life > 0 && c.y < 470);
+      state.dirty = true;
+    }
+
+    if (state.running && state.anim) {
+      acc += real;
+      while (acc >= STEP && state.anim) {
+        state.anim.elapsedS += STEP;
+        const frac = clamp(state.anim.elapsedS / state.anim.durationS, 0, 1);
+        state.day = wrapDay(state.anim.startDay + state.anim.deltaDays * frac);
+        acc -= STEP;
+        if (frac >= 1) {
+          const cb = state.anim.onDone;
+          state.anim = null;
+          acc = 0;
+          if (cb) cb();
+        }
+      }
+      updateAllReadouts();
+      if (state.anim) {
+        const goalEl = $('workspace-card').querySelector('.goal');
+        if (goalEl) goalEl.textContent = `Observando ${formatDayOfYear(state.day)} · Eje ${state.tilt.toFixed(1)}°`;
+      }
+      state.dirty = true;
+    }
+
+    if (state.dirty) {
+      drawStage();
+      state.dirty = false;
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // Orbit drag / tap
+  function updateDayFromOrbitPointer(clientX, clientY) {
+    const rect = sim.getBoundingClientRect();
+    const x = ((clientX - rect.left) * 920) / rect.width;
+    const y = ((clientY - rect.top) * 450) / rect.height;
+    if (x > 425 && !state.draggingOrbit) return false;
+    const g = state.orbitGeo;
+    const theta = Math.atan2((y - g.cy) / g.ry, (x - g.cx) / g.rx);
+    let anomaly = Math.PI - theta;
+    anomaly = ((anomaly % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    state.anim = null;
+    state.day = wrapDay(3 + (anomaly / (Math.PI * 2)) * 365.25);
+    updateAllReadouts();
+    if (state.mode === 'free') renderWorkspace();
+    state.dirty = true;
+    return true;
+  }
+
+  sim.addEventListener('pointerdown', (e) => {
+    if (updateDayFromOrbitPointer(e.clientX, e.clientY)) {
+      state.draggingOrbit = true;
+      sim.setPointerCapture(e.pointerId);
+    }
+  });
+  sim.addEventListener('pointermove', (e) => {
+    if (state.draggingOrbit) updateDayFromOrbitPointer(e.clientX, e.clientY);
+  });
+  sim.addEventListener('pointerup', () => { state.draggingOrbit = false; });
+  sim.addEventListener('pointercancel', () => { state.draggingOrbit = false; });
+
+  $('day-slider').addEventListener('input', (e) => {
+    state.anim = null;
+    state.day = +e.target.value;
+    updateAllReadouts();
+    if (state.mode === 'free') renderWorkspace();
+    state.dirty = true;
+  });
+
+  document.querySelector('.quick-dates').addEventListener('click', (e) => {
+    const chip = e.target.closest('button.chip[data-day]');
+    if (!chip) return;
+    state.anim = null;
+    state.day = +chip.dataset.day;
+    updateAllReadouts();
+    if (state.mode === 'free') renderWorkspace();
+    state.dirty = true;
+  });
+
+  $('sweep-btn').addEventListener('click', () => {
+    startSweep(state.day, 365, ASTRO.SWEEP_DURATION_S, () => {
+      toast('Año completo recorrido (12 meses en 6 s)');
+      renderWorkspace();
+    });
+  });
+
+  $('pause-btn').addEventListener('click', () => {
+    state.running = !state.running;
+    $('pause-btn').textContent = state.running ? 'Pausar' : 'Continuar';
+    lastNow = performance.now();
+  });
+
+  document.querySelector('.tabs').addEventListener('click', (e) => {
+    const tab = e.target.closest('button.tab[data-mode]');
+    if (!tab) return;
+    state.anim = null;
+    state.gatePulse = false;
+    state.mode = tab.dataset.mode;
+    if (state.mode === 'm1') { state.tilt = ASTRO.REAL_TILT; state.day = 3; }
+    else if (state.mode === 'm2') { state.tilt = ASTRO.REAL_TILT; state.day = 3; }
+    else if (state.mode === 'm3') { state.day = 1; }
+    updateAllReadouts();
+    renderWorkspace();
+    state.dirty = true;
+  });
+
+  $('workspace-card').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    const act = btn.dataset.action;
+    const id = state.mode;
+
+    if (act === 'pred') {
+      progress[id].pred = +btn.dataset.i;
+      state.gatePulse = false;
+      saveStorage('eval-estaciones-progress-v1', progress);
+      renderWorkspace();
+      toast('Predicción guardada. Ya puedes iniciar.');
+    } else if (act === 'run') {
+      startMissionRun(id);
+    } else if (act === 'fol') {
+      const m = MISSIONS.find((x) => x.id === id);
+      progress[id].fol = +btn.dataset.i;
+      saveStorage('eval-estaciones-progress-v1', progress);
+      if (progress[id].fol === m.follow.correct) { toast('¡Estrella extra!'); celebrate(); }
+      else { toast('Respuesta guardada.'); }
+      renderWorkspace();
+    } else if (act === 'goto') {
+      state.anim = null;
+      state.mode = btn.dataset.mode;
+      if (state.mode !== 'free') {
+        state.tilt = ASTRO.REAL_TILT;
+        state.day = state.mode === 'm3' ? 1 : 3;
+      }
+      updateAllReadouts();
+      renderWorkspace();
+      state.dirty = true;
+    } else if (act === 'replay') {
+      progress[id] = { pred: null, done: false, fol: null };
+      saveStorage('eval-estaciones-progress-v1', progress);
+      state.anim = null;
+      state.tilt = ASTRO.REAL_TILT;
+      state.day = id === 'm3' ? 1 : 3;
+      updateAllReadouts();
+      renderWorkspace();
+      state.dirty = true;
+    } else if (act === 'set-tilt') {
+      state.tilt = +btn.dataset.val;
+      updateAllReadouts();
+      renderWorkspace();
+      state.dirty = true;
+      toast(`Inclinación del eje: ${state.tilt.toFixed(1)}°`);
+    } else if (act === 'free-sweep') {
+      startSweep(state.day, 365, ASTRO.SWEEP_DURATION_S, () => {
+        toast('Recorrido anual completado');
+        renderWorkspace();
+      });
+    }
+  });
+
+  $('theme-btn').addEventListener('click', () => {
+    const root = document.documentElement;
+    const isDark = root.dataset.theme === 'dark' ||
+      (!root.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+    root.dataset.theme = isDark ? 'light' : 'dark';
+    $('theme-btn').textContent = isDark ? 'Oscuro' : 'Claro';
+    readColors();
+  });
+
+  $('reset-progress').addEventListener('click', (e) => {
+    const b = e.currentTarget;
+    if (b.dataset.confirm !== '1') {
+      b.dataset.confirm = '1';
+      b.textContent = '¿Seguro? Toca otra vez';
+      setTimeout(() => { b.dataset.confirm = ''; b.textContent = 'Reiniciar avance'; }, 3000);
+      return;
+    }
+    progress = defaultProgress();
+    saveStorage('eval-estaciones-progress-v1', progress);
+    b.dataset.confirm = '';
+    b.textContent = 'Reiniciar avance';
+    state.anim = null;
+    state.tilt = ASTRO.REAL_TILT;
+    state.day = 3;
+    updateAllReadouts();
+    renderWorkspace();
+    state.dirty = true;
+    toast('Avance borrado');
+  });
+
+  readColors();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColors);
+  updateAllReadouts();
+  renderWorkspace();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
