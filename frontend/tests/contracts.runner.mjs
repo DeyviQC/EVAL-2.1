@@ -8,6 +8,8 @@ import {sessionRecoveryCases} from '../.test-build/features/academic-foundation/
 for(const [name,run] of sessionRecoveryCases)test(name,run);
 import {roleDashboardCases} from '../.test-build/features/academic-foundation/role-dashboards.test.js';
 for(const [name,run] of roleDashboardCases)test(name,run);
+import {historyChoiceCases} from '../.test-build/features/academic-foundation/history-choice.test.js';
+for(const [name,run] of historyChoiceCases)test(name,run);
 import {integratedActivityCases} from '../.test-build/features/academic-foundation/integrated-activities.test.js';
 for(const [name,run] of integratedActivityCases)test(name,run);
 import { weekCases } from '../.test-build/features/academic-foundation/weeks.test.js';

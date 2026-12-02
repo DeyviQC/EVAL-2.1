@@ -3,6 +3,7 @@ import { SessionShell } from './features/academic-foundation/SessionShell.js';
 import './styles.css';
 import './director-home.css';
 import './vice-principal.css';
+import './supervision-blocks.css';
 import './vice-principal-home.css';
 import './role-workflows.css';
 import './theme-readability.css';

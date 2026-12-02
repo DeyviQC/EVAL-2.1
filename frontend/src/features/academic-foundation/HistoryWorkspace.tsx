@@ -8,6 +8,22 @@ import { assignmentPage, assignmentRow } from './assignments.js';
 type Kind = 'enrollments' | 'assignments';
 type Row = ReturnType<typeof enrollmentRow> | ReturnType<typeof assignmentRow>;
 const labels = { active: 'Activo', planned: 'Planificado', closed: 'Cerrado', transferred: 'Trasladado' };
+const kindText: Record<Kind, { name: string; hint: string; search: string; example: string; unit: string }> = {
+  assignments: {
+    name: 'Cursos y docentes',
+    hint: 'Qué docente dicta cada curso y en qué aula',
+    search: 'Buscar curso, docente o aula',
+    example: 'Ej.: Matemática o apellido del docente',
+    unit: 'cursos',
+  },
+  enrollments: {
+    name: 'Estudiantes por aula',
+    hint: 'En qué grado y sección estuvo cada estudiante',
+    search: 'Buscar estudiante o aula',
+    example: 'Ej.: apellido del estudiante o 2.º A',
+    unit: 'matrículas',
+  },
+};
 export function HistoryWorkspace({
   client,
   kinds,
@@ -85,54 +101,45 @@ export function HistoryWorkspace({
         <p className="text-xs sm:text-sm text-text-muted mt-1">
           {studentView
             ? 'Consulta tus matrículas por período y aula.'
-            : 'Encuentra cursos, docentes y aulas; conserva el contexto de cada registro.'}
+            : 'Elige qué quieres revisar y luego filtra por nombre, período o estado.'}
         </p>
       </header>
 
-      {!studentView && (
-        <div className="bg-surface border border-border rounded-xl p-4 shadow-xs flex flex-wrap items-end gap-3 max-w-lg">
-          {task === null && (
-            <div className="flex-1 min-w-[200px]">
-              <label className="block text-xs font-semibold text-text mb-1" htmlFor="history-kind">
-                Tipo de historial
-              </label>
-              <select
-                id="history-kind"
-                className="w-full rounded-xl border border-border bg-surface text-text p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-primary"
-                value={kind}
-                disabled={busy}
-                onChange={(e) => setKind(e.target.value as Kind)}
-              >
-                {kinds.map((k) => (
-                  <option key={k} value={k}>
-                    {k === 'enrollments' ? 'Matrículas' : 'Asignaciones'}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-          <button
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface-2 hover:bg-surface text-text px-4 py-2.5 text-xs font-semibold shadow-xs transition-all cursor-pointer disabled:opacity-50"
-            disabled={busy}
-            onClick={() => void load()}
-          >
-            Consultar historial
-          </button>
-        </div>
-      )}
-
       <div className="eval-find-panel">
+        {!studentView && task === null && kinds.length > 1 && (
+          <div role="radiogroup" aria-label="¿Qué quieres revisar?" className="eval-history-kinds">
+            <p className="eval-history-kinds-title" aria-hidden="true">
+              ¿Qué quieres revisar?
+            </p>
+            {kinds.map((k) => (
+              <label key={k} className={'eval-history-kind' + (kind === k ? ' is-selected' : '')}>
+                <input
+                  type="radio"
+                  name="history-kind"
+                  value={k}
+                  checked={kind === k}
+                  disabled={busy}
+                  onChange={() => setKind(k)}
+                />
+                <span>
+                  <strong>{kindText[k].name}</strong>
+                  <small>{kindText[k].hint}</small>
+                </span>
+              </label>
+            ))}
+          </div>
+        )}
         <label>
-          {studentView ? 'Buscar período o aula' : 'Buscar curso, docente, estudiante o aula'}
+          {studentView ? 'Buscar período o aula' : kindText[kind].search}
           <input
             value={search}
             maxLength={100}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder={studentView ? 'Ej.: 2026 o 2.º A' : 'Ej.: Matemática o nombre del docente'}
+            placeholder={studentView ? 'Ej.: 2026 o 2.º A' : kindText[kind].example}
           />
         </label>
         <label>
-          Período en esta página
+          Período
           <select value={periodFilter} onChange={(e) => setPeriodFilter(e.target.value)}>
             <option value="">Todos</option>
             {[...new Map(rows.map((r) => [r.academic_period_id, r.period_name])).entries()].map(([id, name]) => (
@@ -163,7 +170,10 @@ export function HistoryWorkspace({
           Limpiar filtros
         </button>
         <p role="status">
-          {shown.length} de {rows.length} registros de esta página. Los filtros se aplican a la página visible.
+          {studentView
+            ? `${shown.length} de ${rows.length} registros de esta página.`
+            : `Mostrando ${shown.length} de ${rows.length} ${kindText[kind].unit} de esta página.`}{' '}
+          Los filtros se aplican a la página visible.
         </p>
       </div>
       {!busy && !error && rows.length > 0 && shown.length === 0 && (
@@ -215,10 +225,10 @@ export function HistoryWorkspace({
                   Estado: {stateLabel}
                 </span>
               </div>
-              <p className="text-xs text-text font-medium">
+              <p className="text-sm text-text font-semibold">
                 {studentView
                   ? `${r.grade_name} · ${r.section_name}`
-                  : `${r.period_name} · ${r.grade_name} · ${r.section_name}`}
+                  : `${r.grade_name} · ${r.section_name} · ${r.period_name}`}
               </p>
               {'teacher_name' in r && (
                 <p className="text-xs text-text-muted">Docente original: {formatPersonName(r.teacher_name)}</p>
