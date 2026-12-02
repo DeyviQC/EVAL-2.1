@@ -1,0 +1,3315 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratorio del microscopio: la célula</title>
+<style>
+/* Layout: stage-first lab bench; active mission card beside stage on landscape tablets, below stage on narrow screens. */
+:root {
+  --bg: #f1efe9;
+  --panel: #ffffff;
+  --stage-bg: #e7e4dc;
+  --fov-bg: #fbfaf4;
+  --ink: #172126;
+  --muted: #506068;
+  --line: #cfd6d2;
+  --accent: #0f766e;
+  --accent-ink: #ffffff;
+  --star: #d97706;
+  --good: #15803d;
+  --bad: #b45309;
+  --scope-dark: #252b31;
+  --scope-chrome: #8e9aa6;
+  --scope-chrome-hi: #cbd5e1;
+  /* Structure colors: each structure keeps ONE color across the entire page */
+  --s-wall: #b47b2b;
+  --s-membrane: #0284c7;
+  --s-cytoplasm: #efe3c4;
+  --s-nucleus: #7e22ce;
+  --s-chloroplast: #16a34a;
+  --s-vacuole: #7bc4db;
+  --s-dna: #db2777;
+  --s-ribosome: #d97706;
+  /* Subject stains */
+  --stain-onion: #e6b85c;
+  --stain-elodea: #f2eedc;
+  --stain-cheek: #b7dcf2;
+  --stain-bacteria: #d8c8f5;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-body: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-data: ui-monospace, "Cascadia Mono", Consolas, "Roboto Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101518;
+    --panel: #182026;
+    --stage-bg: #131a1f;
+    --fov-bg: #1f272d;
+    --ink: #ecf1f4;
+    --muted: #98a8b2;
+    --line: #2a3740;
+    --accent: #2dd4bf;
+    --accent-ink: #042f2e;
+    --star: #fbbf24;
+    --good: #4ade80;
+    --bad: #fbbf24;
+    --scope-dark: #0c1014;
+    --scope-chrome: #64748b;
+    --scope-chrome-hi: #94a3b8;
+    --s-wall: #e0a84c;
+    --s-membrane: #38bdf8;
+    --s-cytoplasm: #362f1f;
+    --s-nucleus: #c084fc;
+    --s-chloroplast: #4ade80;
+    --s-vacuole: #367b96;
+    --s-dna: #f472b6;
+    --s-ribosome: #fbbf24;
+    --stain-onion: #735723;
+    --stain-elodea: #292e28;
+    --stain-cheek: #1b3d59;
+    --stain-bacteria: #3b2a5e;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #101518;
+  --panel: #182026;
+  --stage-bg: #131a1f;
+  --fov-bg: #1f272d;
+  --ink: #ecf1f4;
+  --muted: #98a8b2;
+  --line: #2a3740;
+  --accent: #2dd4bf;
+  --accent-ink: #042f2e;
+  --star: #fbbf24;
+  --good: #4ade80;
+  --bad: #fbbf24;
+  --scope-dark: #0c1014;
+  --scope-chrome: #64748b;
+  --scope-chrome-hi: #94a3b8;
+  --s-wall: #e0a84c;
+  --s-membrane: #38bdf8;
+  --s-cytoplasm: #362f1f;
+  --s-nucleus: #c084fc;
+  --s-chloroplast: #4ade80;
+  --s-vacuole: #367b96;
+  --s-dna: #f472b6;
+  --s-ribosome: #fbbf24;
+  --stain-onion: #735723;
+  --stain-elodea: #292e28;
+  --stain-cheek: #1b3d59;
+  --stain-bacteria: #3b2a5e;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: hidden; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.45 var(--font-body);
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+  padding-right: max(12px, env(safe-area-inset-right, 0px));
+  padding-block: 10px 26px;
+}
+
+.wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: grid;
+  gap: 12px;
+}
+
+header.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+.grade {
+  font: 650 .72rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--accent);
+}
+h1 {
+  font: 750 clamp(1.22rem, 2.7vw, 1.68rem)/1.15 var(--font-display);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+.header-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.score {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 4px 2px 12px;
+  font: 700 .95rem var(--font-data);
+  font-variant-numeric: tabular-nums;
+  min-height: 44px;
+}
+.score svg { width: 19px; height: 19px; fill: var(--star); flex: none; }
+.score button {
+  font: 600 .76rem var(--font-body);
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 6px 10px;
+  min-height: 44px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 390px;
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+.stage {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  min-width: 0;
+}
+.stage canvas {
+  display: block;
+  width: 100%;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.inspector-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 45%, var(--panel));
+  font-size: .84rem;
+}
+.inspector-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+  border: 1px solid rgba(0,0,0,0.18);
+}
+.inspector-desc {
+  color: var(--muted);
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.stagebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+}
+.stage-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-right: auto;
+  min-width: 0;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 650 .79rem var(--font-data);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+.badge.good {
+  background: color-mix(in srgb, var(--good) 14%, transparent);
+  color: var(--good);
+}
+.badge.bad {
+  background: color-mix(in srgb, var(--bad) 14%, transparent);
+  color: var(--bad);
+}
+.hint-inline {
+  font-size: .82rem;
+  color: var(--muted);
+}
+
+.panel {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.card h2 {
+  font: 700 .76rem var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+  margin: 0;
+}
+
+button.btn {
+  font: 650 .86rem var(--font-body);
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+button.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+button.btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+button:disabled {
+  opacity: .52;
+  cursor: not-allowed;
+}
+button:focus-visible, input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.mission-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+@media (max-width: 460px) {
+  .mission-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.tab {
+  min-height: 44px;
+  padding: 4px 5px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: 650 .77rem var(--font-body);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+}
+.tab.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  color: var(--accent);
+}
+.tab.done-tab::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--good);
+  flex: none;
+}
+
+.mission-card {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 42%, transparent);
+}
+.mission-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.mission-kicker {
+  font: 650 .7rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--muted);
+}
+.mission-head h3 {
+  margin: 1px 0 0;
+  font: 750 .98rem/1.25 var(--font-display);
+}
+.stars {
+  display: flex;
+  gap: 2px;
+  flex: none;
+  padding-top: 2px;
+}
+.stars svg { width: 18px; height: 18px; fill: var(--line); }
+.stars svg.on { fill: var(--star); }
+
+.mission-q {
+  margin: 0;
+  font-size: .88rem;
+}
+.opts {
+  display: grid;
+  gap: 6px;
+}
+@media (max-width: 900px) and (min-width: 600px) {
+  .opts {
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  }
+  .ctrl-box {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+}
+.opt {
+  text-align: left;
+  font: 550 .85rem var(--font-body);
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+}
+.opt.picked {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  font-weight: 700;
+}
+.opt.right { border-color: var(--good); }
+.opt.wrong { border-color: var(--bad); }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.gate-reason {
+  font-size: .8rem;
+  color: var(--muted);
+  margin: 0;
+}
+.goal {
+  font: 650 .82rem var(--font-data);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.reveal {
+  border-top: 1px dashed var(--line);
+  padding-top: 8px;
+  display: grid;
+  gap: 7px;
+}
+.verdict { font-weight: 700; font-size: .89rem; }
+.verdict.good { color: var(--good); }
+.verdict.bad { color: var(--bad); }
+.why {
+  margin: 0;
+  font-size: .84rem;
+  color: var(--muted);
+}
+
+.ctrl-box {
+  display: grid;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.obj-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.slide-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.focus-row {
+  display: grid;
+  gap: 4px;
+}
+.focus-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: .84rem;
+  font-weight: 650;
+}
+.focus-controls {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  gap: 8px;
+  align-items: center;
+}
+input[type="range"] {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.meter {
+  height: 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--line) 65%, transparent);
+  overflow: hidden;
+}
+.meter > div {
+  height: 100%;
+  background: var(--bad);
+  transition: width .12s, background-color .15s;
+}
+.meter > div.sharp { background: var(--good); }
+
+.section-block {
+  display: grid;
+  gap: 10px;
+}
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.section-head h2 { font: 750 1.08rem var(--font-display); margin: 0; }
+.section-head p { margin: 0; color: var(--muted); font-size: .85rem; }
+
+.legend-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .82rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 55%, var(--panel));
+  border: 1px solid var(--line);
+}
+
+.mission-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 10px;
+}
+.mini-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+  align-content: space-between;
+}
+.mini-card.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.mini-card.done {
+  border-color: color-mix(in srgb, var(--good) 50%, var(--line));
+}
+.mini-card h4 { margin: 0; font: 700 .94rem var(--font-display); }
+.mini-card p { margin: 0; font-size: .82rem; color: var(--muted); }
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 20px);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-weight: 650;
+  font-size: .9rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s, transform .22s;
+  max-width: calc(100% - 28px);
+  text-align: center;
+  z-index: 30;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="grade">Ciencia y Tecnología · 1.º secundaria · Organización de los seres vivos</div>
+      <h1>Laboratorio del microscopio: la célula</h1>
+    </div>
+    <div class="header-tools">
+      <button class="btn" id="theme-toggle" type="button">Usar tema oscuro</button>
+      <div class="score" aria-live="polite">
+        <svg aria-hidden="true"><use href="#star"/></svg>
+        <span id="score">0 / 12</span>
+        <button id="reset-progress" type="button">Borrar progreso</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="stage" aria-label="Campo del microscopio">
+      <canvas id="sim" aria-label="Vista circular del microscopio, controles ópticos y bandeja de muestras"></canvas>
+
+      <div class="inspector-strip" id="inspector-strip" aria-live="polite">
+        <span class="inspector-pill" id="inspector-pill">
+          <span class="swatch" id="inspector-swatch" style="background:var(--accent)"></span>
+          <span id="inspector-name">Toca una parte de la célula</span>
+        </span>
+        <span class="inspector-desc" id="inspector-desc">Cuando la imagen está enfocada, toca cualquier estructura para ver su nombre.</span>
+      </div>
+
+      <div class="stagebar">
+        <div class="stage-status">
+          <span class="badge" id="stage-sample">Célula de cebolla</span>
+          <span class="badge" id="stage-mag">40× (ocular 10× · obj. 4×)</span>
+          <span class="badge good" id="stage-focus">Enfocado</span>
+          <span class="hint-inline" id="stage-hint">1 µm es la milésima parte de un milímetro.</span>
+        </div>
+        <button class="btn" id="stage-reset" type="button">Preparar muestra</button>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <section class="card mission-card" aria-label="Panel de misión y laboratorio">
+        <div class="mission-tabs" id="mission-tabs" role="tablist" aria-label="Elegir misión o laboratorio libre"></div>
+        <div id="active-panel"></div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="section-block" aria-labelledby="legend-title">
+    <div class="section-head">
+      <h2 id="legend-title">Guía de colores y escala</h2>
+      <p>Cada estructura conserva el mismo color en todo el laboratorio. 1 µm es la milésima parte de un milímetro.</p>
+    </div>
+    <div class="legend-grid">
+      <span class="legend-item"><span class="swatch" style="background:var(--s-wall)"></span>Pared celular</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--s-membrane)"></span>Membrana celular</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--s-cytoplasm)"></span>Citoplasma</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--s-nucleus)"></span>Núcleo</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--s-chloroplast)"></span>Cloroplasto</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--s-vacuole)"></span>Vacuola</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--s-dna)"></span>ADN libre</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--s-ribosome)"></span>Ribosomas</span>
+    </div>
+  </section>
+
+  <section class="section-block" aria-labelledby="missions-title">
+    <div class="section-head">
+      <h2 id="missions-title">Todas las misiones</h2>
+      <p>Predice primero, observa al microscopio y compara tus ideas con el modelo.</p>
+    </div>
+    <div class="mission-grid" id="mission-grid"></div>
+  </section>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------- Pure Microscope & Cell Model (separate from rendering) ----------
+  const EYEPIECE = 10;
+  const OBJECTIVES = [4, 10, 40];
+  const FOV_DIAMETER_PX = 420; // Single-view optical circle diameter (420 px for 450 um at 400x)
+  const OPTIMAL_FOCUS = { 4: 50, 10: 58, 40: 68 };
+  const FOCUS_TOLERANCE = { 4: 18, 10: 12, 40: 7 };
+
+  const STRUCTURE_META = {
+    pared: {
+      name: 'Pared celular',
+      colorKey: 's-wall',
+      desc: 'Capa externa firme que protege a la célula y le da una forma definida.'
+    },
+    membrana: {
+      name: 'Membrana celular',
+      colorKey: 's-membrane',
+      desc: 'Lámina delgada y flexible que rodea el citoplasma y controla qué entra y sale.'
+    },
+    citoplasma: {
+      name: 'Citoplasma',
+      colorKey: 's-cytoplasm',
+      desc: 'Interior acuoso de la célula donde ocurren sus funciones vitales.'
+    },
+    nucleo: {
+      name: 'Núcleo',
+      colorKey: 's-nucleus',
+      desc: 'Compartimento con membrana que guarda el ADN y coordina la célula eucariota.'
+    },
+    cloroplasto: {
+      name: 'Cloroplasto',
+      colorKey: 's-chloroplast',
+      desc: 'Orgánulo verde (~5 µm) que capta la luz solar para hacer fotosíntesis.'
+    },
+    vacuola: {
+      name: 'Gran vacuola',
+      colorKey: 's-vacuole',
+      desc: 'Bolsa llena de agua y nutrientes que mantiene firme a la célula vegetal.'
+    },
+    adn: {
+      name: 'ADN libre en el citoplasma',
+      colorKey: 's-dna',
+      desc: 'Material genético suelto en el citoplasma: las bacterias no tienen núcleo.'
+    },
+    ribosomas: {
+      name: 'Ribosomas',
+      colorKey: 's-ribosome',
+      desc: 'Estructuras diminutas donde la célula fabrica proteínas.'
+    }
+  };
+
+  const samples = {
+    cebolla: {
+      id: 'cebolla',
+      name: 'Célula de cebolla',
+      shortName: 'Cebolla',
+      kind: 'Eucariota vegetal',
+      widthUm: 200,
+      heightUm: 50,
+      chloroplastUm: 0,
+      nucleusUm: 18,
+      structures: ['pared', 'membrana', 'citoplasma', 'vacuola', 'nucleo'],
+      note: 'Teñida con lugol (sin cloroplastos porque el bulbo crece bajo tierra).'
+    },
+    elodea: {
+      id: 'elodea',
+      name: 'Hoja de elodea',
+      shortName: 'Elodea',
+      kind: 'Eucariota vegetal',
+      widthUm: 100,
+      heightUm: 30,
+      chloroplastUm: 5,
+      nucleusUm: 12,
+      structures: ['pared', 'membrana', 'citoplasma', 'cloroplasto', 'vacuola', 'nucleo'],
+      note: 'Planta acuática viva: sus cloroplastos de ~5 µm circulan por el citoplasma.'
+    },
+    mejilla: {
+      id: 'mejilla',
+      name: 'Célula de la mejilla',
+      shortName: 'Mejilla',
+      kind: 'Eucariota animal',
+      widthUm: 60,
+      heightUm: 52,
+      chloroplastUm: 0,
+      nucleusUm: 10,
+      structures: ['membrana', 'citoplasma', 'nucleo'],
+      note: 'Teñida con azul de metileno; forma irregular y flexible, sin pared celular.'
+    },
+    yogur: {
+      id: 'yogur',
+      name: 'Bacteria del yogur',
+      shortName: 'Yogur',
+      kind: 'Procariota',
+      widthUm: 2,
+      heightUm: 0.5,
+      chloroplastUm: 0,
+      nucleusUm: 0,
+      structures: ['pared', 'membrana', 'citoplasma', 'adn', 'ribosomas'],
+      note: 'Bacilo de ~2 × 0,5 µm; no tiene núcleo y su ADN está libre en el citoplasma.'
+    }
+  };
+
+  function totalMagnification(objective) {
+    return EYEPIECE * Number(objective);
+  }
+
+  function fieldOfViewUm(objective) {
+    const obj = Number(objective);
+    if (obj === 4) return 4500;
+    if (obj === 10) return 1800;
+    if (obj === 40) return 450;
+    return 18000 / Math.max(1, obj);
+  }
+
+  function apparentSizePx(um, objective, fovPx = FOV_DIAMETER_PX) {
+    return Number(um) * (fovPx / fieldOfViewUm(objective));
+  }
+
+  function optimalFocus(objective) {
+    return OPTIMAL_FOCUS[Number(objective)] ?? 50;
+  }
+
+  function focusSharpness(focus, objective) {
+    const opt = optimalFocus(objective);
+    const tol = FOCUS_TOLERANCE[Number(objective)] ?? 10;
+    const diff = (Number(focus) - opt) / tol;
+    return Math.exp(-(diff * diff));
+  }
+
+  function focusBlurPx(focus, objective) {
+    const s = focusSharpness(focus, objective);
+    if (s >= 0.85) return 0;
+    return Number(((1 - s) * 9.5).toFixed(2));
+  }
+
+  function focusStatus(sharpness) {
+    if (sharpness >= 0.85) return 'Enfocado';
+    if (sharpness >= 0.45) return 'Casi enfocado';
+    return 'Desenfocado';
+  }
+
+  function bacteriaPerOnionLength() {
+    return Math.round(samples.cebolla.widthUm / samples.yogur.widthUm);
+  }
+
+  window.CellLab = {
+    EYEPIECE,
+    OBJECTIVES,
+    FOV_DIAMETER_PX,
+    OPTIMAL_FOCUS,
+    STRUCTURE_META,
+    samples,
+    totalMagnification,
+    fieldOfViewUm,
+    apparentSizePx,
+    optimalFocus,
+    focusSharpness,
+    focusBlurPx,
+    focusStatus,
+    bacteriaPerOnionLength
+  };
+
+  // ---------- Stage Constants & Loop Variables (declared before startup calls) ----------
+  const W = 900;
+  const H = 480;
+  const FOV_CX = 242;
+  const FOV_CY = 246;
+  const STEP = 1 / 60;
+  const ZOOM_SWITCH_DUR = 1.0;    // Illustrative objective switch (~1 s)
+  const COMPARE_ANIM_DUR = 4.5;   // Side-by-side mission reveal (4-8 s range)
+  const SCALE_ANIM_DUR = 6.0;     // Onion vs bacteria scale comparison (4-8 s range)
+  const M3_LOUPE = { cx: 450, cy: 228, r: 98 };
+  const M3_STRUCTURES = [
+    { id: 'pared', label: 'Pared celular' },
+    { id: 'membrana', label: 'Membrana' },
+    { id: 'citoplasma', label: 'Citoplasma' },
+    { id: 'nucleo', label: 'Núcleo' },
+    { id: 'cloroplasto', label: 'Cloroplasto' },
+    { id: 'vacuola', label: 'Vacuola' }
+  ];
+
+  const sim = document.getElementById('sim');
+  const ctx = sim.getContext('2d');
+  const $ = (id) => document.getElementById(id);
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const darkMedia = matchMedia('(prefers-color-scheme: dark)');
+
+  let rafId = 0;
+  let lastTime = 0;
+  let simAcc = 0;
+  let scale = 1;
+  let toastTimer = 0;
+  let hitTargets = [];
+
+  const state = {
+    activeTab: 'm1',      // 'm1' | 'm2' | 'm3' | 'm4' | 'libre'
+    view: 'single',       // 'single' | 'compare2' | 'compare3' | 'scale'
+    sample: 'cebolla',
+    objective: 4,         // 4 | 10 | 40
+    focus: 50,            // 0..100
+    zoomAnim: {
+      active: false,
+      fromMag: 40,
+      toMag: 40,
+      curMag: 40,
+      elapsed: 0,
+      dur: ZOOM_SWITCH_DUR
+    },
+    compareAnim: {
+      active: false,
+      elapsed: 0,
+      dur: COMPARE_ANIM_DUR,
+      curMag: 40,
+      ready: false
+    },
+    scaleAnim: {
+      active: false,
+      elapsed: 0,
+      dur: SCALE_ANIM_DUR,
+      progress: 0,
+      count: 0,
+      doneOnce: false
+    },
+    elodeaClock: 0,
+    selectedStructure: null, // { id, side, x, y }
+    m2Found: { cheekDna: false, bactDna: false },
+    m3Found: new Set(),
+    confetti: [],
+    dirty: true
+  };
+
+  // ---------- Theme Management ----------
+  const colors = {};
+  const COLOR_KEYS = [
+    'bg', 'panel', 'stage-bg', 'fov-bg', 'ink', 'muted', 'line', 'accent', 'accent-ink',
+    'star', 'good', 'bad', 'scope-dark', 'scope-chrome', 'scope-chrome-hi',
+    's-wall', 's-membrane', 's-cytoplasm', 's-nucleus', 's-chloroplast',
+    's-vacuole', 's-dna', 's-ribosome',
+    'stain-onion', 'stain-elodea', 'stain-cheek', 'stain-bacteria'
+  ];
+
+  function isDarkEffective() {
+    const attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'dark') return true;
+    if (attr === 'light') return false;
+    return darkMedia.matches;
+  }
+
+  function syncThemeButton() {
+    const btn = $('theme-toggle');
+    if (!btn) return;
+    btn.textContent = isDarkEffective() ? 'Usar tema claro' : 'Usar tema oscuro';
+  }
+
+  function readColors() {
+    const cs = getComputedStyle(document.documentElement);
+    for (const k of COLOR_KEYS) {
+      colors[k] = cs.getPropertyValue('--' + k).trim();
+    }
+    syncThemeButton();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  const THEME_STORAGE_KEY = 'eval-celula-theme';
+  try {
+    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+    if (savedTheme === 'light' || savedTheme === 'dark') {
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    }
+  } catch { /* storage blocked */ }
+
+  readColors();
+  darkMedia.addEventListener('change', readColors);
+  new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  const fontFamily = getComputedStyle(document.body).fontFamily;
+  const dataFont = getComputedStyle(document.documentElement).getPropertyValue('--font-data').trim() || 'monospace';
+
+  // ---------- Missions Definition ----------
+  const STAR = '<svg aria-hidden="true"><use href="#star"/></svg>';
+  const MISSIONS = [
+    {
+      id: 'm1',
+      tab: 'M1 · Cebolla',
+      kicker: 'Misión 1 · Célula de cebolla',
+      title: '¿Qué verás al aumentar 400 veces una capa de cebolla?',
+      ask: 'Mira la muestra de cebolla a 40×. Si cambias al aumento de 400×, ¿qué verás?',
+      options: [
+        'Muchas celdas como ladrillos, cada una con un punto (núcleo)',
+        'Nada nuevo: la cebolla no tiene células',
+        'Puntos que se mueven solos'
+      ],
+      correct: 0,
+      actionLabel: 'Poner 40× (400×)',
+      setup() {
+        setupSingleSample('cebolla', 4, 50);
+      },
+      goalText() {
+        const at400 = state.sample === 'cebolla' && state.objective === 40 && !state.zoomAnim.active;
+        const sharp = focusSharpness(state.focus, state.objective) >= 0.85;
+        return `Meta: 1) Pon objetivo 40× (400×) ${at400 ? '✓' : '○'} · 2) Enfoca la imagen ${at400 && sharp ? '✓' : '○'}`;
+      },
+      isDone() {
+        const sharp = focusSharpness(state.focus, state.objective) >= 0.85;
+        return state.sample === 'cebolla' && state.objective === 40 && !state.zoomAnim.active && sharp;
+      },
+      explain: 'Las plantas están hechas de células. La pared celular les da forma ordenada como ladrillos, la gran vacuola llena el centro y el punto teñido con lugol es el núcleo (no hay cloroplastos en el bulbo).',
+      follow: {
+        ask: '¿Cuál es el aumento total con ocular 10× y objetivo 40×?',
+        options: ['50×', '400×', '4000×'],
+        correct: 1,
+        feedback: '¡Exacto! El aumento total se obtiene multiplicando: 10× del ocular por 40× del objetivo = 400×.'
+      }
+    },
+    {
+      id: 'm2',
+      tab: 'M2 · Núcleo',
+      kicker: 'Misión 2 · Procariota vs. eucariota',
+      title: '¿Cuál tiene núcleo: la bacteria del yogur o la célula de tu mejilla?',
+      ask: 'Vamos a comparar una célula de tu mejilla y una bacteria del yogur a 400×.',
+      options: [
+        'Solo la célula de la mejilla',
+        'Solo la bacteria',
+        'Las dos'
+      ],
+      correct: 0,
+      actionLabel: 'Comparar a 400× (4,5 s)',
+      setup() {
+        setupCompare2();
+      },
+      goalText() {
+        if (!state.compareAnim.ready) {
+          return 'Meta: inicia la comparación a 400× y luego toca el ADN en cada célula';
+        }
+        const n = (state.m2Found.cheekDna ? 1 : 0) + (state.m2Found.bactDna ? 1 : 0);
+        return `Meta: toca dónde está el ADN en cada célula (${n} / 2)`;
+      },
+      isDone() {
+        return state.compareAnim.ready && state.m2Found.cheekDna && state.m2Found.bactDna;
+      },
+      explain: 'Las células eucariotas (como la de tu mejilla) guardan su ADN dentro de un núcleo. Las células procariotas (como las bacterias del yogur) no tienen núcleo: su ADN está libre en el citoplasma.',
+      follow: {
+        ask: '¿Las bacterias son seres vivos?',
+        options: ['Sí: son células completas', 'No, porque no tienen núcleo'],
+        correct: 0,
+        feedback: '¡Sí! Una bacteria es un ser vivo formado por una sola célula procariota: crece, se nutre y se reproduce aunque no tenga núcleo.'
+      }
+    },
+    {
+      id: 'm3',
+      tab: 'M3 · Vegetal',
+      kicker: 'Misión 3 · Célula vegetal y animal',
+      title: '¿Qué tiene la célula vegetal que no tiene la animal?',
+      ask: 'Compararemos una hoja de elodea (vegetal) con una célula de mejilla (animal) a 400×.',
+      options: [
+        'Pared celular y cloroplastos',
+        'Núcleo',
+        'Membrana celular'
+      ],
+      correct: 0,
+      actionLabel: 'Comparar a 400× (4,5 s)',
+      setup() {
+        setupCompare3();
+      },
+      goalText() {
+        if (!state.compareAnim.ready) {
+          return 'Meta: compara a 400× y toca 3 partes de la elodea (incluye pared y cloroplasto)';
+        }
+        const count = Math.min(3, state.m3Found.size);
+        const hasWall = state.m3Found.has('pared');
+        const hasChl = state.m3Found.has('cloroplasto');
+        return `Meta: partes de elodea ${count}/3 · pared ${hasWall ? '✓' : '○'} · cloroplasto ${hasChl ? '✓' : '○'}`;
+      },
+      isDone() {
+        return state.compareAnim.ready && state.m3Found.size >= 3 && state.m3Found.has('pared') && state.m3Found.has('cloroplasto');
+      },
+      explain: 'Tanto la célula animal como la vegetal tienen membrana, citoplasma y núcleo. La célula vegetal suma pared celular rígida (y gran vacuola) y, en las partes verdes como la elodea, cloroplastos para hacer fotosíntesis.',
+      follow: {
+        ask: 'La cebolla también es vegetal, pero no es verde. ¿Por qué no tiene cloroplastos?',
+        options: [
+          'Porque crece bajo tierra sin luz solar',
+          'Porque no tiene células'
+        ],
+        correct: 0,
+        feedback: '¡Bien! Como el bulbo de cebolla crece bajo tierra, no recibe luz para la fotosíntesis y no desarrolla cloroplastos.'
+      }
+    },
+    {
+      id: 'm4',
+      tab: 'M4 · Escala',
+      kicker: 'Misión 4 · Comparación de tamaños',
+      title: '¿Cuántas bacterias caben a lo largo de una célula de cebolla?',
+      ask: 'Una célula de cebolla mide ~200 µm de largo y una bacteria del yogur mide ~2 µm. ¿Cuántas caben en fila?',
+      options: [
+        'Unas 100',
+        'Unas 2',
+        'Un millón'
+      ],
+      correct: 0,
+      actionLabel: 'Iniciar comparación (6 s)',
+      setup() {
+        setupScaleView();
+      },
+      goalText() {
+        return `Meta: reproduce la comparación hasta el final (${state.scaleAnim.count} / 100 bacterias)`;
+      },
+      isDone() {
+        return state.scaleAnim.doneOnce && state.scaleAnim.count >= 100;
+      },
+      explain: '200 µm ÷ 2 µm = 100. A lo largo de una célula de cebolla caben unas 100 bacterias en fila: las bacterias son unas 100 veces más pequeñas que muchas células vegetales.',
+      follow: {
+        ask: 'Si una célula de tu mejilla mide 60 µm, ¿cuánto es en milímetros?',
+        options: [
+          '0,06 mm (menos de un décimo de milímetro)',
+          '60 mm (6 centímetros)'
+        ],
+        correct: 0,
+        feedback: '¡Correcto! Como 1 µm es la milésima parte de 1 mm, 60 µm equivalen a 0,06 mm: por eso necesitamos un microscopio para verla.'
+      }
+    }
+  ];
+  const TOTAL_STARS = MISSIONS.reduce((s, m) => s + 3, 0);
+
+  // ---------- Storage (safe when blocked) ----------
+  const STORAGE_KEY = 'eval-celula-progress';
+  let progress = {};
+  try {
+    progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+  } catch {
+    progress = {};
+  }
+  function saveProgress() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    } catch { /* storage blocked: live only in memory */ }
+  }
+  function prog(id) {
+    if (!progress[id]) {
+      progress[id] = { pred: null, done: false, fol: null };
+    }
+    return progress[id];
+  }
+  function starsFor(m) {
+    const p = prog(m.id);
+    return [
+      p.done,
+      p.done && p.pred === m.correct,
+      p.fol === m.follow.correct
+    ];
+  }
+
+  // ---------- Scenario Setup & Actions ----------
+  function clearSelection() {
+    state.selectedStructure = null;
+    updateInspector(null);
+  }
+
+  function setupSingleSample(sampleId, objective, focusVal) {
+    state.view = 'single';
+    state.sample = sampleId;
+    state.objective = objective;
+    state.focus = focusVal != null ? focusVal : optimalFocus(objective);
+    state.zoomAnim.active = false;
+    state.zoomAnim.curMag = totalMagnification(objective);
+    state.compareAnim.active = false;
+    state.scaleAnim.active = false;
+    clearSelection();
+    updateStageBar();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function setupCompare2() {
+    state.view = 'compare2';
+    state.zoomAnim.active = false;
+    state.scaleAnim.active = false;
+    state.compareAnim.active = false;
+    state.compareAnim.elapsed = 0;
+    state.compareAnim.curMag = 40;
+    state.compareAnim.ready = false;
+    state.m2Found = { cheekDna: false, bactDna: false };
+    clearSelection();
+    updateStageBar();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function setupCompare3() {
+    state.view = 'compare3';
+    state.zoomAnim.active = false;
+    state.scaleAnim.active = false;
+    state.compareAnim.active = false;
+    state.compareAnim.elapsed = 0;
+    state.compareAnim.curMag = 40;
+    state.compareAnim.ready = false;
+    state.m3Found = new Set();
+    clearSelection();
+    updateStageBar();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function setupScaleView() {
+    state.view = 'scale';
+    state.zoomAnim.active = false;
+    state.compareAnim.active = false;
+    state.scaleAnim.active = false;
+    state.scaleAnim.elapsed = 0;
+    state.scaleAnim.progress = 0;
+    state.scaleAnim.count = 0;
+    state.scaleAnim.doneOnce = false;
+    clearSelection();
+    updateStageBar();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function switchObjective(newObj, autoFocus = false) {
+    if (state.view !== 'single') {
+      setupSingleSample(state.sample, newObj, autoFocus ? optimalFocus(newObj) : state.focus);
+      return;
+    }
+    const fromMag = state.zoomAnim.active ? state.zoomAnim.curMag : totalMagnification(state.objective);
+    const toMag = totalMagnification(newObj);
+    state.objective = newObj;
+    if (autoFocus) {
+      state.focus = optimalFocus(newObj);
+    }
+    clearSelection();
+    if (reduceMotion.matches || Math.abs(fromMag - toMag) < 1) {
+      state.zoomAnim.active = false;
+      state.zoomAnim.curMag = toMag;
+    } else {
+      state.zoomAnim.active = true;
+      state.zoomAnim.fromMag = fromMag;
+      state.zoomAnim.toMag = toMag;
+      state.zoomAnim.curMag = fromMag;
+      state.zoomAnim.elapsed = 0;
+      state.zoomAnim.dur = ZOOM_SWITCH_DUR;
+    }
+    updateStageBar();
+    renderActivePanel();
+    state.dirty = true;
+    ensureLoop();
+    if (!state.zoomAnim.active) checkMission('m1');
+  }
+
+  function setFocus(val) {
+    state.focus = clamp(Math.round(Number(val)), 0, 100);
+    updateStageBar();
+    syncFocusControls();
+    state.dirty = true;
+    ensureLoop();
+    checkMission('m1');
+  }
+
+  function startCompareSequence() {
+    const ca = state.compareAnim;
+    ca.elapsed = 0;
+    if (reduceMotion.matches) {
+      ca.active = false;
+      ca.curMag = 400;
+      ca.ready = true;
+      toast('Vista a 400× enfocada. Ahora toca las estructuras.');
+    } else {
+      ca.active = true;
+      ca.curMag = 40;
+      ca.ready = false;
+    }
+    clearSelection();
+    updateStageBar();
+    renderActivePanel();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function startScaleSequence() {
+    if (state.view !== 'scale') setupScaleView();
+    const sa = state.scaleAnim;
+    sa.elapsed = 0;
+    sa.progress = 0;
+    sa.count = 0;
+    sa.doneOnce = false;
+    sa.active = true;
+    updateStageBar();
+    renderActivePanel();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function checkMission(id) {
+    if (state.activeTab !== id) return;
+    const m = MISSIONS.find((x) => x.id === id);
+    if (!m) return;
+    const p = prog(id);
+    const goalEl = document.querySelector('#active-panel .goal');
+    if (goalEl) goalEl.textContent = m.goalText();
+
+    if (!p.done && m.isDone()) {
+      if (p.pred === null) {
+        toast('¡Bien! Elige tu predicción arriba para completar la misión.');
+        return;
+      }
+      p.done = true;
+      saveProgress();
+      toast(`¡Misión cumplida! ${m.title}`);
+      celebrate();
+      renderMissionUI();
+    } else {
+      saveProgress();
+    }
+  }
+
+  // ---------- Inspector & Stagebar ----------
+  function updateInspector(structId, customTitle, customDesc) {
+    const sw = $('inspector-swatch');
+    const nm = $('inspector-name');
+    const ds = $('inspector-desc');
+    if (!structId) {
+      sw.style.background = 'var(--accent)';
+      if (state.view === 'scale') {
+        nm.textContent = 'Comparación de escala';
+        ds.textContent = 'Observa cuántas bacterias de 2 µm caben a lo largo de una célula de cebolla de 200 µm.';
+      } else if ((state.view === 'compare2' || state.view === 'compare3') && !state.compareAnim.ready) {
+        nm.textContent = 'Listo para comparar a 400×';
+        ds.textContent = 'Elige tu predicción y toca «Comparar a 400× (4,5 s)» para enfocar las dos muestras.';
+      } else {
+        nm.textContent = 'Toca una parte de la célula';
+        ds.textContent = 'Cuando la imagen está enfocada, toca cualquier estructura para ver su nombre.';
+      }
+      return;
+    }
+    const meta = STRUCTURE_META[structId];
+    if (!meta) return;
+    sw.style.background = `var(--${meta.colorKey})`;
+    nm.textContent = customTitle || meta.name;
+    ds.textContent = customDesc || meta.desc;
+  }
+
+  function updateStageBar() {
+    const bSample = $('stage-sample');
+    const bMag = $('stage-mag');
+    const bFocus = $('stage-focus');
+    const hint = $('stage-hint');
+    const resetBtn = $('stage-reset');
+
+    if (state.view === 'single') {
+      const smp = samples[state.sample];
+      const mag = Math.round(state.zoomAnim.active ? state.zoomAnim.curMag : totalMagnification(state.objective));
+      const sharp = focusSharpness(state.focus, state.objective);
+      const st = state.zoomAnim.active ? 'Aumentando…' : focusStatus(sharp);
+      bSample.textContent = smp.name;
+      bMag.textContent = `${mag}× (ocular 10× · obj. ${state.objective}×)`;
+      bFocus.hidden = false;
+      bFocus.textContent = st;
+      bFocus.className = 'badge ' + (sharp >= 0.85 ? 'good' : 'bad');
+      hint.textContent = '1 µm es la milésima parte de un milímetro.';
+      resetBtn.textContent = 'Preparar muestra';
+    } else if (state.view === 'compare2') {
+      const ca = state.compareAnim;
+      bSample.textContent = 'Mejilla vs. Bacteria';
+      bMag.textContent = `${Math.round(ca.curMag)}× (lado a lado)`;
+      bFocus.hidden = false;
+      bFocus.textContent = ca.active ? 'Enfocando…' : (ca.ready ? 'Enfocado' : 'Listo (40×)');
+      bFocus.className = 'badge ' + (ca.ready ? 'good' : '');
+      hint.textContent = ca.active ? 'Animación ilustrativa · 4,5 s' : 'Toca el ADN en la mejilla y en la lupa de la bacteria.';
+      resetBtn.textContent = 'Reiniciar vista';
+    } else if (state.view === 'compare3') {
+      const ca = state.compareAnim;
+      bSample.textContent = 'Elodea vs. Mejilla';
+      bMag.textContent = `${Math.round(ca.curMag)}× (lado a lado)`;
+      bFocus.hidden = false;
+      bFocus.textContent = ca.active ? 'Enfocando…' : (ca.ready ? 'Enfocado' : 'Listo (40×)');
+      bFocus.className = 'badge ' + (ca.ready ? 'good' : '');
+      hint.textContent = ca.active ? 'Animación ilustrativa · 4,5 s' : 'Toca las estructuras de la hoja de elodea.';
+      resetBtn.textContent = 'Reiniciar vista';
+    } else {
+      const sa = state.scaleAnim;
+      bSample.textContent = 'Cebolla (200 µm) vs. Bacteria (2 µm)';
+      bMag.textContent = sa.active ? 'Midiendo…' : (sa.doneOnce ? '100 bacterias = 200 µm' : 'Escala comparada');
+      bFocus.hidden = true;
+      hint.textContent = 'Animación ilustrativa de escala · 6 s (1 µm = 0,001 mm).';
+      resetBtn.textContent = 'Reiniciar escala';
+    }
+  }
+
+  function syncFocusControls() {
+    const slider = $('focus-slider');
+    const out = $('focus-out');
+    const meter = $('focus-meter-bar');
+    const meterWrap = $('focus-meter');
+    if (!slider) return;
+    const sharp = focusSharpness(state.focus, state.objective);
+    const pct = Math.round(sharp * 100);
+    slider.value = String(state.focus);
+    if (out) out.textContent = `${focusStatus(sharp)} (${pct} %)`;
+    if (meter) {
+      meter.style.width = pct + '%';
+      meter.classList.toggle('sharp', sharp >= 0.85);
+    }
+    if (meterWrap) meterWrap.setAttribute('aria-valuenow', String(pct));
+  }
+
+  // ---------- Fixed-Step Simulation ----------
+  function clamp(v, lo, hi) {
+    return Math.min(hi, Math.max(lo, v));
+  }
+
+  function easeInOut(t) {
+    return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  }
+
+  function stepSim(dt) {
+    // Gentle cytoplasmic streaming in elodea
+    if ((state.view === 'single' && state.sample === 'elodea') || state.view === 'compare3') {
+      if (!reduceMotion.matches) {
+        state.elodeaClock += dt;
+      }
+    }
+
+    // Objective switch animation (~1 s)
+    if (state.zoomAnim.active) {
+      const za = state.zoomAnim;
+      za.elapsed += dt;
+      const t = Math.min(1, za.elapsed / za.dur);
+      const k = easeInOut(t);
+      za.curMag = Math.exp(Math.log(za.fromMag) + (Math.log(za.toMag) - Math.log(za.fromMag)) * k);
+      updateStageBar();
+      if (t >= 1) {
+        za.active = false;
+        za.curMag = za.toMag;
+        updateStageBar();
+        renderActivePanel();
+        checkMission('m1');
+      }
+    }
+
+    // Side-by-side mission comparison animation (4.5 s)
+    if (state.compareAnim.active) {
+      const ca = state.compareAnim;
+      ca.elapsed += dt;
+      const t = Math.min(1, ca.elapsed / ca.dur);
+      const k = easeInOut(t);
+      ca.curMag = Math.exp(Math.log(40) + (Math.log(400) - Math.log(40)) * k);
+      updateStageBar();
+      if (t >= 1) {
+        ca.active = false;
+        ca.curMag = 400;
+        ca.ready = true;
+        updateStageBar();
+        updateInspector(null);
+        renderActivePanel();
+        toast('Muestras enfocadas a 400×. Ahora toca las partes.');
+      }
+    }
+
+    // Scale comparison animation (6.0 s)
+    if (state.scaleAnim.active) {
+      const sa = state.scaleAnim;
+      sa.elapsed += dt;
+      const t = Math.min(1, sa.elapsed / sa.dur);
+      sa.progress = t;
+      // 0..0.18s: align onion ruler; 0.18..0.92s: line up 100 bacteria; 0.92..1.0s: settle
+      const fillT = clamp((t - 0.15) / 0.77, 0, 1);
+      sa.count = Math.round(fillT * 100);
+      const goalEl = document.querySelector('#active-panel .goal');
+      if (goalEl && state.activeTab === 'm4') {
+        goalEl.textContent = MISSIONS[3].goalText();
+      }
+      if (t >= 1) {
+        sa.active = false;
+        sa.progress = 1;
+        sa.count = 100;
+        sa.doneOnce = true;
+        updateStageBar();
+        checkMission('m4');
+      }
+    }
+  }
+
+  // ---------- Canvas Drawing Helpers ----------
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = sim.clientWidth;
+    if (!w) return;
+    const h = Math.round((w * H) / W);
+    sim.style.height = h + 'px';
+    sim.width = Math.round(w * dpr);
+    sim.height = Math.round(h * dpr);
+    scale = sim.width / W;
+    state.dirty = true;
+    draw();
+  }
+
+  function roundRectFill(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function roundRectStroke(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    ctx.stroke();
+  }
+
+  function addHit(target) {
+    hitTargets.push(target);
+  }
+
+  function drawScaleBar(xRight, yBottom, umLabel, barPx, bgDark = false) {
+    const xLeft = xRight - barPx;
+    ctx.save();
+    ctx.strokeStyle = bgDark ? '#e2e8f0' : colors.ink;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(xLeft, yBottom);
+    ctx.lineTo(xRight, yBottom);
+    ctx.moveTo(xLeft, yBottom - 5);
+    ctx.lineTo(xLeft, yBottom + 5);
+    ctx.moveTo(xRight, yBottom - 5);
+    ctx.lineTo(xRight, yBottom + 5);
+    ctx.stroke();
+
+    ctx.font = '700 12px ' + dataFont;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillStyle = bgDark ? '#f8fafc' : colors.ink;
+    ctx.fillText(umLabel, (xLeft + xRight) / 2, yBottom - 6);
+    ctx.restore();
+  }
+
+  // ---------- Specimen Rendering (honest relative sizes at every magnification) ----------
+  function drawOnionCells(cx, cy, fovR, pxPerUm, recordHits, tagPrefix) {
+    const cellW = 200 * pxPerUm;
+    const cellH = 50 * pxPerUm;
+    const cols = Math.ceil((fovR * 2.4) / cellW) + 2;
+    const rows = Math.ceil((fovR * 2.4) / cellH) + 2;
+    const halfC = Math.floor(cols / 2);
+    const halfR = Math.floor(rows / 2);
+    const showDetail = pxPerUm >= 0.4;
+    const nucR = Math.max(1.4, 9 * pxPerUm);
+    const wallLine = clamp(cellH * 0.085, 0.9, 4.2);
+
+    for (let r = -halfR; r <= halfR; r++) {
+      const stagger = (r & 1) ? cellW * 0.5 : 0;
+      for (let c = -halfC; c <= halfC; c++) {
+        const x = cx + c * cellW + stagger - cellW * 0.5;
+        const y = cy + r * cellH - cellH * 0.5;
+        if (x + cellW < cx - fovR || x > cx + fovR || y + cellH < cy - fovR || y > cy + fovR) continue;
+
+        const isNearCenter = Math.abs(r) <= 1 && Math.abs(c) <= 1;
+        const rad = Math.min(8, cellH * 0.16);
+
+        // Cytoplasm / stained cell body (pale iodine-amber, no chloroplasts)
+        ctx.fillStyle = colors['stain-onion'];
+        ctx.globalAlpha = isDarkEffective() ? 0.62 : 0.48;
+        roundRectFill(x + wallLine * 0.5, y + wallLine * 0.5, cellW - wallLine, cellH - wallLine, rad);
+        ctx.globalAlpha = 1;
+
+        // Large central vacuole (paler iodine-amber tone, never green)
+        if (cellH >= 12) {
+          const vacRad = Math.min(8, cellH * 0.15);
+          ctx.fillStyle = isDarkEffective() ? '#5e461d' : '#faecc4';
+          ctx.globalAlpha = 0.85;
+          roundRectFill(x + cellW * 0.1, y + cellH * 0.18, cellW * 0.8, cellH * 0.64, vacRad);
+          ctx.strokeStyle = colors['s-wall'];
+          ctx.globalAlpha = 0.25;
+          ctx.lineWidth = 1;
+          roundRectStroke(x + cellW * 0.1, y + cellH * 0.18, cellW * 0.8, cellH * 0.64, vacRad);
+          ctx.globalAlpha = 1;
+        }
+
+        // Inner cell membrane
+        if (showDetail) {
+          ctx.strokeStyle = colors['s-membrane'];
+          ctx.lineWidth = 1.6;
+          roundRectStroke(x + wallLine + 1, y + wallLine + 1, cellW - (wallLine + 1) * 2, cellH - (wallLine + 1) * 2, Math.max(2, rad - 2));
+        }
+
+        // Outer cell wall
+        ctx.strokeStyle = colors['s-wall'];
+        ctx.lineWidth = wallLine;
+        roundRectStroke(x, y, cellW, cellH, rad);
+
+        // Nucleus (pushed slightly off-center by large vacuole)
+        const nSeed = Math.sin(r * 17.3 + c * 31.7);
+        const nx = x + cellW * (0.28 + 0.44 * (0.5 + 0.5 * nSeed));
+        const ny = y + cellH * (r % 2 === 0 ? 0.34 : 0.66);
+        ctx.fillStyle = colors['s-nucleus'];
+        ctx.beginPath();
+        ctx.ellipse(nx, ny, nucR, nucR * 0.76, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (showDetail) {
+          ctx.fillStyle = 'rgba(255,255,255,0.28)';
+          ctx.beginPath();
+          ctx.arc(nx - nucR * 0.25, ny - nucR * 0.2, nucR * 0.25, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (recordHits && isNearCenter && showDetail) {
+          addHit({ id: 'nucleo', tag: tagPrefix, x: nx, y: ny, r: Math.max(24, nucR + 10) });
+          addHit({ id: 'pared', tag: tagPrefix, x: x + cellW * 0.5, y: y, r: 24, box: { x, y, w: cellW, h: cellH } });
+          addHit({ id: 'membrana', tag: tagPrefix, x: x + cellW * 0.22, y: y + wallLine + 3, r: 20 });
+          addHit({ id: 'vacuola', tag: tagPrefix, x: x + cellW * 0.55, y: y + cellH * 0.5, r: 24 });
+          addHit({ id: 'citoplasma', tag: tagPrefix, x: x + cellW * 0.14, y: y + cellH * 0.72, r: 22 });
+        }
+      }
+    }
+  }
+
+  function drawElodeaCells(cx, cy, fovR, pxPerUm, recordHits, tagPrefix) {
+    const cellW = samples.elodea.widthUm * pxPerUm;
+    const cellH = samples.elodea.heightUm * pxPerUm;
+    const cols = Math.ceil((fovR * 2.4) / cellW) + 2;
+    const rows = Math.ceil((fovR * 2.4) / cellH) + 2;
+    const halfC = Math.floor(cols / 2);
+    const halfR = Math.floor(rows / 2);
+    const showDetail = pxPerUm >= 0.45;
+    const wallLine = clamp(cellH * 0.11, 0.8, 3.6);
+    const chlR = Math.max(1.2, 2.5 * pxPerUm); // ~5 um diameter
+
+    for (let r = -halfR; r <= halfR; r++) {
+      const stagger = (r & 1) ? cellW * 0.5 : 0;
+      for (let c = -halfC; c <= halfC; c++) {
+        const x = cx + c * cellW + stagger - cellW * 0.5;
+        const y = cy + r * cellH - cellH * 0.5;
+        if (x + cellW < cx - fovR || x > cx + fovR || y + cellH < cy - fovR || y > cy + fovR) continue;
+
+        const isNearCenter = Math.abs(r) <= 1 && Math.abs(c) <= 1;
+        const rad = Math.min(6, cellH * 0.16);
+
+        // Cytoplasm
+        ctx.fillStyle = colors['stain-elodea'];
+        ctx.globalAlpha = 0.78;
+        roundRectFill(x + wallLine * 0.5, y + wallLine * 0.5, cellW - wallLine, cellH - wallLine, rad);
+        ctx.globalAlpha = 1;
+
+        // Central vacuole
+        if (cellH >= 10) {
+          ctx.fillStyle = colors['s-vacuole'];
+          ctx.globalAlpha = 0.35;
+          roundRectFill(x + cellW * 0.14, y + cellH * 0.22, cellW * 0.72, cellH * 0.56, Math.min(6, cellH * 0.16));
+          ctx.globalAlpha = 1;
+        }
+
+        // Membrane
+        if (showDetail) {
+          ctx.strokeStyle = colors['s-membrane'];
+          ctx.lineWidth = 1.4;
+          roundRectStroke(x + wallLine + 1, y + wallLine + 1, cellW - (wallLine + 1) * 2, cellH - (wallLine + 1) * 2, Math.max(2, rad - 2));
+        }
+
+        // Cell wall
+        ctx.strokeStyle = colors['s-wall'];
+        ctx.lineWidth = wallLine;
+        roundRectStroke(x, y, cellW, cellH, rad);
+
+        // Nucleus (one per cell, near edge)
+        const nx = x + cellW * 0.24;
+        const ny = y + cellH * 0.5;
+        if (pxPerUm >= 0.35) {
+          const nucR = Math.max(1.8, 5.8 * pxPerUm);
+          ctx.fillStyle = colors['s-nucleus'];
+          ctx.globalAlpha = 0.85;
+          ctx.beginPath();
+          ctx.ellipse(nx, ny, nucR, nucR * 0.78, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+
+        // Chloroplasts circulating gently around the vacuole (cytoplasmic streaming)
+        const numChl = showDetail ? 8 : 4;
+        const dir = (r & 1) ? 1 : -1;
+        const speed = 0.085; // ~1 full gentle circuit every ~12 s
+        const rx = cellW * 0.39;
+        const ry = cellH * 0.32;
+        let firstChlX = x + cellW * 0.5;
+        let firstChlY = y + cellH * 0.22;
+
+        for (let i = 0; i < numChl; i++) {
+          const phase = ((i / numChl) + dir * state.elodeaClock * speed + (c * 0.17 + r * 0.23)) % 1;
+          const u = phase < 0 ? phase + 1 : phase;
+          // Rectangular loop parametric position along perimeter
+          let px, py;
+          if (u < 0.35) {
+            const k = u / 0.35;
+            px = x + cellW * (0.14 + k * 0.72);
+            py = y + cellH * 0.22;
+          } else if (u < 0.5) {
+            const k = (u - 0.35) / 0.15;
+            px = x + cellW * 0.86;
+            py = y + cellH * (0.22 + k * 0.56);
+          } else if (u < 0.85) {
+            const k = (u - 0.5) / 0.35;
+            px = x + cellW * (0.86 - k * 0.72);
+            py = y + cellH * 0.78;
+          } else {
+            const k = (u - 0.85) / 0.15;
+            px = x + cellW * 0.14;
+            py = y + cellH * (0.78 - k * 0.56);
+          }
+
+          if (i === 0) { firstChlX = px; firstChlY = py; }
+
+          ctx.fillStyle = colors['s-chloroplast'];
+          ctx.beginPath();
+          ctx.ellipse(px, py, chlR * 1.18, chlR * 0.82, 0.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (recordHits && isNearCenter && showDetail) {
+            addHit({ id: 'cloroplasto', tag: tagPrefix, x: px, y: py, r: 22 });
+          }
+        }
+
+        if (recordHits && isNearCenter && showDetail) {
+          addHit({ id: 'nucleo', tag: tagPrefix, x: nx, y: ny, r: 22 });
+          addHit({ id: 'pared', tag: tagPrefix, x: x + cellW * 0.5, y: y, r: 22, box: { x, y, w: cellW, h: cellH } });
+          addHit({ id: 'membrana', tag: tagPrefix, x: x + cellW * 0.76, y: y + wallLine + 3, r: 18 });
+          addHit({ id: 'vacuola', tag: tagPrefix, x: x + cellW * 0.52, y: y + cellH * 0.5, r: 20 });
+          addHit({ id: 'citoplasma', tag: tagPrefix, x: x + cellW * 0.82, y: y + cellH * 0.5, r: 18 });
+        }
+      }
+    }
+  }
+
+  function drawCheekCells(cx, cy, pxPerUm, recordHits, tagPrefix) {
+    // 4 realistic irregular squamous epithelial cells (~60 um each)
+    const cells = [
+      { dx: 0, dy: 0, rot: 0.2, main: true },
+      { dx: -68, dy: -46, rot: 1.4, main: false },
+      { dx: 74, dy: -32, rot: -0.6, main: false },
+      { dx: -52, dy: 64, rot: 0.9, main: false }
+    ];
+    const rBase = 30 * pxPerUm; // 60 um diameter
+    const nucR = Math.max(1.5, 5 * pxPerUm); // ~10 um diameter
+    const showDetail = pxPerUm >= 0.4;
+
+    for (const cell of cells) {
+      const x = cx + cell.dx * pxPerUm;
+      const y = cy + cell.dy * pxPerUm;
+      const pts = [];
+      const nPts = 12;
+      for (let i = 0; i < nPts; i++) {
+        const a = cell.rot + (i / nPts) * Math.PI * 2;
+        const wobble = 1 + 0.14 * Math.sin(i * 2.3 + cell.rot * 2) + 0.08 * Math.cos(i * 3.7);
+        pts.push({ x: x + Math.cos(a) * rBase * wobble, y: y + Math.sin(a) * rBase * 0.86 * wobble });
+      }
+
+      ctx.beginPath();
+      for (let i = 0; i < nPts; i++) {
+        const p0 = pts[i];
+        const p1 = pts[(i + 1) % nPts];
+        const mx = (p0.x + p1.x) / 2;
+        const my = (p0.y + p1.y) / 2;
+        if (i === 0) {
+          const pLast = pts[nPts - 1];
+          ctx.moveTo((pLast.x + p0.x) / 2, (pLast.y + p0.y) / 2);
+        }
+        ctx.quadraticCurveTo(p0.x, p0.y, mx, my);
+      }
+      ctx.closePath();
+
+      ctx.fillStyle = colors['stain-cheek'];
+      ctx.globalAlpha = 0.78;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // Flexible cell membrane (NO rigid cell wall)
+      ctx.strokeStyle = colors['s-membrane'];
+      ctx.lineWidth = clamp(rBase * 0.08, 1.1, 2.8);
+      ctx.stroke();
+
+      // Nucleus
+      const nx = x + rBase * 0.08;
+      const ny = y - rBase * 0.05;
+      ctx.fillStyle = colors['s-nucleus'];
+      ctx.beginPath();
+      ctx.arc(nx, ny, nucR, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (showDetail) {
+        ctx.fillStyle = 'rgba(255,255,255,0.28)';
+        ctx.beginPath();
+        ctx.arc(nx - nucR * 0.25, ny - nucR * 0.25, nucR * 0.28, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (recordHits && cell.main && showDetail) {
+        addHit({ id: 'nucleo', tag: tagPrefix, x: nx, y: ny, r: Math.max(26, nucR + 14) });
+        addHit({ id: 'citoplasma', tag: tagPrefix, x: x - rBase * 0.48, y: y + rBase * 0.2, r: 24 });
+        addHit({ id: 'membrana', tag: tagPrefix, x: x + rBase * 0.92, y: y, r: 24 });
+      }
+    }
+  }
+
+  function drawBacteriaTrueSize(cx, cy, pxPerUm) {
+    // True-size lactobacillus rods (2 x 0.5 um). At 400x (1 px/um), each rod is literally 2 x 0.5 px!
+    const len = Math.max(0.6, 2 * pxPerUm);
+    const wid = Math.max(0.4, 0.5 * pxPerUm);
+    const count = 42;
+    ctx.save();
+    ctx.fillStyle = colors['s-nucleus'];
+    ctx.globalAlpha = pxPerUm < 0.35 ? 0.35 : 0.85;
+    for (let i = 0; i < count; i++) {
+      const angle = i * 2.39996;
+      const dist = (10 + Math.sqrt(i) * 18) * Math.max(0.5, pxPerUm);
+      const bx = cx + Math.cos(angle) * dist;
+      const by = cy + Math.sin(angle) * dist;
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.rotate(i * 0.9);
+      ctx.fillRect(-len / 2, -wid / 2, len, wid);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function drawBacteriaLoupeInset(cx, cy, r, recordHits, tagPrefix, showPromptHint) {
+    ctx.save();
+    // Card/lens background
+    ctx.fillStyle = colors['fov-bg'];
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.save();
+    ctx.clip();
+
+    // Enlarged single bacterium (2 x 0.5 um drawn at ~66 px per um -> 132 x 36 px)
+    const bw = r * 1.48;
+    const bh = r * 0.44;
+    const bx = cx - bw / 2;
+    const by = cy - bh / 2 - 4;
+    const rad = bh / 2;
+
+    // Outer wall
+    ctx.fillStyle = colors['s-wall'];
+    roundRectFill(bx - 4, by - 4, bw + 8, bh + 8, rad + 4);
+
+    // Inner membrane
+    ctx.fillStyle = colors['s-membrane'];
+    roundRectFill(bx, by, bw, bh, rad);
+
+    // Cytoplasm
+    ctx.fillStyle = colors['stain-bacteria'];
+    roundRectFill(bx + 3, by + 3, bw - 6, bh - 6, rad - 3);
+
+    // Ribosomes (tiny dots in cytoplasm)
+    ctx.fillStyle = colors['s-ribosome'];
+    const riboOffsets = [[-0.36, -0.18], [-0.28, 0.22], [0.28, -0.2], [0.35, 0.16], [0.1, 0.24], [-0.08, -0.24]];
+    for (const [ox, oy] of riboOffsets) {
+      ctx.beginPath();
+      ctx.arc(cx + ox * bw, (by + bh / 2) + oy * bh, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Loose DNA loop in cytoplasm (NO nuclear membrane!)
+    const dnaCx = cx;
+    const dnaCy = by + bh / 2;
+    ctx.strokeStyle = colors['s-dna'];
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    for (let i = 0; i <= 40; i++) {
+      const a = (i / 40) * Math.PI * 2;
+      const rx = bw * 0.23 * (1 + 0.18 * Math.sin(a * 3));
+      const ry = bh * 0.26 * (1 + 0.22 * Math.cos(a * 4));
+      const px = dnaCx + Math.cos(a) * rx;
+      const py = dnaCy + Math.sin(a) * ry;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.stroke();
+
+    // Scale bar for 2 um inside loupe
+    drawScaleBar(cx + bw / 2, cy + r - 18, '2 µm', bw);
+
+    ctx.restore();
+
+    // Lens border
+    ctx.strokeStyle = colors.accent;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Label above loupe with clean pill background
+    ctx.font = '700 12px ' + fontFamily;
+    const loupeTitle = 'Lupa digital (ampliada)';
+    const ltw = ctx.measureText(loupeTitle).width + 14;
+    ctx.fillStyle = colors.panel;
+    roundRectFill(cx - ltw / 2, cy - r - 26, ltw, 20, 6);
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1;
+    roundRectStroke(cx - ltw / 2, cy - r - 26, ltw, 20, 6);
+    ctx.fillStyle = colors.ink;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(loupeTitle, cx, cy - r - 16);
+
+    if (showPromptHint) {
+      ctx.font = '650 11px ' + fontFamily;
+      const hintTxt = 'Toca el centro de la bacteria';
+      const htw = ctx.measureText(hintTxt).width + 14;
+      ctx.fillStyle = colors.panel;
+      roundRectFill(cx - htw / 2, cy + r + 5, htw, 20, 6);
+      ctx.strokeStyle = colors.accent;
+      ctx.lineWidth = 1;
+      roundRectStroke(cx - htw / 2, cy + r + 5, htw, 20, 6);
+      ctx.fillStyle = colors.ink;
+      ctx.fillText(hintTxt, cx, cy + r + 15);
+    }
+    ctx.restore();
+
+    if (recordHits) {
+      addHit({ id: 'adn', tag: tagPrefix, x: dnaCx, y: dnaCy, r: 34 });
+      addHit({ id: 'ribosomas', tag: tagPrefix, x: cx + 0.35 * bw, y: dnaCy + 0.16 * bh, r: 22 });
+      addHit({ id: 'pared', tag: tagPrefix, x: bx - 2, y: dnaCy, r: 22 });
+      addHit({ id: 'membrana', tag: tagPrefix, x: bx + bw * 0.25, y: by + 2, r: 20 });
+      addHit({ id: 'citoplasma', tag: tagPrefix, x: cx - 0.35 * bw, y: dnaCy, r: 22 });
+    }
+  }
+
+  function getElodeaLoupeLayout(cx, cy, r) {
+    const cw = r * 1.56;
+    const ch = r * 0.78;
+    const bx = cx - cw / 2;
+    const by = cy - ch / 2 - r * 0.08;
+    const wallThick = Math.max(5, r * 0.065);
+    const mx = bx + wallThick * 0.72;
+    const my = by + wallThick * 0.72;
+    const mw = cw - wallThick * 1.44;
+    const mh = ch - wallThick * 1.44;
+    const vx = bx + cw * 0.29;
+    const vy = by + ch * 0.28;
+    const vw = cw * 0.45;
+    const vh = ch * 0.44;
+    const nx = bx + cw * 0.125;
+    const ny = by + ch * 0.5;
+    const nucRx = Math.max(7, r * 0.105);
+    const nucRy = nucRx * 0.8;
+    const chlRx = Math.max(5.5, r * 0.085);
+    const chlRy = chlRx * 0.64;
+
+    const numChl = 6;
+    const speed = 0.065;
+    const tx0 = bx + cw * 0.235;
+    const tx1 = bx + cw * 0.865;
+    const ty0 = by + ch * 0.17;
+    const ty1 = by + ch * 0.83;
+    const chloroplasts = [];
+    for (let i = 0; i < numChl; i++) {
+      const phase = ((i / numChl) + state.elodeaClock * speed) % 1;
+      const u = phase < 0 ? phase + 1 : phase;
+      let px, py;
+      if (u < 0.34) {
+        px = tx0 + (u / 0.34) * (tx1 - tx0);
+        py = ty0;
+      } else if (u < 0.5) {
+        px = tx1;
+        py = ty0 + ((u - 0.34) / 0.16) * (ty1 - ty0);
+      } else if (u < 0.84) {
+        px = tx1 - ((u - 0.5) / 0.34) * (tx1 - tx0);
+        py = ty1;
+      } else {
+        px = tx0;
+        py = ty1 - ((u - 0.84) / 0.16) * (ty1 - ty0);
+      }
+      chloroplasts.push({ x: px, y: py });
+    }
+
+    return {
+      cx, cy, r,
+      cw, ch, bx, by, wallThick,
+      mx, my, mw, mh,
+      vx, vy, vw, vh,
+      nx, ny, nucRx, nucRy,
+      chlRx, chlRy,
+      chloroplasts,
+      anchors: {
+        pared: { x: cx, y: by },
+        membrana: { x: bx + cw * 0.72, y: my },
+        citoplasma: { x: bx + cw * 0.16, y: by + ch * 0.78 },
+        nucleo: { x: nx, y: ny },
+        cloroplasto: chloroplasts[0],
+        vacuola: { x: vx + vw * 0.5, y: vy + vh * 0.5 }
+      }
+    };
+  }
+
+  function resolveElodeaLoupeHit(x, y, g) {
+    const rectEdgeInfo = (px, py, rx, ry, rw, rh) => {
+      if (px > rx && px < rx + rw && py > ry && py < ry + rh) {
+        const dl = px - rx;
+        const dr = rx + rw - px;
+        const dt = py - ry;
+        const db = ry + rh - py;
+        const m = Math.min(dl, dr, dt, db);
+        if (m === dl) return { dist: m, nearX: rx, nearY: py };
+        if (m === dr) return { dist: m, nearX: rx + rw, nearY: py };
+        if (m === dt) return { dist: m, nearX: px, nearY: ry };
+        return { dist: m, nearX: px, nearY: ry + rh };
+      }
+      const cxp = clamp(px, rx, rx + rw);
+      const cyp = clamp(py, ry, ry + rh);
+      return { dist: Math.hypot(px - cxp, py - cyp), nearX: cxp, nearY: cyp };
+    };
+
+    const wallInfo = rectEdgeInfo(x, y, g.bx, g.by, g.cw, g.ch);
+    const memInfo = rectEdgeInfo(x, y, g.mx, g.my, g.mw, g.mh);
+    const inOuter = x >= g.bx && x <= g.bx + g.cw && y >= g.by && y <= g.by + g.ch;
+    const inInner = x >= g.mx && x <= g.mx + g.mw && y >= g.my && y <= g.my + g.mh;
+    const inVac = x >= g.vx && x <= g.vx + g.vw && y >= g.vy && y <= g.vy + g.vh;
+
+    if (!inOuter || !inInner || wallInfo.dist <= memInfo.dist) {
+      return { id: 'pared', tag: g.tag, x: wallInfo.nearX, y: wallInfo.nearY };
+    }
+
+    if (memInfo.dist <= 4.5) {
+      return { id: 'membrana', tag: g.tag, x: memInfo.nearX, y: memInfo.nearY };
+    }
+
+    const dNuc = Math.hypot(x - g.nx, y - g.ny);
+    if (dNuc <= Math.max(22, g.nucRx + 10) && !inVac) {
+      return { id: 'nucleo', tag: g.tag, x: g.nx, y: g.ny };
+    }
+
+    let bestChl = g.chloroplasts[0];
+    let bestChlD = Infinity;
+    for (const c of g.chloroplasts) {
+      const d = Math.hypot(x - c.x, y - c.y);
+      if (d < bestChlD) { bestChlD = d; bestChl = c; }
+    }
+    if (bestChlD <= (inVac ? g.chlRx + 5 : Math.max(16, g.chlRx + 8))) {
+      return { id: 'cloroplasto', tag: g.tag, x: bestChl.x, y: bestChl.y };
+    }
+
+    if (inVac) {
+      return { id: 'vacuola', tag: g.tag, x, y };
+    }
+
+    return { id: 'citoplasma', tag: g.tag, x, y };
+  }
+
+  function drawElodeaLoupeInset(cx, cy, r, recordHits, tagPrefix, showPromptHint) {
+    const g = getElodeaLoupeLayout(cx, cy, r);
+    const rad = Math.min(14, g.ch * 0.2);
+    const isDarkFov = isDarkEffective();
+
+    ctx.save();
+    ctx.fillStyle = colors['fov-bg'];
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.save();
+    ctx.clip();
+
+    // Cytoplasm inside membrane (non-green so only chloroplasts are green)
+    ctx.fillStyle = colors['stain-elodea'];
+    roundRectFill(g.mx, g.my, g.mw, g.mh, Math.max(4, rad - 3));
+
+    // Large central vacuole
+    const vacRad = Math.min(10, g.vh * 0.28);
+    ctx.fillStyle = colors['s-vacuole'];
+    ctx.globalAlpha = 0.52;
+    roundRectFill(g.vx, g.vy, g.vw, g.vh, vacRad);
+    ctx.globalAlpha = 0.9;
+    ctx.strokeStyle = colors['s-vacuole'];
+    ctx.lineWidth = 1.6;
+    roundRectStroke(g.vx, g.vy, g.vw, g.vh, vacRad);
+    ctx.globalAlpha = 1;
+
+    // Inner cell membrane
+    ctx.strokeStyle = colors['s-membrane'];
+    ctx.lineWidth = Math.max(2.2, r * 0.028);
+    roundRectStroke(g.mx, g.my, g.mw, g.mh, Math.max(4, rad - 3));
+
+    // Outer cell wall
+    ctx.strokeStyle = colors['s-wall'];
+    ctx.lineWidth = g.wallThick;
+    roundRectStroke(g.bx, g.by, g.cw, g.ch, rad);
+
+    // Nucleus
+    ctx.fillStyle = colors['s-nucleus'];
+    ctx.beginPath();
+    ctx.ellipse(g.nx, g.ny, g.nucRx, g.nucRy, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.28)';
+    ctx.beginPath();
+    ctx.arc(g.nx - g.nucRx * 0.25, g.ny - g.nucRy * 0.22, g.nucRx * 0.24, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Circulating green chloroplasts (~5 um each)
+    for (const c of g.chloroplasts) {
+      ctx.fillStyle = colors['s-chloroplast'];
+      ctx.beginPath();
+      ctx.ellipse(c.x, c.y, g.chlRx, g.chlRy, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Scale bar for 50 um inside the enlarged elodea loupe (cell length = 100 um)
+    const barPx = g.cw * 0.5;
+    drawScaleBar(cx + barPx / 2, cy + r - 18, '50 µm', barPx, isDarkFov);
+
+    ctx.restore();
+
+    // Lens border
+    ctx.strokeStyle = colors.accent;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Label above loupe
+    ctx.font = '700 12px ' + fontFamily;
+    const loupeTitle = 'Lupa digital (ampliada)';
+    const ltw = ctx.measureText(loupeTitle).width + 14;
+    ctx.fillStyle = colors.panel;
+    roundRectFill(cx - ltw / 2, cy - r - 26, ltw, 20, 6);
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1;
+    roundRectStroke(cx - ltw / 2, cy - r - 26, ltw, 20, 6);
+    ctx.fillStyle = colors.ink;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(loupeTitle, cx, cy - r - 16);
+
+    if (showPromptHint) {
+      ctx.font = '650 11px ' + fontFamily;
+      const hintTxt = '1 célula de elodea · toca sus partes';
+      const htw = ctx.measureText(hintTxt).width + 14;
+      ctx.fillStyle = colors.panel;
+      roundRectFill(cx - htw / 2, cy + r + 5, htw, 20, 6);
+      ctx.strokeStyle = colors.accent;
+      ctx.lineWidth = 1;
+      roundRectStroke(cx - htw / 2, cy + r + 5, htw, 20, 6);
+      ctx.fillStyle = colors.ink;
+      ctx.fillText(hintTxt, cx, cy + r + 15);
+    }
+    ctx.restore();
+
+    if (recordHits) {
+      addHit({ id: 'elodea-loupe-region', tag: tagPrefix, loupeElodea: { ...g, tag: tagPrefix } });
+    }
+  }
+
+  function drawClippedSpecimen(sampleId, cx, cy, fovR, pxPerUm, blurPx, recordHits, tagPrefix) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, fovR, 0, Math.PI * 2);
+    ctx.fillStyle = colors['fov-bg'];
+    ctx.fill();
+    ctx.clip();
+
+    if (blurPx > 0.2) {
+      ctx.filter = `blur(${blurPx}px)`;
+    }
+
+    if (sampleId === 'cebolla') drawOnionCells(cx, cy, fovR, pxPerUm, recordHits, tagPrefix);
+    else if (sampleId === 'elodea') drawElodeaCells(cx, cy, fovR, pxPerUm, recordHits, tagPrefix);
+    else if (sampleId === 'mejilla') drawCheekCells(cx, cy, pxPerUm, recordHits, tagPrefix);
+    else if (sampleId === 'yogur') drawBacteriaTrueSize(cx, cy, pxPerUm);
+
+    ctx.filter = 'none';
+
+    // Subtle optical vignette inside circular field
+    const vig = ctx.createRadialGradient(cx, cy, fovR * 0.74, cx, cy, fovR);
+    vig.addColorStop(0, 'rgba(0,0,0,0)');
+    vig.addColorStop(1, 'rgba(0,0,0,0.16)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(cx - fovR, cy - fovR, fovR * 2, fovR * 2);
+
+    ctx.restore();
+
+    // Microscope black & chrome outer ring
+    ctx.save();
+    ctx.strokeStyle = colors['scope-dark'];
+    ctx.lineWidth = 14;
+    ctx.beginPath();
+    ctx.arc(cx, cy, fovR + 6, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = colors['scope-chrome'];
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, fovR, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawSelectedHighlight() {
+    const sel = state.selectedStructure;
+    if (!sel) return;
+    const meta = STRUCTURE_META[sel.id];
+    if (!meta) return;
+
+    let sx = sel.x;
+    let sy = sel.y;
+    if (sel.followChl && sel.tag === 'm3-loupe') {
+      const g = getElodeaLoupeLayout(M3_LOUPE.cx, M3_LOUPE.cy, M3_LOUPE.r);
+      sx = g.anchors.cloroplasto.x;
+      sy = g.anchors.cloroplasto.y;
+    }
+
+    ctx.save();
+    ctx.strokeStyle = colors.accent;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(sx, sy, 18, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = colors[meta.colorKey] || colors.accent;
+    ctx.beginPath();
+    ctx.arc(sx, sy, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Callout badge kept safely inside stage bounds
+    ctx.font = '700 12px ' + fontFamily;
+    const label = meta.name;
+    const tw = ctx.measureText(label).width + 18;
+    const bx = clamp(sx - tw / 2, 12, W - tw - 12);
+    const by = sy > 74 ? sy - 48 : sy + 24;
+
+    ctx.fillStyle = colors.panel;
+    roundRectFill(bx, by, tw, 24, 8);
+    ctx.strokeStyle = colors.accent;
+    ctx.lineWidth = 1.8;
+    roundRectStroke(bx, by, tw, 24, 8);
+
+    ctx.fillStyle = colors.ink;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, bx + tw / 2, by + 12);
+    ctx.restore();
+  }
+
+  // ---------- View 1: Single Microscope + Drawn Instrument + Slide Tray ----------
+  function drawSingleView() {
+    const cx = FOV_CX;
+    const cy = FOV_CY;
+    const fovR = FOV_DIAMETER_PX / 2; // 210 px
+    const curMag = state.zoomAnim.active ? state.zoomAnim.curMag : totalMagnification(state.objective);
+    const effObj = curMag / EYEPIECE;
+    const pxPerUm = apparentSizePx(1, effObj, FOV_DIAMETER_PX);
+    const sharp = focusSharpness(state.focus, state.objective);
+    const blur = state.zoomAnim.active ? 0 : focusBlurPx(state.focus, state.objective);
+
+    // Stage header labels over stage background
+    ctx.fillStyle = colors.ink;
+    ctx.font = '700 14px ' + fontFamily;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(samples[state.sample].name, 20, 18);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = colors.accent;
+    ctx.font = '700 14px ' + dataFont;
+    ctx.fillText(`${Math.round(curMag)}×`, cx + fovR, 18);
+
+    // Specimen inside round FOV
+    const canTapStructures = !state.zoomAnim.active && sharp >= 0.85;
+    drawClippedSpecimen(state.sample, cx, cy, fovR, pxPerUm, blur, canTapStructures, 'single');
+
+    // Scale bar inside lower part of FOV (never clipped)
+    let scaleUm = 1000;
+    let scaleLabel = '1000 µm';
+    if (curMag >= 250) { scaleUm = 100; scaleLabel = '100 µm'; }
+    else if (curMag >= 80) { scaleUm = 500; scaleLabel = '500 µm'; }
+    const barPx = clamp(scaleUm * pxPerUm, 36, 150);
+    const isDarkFov = isDarkEffective();
+    // Pill behind scale bar for readability over cells
+    ctx.save();
+    ctx.fillStyle = isDarkFov ? 'rgba(15,23,28,0.82)' : 'rgba(255,255,255,0.88)';
+    roundRectFill(cx - barPx / 2 - 14, cy + fovR - 48, barPx + 28, 32, 8);
+    ctx.restore();
+    drawScaleBar(cx + barPx / 2, cy + fovR - 22, scaleLabel, barPx, isDarkFov);
+
+    // If viewing yogurt bacteria or elodea at 400x in single mode, show Lupa digital inset on bottom-right of FOV
+    if (state.sample === 'yogur' && state.objective === 40 && !state.zoomAnim.active) {
+      drawBacteriaLoupeInset(392, 354, 72, sharp >= 0.85, 'single-loupe', false);
+    } else if (state.sample === 'elodea' && state.objective === 40 && !state.zoomAnim.active) {
+      drawElodeaLoupeInset(392, 354, 72, sharp >= 0.85, 'single-loupe', false);
+    }
+
+    drawMicroscopePanel();
+    drawSelectedHighlight();
+  }
+
+  function drawMicroscopePanel() {
+    const px = 496;
+    const py = 14;
+    const pw = 386;
+    const ph = 452;
+
+    ctx.save();
+    ctx.fillStyle = colors.panel;
+    roundRectFill(px, py, pw, ph, 14);
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1.5;
+    roundRectStroke(px, py, pw, ph, 14);
+
+    // Section 1: Drawn microscope (top half)
+    ctx.fillStyle = colors.ink;
+    ctx.font = '700 13px ' + fontFamily;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Microscopio óptico (toca los controles)', px + 16, py + 20);
+
+    // Simple schematic microscope body (black & chrome)
+    const mx = px + 88;
+    const my = py + 44;
+    // Base
+    ctx.fillStyle = colors['scope-dark'];
+    roundRectFill(mx - 44, my + 150, 110, 16, 6);
+    // Curved arm
+    ctx.strokeStyle = colors['scope-dark'];
+    ctx.lineWidth = 13;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(mx + 34, my + 150);
+    ctx.quadraticCurveTo(mx + 60, my + 92, mx + 26, my + 44);
+    ctx.stroke();
+    // Tube & Eyepiece 10x
+    ctx.fillStyle = colors['scope-chrome'];
+    roundRectFill(mx + 8, my + 4, 24, 30, 4);
+    ctx.fillStyle = colors['scope-dark'];
+    roundRectFill(mx + 4, my + 30, 32, 30, 5);
+    ctx.fillStyle = colors.muted;
+    ctx.font = '650 11px ' + dataFont;
+    ctx.textAlign = 'center';
+    ctx.fillText('Ocular 10×', mx + 20, my - 4);
+
+    // Stage platform with slide clip
+    ctx.fillStyle = colors['scope-dark'];
+    roundRectFill(mx - 36, my + 106, 92, 9, 3);
+    ctx.fillStyle = colors.accent;
+    roundRectFill(mx - 12, my + 102, 44, 4, 2);
+
+    // Tappable Objective Turret (3 buttons next to turret)
+    ctx.fillStyle = colors.muted;
+    ctx.font = '700 11px ' + fontFamily;
+    ctx.textAlign = 'left';
+    ctx.fillText('Revólver (objetivos)', px + 188, py + 46);
+
+    OBJECTIVES.forEach((obj, i) => {
+      const bx = px + 188 + i * 60;
+      const by = py + 58;
+      const bw = 54;
+      const bh = 44;
+      const active = state.objective === obj;
+      ctx.fillStyle = active ? colors.accent : colors['stage-bg'];
+      roundRectFill(bx, by, bw, bh, 9);
+      ctx.strokeStyle = active ? colors.accent : colors.line;
+      ctx.lineWidth = 1.5;
+      roundRectStroke(bx, by, bw, bh, 9);
+
+      ctx.fillStyle = active ? colors['accent-ink'] : colors.ink;
+      ctx.font = '700 12px ' + dataFont;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`${obj}×`, bx + bw / 2, by + 16);
+      ctx.font = '600 10px ' + dataFont;
+      ctx.fillText(`(${obj * 10}×)`, bx + bw / 2, by + 31);
+
+      addHit({ type: 'obj', value: obj, box: { x: bx, y: by, w: bw, h: bh } });
+    });
+
+    // Tappable Focus Knob (- / dial / +)
+    ctx.fillStyle = colors.muted;
+    ctx.font = '700 11px ' + fontFamily;
+    ctx.textAlign = 'left';
+    ctx.fillText('Tornillo de enfoque', px + 188, py + 122);
+
+    const knobY = py + 134;
+    const drawKnobBtn = (bx, label, delta) => {
+      ctx.fillStyle = colors['stage-bg'];
+      roundRectFill(bx, knobY, 44, 44, 9);
+      ctx.strokeStyle = colors.line;
+      ctx.lineWidth = 1.5;
+      roundRectStroke(bx, knobY, 44, 44, 9);
+      ctx.fillStyle = colors.ink;
+      ctx.font = '700 18px ' + dataFont;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, bx + 22, knobY + 22);
+      addHit({ type: 'focus-step', delta, box: { x: bx, y: knobY, w: 44, h: 44 } });
+    };
+    drawKnobBtn(px + 188, '−', -4);
+
+    // Rotary focus wheel visual
+    const dialCx = px + 277;
+    const dialCy = knobY + 22;
+    ctx.fillStyle = colors['scope-dark'];
+    ctx.beginPath();
+    ctx.arc(dialCx, dialCy, 19, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = colors['scope-chrome-hi'];
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    const ang = -2.2 + (state.focus / 100) * 4.4;
+    ctx.strokeStyle = colors.accent;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(dialCx, dialCy);
+    ctx.lineTo(dialCx + Math.cos(ang) * 13, dialCy + Math.sin(ang) * 13);
+    ctx.stroke();
+
+    drawKnobBtn(px + 322, '+', 4);
+
+    // Sharpness readout pill inside microscope panel
+    const sharp = focusSharpness(state.focus, state.objective);
+    const stText = focusStatus(sharp);
+    ctx.fillStyle = sharp >= 0.85 ? colors.good : colors.bad;
+    ctx.font = '700 12px ' + dataFont;
+    ctx.textAlign = 'center';
+    ctx.fillText(`Nitidez: ${stText} (${Math.round(sharp * 100)} %)`, px + 277, py + 196);
+
+    // Divider
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(px + 16, py + 220);
+    ctx.lineTo(px + pw - 16, py + 220);
+    ctx.stroke();
+
+    // Section 2: Sample slide tray (4 large tappable glass slides)
+    ctx.fillStyle = colors.ink;
+    ctx.font = '700 13px ' + fontFamily;
+    ctx.textAlign = 'left';
+    ctx.fillText('Bandeja de portaobjetos (toca una muestra)', px + 16, py + 240);
+
+    const slideOrder = ['cebolla', 'elodea', 'mejilla', 'yogur'];
+    const stainMap = {
+      cebolla: 'stain-onion',
+      elodea: 'stain-elodea',
+      mejilla: 'stain-cheek',
+      yogur: 'stain-bacteria'
+    };
+
+    slideOrder.forEach((sid, idx) => {
+      const col = idx % 2;
+      const row = Math.floor(idx / 2);
+      const sx = px + 16 + col * 180;
+      const sy = py + 258 + row * 94;
+      const sw = 174;
+      const sh = 84;
+      const active = state.sample === sid;
+
+      ctx.fillStyle = colors['stage-bg'];
+      roundRectFill(sx, sy, sw, sh, 10);
+      ctx.strokeStyle = active ? colors.accent : colors.line;
+      ctx.lineWidth = active ? 2.5 : 1.4;
+      roundRectStroke(sx, sy, sw, sh, 10);
+
+      // Drawn glass slide + coverslip inside card
+      ctx.fillStyle = colors.panel;
+      roundRectFill(sx + 10, sy + 9, sw - 20, 30, 4);
+      ctx.strokeStyle = colors['scope-chrome'];
+      ctx.lineWidth = 1;
+      roundRectStroke(sx + 10, sy + 9, sw - 20, 30, 4);
+
+      // Sample smear under coverslip
+      ctx.fillStyle = colors[stainMap[sid]];
+      roundRectFill(sx + sw / 2 - 14, sy + 13, 28, 22, 3);
+      ctx.strokeStyle = colors['scope-chrome-hi'];
+      ctx.strokeRect(sx + sw / 2 - 16, sy + 12, 32, 24);
+
+      ctx.fillStyle = active ? colors.accent : colors.ink;
+      ctx.font = '700 13px ' + fontFamily;
+      ctx.textAlign = 'center';
+      ctx.fillText(samples[sid].shortName, sx + sw / 2, sy + 55);
+
+      ctx.fillStyle = colors.muted;
+      ctx.font = '500 11px ' + fontFamily;
+      ctx.fillText(samples[sid].kind, sx + sw / 2, sy + 71);
+
+      addHit({ type: 'slide', value: sid, box: { x: sx, y: sy, w: sw, h: sh } });
+    });
+
+    ctx.restore();
+  }
+
+  // ---------- View 2 & 3: Side-by-Side Comparison (400x) ----------
+  function drawComparisonView(isM2) {
+    const ca = state.compareAnim;
+    const curMag = ca.curMag;
+    const effObj = curMag / EYEPIECE;
+    const fovR = 160;
+    const fovD = fovR * 2;
+    const pxPerUm = apparentSizePx(1, effObj, fovD);
+    const cy = 228;
+    const leftCx = isM2 ? 228 : 180;
+    const rightCx = isM2 ? 668 : 720;
+    const blur = ca.active ? clamp((1 - ca.elapsed / ca.dur) * 6, 0, 6) : 0;
+    const canTap = ca.ready;
+
+    // Header title
+    ctx.fillStyle = colors.ink;
+    ctx.font = '700 15px ' + fontFamily;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(isM2 ? 'Comparación a igual aumento: mejilla vs. bacteria' : 'Comparación a igual aumento: vegetal vs. animal', 22, 20);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = colors.accent;
+    ctx.font = '700 14px ' + dataFont;
+    ctx.fillText(`${Math.round(curMag)}×`, W - 22, 20);
+
+    const leftSample = isM2 ? 'mejilla' : 'elodea';
+    const rightSample = isM2 ? 'yogur' : 'mejilla';
+
+    // Left specimen
+    drawClippedSpecimen(leftSample, leftCx, cy, fovR, pxPerUm, blur, canTap, 'left');
+    // Right specimen
+    drawClippedSpecimen(rightSample, rightCx, cy, fovR, pxPerUm, blur, canTap && !isM2, 'right');
+
+    // Scale bars inside each circle (true 100 um bar at current magnification)
+    let scaleUm = 100;
+    let scaleText = '100 µm';
+    if (curMag < 80) { scaleUm = 1000; scaleText = '1000 µm'; }
+    else if (curMag < 250) { scaleUm = 500; scaleText = '500 µm'; }
+    const barPx = clamp(scaleUm * pxPerUm, 34, 130);
+    const isDarkFov = isDarkEffective();
+
+    for (const cxPos of [leftCx, rightCx]) {
+      ctx.save();
+      ctx.fillStyle = isDarkFov ? 'rgba(15,23,28,0.82)' : 'rgba(255,255,255,0.88)';
+      roundRectFill(cxPos - barPx / 2 - 12, cy + fovR - 44, barPx + 24, 28, 8);
+      ctx.restore();
+      drawScaleBar(cxPos + barPx / 2, cy + fovR - 20, scaleText, barPx, isDarkFov);
+    }
+
+    // Bottom specimen titles (non-spoilery!)
+    ctx.fillStyle = colors.ink;
+    ctx.font = '700 14px ' + fontFamily;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(isM2 ? 'Célula de la mejilla (~60 µm)' : 'Hoja de elodea (~100 × 30 µm)', leftCx, 430);
+    ctx.fillText(isM2 ? 'Bacteria del yogur (~2 × 0,5 µm)' : 'Célula de la mejilla (~60 µm)', rightCx, 430);
+
+    ctx.fillStyle = colors.muted;
+    ctx.font = '600 12px ' + fontFamily;
+    if (isM2) {
+      ctx.fillText('Tamaño real a este aumento', leftCx, 452);
+      ctx.fillText('A 400× se ve diminuta: usa la lupa digital', rightCx, 452);
+    } else {
+      ctx.fillText('Célula vegetal', leftCx, 452);
+      ctx.fillText('Célula animal', rightCx, 452);
+    }
+
+    // In Mission 2, once zoomed/ready, show the enlarged Lupa digital inset for the bacterium
+    if (isM2 && (ca.ready || ca.active)) {
+      drawBacteriaLoupeInset(776, 146, 80, canTap, 'm2-loupe', canTap && !state.m2Found.bactDna);
+    }
+    // In Mission 3, once zoomed/ready, show the enlarged Lupa digital inset for one elodea cell
+    if (!isM2 && (ca.ready || ca.active)) {
+      drawElodeaLoupeInset(M3_LOUPE.cx, M3_LOUPE.cy, M3_LOUPE.r, canTap, 'm3-loupe', canTap && !prog('m3').done);
+    }
+
+    // Subtle status badges for M2 DNA taps (only after found, zero spoiler before!)
+    if (isM2 && state.m2Found.cheekDna) {
+      ctx.fillStyle = colors.good;
+      ctx.font = '700 12px ' + fontFamily;
+      ctx.fillText('✓ ADN dentro del núcleo', leftCx, 48);
+    }
+    if (isM2 && state.m2Found.bactDna) {
+      ctx.fillStyle = colors.good;
+      ctx.font = '700 12px ' + fontFamily;
+      ctx.fillText('✓ ADN libre (sin núcleo)', 552, 48);
+    }
+
+    drawSelectedHighlight();
+  }
+
+  // ---------- View 4: Scale Comparison (200 um onion vs 2 um bacteria) ----------
+  function drawScaleView() {
+    const sa = state.scaleAnim;
+    const cx = W / 2;
+    const onionPxW = 700; // 200 um -> 3.5 px/um
+    const onionPxH = 165; // 50 um -> ~3.3 px/um
+    const ox = cx - onionPxW / 2;
+    const oy = 114;
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = '700 15px ' + fontFamily;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Comparación de escala: célula de cebolla vs. bacteria del yogur', 22, 20);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = colors.accent;
+    ctx.font = '700 14px ' + dataFont;
+    ctx.fillText(`Bacterias en fila: ${sa.count}`, W - 22, 20);
+
+    // Draw single 200 x 50 um onion cell clearly (pale iodine-amber tones, no green)
+    ctx.save();
+    ctx.fillStyle = colors['stain-onion'];
+    ctx.globalAlpha = isDarkEffective() ? 0.62 : 0.5;
+    roundRectFill(ox + 5, oy + 5, onionPxW - 10, onionPxH - 10, 22);
+    ctx.globalAlpha = 1;
+
+    // Large vacuole (paler iodine-amber tone, never green)
+    ctx.fillStyle = isDarkEffective() ? '#5e461d' : '#faecc4';
+    ctx.globalAlpha = 0.85;
+    roundRectFill(ox + 48, oy + 30, onionPxW - 96, onionPxH - 60, 24);
+    ctx.strokeStyle = colors['s-wall'];
+    ctx.globalAlpha = 0.28;
+    ctx.lineWidth = 1.5;
+    roundRectStroke(ox + 48, oy + 30, onionPxW - 96, onionPxH - 60, 24);
+    ctx.globalAlpha = 1;
+
+    // Membrane
+    ctx.strokeStyle = colors['s-membrane'];
+    ctx.lineWidth = 2.5;
+    roundRectStroke(ox + 9, oy + 9, onionPxW - 18, onionPxH - 18, 20);
+
+    // Cell wall
+    ctx.strokeStyle = colors['s-wall'];
+    ctx.lineWidth = 6;
+    roundRectStroke(ox, oy, onionPxW, onionPxH, 24);
+
+    // Nucleus
+    ctx.fillStyle = colors['s-nucleus'];
+    ctx.beginPath();
+    ctx.ellipse(ox + 150, oy + 52, 31, 21, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Label onion cell above
+    ctx.fillStyle = colors.ink;
+    ctx.font = '700 14px ' + fontFamily;
+    ctx.textAlign = 'center';
+    ctx.fillText('Célula de cebolla: 200 µm de largo × 50 µm de alto', cx, oy - 22);
+
+    // 200 um dimension ruler under onion cell
+    const ry = oy + onionPxH + 20;
+    ctx.strokeStyle = colors.ink;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(ox, ry); ctx.lineTo(ox + onionPxW, ry);
+    ctx.moveTo(ox, ry - 7); ctx.lineTo(ox, ry + 7);
+    ctx.moveTo(ox + onionPxW, ry - 7); ctx.lineTo(ox + onionPxW, ry + 7);
+    ctx.stroke();
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = '700 13px ' + dataFont;
+    ctx.fillText('200 µm', cx, ry + 16);
+
+    // Row of 2 um bacteria lined up along the 200 um ruler (each 2 um = 7 px!)
+    const bactW = 7;
+    const bactH = 2.6;
+    const rowY = ry + 36;
+    const shownCount = sa.count;
+
+    // Reference 1 bacterium visible before starting so the student sees both sizes honestly
+    if (shownCount === 0) {
+      ctx.fillStyle = colors['s-dna'];
+      roundRectFill(ox, rowY, bactW, bactH, 1.3);
+      ctx.strokeStyle = colors['s-wall'];
+      ctx.lineWidth = 0.8;
+      roundRectStroke(ox, rowY, bactW, bactH, 1.3);
+      ctx.fillStyle = colors.muted;
+      ctx.font = '600 12px ' + fontFamily;
+      ctx.textAlign = 'left';
+      ctx.fillText('1 bacteria (2 µm) a la misma escala', ox + 14, rowY + 2);
+    } else {
+      for (let i = 0; i < shownCount; i++) {
+        const bx = ox + i * bactW;
+        ctx.fillStyle = (i % 2 === 0) ? colors['s-dna'] : colors['s-nucleus'];
+        roundRectFill(bx + 0.4, rowY, bactW - 0.8, bactH, 1.2);
+      }
+      // Magnifying loupe over the growing tip so students see individual 2 um rods!
+      const tipX = ox + Math.min(onionPxW - 40, Math.max(40, shownCount * bactW));
+      const loupeCx = clamp(tipX, 170, W - 170);
+      const loupeCy = 406;
+      const loupeR = 48;
+      ctx.fillStyle = colors['fov-bg'];
+      ctx.beginPath();
+      ctx.arc(loupeCx, loupeCy, loupeR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.save();
+      ctx.clip();
+      // Draw 3 enlarged 2 um rods inside the tracking loupe
+      for (let k = -1; k <= 1; k++) {
+        const rx = loupeCx + k * 32 - 14;
+        ctx.fillStyle = colors['s-wall'];
+        roundRectFill(rx, loupeCy - 6, 28, 12, 6);
+        ctx.fillStyle = colors['stain-bacteria'];
+        roundRectFill(rx + 2, loupeCy - 4, 24, 8, 4);
+        ctx.strokeStyle = colors['s-dna'];
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(rx + 7, loupeCy);
+        ctx.lineTo(rx + 21, loupeCy);
+        ctx.stroke();
+      }
+      ctx.restore();
+      ctx.strokeStyle = colors.accent;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(loupeCx, loupeCy, loupeR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = colors.muted;
+      ctx.font = '600 11px ' + fontFamily;
+      const loupeCap = 'Lupa: cada bastón mide 2 µm';
+      const capW = ctx.measureText(loupeCap).width;
+      if (loupeCx + loupeR + 12 + capW <= W - 16) {
+        ctx.textAlign = 'left';
+        ctx.fillText(loupeCap, loupeCx + loupeR + 12, loupeCy);
+      } else {
+        ctx.textAlign = 'right';
+        ctx.fillText(loupeCap, Math.max(16 + capW, loupeCx - loupeR - 12), loupeCy);
+      }
+    }
+
+    // Bottom status caption
+    ctx.fillStyle = colors.ink;
+    ctx.font = '700 14px ' + fontFamily;
+    ctx.textAlign = 'center';
+    if (sa.doneOnce) {
+      ctx.fillText('100 bacterias × 2 µm = 200 µm (el largo de la célula de cebolla)', cx, 466);
+    } else if (sa.active) {
+      ctx.fillText('Alineando bacterias de 2 µm una tras otra…', cx, 466);
+    } else {
+      ctx.fillText('Presiona «Iniciar comparación (6 s)» para alinearlas a la misma escala.', cx, 466);
+    }
+
+    ctx.restore();
+  }
+
+  // ---------- Confetti & Main Draw ----------
+  function drawConfetti() {
+    const palette = [colors.star, colors.accent, colors.good, colors['s-chloroplast'], colors['s-nucleus']];
+    for (const c of state.confetti) {
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.a);
+      ctx.fillStyle = palette[c.colorIdx % palette.length];
+      ctx.globalAlpha = Math.max(0, c.life);
+      ctx.fillRect(-6, -3, 12, 6);
+      ctx.restore();
+    }
+  }
+
+  function draw() {
+    hitTargets = [];
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.fillStyle = colors['stage-bg'];
+    ctx.fillRect(0, 0, W, H);
+
+    if (state.view === 'single') drawSingleView();
+    else if (state.view === 'compare2') drawComparisonView(true);
+    else if (state.view === 'compare3') drawComparisonView(false);
+    else if (state.view === 'scale') drawScaleView();
+
+    drawConfetti();
+  }
+
+  // ---------- Celebration & Toast ----------
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  function celebrate() {
+    if (reduceMotion.matches) return;
+    for (let i = 0; i < 80; i++) {
+      state.confetti.push({
+        x: W / 2 + (Math.random() - 0.5) * 260,
+        y: H * 0.35,
+        vx: (Math.random() - 0.5) * 650,
+        vy: -180 - Math.random() * 420,
+        a: Math.random() * 6,
+        va: (Math.random() - 0.5) * 11,
+        life: 1.5,
+        colorIdx: i
+      });
+    }
+    ensureLoop();
+  }
+
+  function updateConfetti(realDt) {
+    for (const c of state.confetti) {
+      c.vy += 850 * realDt;
+      c.x += c.vx * realDt;
+      c.y += c.vy * realDt;
+      c.a += c.va * realDt;
+      c.life -= realDt * 0.85;
+    }
+    state.confetti = state.confetti.filter((c) => c.life > 0 && c.y < H + 30);
+  }
+
+  // ---------- Animation Loop (stops when idle) ----------
+  function isSimAnimating() {
+    if (state.zoomAnim.active || state.compareAnim.active || state.scaleAnim.active) return true;
+    const isElodeaVisible = (state.view === 'single' && state.sample === 'elodea') || state.view === 'compare3';
+    if (isElodeaVisible && !reduceMotion.matches) return true;
+    return false;
+  }
+
+  function needsAnimation() {
+    return isSimAnimating() || state.confetti.length > 0 || state.dirty;
+  }
+
+  function ensureLoop() {
+    if (rafId) return;
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function loop(now) {
+    rafId = 0;
+    const realDt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+    lastTime = now;
+
+    if (isSimAnimating()) {
+      simAcc += realDt;
+      let steps = 0;
+      while (simAcc >= STEP && steps < 12) {
+        stepSim(STEP);
+        simAcc -= STEP;
+        steps++;
+      }
+      if (steps >= 12) simAcc = 0;
+      state.dirty = true;
+    } else {
+      simAcc = 0;
+    }
+
+    if (state.confetti.length > 0) {
+      updateConfetti(realDt);
+      state.dirty = true;
+    }
+
+    if (state.dirty) {
+      draw();
+      state.dirty = false;
+    }
+
+    if (needsAnimation()) {
+      rafId = requestAnimationFrame(loop);
+    }
+  }
+
+  // ---------- UI Rendering (context-specific controls per mission) ----------
+  function renderActivePanel() {
+    if (state.activeTab === 'libre') {
+      renderLibrePanel();
+      return;
+    }
+
+    const m = MISSIONS.find((x) => x.id === state.activeTab) || MISSIONS[0];
+    const p = prog(m.id);
+    const stars = starsFor(m);
+
+    const optHtml = (list, picked, correct, action, reveal) => list.map((o, i) => {
+      let cls = 'opt';
+      if (picked === i) cls += ' picked';
+      if (reveal && picked === i) cls += i === correct ? ' right' : ' wrong';
+      return `<button class="${cls}" type="button" data-action="${action}" data-id="${m.id}" data-i="${i}" ${picked !== null ? 'disabled' : ''}>${o}</button>`;
+    }).join('');
+
+    let body = `<div class="mission-head">
+      <div><div class="mission-kicker">${m.kicker}</div><h3>${m.title}</h3></div>
+      <div class="stars" aria-label="${stars.filter(Boolean).length} de ${stars.length} estrellas">${stars.map((s) => STAR.replace('<svg', `<svg class="${s ? 'on' : ''}"`)).join('')}</div>
+    </div>`;
+
+    body += `<p class="mission-q">${m.ask}</p>`;
+    body += `<div class="opts">${optHtml(m.options, p.pred, m.correct, 'pred', p.done)}</div>`;
+
+    if (!p.done) {
+      const canAct = p.pred !== null;
+      const isScaleRunning = m.id === 'm4' && state.scaleAnim.active;
+      const runLabel = isScaleRunning ? 'Comparando… (6 s)' : m.actionLabel;
+      body += `<div class="actions">
+        <button class="btn" type="button" data-action="setup" data-id="${m.id}">Preparar muestra</button>
+        <button class="btn primary" type="button" data-action="run" data-id="${m.id}" ${canAct && !isScaleRunning ? '' : 'disabled'}>${runLabel}</button>
+      </div>`;
+      if (!canAct) {
+        body += `<p class="gate-reason">Elige una predicción arriba para activar «${m.actionLabel}».</p>`;
+      }
+
+      // Context-specific controls ONLY for the missions that use them
+      if (m.id === 'm1') {
+        body += renderObjectiveAndFocusControls();
+      } else if (m.id === 'm3' && state.compareAnim.ready) {
+        body += `<div class="ctrl-box">
+          <div class="focus-head"><span>Estructuras de la elodea (toca la lupa o un botón)</span></div>
+          <div class="slide-grid" id="m3-struct-buttons">
+            ${M3_STRUCTURES.map((s) => {
+              const found = state.m3Found.has(s.id);
+              return `<button class="btn" type="button" data-action="m3-struct" data-id="m3" data-struct="${s.id}" aria-pressed="${found}">${found ? '✓ ' : ''}${s.label}</button>`;
+            }).join('')}
+          </div>
+        </div>`;
+      }
+
+      body += `<div class="goal">${m.goalText()}</div>`;
+    } else {
+      const ok = p.pred === m.correct;
+      body += `<div class="reveal">
+        <div class="verdict ${ok ? 'good' : 'bad'}">${ok ? '¡Tu predicción coincidió con el modelo!' : 'El modelo mostró otra cosa: así se aprende.'}</div>
+        <p class="why"><strong>Compara con el modelo:</strong> ${m.explain}</p>`;
+      if (m.follow) {
+        body += `<p class="mission-q"><strong>Pregunta extra:</strong> ${m.follow.ask}</p>
+          <div class="opts">${optHtml(m.follow.options, p.fol, m.follow.correct, 'fol', true)}</div>`;
+        if (p.fol !== null) body += `<p class="why">${m.follow.feedback}</p>`;
+      }
+      const nextIdx = MISSIONS.findIndex((x) => x.id === m.id) + 1;
+      const nextM = MISSIONS[nextIdx];
+      body += `<div class="actions">
+        ${nextM ? `<button class="btn primary" type="button" data-action="goto" data-id="${nextM.id}">Siguiente: ${nextM.tab}</button>` : ''}
+        <button class="btn" type="button" data-action="replay" data-id="${m.id}">Repetir misión</button>
+      </div></div>`;
+    }
+
+    $('active-panel').innerHTML = body;
+    bindFocusSlider();
+    syncFocusControls();
+  }
+
+  function renderObjectiveAndFocusControls() {
+    const sharp = focusSharpness(state.focus, state.objective);
+    const pct = Math.round(sharp * 100);
+    return `<div class="ctrl-box">
+      <div class="obj-grid" id="panel-objectives">
+        ${OBJECTIVES.map((obj) => `<button class="btn" type="button" data-action="obj" data-id="${state.activeTab}" data-obj="${obj}" aria-pressed="${state.objective === obj}">${obj}× (${obj * 10}×)</button>`).join('')}
+      </div>
+      <div class="focus-row">
+        <div class="focus-head">
+          <label for="focus-slider">Enfoque</label>
+          <output id="focus-out" for="focus-slider">${focusStatus(sharp)} (${pct} %)</output>
+        </div>
+        <div class="focus-controls">
+          <button class="btn" type="button" data-action="focus-step" data-id="${state.activeTab}" data-delta="-4" aria-label="Bajar enfoque">−</button>
+          <input id="focus-slider" type="range" min="0" max="100" step="1" value="${state.focus}">
+          <button class="btn" type="button" data-action="focus-step" data-id="${state.activeTab}" data-delta="4" aria-label="Subir enfoque">+</button>
+        </div>
+        <div class="meter" role="meter" aria-label="Medidor de nitidez" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" id="focus-meter">
+          <div id="focus-meter-bar" class="${sharp >= 0.85 ? 'sharp' : ''}" style="width:${pct}%"></div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function renderLibrePanel() {
+    const smp = samples[state.sample];
+    const body = `<div class="mission-head">
+        <div><div class="mission-kicker">Exploración libre</div><h3>Laboratorio libre</h3></div>
+      </div>
+      <p class="mission-q">Elige cualquier muestra, cambia el objetivo, enfoca y toca las estructuras para nombrarlas.</p>
+      <div class="slide-grid">
+        ${['cebolla', 'elodea', 'mejilla', 'yogur'].map((sid) => `<button class="btn" type="button" data-action="slide" data-id="libre" data-slide="${sid}" aria-pressed="${state.sample === sid}">${samples[sid].shortName}</button>`).join('')}
+      </div>
+      <p class="why">${smp.name} (${smp.kind}): ${smp.note}</p>
+      ${renderObjectiveAndFocusControls()}`;
+    $('active-panel').innerHTML = body;
+    bindFocusSlider();
+    syncFocusControls();
+  }
+
+  function bindFocusSlider() {
+    const sl = $('focus-slider');
+    if (sl) {
+      sl.addEventListener('input', () => setFocus(sl.value));
+    }
+  }
+
+  function renderMissionUI() {
+    let totalStars = 0;
+    for (const m of MISSIONS) {
+      totalStars += starsFor(m).filter(Boolean).length;
+    }
+    $('score').textContent = `${totalStars} / ${TOTAL_STARS}`;
+
+    const tabs = MISSIONS.map((m) => {
+      const p = prog(m.id);
+      const active = state.activeTab === m.id;
+      return `<button class="tab ${active ? 'active' : ''} ${p.done ? 'done-tab' : ''}" type="button" role="tab" aria-selected="${active}" data-tab="${m.id}">${m.tab}</button>`;
+    });
+    tabs.push(`<button class="tab ${state.activeTab === 'libre' ? 'active' : ''}" type="button" role="tab" aria-selected="${state.activeTab === 'libre'}" data-tab="libre">Libre</button>`);
+    $('mission-tabs').innerHTML = tabs.join('');
+
+    renderActivePanel();
+
+    $('mission-grid').innerHTML = MISSIONS.map((item) => {
+      const ip = prog(item.id);
+      const istars = starsFor(item);
+      const isAct = state.activeTab === item.id;
+      return `<article class="mini-card ${isAct ? 'active' : ''} ${ip.done ? 'done' : ''}">
+        <div>
+          <div class="mission-head">
+            <div><div class="mission-kicker">${item.kicker}</div><h4>${item.title}</h4></div>
+            <div class="stars" aria-label="${istars.filter(Boolean).length} de ${istars.length} estrellas">${istars.map((s) => STAR.replace('<svg', `<svg class="${s ? 'on' : ''}"`)).join('')}</div>
+          </div>
+          <p style="margin-top:6px">${ip.done ? 'Completada' : item.goalText()}</p>
+        </div>
+        <button class="btn ${isAct ? 'primary' : ''}" type="button" data-goto="${item.id}">${isAct ? 'Misión abierta' : 'Abrir misión'}</button>
+      </article>`;
+    }).join('');
+  }
+
+  function selectTab(id, shouldSetup = true) {
+    state.activeTab = id;
+    if (id === 'libre') {
+      if (state.view !== 'single') setupSingleSample(state.sample, state.objective, optimalFocus(state.objective));
+      updateInspector(null);
+      renderMissionUI();
+      toast('Laboratorio libre abierto');
+      return;
+    }
+    const m = MISSIONS.find((x) => x.id === id);
+    if (m && shouldSetup) m.setup();
+    renderMissionUI();
+    if (m) toast(`Misión abierta: ${m.title}`);
+  }
+
+  function scrollToSimIfNeeded() {
+    const r = sim.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > window.innerHeight) {
+      sim.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'center' });
+    }
+  }
+
+  // ---------- Event Listeners ----------
+  $('theme-toggle').addEventListener('click', () => {
+    const next = isDarkEffective() ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch { /* ignore */ }
+    readColors();
+  });
+
+  $('mission-tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-tab]');
+    if (!b) return;
+    selectTab(b.dataset.tab, true);
+  });
+
+  $('mission-grid').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-goto]');
+    if (!b) return;
+    selectTab(b.dataset.goto, true);
+    scrollToSimIfNeeded();
+  });
+
+  $('active-panel').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-action]');
+    if (!b) return;
+    const action = b.dataset.action;
+    const id = b.dataset.id;
+
+    switch (action) {
+      case 'pred': {
+        const m = MISSIONS.find((x) => x.id === id);
+        if (!m) return;
+        prog(id).pred = +b.dataset.i;
+        saveProgress();
+        renderMissionUI();
+        if (m.isDone()) {
+          checkMission(id);
+        } else {
+          toast(`Predicción guardada. ¡Toca «${m.actionLabel}» para probar!`);
+        }
+        break;
+      }
+      case 'setup': {
+        const m = MISSIONS.find((x) => x.id === id);
+        if (m) m.setup();
+        renderMissionUI();
+        toast('Muestra preparada');
+        break;
+      }
+      case 'run': {
+        if (id === 'm1') {
+          if (state.sample !== 'cebolla') setupSingleSample('cebolla', 4, 50);
+          switchObjective(40, false);
+          toast('Objetivo 40× (400×) puesto. Ahora enfoca con el control.');
+        } else if (id === 'm2' || id === 'm3') {
+          startCompareSequence();
+        } else if (id === 'm4') {
+          startScaleSequence();
+        }
+        break;
+      }
+      case 'obj': {
+        switchObjective(+b.dataset.obj, false);
+        break;
+      }
+      case 'focus-step': {
+        setFocus(state.focus + Number(b.dataset.delta));
+        break;
+      }
+      case 'slide': {
+        const sid = b.dataset.slide;
+        setupSingleSample(sid, state.objective, optimalFocus(state.objective));
+        renderActivePanel();
+        toast(`Muestra: ${samples[sid].name}`);
+        break;
+      }
+      case 'm3-struct': {
+        if (state.activeTab !== 'm3' || !state.compareAnim.ready) break;
+        const structId = b.dataset.struct;
+        const g = getElodeaLoupeLayout(M3_LOUPE.cx, M3_LOUPE.cy, M3_LOUPE.r);
+        const anchor = g.anchors[structId];
+        if (!anchor) break;
+        state.selectedStructure = {
+          id: structId,
+          tag: 'm3-loupe',
+          x: anchor.x,
+          y: anchor.y,
+          followChl: structId === 'cloroplasto'
+        };
+        updateInspector(structId);
+        state.m3Found.add(structId);
+        state.dirty = true;
+        ensureLoop();
+        checkMission('m3');
+        if (!prog('m3').done) renderActivePanel();
+        break;
+      }
+      case 'fol': {
+        const m = MISSIONS.find((x) => x.id === id);
+        if (!m) return;
+        const p = prog(id);
+        p.fol = +b.dataset.i;
+        saveProgress();
+        if (p.fol === m.follow.correct) {
+          toast('¡Estrella extra!');
+          celebrate();
+        } else {
+          toast('Lee la explicación abajo para ver por qué.');
+        }
+        renderMissionUI();
+        break;
+      }
+      case 'goto': {
+        selectTab(id, true);
+        break;
+      }
+      case 'replay': {
+        progress[id] = { pred: null, done: false, fol: null };
+        saveProgress();
+        selectTab(id, true);
+        break;
+      }
+    }
+  });
+
+  $('stage-reset').addEventListener('click', () => {
+    if (state.activeTab === 'libre') {
+      setupSingleSample(state.sample, state.objective, optimalFocus(state.objective));
+      renderActivePanel();
+    } else {
+      const m = MISSIONS.find((x) => x.id === state.activeTab);
+      if (m) m.setup();
+      renderMissionUI();
+    }
+    toast('Muestra preparada');
+  });
+
+  // Canvas pointer handling (microscope controls, slide tray, and ≥ 44 px structure taps)
+  sim.addEventListener('pointerdown', (e) => {
+    const rect = sim.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) * W) / rect.width;
+    const y = ((e.clientY - rect.top) * H) / rect.height;
+
+    // 1) UI buttons drawn on canvas (objectives, focus -/+, sample slides)
+    for (const t of hitTargets) {
+      if (t.type && t.box) {
+        if (x >= t.box.x && x <= t.box.x + t.box.w && y >= t.box.y && y <= t.box.y + t.box.h) {
+          if (t.type === 'obj') {
+            switchObjective(t.value, false);
+            toast(`Objetivo ${t.value}× (${t.value * 10}×)`);
+          } else if (t.type === 'focus-step') {
+            setFocus(state.focus + t.delta);
+          } else if (t.type === 'slide') {
+            if (state.activeTab !== 'libre' && !(state.activeTab === 'm1' && t.value === 'cebolla')) {
+              state.activeTab = 'libre';
+            }
+            setupSingleSample(t.value, state.objective, optimalFocus(state.objective));
+            renderMissionUI();
+            toast(`Muestra: ${samples[t.value].name}`);
+          }
+          return;
+        }
+      }
+    }
+
+    // 2) Tapping inside FOV when blurry -> immediate helpful feedback
+    if (state.view === 'single') {
+      const distFromFov = Math.hypot(x - FOV_CX, y - FOV_CY);
+      if (distFromFov <= FOV_DIAMETER_PX / 2) {
+        if (state.zoomAnim.active) return;
+        const sharp = focusSharpness(state.focus, state.objective);
+        if (sharp < 0.85) {
+          toast('Primero ajusta el enfoque hasta que diga «Enfocado».');
+          return;
+        }
+      }
+    }
+
+    if ((state.view === 'compare2' || state.view === 'compare3') && !state.compareAnim.ready) {
+      if (state.compareAnim.active) return;
+      toast('Elige tu predicción y presiona «Comparar a 400× (4,5 s)».');
+      return;
+    }
+
+    // 3) Structure tap detection (Elodea loupe nearest-structure first; organelles take priority in FOV)
+    let loupeHit = null;
+    for (const t of hitTargets) {
+      if (t.loupeElodea) {
+        const g = t.loupeElodea;
+        if (Math.hypot(x - g.cx, y - g.cy) <= g.r) {
+          loupeHit = resolveElodeaLoupeHit(x, y, g);
+          break;
+        }
+      }
+    }
+
+    let bestPoint = null;
+    let bestPointDist = Infinity;
+    let bestWall = null;
+    let bestWallDist = Infinity;
+    const PRIORITY_ORGANELLES = new Set(['nucleo', 'cloroplasto', 'adn', 'ribosomas']);
+
+    if (!loupeHit) {
+      for (const t of hitTargets) {
+        if (!t.id || t.loupeElodea) continue;
+        if (t.box) {
+          const nearX = clamp(x, t.box.x, t.box.x + t.box.w);
+          const nearY = clamp(y, t.box.y, t.box.y + t.box.h);
+          const edgeDist = Math.hypot(x - nearX, y - nearY);
+          const inner = x > t.box.x + 5 && x < t.box.x + t.box.w - 5 && y > t.box.y + 5 && y < t.box.y + t.box.h - 5;
+          if (!inner && edgeDist <= 12 && edgeDist < bestWallDist) {
+            bestWall = { ...t, x: nearX, y: nearY };
+            bestWallDist = edgeDist;
+          }
+        } else {
+          const d = Math.hypot(x - t.x, y - t.y);
+          const effD = PRIORITY_ORGANELLES.has(t.id) && d <= 14 ? d * 0.5 : d;
+          if (d <= t.r && effD < bestPointDist) {
+            bestPoint = t;
+            bestPointDist = effD;
+          }
+        }
+      }
+    }
+
+    const best = loupeHit || (
+      (bestWall && bestWallDist <= 4 && (!bestPoint || !PRIORITY_ORGANELLES.has(bestPoint.id) || bestPointDist > 8))
+        ? bestWall
+        : (bestPoint || bestWall)
+    );
+
+    if (best) {
+      state.selectedStructure = { id: best.id, tag: best.tag, x: best.x, y: best.y };
+      updateInspector(best.id);
+      state.dirty = true;
+      ensureLoop();
+
+      // Mission 2 progress tracking
+      if (state.activeTab === 'm2' && state.compareAnim.ready) {
+        if (best.tag === 'left' && best.id === 'nucleo') {
+          state.m2Found.cheekDna = true;
+          toast('¡Encontraste el núcleo (ADN) en la célula de la mejilla!');
+          checkMission('m2');
+        } else if (best.tag === 'm2-loupe' && best.id === 'adn') {
+          state.m2Found.bactDna = true;
+          toast('¡Encontraste el ADN libre en la bacteria!');
+          checkMission('m2');
+        } else if (best.tag === 'left') {
+          toast(`Eso es ${STRUCTURE_META[best.id].name.toLowerCase()}. Busca el círculo central oscuro.`);
+        } else if (best.tag === 'm2-loupe') {
+          toast(`Eso es ${STRUCTURE_META[best.id].name.toLowerCase()}. Busca el lazo de ADN en el centro.`);
+        }
+      }
+
+      // Mission 3 progress tracking (tap 3 structures in elodea or its enlarged loupe)
+      if (state.activeTab === 'm3' && state.compareAnim.ready) {
+        if (best.tag === 'left' || best.tag === 'm3-loupe') {
+          state.m3Found.add(best.id);
+          checkMission('m3');
+          if (!prog('m3').done) renderActivePanel();
+        } else {
+          toast(`En la célula animal: ${STRUCTURE_META[best.id].name}. Ahora toca partes en la elodea o su lupa.`);
+        }
+      }
+    }
+  });
+
+  $('reset-progress').addEventListener('click', (e) => {
+    const b = e.currentTarget;
+    if (b.dataset.confirm !== '1') {
+      b.dataset.confirm = '1';
+      b.textContent = '¿Seguro? Toca otra vez';
+      setTimeout(() => {
+        b.dataset.confirm = '';
+        b.textContent = 'Borrar progreso';
+      }, 3000);
+      return;
+    }
+    progress = {};
+    saveProgress();
+    b.dataset.confirm = '';
+    b.textContent = 'Borrar progreso';
+    selectTab('m1', true);
+    toast('Progreso borrado');
+  });
+
+  // ---------- Init (opens with onion slide at 40x in focus, mission 1 visible) ----------
+  MISSIONS[0].setup();
+  renderMissionUI();
+  new ResizeObserver(resize).observe(sim);
+  resize();
+})();
+</script>
+</body>
+</html>

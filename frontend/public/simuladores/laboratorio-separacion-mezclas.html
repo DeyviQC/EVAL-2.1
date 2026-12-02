@@ -1,0 +1,3567 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratorio de separación de mezclas</title>
+<style>
+/* Layout: stage-first lab bench; active mission beside stage on landscape tablets, below stage on narrow screens. */
+:root {
+  --bg: #f3f5f2;
+  --panel: #ffffff;
+  --ink: #162623;
+  --muted: #4b615d;
+  --line: #cfd9d5;
+  --stage-bg: #f8faf9;
+  --glass: #dceef5;
+  --glass-edge: #6594aa;
+  --sand: #d4a359;
+  --sand-edge: #8c5f20;
+  --salt: #ffffff;
+  --salt-edge: #475569;
+  --water: #2563eb;
+  --water-fill: #60a5fa;
+  --oil: #d97706;
+  --oil-fill: #fbbf24;
+  --iron: #334155;
+  --iron-edge: #0f172a;
+  --stone: #78716c;
+  --stone-edge: #44403c;
+  --flame: #ea580c;
+  --flame-core: #fbbf24;
+  --magnet: #dc2626;
+  --paper: #f1ede4;
+  --paper-edge: #b8ad99;
+  --accent: #0f766e;
+  --accent-ink: #ffffff;
+  --star: #e3a008;
+  --good: #15803d;
+  --bad: #b45309;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-body: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-data: ui-monospace, "Cascadia Mono", Consolas, "Roboto Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1716;
+    --panel: #172220;
+    --ink: #e5efec;
+    --muted: #98b0aa;
+    --line: #2a3b38;
+    --stage-bg: #121c1a;
+    --glass: #1b3440;
+    --glass-edge: #6ea2b8;
+    --sand: #dfb36e;
+    --sand-edge: #a67836;
+    --salt: #f1f5f9;
+    --salt-edge: #64748b;
+    --water: #60a5fa;
+    --water-fill: #2563eb;
+    --oil: #f59e0b;
+    --oil-fill: #d97706;
+    --iron: #64748b;
+    --iron-edge: #cbd5e1;
+    --stone: #a8a29e;
+    --stone-edge: #d6d3d1;
+    --flame: #fb923c;
+    --flame-core: #fde047;
+    --magnet: #f87171;
+    --paper: #2c2923;
+    --paper-edge: #8a806f;
+    --accent: #2dd4bf;
+    --accent-ink: #062b27;
+    --star: #fbbf24;
+    --good: #4ade80;
+    --bad: #fbbf24;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0f1716;
+  --panel: #172220;
+  --ink: #e5efec;
+  --muted: #98b0aa;
+  --line: #2a3b38;
+  --stage-bg: #121c1a;
+  --glass: #1b3440;
+  --glass-edge: #6ea2b8;
+  --sand: #dfb36e;
+  --sand-edge: #a67836;
+  --salt: #f1f5f9;
+  --salt-edge: #64748b;
+  --water: #60a5fa;
+  --water-fill: #2563eb;
+  --oil: #f59e0b;
+  --oil-fill: #d97706;
+  --iron: #64748b;
+  --iron-edge: #cbd5e1;
+  --stone: #a8a29e;
+  --stone-edge: #d6d3d1;
+  --flame: #fb923c;
+  --flame-core: #fde047;
+  --magnet: #f87171;
+  --paper: #2c2923;
+  --paper-edge: #8a806f;
+  --accent: #2dd4bf;
+  --accent-ink: #062b27;
+  --star: #fbbf24;
+  --good: #4ade80;
+  --bad: #fbbf24;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: hidden; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.45 var(--font-body);
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+  padding-right: max(12px, env(safe-area-inset-right, 0px));
+  padding-block: 10px 24px;
+}
+
+.wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: grid;
+  gap: 10px;
+}
+
+header.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+.grade {
+  font: 650 .72rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--accent);
+}
+h1 {
+  font: 750 clamp(1.18rem, 2.5vw, 1.65rem)/1.15 var(--font-display);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+.top-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.score {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 4px 2px 12px;
+  font: 700 .95rem var(--font-data);
+  font-variant-numeric: tabular-nums;
+  min-height: 44px;
+}
+.score svg { width: 19px; height: 19px; fill: var(--star); flex: none; }
+.score button {
+  font: 600 .76rem var(--font-body);
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 6px 10px;
+  min-height: 44px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 416px;
+  gap: 12px;
+  align-items: start;
+}
+@media (max-width: 1100px) and (min-width: 901px) {
+  .layout { grid-template-columns: minmax(0, 1fr) 380px; }
+}
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+.stage {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  min-width: 0;
+}
+.stage canvas {
+  display: block;
+  width: 100%;
+  background: var(--stage-bg);
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.stagebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+}
+.stage-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-right: auto;
+  min-width: 0;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 650 .78rem var(--font-data);
+  font-variant-numeric: tabular-nums;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+.stage-msg {
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.stage-note {
+  margin: 0;
+  padding: 6px 12px 8px;
+  border-top: 1px solid var(--line);
+  font-size: .79rem;
+  color: var(--muted);
+  background: var(--panel);
+}
+
+.panel {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 11px 13px;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.card h2 {
+  font: 700 .76rem var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+  margin: 0;
+}
+
+button.btn {
+  font: 650 .84rem var(--font-body);
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+button.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+button.btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+button:disabled {
+  opacity: .52;
+  cursor: not-allowed;
+}
+[hidden] { display: none !important; }
+button:focus-visible, input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.mission-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+@media (max-width: 420px) {
+  .mission-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.tab {
+  min-height: 44px;
+  padding: 5px 4px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: 650 .75rem var(--font-body);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.tab.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+.tab.done-tab::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--good);
+  flex: none;
+}
+
+.mission-card {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.mission-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.mission-kicker {
+  font: 650 .68rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--muted);
+}
+.mission-head h3 {
+  margin: 1px 0 0;
+  font: 750 .98rem/1.22 var(--font-display);
+}
+.stars {
+  display: flex;
+  gap: 2px;
+  flex: none;
+  padding-top: 2px;
+}
+.stars svg { width: 17px; height: 17px; fill: var(--line); }
+.stars svg.on { fill: var(--star); }
+
+.mission-q {
+  margin: 0;
+  font-size: .87rem;
+}
+.opts {
+  display: grid;
+  gap: 5px;
+}
+@media (max-width: 900px) and (min-width: 580px) {
+  .opts.pred-opts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.opt {
+  text-align: left;
+  font: 550 .84rem var(--font-body);
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+}
+.opt.picked {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  font-weight: 700;
+}
+.opt.right { border-color: var(--good); }
+.opt.wrong { border-color: var(--bad); }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+@media (max-width: 900px) and (min-width: 580px) {
+  .tool-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+@media (max-width: 440px) {
+  .tool-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.tool-btn {
+  font: 650 .82rem var(--font-body);
+  padding: 6px 8px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-align: center;
+}
+.tool-btn.active-tool {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+.gate-reason {
+  font-size: .79rem;
+  color: var(--muted);
+  margin: 0;
+}
+.goal {
+  font: 650 .82rem var(--font-data);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.feedback-line {
+  font-size: .83rem;
+  font-weight: 600;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
+  color: var(--ink);
+  margin: 0;
+}
+.feedback-line.warn {
+  background: color-mix(in srgb, var(--bad) 10%, transparent);
+  border-color: color-mix(in srgb, var(--bad) 35%, var(--line));
+}
+.dishes-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.dish-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  font: 650 .8rem var(--font-data);
+  color: var(--muted);
+}
+.dish-pill.got {
+  border-color: var(--good);
+  background: color-mix(in srgb, var(--good) 11%, transparent);
+  color: var(--good);
+}
+.swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  display: inline-block;
+  flex: none;
+  border: 1px solid transparent;
+}
+
+.reveal {
+  border-top: 1px dashed var(--line);
+  padding-top: 8px;
+  display: grid;
+  gap: 7px;
+}
+.verdict { font-weight: 700; font-size: .88rem; }
+.verdict.good { color: var(--good); }
+.verdict.bad { color: var(--bad); }
+.why {
+  margin: 0;
+  font-size: .84rem;
+  color: var(--muted);
+}
+
+.custom-checks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+@media (max-width: 350px) {
+  .custom-checks { grid-template-columns: 1fr; }
+}
+.check-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: .84rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 44px;
+}
+.check-item input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+  flex: none;
+  margin: 0;
+}
+.note {
+  font-size: .78rem;
+  color: var(--muted);
+  margin: 0;
+}
+
+.missions-overview {
+  display: grid;
+  gap: 8px;
+}
+.missions-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.missions-head h2 { font: 750 1.08rem var(--font-display); margin: 0; }
+.missions-head p { margin: 0; color: var(--muted); font-size: .85rem; }
+.mission-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 10px;
+}
+.mini-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+  align-content: space-between;
+}
+.mini-card.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.mini-card.done {
+  border-color: color-mix(in srgb, var(--good) 50%, var(--line));
+}
+.mini-card h4 { margin: 0; font: 700 .93rem var(--font-display); }
+.mini-card p { margin: 0; font-size: .81rem; color: var(--muted); }
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 20px);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-weight: 650;
+  font-size: .9rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s, transform .22s;
+  max-width: calc(100% - 28px);
+  text-align: center;
+  z-index: 30;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="grade">Ciencia y Tecnología · 1.º secundaria · Materia y su estructura</div>
+      <h1>Laboratorio de separación de mezclas</h1>
+    </div>
+    <div class="top-tools">
+      <button class="btn" id="theme-toggle" type="button" aria-pressed="false">Usar tema oscuro</button>
+      <div class="score" aria-live="polite">
+        <svg aria-hidden="true"><use href="#star"/></svg>
+        <span id="score">0 / 12</span>
+        <button id="reset-progress" type="button">Borrar progreso</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="stage" aria-label="Escenario de laboratorio">
+      <canvas id="sim" aria-label="Recipiente de mezcla y mesa de herramientas de separación"></canvas>
+      <div class="stagebar">
+        <div class="stage-status">
+          <span class="badge" id="stage-badge">Misión 1</span>
+          <span class="stage-msg" id="stage-msg">Mezcla lista: arena y agua.</span>
+        </div>
+        <button class="btn primary" id="stage-action" type="button" hidden></button>
+        <button class="btn" id="stage-prepare" type="button">Preparar mezcla</button>
+      </div>
+      <p class="stage-note">Las partículas son un dibujo agrandado; la sal disuelta es tan pequeña que no se ve.</p>
+    </section>
+
+    <aside class="panel">
+      <section class="card mission-card" aria-label="Misión activa">
+        <div class="mission-tabs" id="mission-tabs" role="tablist" aria-label="Elegir misión"></div>
+        <div id="active-mission"></div>
+      </section>
+
+      <section class="card" aria-label="Laboratorio libre">
+        <h2>Laboratorio libre</h2>
+        <div class="custom-checks" id="custom-checks">
+          <label class="check-item"><input type="checkbox" value="arena" checked><span class="swatch" style="background:var(--sand);border-color:var(--sand-edge)"></span>Arena</label>
+          <label class="check-item"><input type="checkbox" value="sal"><span class="swatch" style="background:var(--salt);border-color:var(--salt-edge)"></span>Sal</label>
+          <label class="check-item"><input type="checkbox" value="agua" checked><span class="swatch" style="background:var(--water-fill);border-color:var(--water)"></span>Agua</label>
+          <label class="check-item"><input type="checkbox" value="aceite"><span class="swatch" style="background:var(--oil-fill);border-color:var(--oil)"></span>Aceite</label>
+          <label class="check-item"><input type="checkbox" value="hierro"><span class="swatch" style="background:var(--iron);border-color:var(--iron-edge)"></span>Limaduras de hierro</label>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="custom-prepare" type="button">Preparar mezcla</button>
+          <button class="btn" id="custom-dissolve" type="button" hidden>Agitar y disolver</button>
+        </div>
+        <div class="tool-grid" id="custom-tools"></div>
+        <p class="note" id="custom-feedback">Elige dos o más componentes, prepara la mezcla y prueba un método.</p>
+      </section>
+    </aside>
+  </div>
+
+  <section class="missions-overview" aria-labelledby="missions-title">
+    <div class="missions-head">
+      <h2 id="missions-title">Todas las misiones</h2>
+      <p>Predice primero, prueba un método con un toque y compara tu idea con el modelo.</p>
+    </div>
+    <div class="mission-grid" id="mission-grid"></div>
+  </section>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------- Pure Mixtures Separation Model (independent from rendering) ----------
+  const COMPONENTS = {
+    arena: { id: 'arena', label: 'arena', kind: 'solid', soluble: false, magnetic: false },
+    sal: { id: 'sal', label: 'sal', kind: 'solid', soluble: true, magnetic: false },
+    agua: { id: 'agua', label: 'agua', kind: 'liquid', density: 1.0, boilingC: 100 },
+    aceite: { id: 'aceite', label: 'aceite', kind: 'liquid', density: 0.9, boilingC: 300 },
+    hierro: { id: 'hierro', label: 'hierro', kind: 'solid', soluble: false, magnetic: true },
+    piedritas: { id: 'piedritas', label: 'piedritas', kind: 'solid', soluble: false, magnetic: false, coarse: true }
+  };
+
+  const METHODS = ['Imán', 'Filtración', 'Decantación', 'Evaporación', 'Tamizado'];
+
+  const COMP_ALIASES = {
+    arena: 'arena',
+    sand: 'arena',
+    sal: 'sal',
+    salt: 'sal',
+    agua: 'agua',
+    water: 'agua',
+    aceite: 'aceite',
+    oil: 'aceite',
+    hierro: 'hierro',
+    iron: 'hierro',
+    'limaduras de hierro': 'hierro',
+    limaduras: 'hierro',
+    piedritas: 'piedritas'
+  };
+
+  const METHOD_ALIASES = {
+    iman: 'Imán',
+    'imán': 'Imán',
+    magnet: 'Imán',
+    filtracion: 'Filtración',
+    'filtración': 'Filtración',
+    filtration: 'Filtración',
+    decantacion: 'Decantación',
+    'decantación': 'Decantación',
+    decantation: 'Decantación',
+    evaporacion: 'Evaporación',
+    'evaporación': 'Evaporación',
+    evaporation: 'Evaporación',
+    tamizado: 'Tamizado',
+    sieve: 'Tamizado'
+  };
+
+  function normalizeMethod(method) {
+    if (typeof method !== 'string') return null;
+    return METHOD_ALIASES[method.trim().toLowerCase()] || null;
+  }
+
+  function normalizeMixture(mixture) {
+    const set = new Set();
+    let saltDissolved = null;
+    let settled = true;
+    let tapTiming = 'clean';
+
+    if (typeof mixture === 'string') {
+      for (const part of mixture.split(/[+,&]/)) {
+        const key = COMP_ALIASES[part.trim().toLowerCase()];
+        if (key) set.add(key);
+      }
+    } else if (Array.isArray(mixture)) {
+      for (const item of mixture) {
+        if (typeof item === 'string') {
+          const key = COMP_ALIASES[item.trim().toLowerCase()];
+          if (key) set.add(key);
+        }
+      }
+    } else if (mixture && typeof mixture === 'object') {
+      if (Array.isArray(mixture.components)) {
+        for (const item of mixture.components) {
+          if (typeof item === 'string') {
+            const key = COMP_ALIASES[item.trim().toLowerCase()];
+            if (key) set.add(key);
+          }
+        }
+      } else {
+        for (const k of Object.keys(mixture)) {
+          if (mixture[k]) {
+            const key = COMP_ALIASES[k.trim().toLowerCase()];
+            if (key) set.add(key);
+          }
+        }
+      }
+      if (typeof mixture.saltDissolved === 'boolean') saltDissolved = mixture.saltDissolved;
+      if (typeof mixture.settled === 'boolean') settled = mixture.settled;
+      if (typeof mixture.tapTiming === 'string') tapTiming = mixture.tapTiming;
+    }
+
+    const order = ['arena', 'sal', 'agua', 'aceite', 'hierro', 'piedritas'];
+    const components = order.filter((c) => set.has(c));
+    const hasWater = set.has('agua');
+    const hasSalt = set.has('sal');
+    const dissolved = hasWater && hasSalt ? (saltDissolved === null ? true : saltDissolved) : false;
+
+    return { components, hasWater, hasSalt, saltDissolved: dissolved, settled, tapTiming };
+  }
+
+  function labelForList(list, saltDissolved) {
+    if (!list.length) return 'vacío';
+    const hasW = list.includes('agua');
+    const hasS = list.includes('sal');
+    if (hasW && hasS && saltDissolved && list.length === 2) {
+      return 'agua salada: la sal sigue disuelta';
+    }
+    return list.map((c) => (c === 'sal' && hasW && saltDissolved ? 'sal disuelta' : c)).join(' + ');
+  }
+
+  function applyMethod(mixture, rawMethod) {
+    const m = normalizeMixture(mixture);
+    const method = normalizeMethod(rawMethod);
+    const comps = m.components.slice();
+
+    if (!method) {
+      return {
+        ok: false,
+        worked: false,
+        partial: false,
+        method: rawMethod,
+        message: 'Método no reconocido.',
+        containers: { main: comps },
+        labels: { main: labelForList(comps, m.saltDissolved) },
+        separated: [],
+        lost: []
+      };
+    }
+
+    if (comps.length === 0) {
+      return {
+        ok: false,
+        worked: false,
+        partial: false,
+        method,
+        message: 'El recipiente está vacío: prepara una mezcla primero.',
+        containers: { main: [] },
+        labels: { main: 'vacío' },
+        separated: [],
+        lost: []
+      };
+    }
+
+    if (comps.length === 1) {
+      const only = comps[0];
+      if (method === 'Imán' && only !== 'hierro') {
+        return {
+          ok: false, worked: false, partial: false, method,
+          message: `La ${only === 'agua' ? 'muestra de agua' : only} no es atraída por el imán.`,
+          containers: { main: comps },
+          labels: { main: only },
+          separated: [], lost: []
+        };
+      }
+      return {
+        ok: false, worked: false, partial: false, method,
+        message: `Solo hay ${only}: no hay mezcla que separar.`,
+        containers: { main: comps },
+        labels: { main: only },
+        separated: [], lost: []
+      };
+    }
+
+    const has = (c) => comps.includes(c);
+
+    if (method === 'Imán') {
+      if (!has('hierro')) {
+        let msg = 'Ninguno de estos componentes es atraído por el imán.';
+        if (comps.length === 2 && has('arena') && has('agua')) msg = 'La arena y el agua no son atraídas por el imán.';
+        else if (comps.length === 2 && has('sal') && has('agua')) msg = 'El agua salada no es atraída por el imán.';
+        else if (comps.length === 2 && has('agua') && has('aceite')) msg = 'Ni el agua ni el aceite son atraídos por el imán.';
+        else if (comps.length === 2 && has('arena') && has('sal')) msg = 'Ni la arena ni la sal son atraídas por el imán.';
+        return {
+          ok: false, worked: false, partial: false, method,
+          message: msg,
+          containers: { main: comps },
+          labels: { main: labelForList(comps, m.saltDissolved) },
+          separated: [], lost: []
+        };
+      }
+      const rest = comps.filter((c) => c !== 'hierro');
+      return {
+        ok: true, worked: true, partial: false, method,
+        message: 'El imán atrae las limaduras de hierro y las separa del resto de la mezcla.',
+        containers: { main: rest, magnetDish: ['hierro'] },
+        labels: { main: labelForList(rest, m.saltDissolved), magnetDish: 'hierro' },
+        separated: rest.length === 1 ? ['hierro', rest[0]] : ['hierro'],
+        lost: []
+      };
+    }
+
+    if (method === 'Filtración') {
+      const hasLiquid = has('agua') || has('aceite');
+      if (!hasLiquid) {
+        return {
+          ok: false, worked: false, partial: false, method,
+          message: has('sal')
+            ? 'Para filtrar, primero agrega agua para disolver la sal.'
+            : 'No hay líquido que arrastre la mezcla a través del papel filtro.',
+          containers: { main: comps },
+          labels: { main: labelForList(comps, false) },
+          separated: [], lost: []
+        };
+      }
+
+      if (has('sal') && has('agua') && !m.saltDissolved) {
+        return {
+          ok: false, worked: false, partial: false, method,
+          message: 'Primero agita para disolver la sal en el agua.',
+          containers: { main: comps },
+          labels: { main: labelForList(comps, false) },
+          separated: [], lost: []
+        };
+      }
+
+      const insoluble = comps.filter((c) => !COMPONENTS[c].soluble && COMPONENTS[c].kind === 'solid');
+      const passing = comps.filter((c) => !insoluble.includes(c));
+
+      if (insoluble.length === 0) {
+        const onlySaltWater = has('sal') && has('agua') && !has('aceite');
+        const msg = onlySaltWater
+          ? 'La sal disuelta atraviesa el papel filtro junto con el agua; nada queda en el papel.'
+          : 'El papel filtro no separa dos líquidos: ambos pasan al vaso inferior.';
+        return {
+          ok: false, worked: false, partial: false, method,
+          message: msg,
+          containers: { filterPaper: [], filtrateBeaker: passing },
+          labels: {
+            filterPaper: 'papel filtro vacío',
+            filtrateBeaker: onlySaltWater ? 'agua salada: la sal sigue disuelta' : labelForList(passing, m.saltDissolved)
+          },
+          separated: [], lost: []
+        };
+      }
+
+      const filtrateLabel = (passing.includes('agua') && passing.includes('sal') && m.saltDissolved)
+        ? 'agua salada: la sal sigue disuelta'
+        : labelForList(passing, m.saltDissolved);
+      const separated = [];
+      if (insoluble.length === 1) separated.push(insoluble[0]);
+      if (passing.length === 1) separated.push(passing[0]);
+
+      return {
+        ok: true, worked: true, partial: false, method,
+        message: insoluble.length === 1 && passing.length === 1
+          ? `El papel filtro retuvo ${insoluble[0] === 'arena' ? 'la arena' : 'el hierro'} y dejó pasar ${passing[0] === 'agua' ? 'el agua limpia' : passing[0]}.`
+          : `El papel filtro retuvo ${insoluble.join(' + ')} y pasó ${filtrateLabel}.`,
+        containers: { filterPaper: insoluble, filtrateBeaker: passing },
+        labels: { filterPaper: insoluble.join(' + '), filtrateBeaker: filtrateLabel },
+        separated, lost: []
+      };
+    }
+
+    if (method === 'Decantación') {
+      if (has('agua') && has('aceite')) {
+        if (m.tapTiming === 'early') {
+          return {
+            ok: false, worked: false, partial: false, method,
+            message: 'Cerraste la llave muy pronto: quedó un poco de agua junto al aceite.',
+            containers: { separatoryFunnel: comps, collectedBeaker: ['agua'] },
+            labels: { separatoryFunnel: 'aceite + restos de agua', collectedBeaker: 'agua' },
+            separated: [], lost: []
+          };
+        }
+        if (m.tapTiming === 'late') {
+          return {
+            ok: false, worked: false, partial: false, method,
+            message: 'Cerraste tarde: se escapó un poco de aceite al vaso.',
+            containers: { separatoryFunnel: ['aceite'], collectedBeaker: ['agua', 'aceite'] },
+            labels: { separatoryFunnel: 'aceite', collectedBeaker: 'agua con un poco de aceite' },
+            separated: [], lost: []
+          };
+        }
+        const bottom = comps.filter((c) => c !== 'aceite');
+        return {
+          ok: true, worked: true, partial: false, method,
+          message: 'El aceite flota arriba por ser menos denso; al abrir la llave sale primero el agua y queda el aceite.',
+          containers: { separatoryFunnel: ['aceite'], collectedBeaker: bottom },
+          labels: {
+            separatoryFunnel: 'aceite',
+            collectedBeaker: labelForList(bottom, m.saltDissolved)
+          },
+          separated: bottom.length === 1 ? ['aceite', bottom[0]] : ['aceite'],
+          lost: []
+        };
+      }
+
+      if (has('arena') && has('agua')) {
+        return {
+          ok: false, worked: false, partial: false, method,
+          message: 'La arena se asienta, tapa la llave del embudo y puede pasar con el agua. Usa filtración.',
+          containers: { main: comps },
+          labels: { main: labelForList(comps, m.saltDissolved) },
+          separated: [], lost: []
+        };
+      }
+
+      return {
+        ok: false, worked: false, partial: false, method,
+        message: 'La decantación en embudo separa dos líquidos que no se mezclan, como agua y aceite.',
+        containers: { main: comps },
+        labels: { main: labelForList(comps, m.saltDissolved) },
+        separated: [], lost: []
+      };
+    }
+
+    if (method === 'Evaporación') {
+      if (!has('agua')) {
+        return {
+          ok: false, worked: false, partial: false, method,
+          message: 'No hay agua que evaporar; los componentes quedarían juntos igual.',
+          containers: { main: comps },
+          labels: { main: labelForList(comps, false) },
+          separated: [], lost: []
+        };
+      }
+
+      const solidsAndOil = comps.filter((c) => c !== 'agua');
+      if (solidsAndOil.length === 1) {
+        const rem = solidsAndOil[0];
+        if (rem === 'arena') {
+          return {
+            ok: true, worked: true, partial: true, method,
+            message: 'Separaste la arena, pero perdiste el agua: se fue como vapor.',
+            containers: { evaporatingDish: ['arena'], vapor: ['agua'] },
+            labels: { evaporatingDish: 'arena', vapor: 'vapor de agua' },
+            separated: ['arena'],
+            lost: ['agua']
+          };
+        }
+        if (rem === 'sal') {
+          return {
+            ok: true, worked: true, partial: false, method,
+            message: 'El agua se fue como vapor y quedaron los cristales de sal en la cápsula.',
+            containers: { evaporatingDish: ['sal'], vapor: ['agua'] },
+            labels: { evaporatingDish: 'sal', vapor: 'vapor de agua' },
+            separated: ['sal'],
+            lost: ['agua']
+          };
+        }
+        return {
+          ok: true, worked: true, partial: true, method,
+          message: `El agua se evaporó y quedó ${rem}, pero perdiste el agua como vapor.`,
+          containers: { evaporatingDish: [rem], vapor: ['agua'] },
+          labels: { evaporatingDish: rem, vapor: 'vapor de agua' },
+          separated: [rem],
+          lost: ['agua']
+        };
+      }
+
+      return {
+        ok: false, worked: false, partial: true, method,
+        message: `Si evaporas ahora, ${solidsAndOil.join(' y ')} quedarán juntos en la cápsula.`,
+        containers: { evaporatingDish: solidsAndOil, vapor: ['agua'] },
+        labels: { evaporatingDish: solidsAndOil.join(' + '), vapor: 'vapor de agua' },
+        separated: [],
+        lost: ['agua']
+      };
+    }
+
+    // Tamizado
+    const hasLiquid = has('agua') || has('aceite');
+    if (hasLiquid) {
+      return {
+        ok: false, worked: false, partial: false, method,
+        message: 'El tamiz es para sólidos secos de distinto tamaño: los líquidos y granos finos pasan directo.',
+        containers: { main: comps },
+        labels: { main: labelForList(comps, m.saltDissolved) },
+        separated: [], lost: []
+      };
+    }
+    if (has('piedritas') && comps.length > 1) {
+      const fine = comps.filter((c) => c !== 'piedritas');
+      return {
+        ok: true, worked: true, partial: false, method,
+        message: 'Las piedritas quedan retenidas en el tamiz y los granos finos pasan.',
+        containers: { sieve: ['piedritas'], collectedBeaker: fine },
+        labels: { sieve: 'piedritas', collectedBeaker: fine.join(' + ') },
+        separated: fine.length === 1 ? ['piedritas', fine[0]] : ['piedritas'],
+        lost: []
+      };
+    }
+    return {
+      ok: false, worked: false, partial: false, method,
+      message: 'Estos granos son pequeños y de tamaño parecido: pasan juntos por el tamiz.',
+      containers: { main: comps },
+      labels: { main: labelForList(comps, false) },
+      separated: [], lost: []
+    };
+  }
+
+  window.MixturesLab = {
+    COMPONENTS,
+    METHODS,
+    normalizeMixture,
+    applyMethod
+  };
+
+  // ---------- Constants & Loop State (declared BEFORE any init/resize/readColors call) ----------
+  const W = 860;
+  const H = 520;
+  const STEP = 1 / 60;
+
+  const BEAKER = { l: 305, r: 555, t: 115, b: 365 }; // 250 x 250
+  const DEST_X = 705;
+  const FUNNEL_BOX = { cx: 430, topY: 64, shoulderY: 138, neckTopY: 194, tapY: 230, spoutY: 254 };
+  const DRAIN_BEAKER = { l: 360, r: 500, t: 274, b: 372 };
+  const SHELF = { y: 422, h: 86, gap: 10, padX: 18 };
+  const SHELF_BTN_W = (W - SHELF.padX * 2 - SHELF.gap * 4) / 5;
+
+  const DURATIONS = {
+    Imán: 4.8,
+    Filtración: 5.4,
+    DecantaciónShake: 5.2,
+    DecantaciónDrain: 5.0,
+    Evaporación: 5.6,
+    Tamizado: 4.4,
+    Dissolve: 1.6
+  };
+  const WATER_TOL = 0.10;
+  const OIL_TOL = 0.07;
+
+  const STAR = '<svg aria-hidden="true"><use href="#star"/></svg>';
+  const sim = document.getElementById('sim');
+  const ctx = sim.getContext('2d');
+  const $ = (id) => document.getElementById(id);
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  let rafId = 0;
+  let lastTime = 0;
+  let simAcc = 0;
+  let scaleSim = 1;
+  let toastTimer = 0;
+
+  const state = {
+    mode: 'mission',       // 'mission' | 'custom'
+    activeMission: 'm1',
+    components: ['arena', 'agua'],
+    saltDissolved: false,
+    sandLostWater: false,
+    // Interactive Decantación state
+    decant: {
+      active: false,
+      shaking: false,
+      shakeElapsed: 0,
+      settled: false,
+      tapOpen: false,
+      waterFrac: 1.0,
+      oilEscaped: 0,
+      drainedWater: 0,
+      attemptedMsg: ''
+    },
+    // Mission 2 sub-steps
+    m2: { filtered: false, evaporated: false },
+    // Mission 4 recovered dishes
+    m4: { dishes: { hierro: false, arena: false, sal: false } },
+    // Running method animation
+    anim: null, // { type, method, elapsed, duration, result, isNoOp, targetComps }
+    // Visual result shown next to main beaker after a method completes
+    outcome: null, // { method, result }
+    // Pre-computed non-overlapping grain positions
+    grains: { arena: [], sal: [], hierro: [] },
+    // Transient particle pools during animations
+    drops: [],
+    steamWisps: [],
+    emulsion: [],
+    tapRing: null,
+    confetti: [],
+    feedback: '',
+    feedbackWarn: false,
+    dirty: true
+  };
+
+  const colors = {};
+  const fontFamily = getComputedStyle(document.body).fontFamily;
+  const dataFont = getComputedStyle(document.documentElement).getPropertyValue('--font-data').trim() || 'monospace';
+
+  function readColors() {
+    const cs = getComputedStyle(document.documentElement);
+    const keys = [
+      'panel', 'ink', 'muted', 'line', 'stage-bg', 'glass', 'glass-edge',
+      'sand', 'sand-edge', 'salt', 'salt-edge', 'water', 'water-fill',
+      'oil', 'oil-fill', 'iron', 'iron-edge', 'stone', 'stone-edge',
+      'flame', 'flame-core', 'magnet', 'paper', 'paper-edge',
+      'accent', 'accent-ink', 'star', 'good', 'bad'
+    ];
+    for (const k of keys) colors[k] = cs.getPropertyValue('--' + k).trim();
+    state.dirty = true;
+    ensureLoop();
+  }
+  readColors();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    readColors();
+    syncThemeButton();
+  });
+  new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // ---------- Storage (safe when blocked) ----------
+  const STORAGE_KEY = 'eval-mezclas-progress';
+  let progress = {};
+  try {
+    progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+  } catch {
+    progress = {};
+  }
+  function saveProgress() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    } catch { /* storage blocked: progress stays in memory */ }
+  }
+  function prog(id) {
+    if (!progress[id]) {
+      progress[id] = { pred: null, done: false, fol: null };
+    }
+    return progress[id];
+  }
+
+  // ---------- Geometry & Non-Overlapping Grain Layout ----------
+  function clamp(v, lo, hi) {
+    return Math.min(hi, Math.max(lo, v));
+  }
+
+  function buildGrains(components, saltDissolved) {
+    const out = { arena: [], sal: [], hierro: [] };
+    const specs = [];
+
+    if (components.includes('arena')) {
+      // Sand grains >= 14 px across (rx >= 9.5 -> >= 19 px logical, 24 grains)
+      for (let i = 0; i < 24; i++) {
+        specs.push({
+          type: 'arena',
+          rx: 9.5 + (i % 3) * 0.6,
+          ry: 7.8 + ((i + 1) % 3) * 0.7,
+          shade: i % 2
+        });
+      }
+    }
+    if (components.includes('sal') && !saltDissolved) {
+      for (let i = 0; i < 16; i++) {
+        specs.push({ type: 'sal', size: 15 });
+      }
+    }
+    if (components.includes('hierro')) {
+      for (let i = 0; i < 18; i++) {
+        specs.push({
+          type: 'hierro',
+          len: 20,
+          w: 6,
+          angle: ((i * 0.55) % Math.PI) - Math.PI / 2
+        });
+      }
+    }
+
+    if (!specs.length) return out;
+
+    let seed = 1337;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+
+    // Deterministic shuffle so sand, salt, and iron filings are mixed together
+    for (let i = specs.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      const tmp = specs[i];
+      specs[i] = specs[j];
+      specs[j] = tmp;
+    }
+
+    // Bottom-up staggered layer slots so insoluble solids rest at the bottom of the beaker
+    const minX = BEAKER.l + 15;
+    const maxX = BEAKER.r - 15;
+    const bottomY = BEAKER.b - 11;
+    const rowStepY = 18;
+    const evenCount = 11;
+    const oddCount = 10;
+    const stepX = (maxX - minX) / (evenCount - 1);
+
+    let idx = 0;
+    let row = 0;
+    while (idx < specs.length) {
+      const isOdd = row % 2 === 1;
+      const cap = isOdd ? oddCount : evenCount;
+      const startX = isOdd ? minX + stepX / 2 : minX;
+      const yBase = bottomY - row * rowStepY;
+      const take = Math.min(cap, specs.length - idx);
+
+      for (let k = 0; k < take; k++) {
+        const slot = take < cap ? Math.floor(((k + 0.5) * cap) / take) : k;
+        const spec = specs[idx++];
+        const jx = (rand() - 0.5) * 4;
+        const jy = (rand() - 0.5) * 3;
+        const x = clamp(startX + slot * stepX + jx, minX, maxX);
+        const angle = spec.type === 'hierro' ? spec.angle : rand() * Math.PI;
+        const maxBottomY = spec.type === 'hierro'
+          ? BEAKER.b - 4 - Math.abs(Math.sin(angle)) * (spec.len / 2) - spec.w / 2
+          : bottomY + 1;
+        const y = Math.min(yBase + jy, maxBottomY);
+        out[spec.type].push({ ...spec, x, y, angle });
+      }
+      row++;
+    }
+
+    return out;
+  }
+
+  function buildEmulsionDroplets() {
+    const list = [];
+    for (let i = 0; i < 28; i++) {
+      const isOil = i % 2 === 0;
+      const row = Math.floor(i / 4);
+      const col = i % 4;
+      const baseX = FUNNEL_BOX.cx - 46 + col * 30 + (row % 2) * 8;
+      const baseY = 92 + row * 18;
+      list.push({
+        isOil,
+        x: baseX,
+        y: baseY,
+        startX: baseX,
+        startY: baseY,
+        r: isOil ? 7.5 : 6.5,
+        phase: i * 0.7
+      });
+    }
+    return list;
+  }
+
+  // ---------- Missions Definition ----------
+  const MISSIONS = [
+    {
+      id: 'm1',
+      tab: 'M1 · Arena/agua',
+      kicker: 'Misión 1 · Filtración',
+      title: '¿Cómo separas la arena del agua?',
+      ask: 'Tienes arena (granos insolubles) mezclada con agua. ¿Qué método separa ambos componentes en recipientes distintos?',
+      options: ['Imán', 'Filtración', 'Evaporación'],
+      correct: 1,
+      setup() {
+        setupMixture(['arena', 'agua'], { saltDissolved: false, decantView: false });
+        state.sandLostWater = false;
+        setStatus('Misión 1', 'Mezcla lista: arena y agua.');
+      },
+      goalText(p) {
+        if (p.done) return 'Meta: arena en el papel y agua limpia en el vaso · ¡completada!';
+        if (state.sandLostWater) return 'Meta: prepara la mezcla otra vez y usa filtración para no perder el agua.';
+        return 'Meta: obtén agua limpia en un vaso y arena separada (0 / 1)';
+      },
+      explain: 'Los granos de arena son más grandes que los poros del papel filtro, así que quedan retenidos en el papel mientras el agua pasa limpia al otro vaso.',
+      follow: {
+        ask: '¿Qué parte de la cafetera funciona como un filtro?',
+        options: [
+          'La jarra de vidrio que recibe la bebida',
+          'El papel o la tela que retiene el café molido',
+          'El cable que calienta el agua'
+        ],
+        correct: 1,
+        feedback: '¡Exacto! El papel o la tela deja pasar el líquido, pero retiene los granos sólidos del café molido.'
+      }
+    },
+    {
+      id: 'm2',
+      tab: 'M2 · Agua salada',
+      kicker: 'Misión 2 · Disolución y evaporación',
+      title: '¿El filtro separa la sal del agua?',
+      ask: 'Disolvemos sal en agua hasta no verla. Si la pasamos por un papel filtro, ¿qué ocurrirá?',
+      options: [
+        'Sí, la sal queda en el papel',
+        'No, la sal pasa con el agua',
+        'Solo se queda la mitad'
+      ],
+      correct: 1,
+      setup() {
+        setupMixture(['sal', 'agua'], { saltDissolved: false, decantView: false });
+        if (prog('m2').done) state.m2 = { filtered: false, evaporated: false };
+        setStatus('Misión 2', 'Cristales de sal en agua: agita para disolver.');
+      },
+      goalText(p) {
+        if (p.done) return 'Meta: filtrada y evaporada · ¡sal recuperada!';
+        const f = state.m2.filtered ? 1 : 0;
+        const e = state.m2.evaporated ? 1 : 0;
+        return `Meta: filtra el agua salada (${f}/1) y evapórala (${e}/1)`;
+      },
+      explain: 'Las partículas de sal disuelta son muchísimo más pequeñas que los poros del papel filtro y pasan con el agua. Al evaporar, solo el agua se convierte en vapor y la sal queda en cristales. Así se obtiene sal en las salineras de Maras (Cusco) y en las salinas de la costa, con el calor del sol.',
+      follow: {
+        ask: '¿El agua de mar es una sustancia pura o una mezcla?',
+        options: [
+          'Una sustancia pura, porque se ve transparente',
+          'Una mezcla',
+          'Un solo elemento líquido'
+        ],
+        correct: 1,
+        feedback: '¡Correcto! Aunque se vea uniforme y transparente, el agua de mar es una mezcla homogénea de agua y sales disueltas.'
+      }
+    },
+    {
+      id: 'm3',
+      tab: 'M3 · Agua/aceite',
+      kicker: 'Misión 3 · Decantación',
+      title: '¿Qué líquido queda arriba?',
+      ask: 'Agitamos agua y aceite en un embudo de decantación. Al dejarlos reposar, ¿qué líquido queda arriba?',
+      options: ['El aceite', 'El agua', 'Se mezclan para siempre'],
+      correct: 0,
+      setup() {
+        setupMixture(['agua', 'aceite'], { saltDissolved: false, decantView: true });
+        setStatus('Misión 3', 'Embudo con agua y aceite: agita y deja reposar.');
+      },
+      goalText(p) {
+        if (p.done) return 'Meta: agua en el vaso y aceite en el embudo · ¡completada!';
+        if (!state.decant.settled) return 'Meta: agita y deja reposar, luego drena solo el agua.';
+        return state.decant.tapOpen
+          ? 'Meta: cierra la llave justo cuando llegue el aceite.'
+          : 'Meta: abre la llave para sacar el agua y ciérrala antes del aceite.';
+      },
+      explain: 'El aceite es menos denso que el agua y no se mezcla con ella, por eso flota formando la capa superior. La decantación abre la llave inferior para dejar salir primero el agua del fondo y conservar el aceite arriba.',
+      follow: {
+        ask: 'Si pones el doble de aceite que de agua, ¿qué líquido queda arriba?',
+        options: [
+          'El agua, porque ahora pesa menos',
+          'Igual el aceite, porque es menos denso',
+          'Se mezclan por igual'
+        ],
+        correct: 1,
+        feedback: '¡Muy bien! Flotar o quedar arriba depende de la densidad de cada sustancia, no de cuánta cantidad agregues.'
+      }
+    },
+    {
+      id: 'm4',
+      tab: 'M4 · Mezcla triple',
+      kicker: 'Misión 4 · Orden de métodos',
+      title: 'Arena, sal y hierro: ¿en qué orden los separas?',
+      ask: 'Tienes una mezcla seca de arena, sal y limaduras de hierro. ¿Qué método usas primero?',
+      options: ['Imán', 'Filtración', 'Evaporación'],
+      correct: 0,
+      setup() {
+        setupMixture(['arena', 'sal', 'hierro'], { saltDissolved: false, decantView: false });
+        state.m4 = { dishes: { hierro: false, arena: false, sal: false } };
+        setStatus('Misión 4', 'Mezcla seca de arena, sal y limaduras de hierro.');
+      },
+      goalText(p) {
+        if (p.done) return 'Meta: 3 / 3 platillos recuperados · ¡completada!';
+        const n = ['hierro', 'arena', 'sal'].filter((k) => state.m4.dishes[k]).length;
+        return `Meta: recupera los 3 componentes (${n} / 3)`;
+      },
+      explain: 'Cada método usa una propiedad distinta: el imán atrae solo al hierro (magnetismo); el agua disuelve la sal sin disolver la arena (solubilidad); el filtro retiene la arena por su tamaño; y la evaporación separa el agua en vapor dejando la sal.',
+      follow: {
+        ask: '¿Por qué hubo que agregar agua antes de filtrar la arena y la sal?',
+        options: [
+          'Para que la arena también se disuelva',
+          'Para disolver la sal y dejarla pasar por el filtro mientras la arena queda retenida',
+          'Porque el papel filtro no funciona con líquidos'
+        ],
+        correct: 1,
+        feedback: '¡Exacto! El agua disuelve la sal para que atraviese el papel filtro, mientras la arena —insoluble— queda retenida arriba.'
+      }
+    }
+  ];
+  const TOTAL_STARS = MISSIONS.reduce((s, m) => s + 2 + (m.follow ? 1 : 0), 0);
+
+  function starsFor(m) {
+    const p = prog(m.id);
+    return [
+      p.done,
+      p.done && p.pred === m.correct,
+      m.follow ? p.fol === m.follow.correct : null
+    ].filter((v) => v !== null);
+  }
+
+  // ---------- Scenario Setup Helpers ----------
+  function setStatus(badge, msg) {
+    $('stage-badge').textContent = badge;
+    $('stage-msg').textContent = msg;
+  }
+
+  function setupMixture(components, { saltDissolved = false, decantView = false } = {}) {
+    state.components = components.slice();
+    state.saltDissolved = Boolean(saltDissolved && components.includes('sal') && components.includes('agua'));
+    state.anim = null;
+    state.outcome = null;
+    state.drops = [];
+    state.steamWisps = [];
+    state.feedback = '';
+    state.feedbackWarn = false;
+    state.grains = buildGrains(state.components, state.saltDissolved);
+    state.emulsion = buildEmulsionDroplets();
+    state.decant = {
+      active: decantView && components.includes('agua') && components.includes('aceite'),
+      shaking: false,
+      shakeElapsed: 0,
+      settled: false,
+      tapOpen: false,
+      waterFrac: 1.0,
+      oilEscaped: 0,
+      drainedWater: 0,
+      attemptedMsg: ''
+    };
+    state.dirty = true;
+    syncStageButtons();
+    ensureLoop();
+  }
+
+  function syncStageButtons() {
+    const actBtn = $('stage-action');
+    const customDissolve = $('custom-dissolve');
+    const hasSaltWater = state.components.includes('sal') && state.components.includes('agua') && !state.saltDissolved;
+    const needsWaterM4 = state.mode === 'mission' && state.activeMission === 'm4' && state.components.includes('sal') && !state.components.includes('agua');
+
+    customDissolve.hidden = !(state.mode === 'custom' && hasSaltWater);
+
+    if (state.decant.active) {
+      actBtn.hidden = false;
+      if (state.decant.shaking) {
+        actBtn.textContent = 'Reposando…';
+        actBtn.disabled = true;
+      } else if (!state.decant.settled) {
+        actBtn.textContent = 'Agitar y dejar reposar';
+        actBtn.disabled = Boolean(state.anim);
+      } else if (state.decant.tapOpen) {
+        actBtn.textContent = 'Cerrar llave';
+        actBtn.disabled = false;
+      } else {
+        actBtn.textContent = state.decant.oilEscaped > OIL_TOL ? 'Intentar de nuevo' : 'Abrir llave';
+        actBtn.disabled = Boolean(state.anim);
+      }
+    } else if (needsWaterM4 && !state.anim) {
+      actBtn.hidden = false;
+      actBtn.textContent = 'Agregar agua y agitar';
+      actBtn.disabled = false;
+    } else if (hasSaltWater && !state.anim) {
+      actBtn.hidden = false;
+      actBtn.textContent = 'Agitar y disolver';
+      actBtn.disabled = false;
+    } else {
+      actBtn.hidden = true;
+      actBtn.textContent = '';
+      actBtn.disabled = false;
+    }
+  }
+
+  // ---------- Actions ----------
+  function canRunMissionActions() {
+    if (state.mode !== 'mission') return true;
+    const m = MISSIONS.find((x) => x.id === state.activeMission);
+    if (!m) return true;
+    const p = prog(m.id);
+    return p.pred !== null;
+  }
+
+  function triggerDissolve() {
+    if (state.anim) return;
+    if (!state.components.includes('sal') || !state.components.includes('agua')) {
+      toast('Agrega sal y agua para disolver.');
+      return;
+    }
+    if (state.saltDissolved) {
+      toast('La sal ya está disuelta en el agua.');
+      return;
+    }
+    state.anim = {
+      type: 'dissolve',
+      method: 'Disolver',
+      elapsed: 0,
+      duration: DURATIONS.Dissolve,
+      isNoOp: false,
+      result: null
+    };
+    state.feedback = 'Agitando para disolver los cristales de sal en el agua…';
+    state.feedbackWarn = false;
+    setStatus(state.mode === 'mission' ? `Misión ${state.activeMission.slice(1)}` : 'Laboratorio libre', 'Disolviendo la sal…');
+    syncStageButtons();
+    renderMissionUI();
+    ensureLoop();
+  }
+
+  function triggerAddWaterM4() {
+    if (state.anim) return;
+    if (!state.components.includes('agua')) {
+      state.components.push('agua');
+      state.grains = buildGrains(state.components, false);
+    }
+    state.outcome = null;
+    triggerDissolve();
+  }
+
+  function triggerDecantShake() {
+    if (state.anim) return;
+    if (!canRunMissionActions()) {
+      promptPredictionFirst();
+      return;
+    }
+    if (!state.components.includes('agua') || !state.components.includes('aceite')) {
+      toast('Necesitas agua y aceite para usar el embudo.');
+      return;
+    }
+    state.decant.active = true;
+    state.decant.shaking = true;
+    state.decant.shakeElapsed = 0;
+    state.decant.settled = false;
+    state.decant.tapOpen = false;
+    state.decant.waterFrac = 1.0;
+    state.decant.oilEscaped = 0;
+    state.decant.drainedWater = 0;
+    state.decant.attemptedMsg = '';
+    state.emulsion = buildEmulsionDroplets();
+    state.feedback = 'Agitando la mezcla y dejando reposar para ver qué líquido sube…';
+    state.feedbackWarn = false;
+    setStatus(state.mode === 'mission' ? 'Misión 3' : 'Decantación', 'Agitando y dejando reposar…');
+    syncStageButtons();
+    renderMissionUI();
+    ensureLoop();
+  }
+
+  function toggleDecantTap() {
+    if (!state.decant.active || state.decant.shaking) return;
+    if (!canRunMissionActions()) {
+      promptPredictionFirst();
+      return;
+    }
+    if (!state.decant.settled) {
+      triggerDecantShake();
+      return;
+    }
+    if (state.decant.oilEscaped > OIL_TOL) {
+      // Retry quickly back to settled state
+      state.decant.tapOpen = false;
+      state.decant.waterFrac = 1.0;
+      state.decant.oilEscaped = 0;
+      state.decant.drainedWater = 0;
+      state.decant.attemptedMsg = '';
+      state.feedback = 'Embudo listo otra vez. Abre la llave y ciérrala cuando llegue el aceite.';
+      state.feedbackWarn = false;
+      setStatus(state.mode === 'mission' ? 'Misión 3' : 'Decantación', 'Listo para drenar el agua.');
+      syncStageButtons();
+      renderMissionUI();
+      state.dirty = true;
+      ensureLoop();
+      return;
+    }
+
+    state.decant.tapOpen = !state.decant.tapOpen;
+    if (state.decant.tapOpen) {
+      state.feedback = 'Llave abierta: sale el líquido de abajo. ¡Ciérrala cuando llegue el aceite!';
+      state.feedbackWarn = false;
+      setStatus(state.mode === 'mission' ? 'Misión 3' : 'Decantación', 'Drenando por la llave…');
+    } else {
+      evaluateDecantClose();
+    }
+    syncStageButtons();
+    renderMissionUI();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function evaluateDecantClose() {
+    const d = state.decant;
+    let timing = 'clean';
+    if (d.oilEscaped > OIL_TOL) timing = 'late';
+    else if (d.waterFrac > WATER_TOL) timing = 'early';
+
+    const res = applyMethod({ components: state.components, saltDissolved: state.saltDissolved, tapTiming: timing }, 'Decantación');
+    d.attemptedMsg = res.message;
+    state.feedback = res.message;
+    state.feedbackWarn = !res.worked;
+
+    if (timing === 'clean') {
+      d.waterFrac = 0;
+      setStatus(state.mode === 'mission' ? 'Misión 3' : 'Decantación', 'Separación limpia: aceite arriba, agua en el vaso.');
+      if (state.mode === 'mission' && state.activeMission === 'm3') {
+        completeMission('m3');
+      } else {
+        toast('¡Separación limpia por decantación!');
+      }
+    } else if (timing === 'early') {
+      setStatus(state.mode === 'mission' ? 'Misión 3' : 'Decantación', 'Quedó un poco de agua arriba: abre la llave un poco más.');
+    } else {
+      setStatus(state.mode === 'mission' ? 'Misión 3' : 'Decantación', 'Se escapó aceite: intenta otra vez.');
+    }
+    syncStageButtons();
+    renderMissionUI();
+  }
+
+  function promptPredictionFirst() {
+    state.feedback = 'Elige primero tu predicción en la tarjeta para probar los métodos.';
+    state.feedbackWarn = true;
+    toast('Elige primero tu predicción arriba');
+    renderMissionUI();
+  }
+
+  function handleMethodAction(method) {
+    if (state.anim || state.decant.shaking) return;
+
+    if (state.mode === 'mission' && !canRunMissionActions()) {
+      promptPredictionFirst();
+      return;
+    }
+
+    // Special interactive funnel handling when Decantación is chosen on water + oil
+    if (method === 'Decantación' && state.components.includes('agua') && state.components.includes('aceite')) {
+      if (!state.decant.active) {
+        state.decant.active = true;
+        state.outcome = null;
+        triggerDecantShake();
+        return;
+      }
+      if (!state.decant.settled) {
+        triggerDecantShake();
+        return;
+      }
+      toggleDecantTap();
+      return;
+    }
+
+    // If Mission 3 was in decant view and student tries another method (e.g. Imán, Filtración), evaluate honestly
+    const res = applyMethod({
+      components: state.components,
+      saltDissolved: state.saltDissolved,
+      settled: state.decant.settled
+    }, method);
+
+    // Check if Mission 2 / undissolved salt needs stirring first
+    if (method === 'Filtración' && state.components.includes('sal') && state.components.includes('agua') && !state.saltDissolved) {
+      state.feedback = res.message;
+      state.feedbackWarn = true;
+      toast('Primero agita y disuelve la sal');
+      renderMissionUI();
+      return;
+    }
+
+    // Check if Mission 1 sand already had water evaporated away
+    if (state.mode === 'mission' && state.activeMission === 'm1' && state.sandLostWater) {
+      state.feedback = 'El agua se perdió como vapor. Toca «Preparar mezcla» para volver a tener arena y agua.';
+      state.feedbackWarn = true;
+      toast('Toca «Preparar mezcla» para volver a empezar');
+      renderMissionUI();
+      return;
+    }
+
+    const durationMap = {
+      Imán: DURATIONS.Imán,
+      Filtración: DURATIONS.Filtración,
+      Decantación: 4.5,
+      Evaporación: DURATIONS.Evaporación,
+      Tamizado: DURATIONS.Tamizado
+    };
+
+    state.outcome = null;
+    state.drops = [];
+    state.steamWisps = [];
+    state.anim = {
+      type: 'method',
+      method,
+      elapsed: 0,
+      duration: durationMap[method] || 4.8,
+      isNoOp: !res.worked && !res.partial,
+      result: res
+    };
+    state.feedback = `Aplicando ${method.toLowerCase()}…`;
+    state.feedbackWarn = false;
+    setStatus(
+      state.mode === 'mission' ? `Misión ${state.activeMission.slice(1)}` : 'Laboratorio libre',
+      `Aplicando ${method.toLowerCase()}…`
+    );
+    syncStageButtons();
+    renderMissionUI();
+    ensureLoop();
+  }
+
+  function finishAnimation() {
+    const a = state.anim;
+    state.anim = null;
+    if (!a) return;
+
+    if (a.type === 'dissolve') {
+      state.saltDissolved = true;
+      state.grains = buildGrains(state.components, true);
+      state.feedback = 'La sal se disolvió por completo: sus partículas son invisibles entre el agua.';
+      state.feedbackWarn = false;
+      setStatus(
+        state.mode === 'mission' ? `Misión ${state.activeMission.slice(1)}` : 'Laboratorio libre',
+        'Sal disuelta (invisible) en el agua.'
+      );
+      toast('Sal disuelta en el agua');
+      syncStageButtons();
+      renderMissionUI();
+      state.dirty = true;
+      return;
+    }
+
+    const res = a.result;
+    const method = a.method;
+    state.outcome = { method, result: res };
+    state.feedback = res.message;
+    state.feedbackWarn = !res.worked || res.partial;
+
+    if (state.mode === 'custom') {
+      if (res.worked && res.containers.main) {
+        state.components = res.containers.main.slice();
+        state.grains = buildGrains(state.components, state.saltDissolved);
+      } else if (method === 'Evaporación' && res.containers.evaporatingDish) {
+        state.components = res.worked ? [] : res.containers.evaporatingDish.slice();
+        state.saltDissolved = false;
+        state.grains = buildGrains(state.components, false);
+      } else if (res.worked && method === 'Filtración') {
+        // Keep filtrate in main if student wants to continue with another method (e.g. evaporate filtrate)
+        state.components = (res.containers.filtrateBeaker || []).slice();
+        state.grains = buildGrains(state.components, state.saltDissolved);
+      }
+      $('custom-feedback').textContent = res.message;
+      setStatus('Laboratorio libre', res.message);
+      toast(res.worked ? `${method}: separación aplicada` : `${method}: sin separación`);
+      syncStageButtons();
+      renderMissionUI();
+      state.dirty = true;
+      return;
+    }
+
+    // Mission-specific state transitions
+    const mid = state.activeMission;
+    if (mid === 'm1') {
+      if (method === 'Filtración' && res.worked) {
+        state.components = [];
+        state.grains = buildGrains([], false);
+        setStatus('Misión 1', '¡Arena en el papel filtro y agua limpia en el vaso!');
+        completeMission('m1');
+      } else if (method === 'Evaporación') {
+        state.components = [];
+        state.sandLostWater = true;
+        state.grains = buildGrains([], false);
+        setStatus('Misión 1', 'El agua se fue como vapor; prepara la mezcla para recuperarla.');
+        toast('Separaste la arena, pero perdiste el agua como vapor');
+      } else {
+        setStatus('Misión 1', res.message);
+      }
+    } else if (mid === 'm2') {
+      if (method === 'Filtración') {
+        state.m2.filtered = true;
+        // Salt water stays ready for evaporation
+        state.components = ['sal', 'agua'];
+        state.saltDissolved = true;
+        state.grains = buildGrains(state.components, true);
+        setStatus('Misión 2', 'Agua salada filtrada: la sal siguió pasando.');
+        toast('La sal pasó por el filtro. ¡Prueba evaporación!');
+        if (state.m2.filtered && state.m2.evaporated) completeMission('m2');
+      } else if (method === 'Evaporación' && res.worked) {
+        state.m2.evaporated = true;
+        state.components = [];
+        state.saltDissolved = false;
+        state.grains = buildGrains([], false);
+        if (state.m2.filtered) {
+          setStatus('Misión 2', '¡Cristales de sal recuperados por evaporación!');
+          completeMission('m2');
+        } else {
+          state.feedback = 'Recuperaste la sal por evaporación. Prepara la mezcla, disuélvela y comprueba también la filtración.';
+          state.feedbackWarn = true;
+          setStatus('Misión 2', 'Falta comprobar qué pasa al filtrar.');
+          toast('¡Falta probar el filtro!');
+        }
+      } else {
+        setStatus('Misión 2', res.message);
+      }
+    } else if (mid === 'm3') {
+      setStatus('Misión 3', res.message);
+    } else if (mid === 'm4') {
+      if (method === 'Imán' && res.worked) {
+        state.m4.dishes.hierro = true;
+        state.components = state.components.filter((c) => c !== 'hierro');
+        state.grains = buildGrains(state.components, state.saltDissolved);
+        toast('¡Hierro separado en su platillo!');
+      } else if (method === 'Filtración' && res.worked) {
+        const paper = res.containers.filterPaper || [];
+        if (paper.includes('arena') && !paper.includes('hierro')) {
+          state.m4.dishes.arena = true;
+          state.components = (res.containers.filtrateBeaker || []).slice();
+          state.grains = buildGrains(state.components, state.saltDissolved);
+          toast('¡Arena separada en el filtro!');
+        } else if (paper.includes('arena') && paper.includes('hierro')) {
+          state.feedback = 'La arena y el hierro quedaron juntos en el papel: usa el imán para separar el hierro de la arena.';
+          state.feedbackWarn = true;
+          state.components = paper.concat(res.containers.filtrateBeaker || []);
+          state.grains = buildGrains(state.components, state.saltDissolved);
+        }
+      } else if (method === 'Evaporación' && res.worked && !res.partial) {
+        state.m4.dishes.sal = true;
+        state.components = state.components.filter((c) => c !== 'sal' && c !== 'agua');
+        state.saltDissolved = false;
+        state.grains = buildGrains(state.components, false);
+        toast('¡Sal recuperada por evaporación!');
+      } else if (method === 'Evaporación' && res.containers.evaporatingDish) {
+        state.components = state.components.filter((c) => c !== 'agua');
+        state.saltDissolved = false;
+        state.grains = buildGrains(state.components, false);
+        setStatus('Misión 4', res.message);
+      } else {
+        setStatus('Misión 4', res.message);
+      }
+
+      if (state.m4.dishes.hierro && state.m4.dishes.arena && state.m4.dishes.sal) {
+        setStatus('Misión 4', '¡Los tres componentes quedaron separados en sus platillos!');
+        completeMission('m4');
+      } else {
+        setStatus('Misión 4', state.feedback);
+      }
+    }
+
+    syncStageButtons();
+    renderMissionUI();
+    state.dirty = true;
+  }
+
+  function completeMission(id) {
+    const m = MISSIONS.find((x) => x.id === id);
+    if (!m) return;
+    const p = prog(id);
+    if (!p.done) {
+      p.done = true;
+      saveProgress();
+      toast(`¡Misión cumplida: ${m.title}!`);
+      celebrate();
+    }
+    renderMissionUI();
+  }
+
+  // ---------- Fixed-Step Simulation Loop ----------
+  function stepSim(dt) {
+    // Decantation shake & settle
+    if (state.decant.shaking) {
+      state.decant.shakeElapsed += dt;
+      const t = state.decant.shakeElapsed;
+      const dur = DURATIONS.DecantaciónShake;
+      if (t >= dur) {
+        state.decant.shaking = false;
+        state.decant.settled = true;
+        state.feedback = '¡Listo! Ya se formaron dos capas. Abre la llave para sacar el líquido de abajo.';
+        state.feedbackWarn = false;
+        setStatus(state.mode === 'mission' ? 'Misión 3' : 'Decantación', 'Capas separadas: abre la llave.');
+        syncStageButtons();
+        renderMissionUI();
+      }
+    }
+
+    // Decantation draining
+    if (state.decant.active && state.decant.settled && state.decant.tapOpen) {
+      const drainRate = 1 / DURATIONS.DecantaciónDrain;
+      if (state.decant.waterFrac > 0) {
+        state.decant.waterFrac = Math.max(0, state.decant.waterFrac - drainRate * dt);
+        state.decant.drainedWater = 1 - state.decant.waterFrac;
+        if (Math.random() < 0.4) {
+          state.drops.push({ x: FUNNEL_BOX.cx, y: FUNNEL_BOX.spoutY + 2, vy: 180, oil: false });
+        }
+      } else {
+        // Water finished -> oil begins to escape!
+        state.decant.oilEscaped = Math.min(1, state.decant.oilEscaped + drainRate * 0.5 * dt);
+        if (Math.random() < 0.4) {
+          state.drops.push({ x: FUNNEL_BOX.cx, y: FUNNEL_BOX.spoutY + 2, vy: 170, oil: true });
+        }
+        if (state.decant.oilEscaped >= 0.28) {
+          state.decant.tapOpen = false;
+          evaluateDecantClose();
+        }
+      }
+    }
+
+    // Active method or dissolve animation
+    if (state.anim) {
+      state.anim.elapsed += dt;
+      const frac = clamp(state.anim.elapsed / state.anim.duration, 0, 1);
+
+      // Spawn filter drops one by one
+      if (state.anim.method === 'Filtración' && frac > 0.22 && frac < 0.90) {
+        const lastDrop = state.drops[state.drops.length - 1];
+        if (!lastDrop || lastDrop.y > 248) {
+          const isOil = state.components.includes('aceite') && !state.components.includes('agua');
+          state.drops.push({ x: DEST_X, y: 204, vy: 145, oil: isOil });
+        }
+      }
+
+      // Spawn steam wisps during evaporation
+      if (state.anim.method === 'Evaporación' && frac > 0.20 && frac < 0.92 && state.components.includes('agua')) {
+        if (!reduceMotion.matches && Math.random() < 0.24 && state.steamWisps.length < 16) {
+          state.steamWisps.push({
+            x: DEST_X + (Math.random() - 0.5) * 70,
+            y: 208,
+            vx: (Math.random() - 0.5) * 18,
+            vy: -38 - Math.random() * 20,
+            r: 7 + Math.random() * 6,
+            life: 1.0
+          });
+        }
+      }
+
+      if (state.anim.elapsed >= state.anim.duration) {
+        finishAnimation();
+      }
+    }
+
+    // Update falling drops
+    for (const d of state.drops) {
+      d.vy += 320 * dt;
+      d.y += d.vy * dt;
+    }
+    const dropFloor = state.decant.active ? DRAIN_BEAKER.b - 10 : BEAKER.b - 12;
+    state.drops = state.drops.filter((d) => d.y < dropFloor);
+
+    // Update steam wisps
+    for (const w of state.steamWisps) {
+      w.x += w.vx * dt;
+      w.y += w.vy * dt;
+      w.r += 5 * dt;
+      w.life -= dt * 0.7;
+    }
+    state.steamWisps = state.steamWisps.filter((w) => w.life > 0 && w.y > 35);
+
+    // Update tap pulse ring
+    if (state.tapRing) {
+      state.tapRing.life -= dt * 2.4;
+      if (state.tapRing.life <= 0) state.tapRing = null;
+    }
+  }
+
+  function updateConfetti(realDt) {
+    for (const c of state.confetti) {
+      c.vy += 850 * realDt;
+      c.x += c.vx * realDt;
+      c.y += c.vy * realDt;
+      c.a += c.va * realDt;
+      c.life -= realDt * 0.85;
+    }
+    state.confetti = state.confetti.filter((c) => c.life > 0 && c.y < H + 30);
+  }
+
+  function needsAnimation() {
+    return Boolean(
+      state.anim ||
+      state.decant.shaking ||
+      (state.decant.active && state.decant.tapOpen) ||
+      state.drops.length > 0 ||
+      state.steamWisps.length > 0 ||
+      state.tapRing ||
+      state.confetti.length > 0 ||
+      state.dirty
+    );
+  }
+
+  function ensureLoop() {
+    if (rafId) return;
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function loop(now) {
+    rafId = 0;
+    const realDt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+    lastTime = now;
+
+    const active = Boolean(
+      state.anim ||
+      state.decant.shaking ||
+      (state.decant.active && state.decant.tapOpen) ||
+      state.drops.length > 0 ||
+      state.steamWisps.length > 0 ||
+      state.tapRing
+    );
+
+    if (active) {
+      simAcc += realDt;
+      let steps = 0;
+      while (simAcc >= STEP && steps < 12) {
+        stepSim(STEP);
+        simAcc -= STEP;
+        steps++;
+      }
+      if (steps >= 12) simAcc = 0;
+      state.dirty = true;
+    } else {
+      simAcc = 0;
+    }
+
+    if (state.confetti.length > 0) {
+      updateConfetti(realDt);
+      state.dirty = true;
+    }
+
+    if (state.dirty) {
+      draw();
+      state.dirty = false;
+    }
+
+    if (needsAnimation()) {
+      rafId = requestAnimationFrame(loop);
+    }
+  }
+
+  // ---------- Canvas Drawing Helpers ----------
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const sw = sim.clientWidth;
+    if (!sw) return;
+    const sh = Math.round((sw * H) / W);
+    sim.style.height = sh + 'px';
+    sim.width = Math.round(sw * dpr);
+    sim.height = Math.round(sh * dpr);
+    scaleSim = sim.width / W;
+    state.dirty = true;
+    draw();
+  }
+
+  function roundRectFill(x, y, w, h, r) {
+    const rad = Math.max(0, Math.min(r, w / 2, h / 2));
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function roundRectPath(x, y, w, h, r) {
+    const rad = Math.max(0, Math.min(r, w / 2, h / 2));
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
+  function drawSandGrain(x, y, rx, ry, angle) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.fillStyle = colors.sand;
+    ctx.strokeStyle = colors['sand-edge'];
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawSaltCube(x, y, size, scale = 1, angle = 0) {
+    const s = size * scale;
+    if (s < 1.5) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.fillStyle = colors.salt;
+    ctx.strokeStyle = colors['salt-edge'];
+    ctx.lineWidth = 1.8;
+    roundRectPath(-s / 2, -s / 2, s, s, 2.5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawIronFiling(x, y, len, w, angle) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.fillStyle = colors.iron;
+    ctx.strokeStyle = colors['iron-edge'];
+    ctx.lineWidth = 1.4;
+    roundRectPath(-len / 2, -w / 2, len, w, w / 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawBeakerOutline(l, r, t, b) {
+    ctx.strokeStyle = colors['glass-edge'];
+    ctx.lineWidth = 4;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(l - 8, t);
+    ctx.lineTo(l, t + 8);
+    ctx.lineTo(l, b - 8);
+    ctx.quadraticCurveTo(l, b, l + 8, b);
+    ctx.lineTo(r - 8, b);
+    ctx.quadraticCurveTo(r, b, r, b - 8);
+    ctx.lineTo(r, t + 8);
+    ctx.lineTo(r + 8, t);
+    ctx.stroke();
+  }
+
+  function drawCallout(text, x, y, align, color) {
+    ctx.save();
+    ctx.font = '700 12.5px ' + fontFamily;
+    const w = ctx.measureText(text).width + 16;
+    const rawBx = align === 'center' ? x - w / 2 : (align === 'left' ? x : x - w);
+    const bx = clamp(rawBx, 12, W - w - 12);
+    ctx.fillStyle = colors.panel;
+    ctx.strokeStyle = color || colors.line;
+    ctx.lineWidth = 1.5;
+    roundRectPath(bx, y - 12, w, 24, 8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = colors.ink;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, bx + w / 2, y);
+    ctx.restore();
+  }
+
+  function transfersContents(method, result) {
+    if (!result || !result.containers) return false;
+    if (method === 'Evaporación') return Boolean(result.containers.evaporatingDish);
+    if (method === 'Filtración') return Boolean(result.containers.filtrateBeaker);
+    if (method === 'Tamizado') return true;
+    return false;
+  }
+
+  function drawMainBeaker() {
+    const { l, r, t, b } = BEAKER;
+    const w = r - l;
+    const outcomeEmptiedMain = Boolean(!state.anim && state.outcome && transfersContents(state.outcome.method, state.outcome.result));
+    const displayComps = outcomeEmptiedMain ? [] : state.components;
+    const hasWater = displayComps.includes('agua');
+    const hasOil = displayComps.includes('aceite');
+    const isDissolving = state.anim && state.anim.type === 'dissolve';
+    const disFrac = isDissolving ? clamp(state.anim.elapsed / state.anim.duration, 0, 1) : (state.saltDissolved ? 1 : 0);
+    const swirlEnv = isDissolving && !reduceMotion.matches ? Math.sin(disFrac * Math.PI) : 0;
+
+    // Subtle pouring tilt during Filtración / Evaporación / Tamizado
+    const pouring = state.anim && (state.anim.method === 'Filtración' || state.anim.method === 'Evaporación' || state.anim.method === 'Tamizado');
+    const transfers = Boolean(pouring && transfersContents(state.anim.method, state.anim.result));
+    const pourFrac = pouring ? clamp(state.anim.elapsed / state.anim.duration, 0, 1) : 0;
+    const liqLevelScale = transfers ? clamp(1 - pourFrac / 0.42, 0, 1) : 1;
+
+    // Glass interior tint
+    ctx.save();
+    ctx.globalAlpha = 0.16;
+    ctx.fillStyle = colors.glass;
+    roundRectFill(l + 2, t + 6, w - 4, b - t - 8, 8);
+    ctx.restore();
+
+    // Liquid layers (water on bottom, oil floating on top)
+    let waterSurfaceY = b;
+    let oilSurfaceY = b;
+
+    if (hasWater && liqLevelScale > 0.01) {
+      const wh = 152 * liqLevelScale;
+      waterSurfaceY = b - wh;
+      ctx.save();
+      ctx.globalAlpha = state.saltDissolved || isDissolving ? 0.34 : 0.25;
+      ctx.fillStyle = colors['water-fill'];
+      roundRectFill(l + 3, waterSurfaceY, w - 6, wh - 2, 6);
+      ctx.globalAlpha = 0.8;
+      ctx.strokeStyle = colors.water;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(l + 4, waterSurfaceY);
+      ctx.lineTo(r - 4, waterSurfaceY);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (hasOil && liqLevelScale > 0.01) {
+      const oh = (hasWater ? 66 : 148) * liqLevelScale;
+      const baseOilY = hasWater ? waterSurfaceY : b;
+      oilSurfaceY = baseOilY - oh;
+      ctx.save();
+      ctx.globalAlpha = 0.45;
+      ctx.fillStyle = colors['oil-fill'];
+      roundRectFill(l + 3, oilSurfaceY, w - 6, oh, 4);
+      ctx.globalAlpha = 0.9;
+      ctx.strokeStyle = colors.oil;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(l + 4, oilSurfaceY);
+      ctx.lineTo(r - 4, oilSurfaceY);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Stirring rod animation when dissolving
+    if (isDissolving) {
+      const rodX = (l + r) / 2 + Math.sin(state.anim.elapsed * 14) * 58;
+      ctx.save();
+      ctx.strokeStyle = colors['glass-edge'];
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(rodX + 18, t - 28);
+      ctx.lineTo(rodX, b - 24);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Solids inside beaker (hide/animate iron if magnet is pulling it)
+    const magAnim = state.anim && state.anim.method === 'Imán' && state.anim.result.worked;
+    const magFrac = magAnim ? clamp(state.anim.elapsed / state.anim.duration, 0, 1) : 0;
+
+    // Sand grains and salt cubes (hidden once transferred to another container)
+    const hideTransferredSolids = outcomeEmptiedMain || (transfers && pourFrac > 0.38);
+    if (!hideTransferredSolids) {
+      for (const g of state.grains.arena) {
+        const sx = swirlEnv
+          ? clamp(g.x + Math.sin(state.anim.elapsed * 8 + g.y * 0.1 + g.angle) * 20 * swirlEnv, l + 14, r - 14)
+          : g.x;
+        const sy = swirlEnv
+          ? clamp(g.y - (22 + (g.shade ? 26 : 10) + Math.cos(state.anim.elapsed * 6.5 + g.x * 0.07) * 14) * swirlEnv, waterSurfaceY + 14, b - 10)
+          : g.y;
+        drawSandGrain(sx, sy, g.rx, g.ry, g.angle + swirlEnv * 0.5);
+      }
+      if (!state.saltDissolved) {
+        const saltScale = isDissolving ? clamp(1 - disFrac, 0, 1) : 1;
+        for (const s of state.grains.sal) {
+          const sx = isDissolving ? s.x + Math.sin(state.anim.elapsed * 10 + s.x) * 8 * disFrac : s.x;
+          drawSaltCube(sx, s.y, s.size, saltScale, s.angle * 0.15);
+        }
+      }
+    }
+
+    // Iron filings (lift toward magnet during Imán animation; hide once transferred otherwise)
+    if (!hideTransferredSolids || magAnim) {
+      for (let i = 0; i < state.grains.hierro.length; i++) {
+        const f = state.grains.hierro[i];
+        if (!magAnim) {
+          const fx = swirlEnv
+            ? clamp(f.x + Math.sin(state.anim.elapsed * 7 + f.y * 0.1) * 12 * swirlEnv, l + 15, r - 15)
+            : f.x;
+          const fy = swirlEnv
+            ? clamp(f.y - (14 + Math.cos(state.anim.elapsed * 6 + f.x * 0.08) * 8) * swirlEnv, waterSurfaceY + 14, b - 10)
+            : f.y;
+          drawIronFiling(fx, fy, f.len, f.w, f.angle + swirlEnv * 0.3);
+        } else {
+          // Phase 0..0.22: magnet arrives; 0.22..0.72: filings rise and ride to dish; 0.72..1: settle in dish
+          const targetDishX = DEST_X - 38 + (i % 6) * 15;
+          const targetDishY = 342 - Math.floor(i / 6) * 9;
+          if (magFrac < 0.22) {
+            drawIronFiling(f.x, f.y, f.len, f.w, f.angle);
+          } else if (magFrac < 0.50) {
+            const u = (magFrac - 0.22) / 0.28;
+            const ease = u * u;
+            const px = f.x + ((l + r) / 2 + ((i % 5) - 2) * 10 - f.x) * ease;
+            const py = f.y + (132 - f.y) * ease;
+            drawIronFiling(px, py, f.len, f.w, f.angle * (1 - ease));
+          } else if (magFrac < 0.80) {
+            const u = (magFrac - 0.50) / 0.30;
+            const ease = 1 - Math.pow(1 - u, 2);
+            const startX = (l + r) / 2 + ((i % 5) - 2) * 10;
+            const px = startX + (DEST_X - startX) * ease;
+            const py = 132;
+            drawIronFiling(px, py, f.len, f.w, 0);
+          } else {
+            const u = clamp((magFrac - 0.80) / 0.20, 0, 1);
+            const px = DEST_X + (targetDishX - DEST_X) * u;
+            const py = 132 + (targetDishY - 132) * u;
+            drawIronFiling(px, py, f.len, f.w, (i % 3 - 1) * 0.2 * u);
+          }
+        }
+      }
+    }
+
+    drawBeakerOutline(l, r, t, b);
+
+    // Beaker label below
+    ctx.fillStyle = colors.ink;
+    ctx.font = '700 13px ' + fontFamily;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const beakerTitle = displayComps.length
+      ? 'Vaso: ' + labelForList(displayComps, state.saltDissolved)
+      : 'Vaso vacío';
+    ctx.fillText(beakerTitle, (l + r) / 2, 392, 240);
+
+    // Side callouts (placed on LEFT if destination is on right, or RIGHT if center is solo)
+    const destShowing = Boolean((state.anim && state.anim.type === 'method') || state.outcome);
+    const callX = destShowing ? l - 14 : r + 14;
+    const callAlign = destShowing ? 'right' : 'left';
+    if (hasWater && state.saltDissolved && !pouring) {
+      drawCallout('sal disuelta (invisible)', callX, (waterSurfaceY + b) / 2 - 18, callAlign, colors.water);
+    }
+    if (hasOil && !pouring) {
+      drawCallout('aceite (flota)', callX, oilSurfaceY + 24, callAlign, colors.oil);
+    }
+  }
+
+  function drawDecantationStage() {
+    const { cx, topY, shoulderY, neckTopY, tapY, spoutY } = FUNNEL_BOX;
+    const d = state.decant;
+
+    // Gentle horizontal shake during first 0.9 s
+    let shakeX = 0;
+    if (d.shaking && d.shakeElapsed < 0.9 && !reduceMotion.matches) {
+      shakeX = Math.sin(d.shakeElapsed * 36) * 7;
+    }
+
+    ctx.save();
+    ctx.translate(shakeX, 0);
+
+    // Funnel glass shape
+    ctx.beginPath();
+    ctx.moveTo(cx - 84, topY);
+    ctx.lineTo(cx + 84, topY);
+    ctx.lineTo(cx + 76, shoulderY);
+    ctx.lineTo(cx + 12, neckTopY);
+    ctx.lineTo(cx + 12, spoutY);
+    ctx.lineTo(cx - 12, spoutY);
+    ctx.lineTo(cx - 12, neckTopY);
+    ctx.lineTo(cx - 76, shoulderY);
+    ctx.closePath();
+
+    ctx.save();
+    ctx.clip();
+
+    // Funnel background tint
+    ctx.globalAlpha = 0.14;
+    ctx.fillStyle = colors.glass;
+    ctx.fillRect(cx - 90, topY, 180, spoutY - topY);
+    ctx.globalAlpha = 1;
+
+    if (!d.settled) {
+      // Shaking / settling emulsion -> droplets separate to oil top, water bottom
+      const settleFrac = d.shaking ? clamp((d.shakeElapsed - 0.9) / (DURATIONS.DecantaciónShake - 0.9), 0, 1) : 0;
+      if (settleFrac > 0.35) {
+        const layerAlpha = clamp((settleFrac - 0.35) / 0.65, 0, 1);
+        ctx.save();
+        ctx.globalAlpha = 0.25 * layerAlpha;
+        ctx.fillStyle = colors['water-fill'];
+        ctx.fillRect(cx - 90, 144, 180, 110);
+        ctx.globalAlpha = 0.42 * layerAlpha;
+        ctx.fillStyle = colors['oil-fill'];
+        ctx.fillRect(cx - 90, 86, 180, 58);
+        ctx.restore();
+      }
+      for (const p of state.emulsion) {
+        const targetY = p.isOil ? 96 + (p.phase * 11) % 36 : 154 + (p.phase * 13) % 42;
+        const wob = d.shaking ? Math.sin(d.shakeElapsed * 8 + p.phase) * 5 * (1 - settleFrac) : 0;
+        const py = p.startY + (targetY - p.startY) * settleFrac;
+        const px = p.startX + wob;
+        ctx.fillStyle = p.isOil ? colors['oil-fill'] : colors['water-fill'];
+        ctx.strokeStyle = p.isOil ? colors.oil : colors.water;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(px, py, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+    } else {
+      // Settled layers in funnel: water on bottom (drains as waterFrac drops), oil on top
+      const waterH = 68 * d.waterFrac;
+      const waterTop = neckTopY + 18 - waterH;
+      if (d.waterFrac > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = 0.32;
+        ctx.fillStyle = colors['water-fill'];
+        ctx.fillRect(cx - 90, waterTop, 180, spoutY - waterTop);
+        ctx.globalAlpha = 0.85;
+        ctx.strokeStyle = colors.water;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx - 90, waterTop);
+        ctx.lineTo(cx + 90, waterTop);
+        ctx.stroke();
+        ctx.restore();
+      }
+      const oilRemain = Math.max(0.15, 1 - d.oilEscaped);
+      const oilH = 56 * oilRemain;
+      const oilTop = waterTop - oilH;
+      ctx.save();
+      ctx.globalAlpha = 0.48;
+      ctx.fillStyle = colors['oil-fill'];
+      ctx.fillRect(cx - 90, oilTop, 180, oilH);
+      ctx.globalAlpha = 0.9;
+      ctx.strokeStyle = colors.oil;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - 90, oilTop);
+      ctx.lineTo(cx + 90, oilTop);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore(); // end clip
+
+    // Funnel glass outline + top stopper
+    ctx.strokeStyle = colors['glass-edge'];
+    ctx.lineWidth = 3.8;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - 84, topY);
+    ctx.lineTo(cx + 84, topY);
+    ctx.lineTo(cx + 76, shoulderY);
+    ctx.lineTo(cx + 12, neckTopY);
+    ctx.lineTo(cx + 12, spoutY);
+    ctx.moveTo(cx - 12, spoutY);
+    ctx.lineTo(cx - 12, neckTopY);
+    ctx.lineTo(cx - 76, shoulderY);
+    ctx.closePath();
+    ctx.stroke();
+
+    // Stopcock tap (turns 90 degrees when open!)
+    ctx.save();
+    ctx.translate(cx, tapY);
+    ctx.fillStyle = colors.panel;
+    ctx.strokeStyle = colors.ink;
+    ctx.lineWidth = 2;
+    roundRectPath(-16, -8, 32, 16, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.rotate(d.tapOpen ? Math.PI / 2 : 0);
+    ctx.fillStyle = d.tapOpen ? colors.good : colors.accent;
+    roundRectFill(-24, -5, 48, 10, 5);
+    ctx.restore();
+
+    // Tap state badge cleanly on left of tap
+    drawCallout(d.tapOpen ? 'Llave abierta' : 'Llave cerrada', cx - 32, tapY, 'right', d.tapOpen ? colors.good : colors.muted);
+
+    // Layer labels after settling (cleanly clear to the right of the funnel)
+    if (d.settled) {
+      drawCallout('aceite (arriba)', cx + 96, 114, 'left', colors.oil);
+      if (d.waterFrac > 0.08) {
+        drawCallout('agua (abajo)', cx + 96, 174, 'left', colors.water);
+      }
+    }
+
+    ctx.restore(); // end shake translate
+
+    // Falling drops from spout
+    for (const dr of state.drops) {
+      ctx.fillStyle = dr.oil ? colors['oil-fill'] : colors['water-fill'];
+      ctx.strokeStyle = dr.oil ? colors.oil : colors.water;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(dr.x, dr.y, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Receiving beaker directly below spout
+    const { l, r, t, b } = DRAIN_BEAKER;
+    ctx.save();
+    ctx.globalAlpha = 0.14;
+    ctx.fillStyle = colors.glass;
+    roundRectFill(l + 2, t + 4, r - l - 4, b - t - 6, 6);
+    ctx.restore();
+
+    if (d.drainedWater > 0.02) {
+      const h = 64 * d.drainedWater;
+      ctx.save();
+      ctx.globalAlpha = 0.30;
+      ctx.fillStyle = colors['water-fill'];
+      roundRectFill(l + 3, b - h, r - l - 6, h - 2, 4);
+      ctx.globalAlpha = 0.85;
+      ctx.strokeStyle = colors.water;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(l + 4, b - h);
+      ctx.lineTo(r - 4, b - h);
+      ctx.stroke();
+      ctx.restore();
+    }
+    if (d.oilEscaped > 0.02) {
+      const oh = 24 * clamp(d.oilEscaped / 0.3, 0, 1);
+      const waterTop = b - 64 * d.drainedWater;
+      ctx.save();
+      ctx.globalAlpha = 0.5;
+      ctx.fillStyle = colors['oil-fill'];
+      roundRectFill(l + 3, waterTop - oh, r - l - 6, oh, 3);
+      ctx.restore();
+    }
+
+    drawBeakerOutline(l, r, t, b);
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = '700 13px ' + fontFamily;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const recvLabel = d.oilEscaped > 0.06
+      ? 'agua con aceite'
+      : d.drainedWater > 0.05
+        ? 'agua'
+        : 'vaso receptor';
+    ctx.fillText(recvLabel, cx, 392);
+  }
+
+  function drawMagnetApparatus(frac, result) {
+    const cx = DEST_X;
+    // Magnet position: arrives over center beaker, moves over dish if iron present
+    let mx = BEAKER.l + (BEAKER.r - BEAKER.l) / 2;
+    let my = 86;
+    if (frac > 0) {
+      if (frac < 0.22) {
+        const u = frac / 0.22;
+        mx = cx + (mx - cx) * u;
+        my = 65 + (86 - 65) * u;
+      } else if (frac < 0.50) {
+        // Hover over beaker
+      } else if (frac < 0.80) {
+        const u = (frac - 0.50) / 0.30;
+        const ease = 1 - Math.pow(1 - u, 2);
+        mx = mx + (cx - mx) * ease;
+      } else {
+        mx = cx;
+        my = 86 - ((frac - 0.80) / 0.20) * 14;
+      }
+    } else {
+      mx = cx;
+      my = 165;
+    }
+
+    // Small dish at DEST_X
+    ctx.fillStyle = colors.panel;
+    ctx.strokeStyle = colors['glass-edge'];
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(cx - 72, 332);
+    ctx.lineTo(cx - 56, 362);
+    ctx.lineTo(cx + 56, 362);
+    ctx.lineTo(cx + 72, 332);
+    ctx.stroke();
+
+    // Settled iron filings in dish once done
+    if (!state.anim && result.worked) {
+      for (let i = 0; i < 16; i++) {
+        drawIronFiling(cx - 38 + (i % 6) * 15, 344 - Math.floor(i / 6) * 8, 20, 6, ((i % 3) - 1) * 0.25);
+      }
+    }
+
+    // Draw U-magnet
+    ctx.save();
+    ctx.translate(mx, my);
+    ctx.strokeStyle = colors.magnet;
+    ctx.lineWidth = 14;
+    ctx.lineCap = 'butt';
+    ctx.beginPath();
+    ctx.arc(0, 0, 24, Math.PI, 0, false);
+    ctx.moveTo(-24, 0);
+    ctx.lineTo(-24, 24);
+    ctx.moveTo(24, 0);
+    ctx.lineTo(24, 24);
+    ctx.stroke();
+
+    // Metallic pole tips
+    ctx.fillStyle = colors.iron;
+    ctx.fillRect(-31, 18, 14, 12);
+    ctx.fillRect(17, 18, 14, 12);
+
+    // Magnetic field lines while attracting
+    if (state.anim && frac > 0.14 && frac < 0.82) {
+      const pulse = 0.55 + Math.sin(state.anim.elapsed * 12) * 0.3;
+      ctx.strokeStyle = colors.accent;
+      ctx.globalAlpha = pulse;
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([4, 4]);
+      for (const r of [16, 28, 40]) {
+        ctx.beginPath();
+        ctx.arc(0, 32, r, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+    }
+    ctx.restore();
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = '700 13px ' + fontFamily;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const lbl = result.worked ? (result.labels.magnetDish || 'hierro') : 'Platillo vacío';
+    ctx.fillText(lbl, cx, 392);
+  }
+
+  function drawFiltrationApparatus(frac, result) {
+    const cx = DEST_X;
+    const fl = cx - 64;
+    const fr = cx + 64;
+    const ft = 96;
+    const fConeB = 180;
+    const fSpoutB = 204;
+
+    // Lower receiving beaker
+    const bl = cx - 64;
+    const br = cx + 64;
+    const bt = 228;
+    const bb = 365;
+
+    ctx.save();
+    ctx.globalAlpha = 0.15;
+    ctx.fillStyle = colors.glass;
+    roundRectFill(bl + 2, bt + 4, br - bl - 4, bb - bt - 6, 6);
+    ctx.restore();
+
+    const fillFrac = state.anim ? clamp((frac - 0.25) / 0.68, 0, 1) : 1;
+    const passList = (result.containers && result.containers.filtrateBeaker) || [];
+    if (fillFrac > 0.02 && passList.length > 0) {
+      const hasPassWater = passList.includes('agua');
+      const hasPassOil = passList.includes('aceite');
+      const h = 95 * fillFrac;
+      ctx.save();
+      ctx.globalAlpha = hasPassOil && !hasPassWater ? 0.45 : 0.30;
+      ctx.fillStyle = hasPassOil && !hasPassWater ? colors['oil-fill'] : colors['water-fill'];
+      roundRectFill(bl + 3, bb - h, br - bl - 6, h - 2, 4);
+      ctx.globalAlpha = 0.85;
+      ctx.strokeStyle = hasPassOil && !hasPassWater ? colors.oil : colors.water;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(bl + 4, bb - h);
+      ctx.lineTo(br - 4, bb - h);
+      ctx.stroke();
+      if (hasPassWater && hasPassOil) {
+        const oh = 24 * fillFrac;
+        ctx.globalAlpha = 0.45;
+        ctx.fillStyle = colors['oil-fill'];
+        roundRectFill(bl + 3, bb - h - oh, br - bl - 6, oh, 3);
+        ctx.globalAlpha = 0.9;
+        ctx.strokeStyle = colors.oil;
+        ctx.beginPath();
+        ctx.moveTo(bl + 4, bb - h - oh);
+        ctx.lineTo(br - 4, bb - h - oh);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Falling drops
+    for (const dr of state.drops) {
+      ctx.fillStyle = dr.oil ? colors['oil-fill'] : colors['water-fill'];
+      ctx.strokeStyle = dr.oil ? colors.oil : colors.water;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(dr.x, dr.y, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    drawBeakerOutline(bl, br, bt, bb);
+
+    // Filter paper cone inside funnel
+    ctx.fillStyle = colors.paper;
+    ctx.strokeStyle = colors['paper-edge'];
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(fl + 6, ft + 4);
+    ctx.lineTo(fr - 6, ft + 4);
+    ctx.lineTo(cx, fConeB - 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Retained solids on filter paper
+    const paperList = (result.containers && result.containers.filterPaper) || [];
+    const residueShow = !state.anim || frac > 0.32;
+    if (residueShow && paperList.length > 0) {
+      if (paperList.includes('arena')) {
+        for (let i = 0; i < 14; i++) {
+          const row = Math.floor(i / 5);
+          const gx = cx - 26 + (i % 5) * 13 + row * 4;
+          const gy = 148 - row * 12;
+          drawSandGrain(gx, gy, 7.5, 6, i * 0.6);
+        }
+      }
+      if (paperList.includes('hierro')) {
+        for (let i = 0; i < 10; i++) {
+          drawIronFiling(cx - 22 + (i % 4) * 15, 134 - Math.floor(i / 4) * 9, 17, 5.5, (i % 3 - 1) * 0.3);
+        }
+      }
+    }
+
+    // Pour stream from main beaker into funnel during 0.08..0.38
+    if (state.anim && frac > 0.08 && frac < 0.42) {
+      ctx.strokeStyle = colors.water;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(BEAKER.r + 4, BEAKER.t + 16);
+      ctx.quadraticCurveTo(cx - 60, 74, cx - 10, ft + 8);
+      ctx.stroke();
+    }
+
+    // Funnel glass outline
+    ctx.strokeStyle = colors['glass-edge'];
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(fl, ft);
+    ctx.lineTo(cx - 10, fConeB);
+    ctx.lineTo(cx - 10, fSpoutB);
+    ctx.moveTo(cx + 10, fSpoutB);
+    ctx.lineTo(cx + 10, fConeB);
+    ctx.lineTo(fr, ft);
+    ctx.stroke();
+
+    // Labels cleanly above funnel and below beaker
+    ctx.fillStyle = colors.ink;
+    ctx.font = '700 12.5px ' + fontFamily;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const topLbl = (!state.anim || frac > 0.35)
+      ? 'Papel filtro: ' + (result.labels.filterPaper || 'vacío')
+      : 'Filtrando…';
+    ctx.fillText(topLbl, cx, 78);
+    const botLbl = (!state.anim || frac > 0.45)
+      ? (result.labels.filtrateBeaker || 'vaso')
+      : 'recibiendo filtrado…';
+    ctx.fillText(botLbl, cx, 392);
+  }
+
+  function drawEvaporationApparatus(frac, result) {
+    const cx = DEST_X;
+    const dishY = 236;
+
+    // Tripod stand
+    ctx.strokeStyle = colors.muted;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(cx - 62, 260);
+    ctx.lineTo(cx + 62, 260);
+    ctx.moveTo(cx - 48, 260);
+    ctx.lineTo(cx - 58, 365);
+    ctx.moveTo(cx + 48, 260);
+    ctx.lineTo(cx + 58, 365);
+    ctx.stroke();
+
+    // Burner base + flame
+    ctx.fillStyle = colors.line;
+    roundRectFill(cx - 34, 342, 68, 22, 6);
+    if (state.anim && frac > 0.12 && frac < 0.94) {
+      const flicker = 1 + Math.sin(state.anim.elapsed * 22) * 0.1;
+      const fh = 42 * flicker;
+      ctx.fillStyle = colors.flame;
+      ctx.beginPath();
+      ctx.moveTo(cx - 20, 342);
+      ctx.quadraticCurveTo(cx - 8, 342 - fh * 0.9, cx, 342 - fh);
+      ctx.quadraticCurveTo(cx + 8, 342 - fh * 0.9, cx + 20, 342);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = colors['flame-core'];
+      ctx.beginPath();
+      ctx.moveTo(cx - 10, 342);
+      ctx.quadraticCurveTo(cx, 342 - fh * 0.55, cx + 10, 342);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Evaporating dish
+    ctx.fillStyle = colors.panel;
+    ctx.strokeStyle = colors['glass-edge'];
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.arc(cx, dishY - 12, 66, 0.14 * Math.PI, 0.86 * Math.PI);
+    ctx.fill();
+    ctx.stroke();
+
+    // Water in dish shrinking as it evaporates
+    const hasWater = state.components.includes('agua') || (result.lost && result.lost.includes('agua'));
+    const waterFrac = hasWater ? (state.anim ? clamp(1 - (frac - 0.18) / 0.72, 0, 1) : 0) : 0;
+    if (waterFrac > 0.02) {
+      ctx.save();
+      ctx.globalAlpha = 0.34;
+      ctx.fillStyle = colors['water-fill'];
+      const wy = dishY + 28 - waterFrac * 26;
+      roundRectFill(cx - 46 * Math.sqrt(waterFrac), wy, 92 * Math.sqrt(waterFrac), 28 * waterFrac, 8);
+      ctx.restore();
+    }
+
+    // Residue growing in dish (salt crystals, sand, etc.)
+    const dishItems = (result.containers && result.containers.evaporatingDish) || [];
+    const crystalScale = state.anim ? clamp((frac - 0.52) / 0.42, 0, 1) : 1;
+    if (crystalScale > 0.05) {
+      if (dishItems.includes('sal')) {
+        for (let i = 0; i < 11; i++) {
+          drawSaltCube(cx - 38 + (i % 6) * 15, 242 - Math.floor(i / 6) * 11, 13, crystalScale, (i % 3 - 1) * 0.15);
+        }
+      }
+      if (dishItems.includes('arena')) {
+        for (let i = 0; i < 12; i++) {
+          drawSandGrain(cx - 36 + (i % 6) * 14, 242 - Math.floor(i / 6) * 10, 8 * crystalScale, 6 * crystalScale, i * 0.5);
+        }
+      }
+      if (dishItems.includes('aceite')) {
+        ctx.save();
+        ctx.globalAlpha = 0.55;
+        ctx.fillStyle = colors['oil-fill'];
+        roundRectFill(cx - 42, 232, 84, 18, 6);
+        ctx.restore();
+      }
+    }
+
+    // Rising steam wisps
+    for (const w of state.steamWisps) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, w.life * 0.5);
+      ctx.fillStyle = colors.muted;
+      ctx.beginPath();
+      ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    if (hasWater && (!state.anim || frac > 0.28)) {
+      ctx.fillStyle = colors.muted;
+      ctx.font = '700 12px ' + fontFamily;
+      ctx.textAlign = 'center';
+      ctx.fillText('vapor de agua', cx, 82);
+    }
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = '700 13px ' + fontFamily;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const dishLbl = (!state.anim || frac > 0.65)
+      ? 'Cápsula: ' + (result.labels.evaporatingDish || 'vacía')
+      : 'Calentando…';
+    ctx.fillText(dishLbl, cx, 392);
+  }
+
+  function drawSieveApparatus(frac, result) {
+    const cx = DEST_X;
+    const shake = (state.anim && frac > 0.18 && frac < 0.85 && !reduceMotion.matches)
+      ? Math.sin(state.anim.elapsed * 30) * 8
+      : 0;
+
+    // Bottom collecting dish
+    ctx.strokeStyle = colors['glass-edge'];
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(cx - 72, 315);
+    ctx.lineTo(cx - 58, 362);
+    ctx.lineTo(cx + 58, 362);
+    ctx.lineTo(cx + 72, 315);
+    ctx.stroke();
+
+    // Sieve frame + coarse mesh above dish
+    ctx.save();
+    ctx.translate(shake, 0);
+    ctx.strokeStyle = colors.ink;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(cx - 76, 178);
+    ctx.lineTo(cx - 76, 224);
+    ctx.lineTo(cx + 76, 224);
+    ctx.lineTo(cx + 76, 178);
+    ctx.stroke();
+    ctx.strokeStyle = colors.muted;
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([4, 5]);
+    ctx.beginPath();
+    ctx.moveTo(cx - 72, 222);
+    ctx.lineTo(cx + 72, 222);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    // Show everything passing straight through when Tamizado doesn't separate the components
+    const showFall = !state.anim || frac > 0.35;
+    if (showFall) {
+      if (state.components.includes('agua')) {
+        ctx.save();
+        ctx.globalAlpha = 0.28;
+        ctx.fillStyle = colors['water-fill'];
+        roundRectFill(cx - 55, 326, 110, 34, 4);
+        ctx.restore();
+      }
+      if (state.components.includes('aceite')) {
+        ctx.save();
+        ctx.globalAlpha = 0.45;
+        ctx.fillStyle = colors['oil-fill'];
+        const hasSieveWater = state.components.includes('agua');
+        roundRectFill(cx - 55, hasSieveWater ? 316 : 326, 110, hasSieveWater ? 12 : 34, 4);
+        ctx.restore();
+      }
+      if (state.components.includes('arena')) {
+        for (let i = 0; i < 10; i++) {
+          drawSandGrain(cx - 36 + (i % 5) * 18, 348 - Math.floor(i / 5) * 11, 8, 6.5, i * 0.5);
+        }
+      }
+      if (state.components.includes('sal') && !state.saltDissolved) {
+        for (let i = 0; i < 6; i++) {
+          drawSaltCube(cx - 32 + i * 13, 336, 12, 1, 0.1);
+        }
+      }
+      if (state.components.includes('hierro')) {
+        for (let i = 0; i < 6; i++) {
+          drawIronFiling(cx - 32 + i * 13, 344, 16, 5, 0.2);
+        }
+      }
+    }
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = '700 13px ' + fontFamily;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Tamiz (malla gruesa)', cx, 152);
+    ctx.fillText(result.worked ? (result.labels.collectedBeaker || 'pasa') : 'Pasan juntos', cx, 392);
+  }
+
+  function drawMission4Dishes() {
+    if (state.mode !== 'mission' || state.activeMission !== 'm4') return;
+    const slots = [
+      { key: 'hierro', label: '1. hierro', y: 108 },
+      { key: 'arena', label: '2. arena', y: 202 },
+      { key: 'sal', label: '3. sal', y: 296 }
+    ];
+    for (const s of slots) {
+      const got = state.m4.dishes[s.key];
+      ctx.fillStyle = colors.panel;
+      ctx.strokeStyle = got ? colors.good : colors.line;
+      ctx.lineWidth = got ? 2.4 : 1.6;
+      roundRectPath(22, s.y, 172, 74, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = got ? colors.good : colors.muted;
+      ctx.font = '700 12.5px ' + fontFamily;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(got ? `${s.label} ✓` : s.label, 34, s.y + 18);
+
+      // Small lab dish icon inside card
+      ctx.strokeStyle = colors['glass-edge'];
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(42, s.y + 48);
+      ctx.lineTo(52, s.y + 62);
+      ctx.lineTo(166, s.y + 62);
+      ctx.lineTo(176, s.y + 48);
+      ctx.stroke();
+
+      if (got) {
+        if (s.key === 'hierro') {
+          for (let i = 0; i < 6; i++) drawIronFiling(66 + i * 17, s.y + 53, 15, 5, (i % 3 - 1) * 0.25);
+        } else if (s.key === 'arena') {
+          for (let i = 0; i < 7; i++) drawSandGrain(64 + i * 15, s.y + 53, 7, 5.5, i * 0.6);
+        } else {
+          for (let i = 0; i < 6; i++) drawSaltCube(66 + i * 16, s.y + 53, 11, 1, 0.1);
+        }
+      }
+    }
+  }
+
+  function drawToolIcon(method, cx, cy) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (method === 'Imán') {
+      ctx.strokeStyle = colors.magnet;
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(0, -2, 11, Math.PI, 0, false);
+      ctx.moveTo(-11, -2); ctx.lineTo(-11, 10);
+      ctx.moveTo(11, -2); ctx.lineTo(11, 10);
+      ctx.stroke();
+      ctx.fillStyle = colors.iron;
+      ctx.fillRect(-14, 8, 6, 5);
+      ctx.fillRect(8, 8, 6, 5);
+    } else if (method === 'Filtración') {
+      ctx.fillStyle = colors.paper;
+      ctx.strokeStyle = colors['glass-edge'];
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-15, -12); ctx.lineTo(15, -12); ctx.lineTo(3, 4); ctx.lineTo(3, 13);
+      ctx.lineTo(-3, 13); ctx.lineTo(-3, 4); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    } else if (method === 'Decantación') {
+      ctx.fillStyle = colors['oil-fill'];
+      ctx.fillRect(-10, -11, 20, 7);
+      ctx.fillStyle = colors['water-fill'];
+      ctx.fillRect(-7, -4, 14, 7);
+      ctx.strokeStyle = colors['glass-edge'];
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-13, -12); ctx.lineTo(13, -12); ctx.lineTo(3, 6); ctx.lineTo(3, 14);
+      ctx.lineTo(-3, 14); ctx.lineTo(-3, 6); ctx.closePath();
+      ctx.stroke();
+      ctx.strokeStyle = colors.accent;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(-8, 9); ctx.lineTo(8, 9); ctx.stroke();
+    } else if (method === 'Evaporación') {
+      ctx.strokeStyle = colors['glass-edge'];
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(0, -6, 14, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+      ctx.fillStyle = colors.flame;
+      ctx.beginPath();
+      ctx.moveTo(-7, 14); ctx.quadraticCurveTo(0, 1, 7, 14); ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.strokeStyle = colors.ink;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-15, -8); ctx.lineTo(-15, 6); ctx.lineTo(15, 6); ctx.lineTo(15, -8);
+      ctx.stroke();
+      ctx.strokeStyle = colors.muted;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(-13, 3); ctx.lineTo(13, 3); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.restore();
+  }
+
+  function drawToolShelf() {
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(16, SHELF.y - 8);
+    ctx.lineTo(W - 16, SHELF.y - 8);
+    ctx.stroke();
+
+    const activeMethod = state.anim ? state.anim.method : (state.decant.active ? 'Decantación' : null);
+
+    for (let i = 0; i < METHODS.length; i++) {
+      const m = METHODS[i];
+      const bx = SHELF.padX + i * (SHELF_BTN_W + SHELF.gap);
+      const by = SHELF.y;
+      const isAct = activeMethod === m;
+
+      ctx.fillStyle = isAct ? colors.glass : colors.panel;
+      ctx.strokeStyle = isAct ? colors.accent : colors.line;
+      ctx.lineWidth = isAct ? 2.4 : 1.6;
+      roundRectPath(bx, by, SHELF_BTN_W, SHELF.h, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      drawToolIcon(m, bx + SHELF_BTN_W / 2, by + 30);
+
+      ctx.fillStyle = isAct ? colors.accent : colors.ink;
+      ctx.font = '700 13.5px ' + fontFamily;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(m, bx + SHELF_BTN_W / 2, by + 66);
+    }
+  }
+
+  function drawConfetti() {
+    const palette = [colors.star, colors.accent, colors.good, colors.oil, colors.water];
+    for (let i = 0; i < state.confetti.length; i++) {
+      const c = state.confetti[i];
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.a);
+      ctx.fillStyle = palette[c.colorIdx % palette.length];
+      ctx.globalAlpha = Math.max(0, c.life);
+      ctx.fillRect(-6, -3, 12, 6);
+      ctx.restore();
+    }
+  }
+
+  function draw() {
+    if (!scaleSim) return;
+    ctx.setTransform(scaleSim, 0, 0, scaleSim, 0, 0);
+    ctx.fillStyle = colors['stage-bg'];
+    ctx.fillRect(0, 0, W, H);
+
+    // Top stage banner (uses stage ink color, never overlaps objects or clipped by edge)
+    ctx.fillStyle = colors.ink;
+    ctx.font = '750 15px ' + fontFamily;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    const topLabel = state.mode === 'mission'
+      ? MISSIONS.find((x) => x.id === state.activeMission).title
+      : 'Laboratorio libre';
+    ctx.fillText(topLabel, 22, 24);
+
+    ctx.fillStyle = colors.muted;
+    ctx.font = '650 12.5px ' + fontFamily;
+    ctx.textAlign = 'right';
+    ctx.fillText('Toca un método abajo o en la tarjeta', W - 22, 24);
+
+    if (state.decant.active) {
+      drawDecantationStage();
+    } else {
+      drawMainBeaker();
+      drawMission4Dishes();
+
+      const activeView = state.anim && state.anim.type === 'method'
+        ? { method: state.anim.method, frac: clamp(state.anim.elapsed / state.anim.duration, 0, 1), result: state.anim.result }
+        : state.outcome
+          ? { method: state.outcome.method, frac: 1, result: state.outcome.result }
+          : null;
+
+      if (activeView) {
+        if (activeView.method === 'Imán') drawMagnetApparatus(state.anim ? activeView.frac : 0, activeView.result);
+        else if (activeView.method === 'Filtración') drawFiltrationApparatus(activeView.frac, activeView.result);
+        else if (activeView.method === 'Evaporación') drawEvaporationApparatus(activeView.frac, activeView.result);
+        else if (activeView.method === 'Tamizado') drawSieveApparatus(activeView.frac, activeView.result);
+        else if (activeView.method === 'Decantación') {
+          drawCallout('No separa esta mezcla', DEST_X, 240, 'center', colors.bad);
+        }
+      }
+    }
+
+    drawToolShelf();
+
+    if (state.tapRing) {
+      ctx.save();
+      ctx.strokeStyle = colors.accent;
+      ctx.globalAlpha = clamp(state.tapRing.life, 0, 1);
+      ctx.lineWidth = 3;
+      const rad = 14 + (1 - state.tapRing.life) * 26;
+      ctx.beginPath();
+      ctx.arc(state.tapRing.x, state.tapRing.y, rad, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    drawConfetti();
+  }
+
+  // ---------- Toast & Celebration ----------
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2700);
+  }
+
+  function celebrate() {
+    if (reduceMotion.matches) return;
+    for (let i = 0; i < 80; i++) {
+      state.confetti.push({
+        x: W / 2 + (Math.random() - 0.5) * 260,
+        y: H * 0.35,
+        vx: (Math.random() - 0.5) * 600,
+        vy: -180 - Math.random() * 400,
+        a: Math.random() * 6,
+        va: (Math.random() - 0.5) * 11,
+        life: 1.5,
+        colorIdx: i
+      });
+    }
+    ensureLoop();
+  }
+
+  // ---------- Mission & Custom UI Rendering ----------
+  function renderCustomTools() {
+    $('custom-tools').innerHTML = METHODS.map((method) => {
+      const isAct = (state.anim && state.anim.method === method) || (state.decant.active && method === 'Decantación');
+      return `<button class="tool-btn ${isAct ? 'active-tool' : ''}" type="button" data-custom-method="${method}">${method}</button>`;
+    }).join('');
+  }
+
+  function renderMissionUI() {
+    let totalStars = 0;
+    for (const m of MISSIONS) totalStars += starsFor(m).filter(Boolean).length;
+    $('score').textContent = `${totalStars} / ${TOTAL_STARS}`;
+
+    $('mission-tabs').innerHTML = MISSIONS.map((m) => {
+      const p = prog(m.id);
+      const active = state.mode === 'mission' && state.activeMission === m.id;
+      return `<button class="tab ${active ? 'active' : ''} ${p.done ? 'done-tab' : ''}" type="button" role="tab" aria-selected="${active}" data-tab="${m.id}">${m.tab}</button>`;
+    }).join('');
+
+    const m = MISSIONS.find((x) => x.id === state.activeMission) || MISSIONS[0];
+    const p = prog(m.id);
+    const stars = starsFor(m);
+
+    const optHtml = (list, picked, correct, action, reveal, extraCls = '') => list.map((o, i) => {
+      let cls = 'opt';
+      if (picked === i) cls += ' picked';
+      if (reveal && picked === i) cls += i === correct ? ' right' : ' wrong';
+      return `<button class="${cls}" type="button" data-action="${action}" data-id="${m.id}" data-i="${i}" ${picked !== null ? 'disabled' : ''}>${o}</button>`;
+    }).join('');
+
+    let body = `<div class="mission-head">
+      <div><div class="mission-kicker">${m.kicker}</div><h3>${m.title}</h3></div>
+      <div class="stars" aria-label="${stars.filter(Boolean).length} de ${stars.length} estrellas">${stars.map((s) => STAR.replace('<svg', `<svg class="${s ? 'on' : ''}"`)).join('')}</div>
+    </div>`;
+
+    body += `<p class="mission-q">${m.ask}</p>`;
+    body += `<div class="opts pred-opts">${optHtml(m.options, p.pred, m.correct, 'pred', p.done)}</div>`;
+
+    if (!p.done) {
+      const canAct = p.pred !== null;
+      const busy = Boolean(state.anim || state.decant.shaking);
+
+      body += `<div class="actions">`;
+      const prepPrimary = m.id === 'm1' && state.sandLostWater ? 'primary' : '';
+      body += `<button class="btn ${prepPrimary}" type="button" data-action="setup" data-id="${m.id}">Preparar mezcla</button>`;
+
+      if (m.id === 'm2' && state.components.includes('sal') && state.components.includes('agua') && !state.saltDissolved) {
+        body += `<button class="btn primary" type="button" data-action="dissolve" data-id="${m.id}" ${canAct && !busy ? '' : 'disabled'}>Agitar y disolver</button>`;
+      }
+      if (m.id === 'm3') {
+        if (!state.decant.settled) {
+          body += `<button class="btn primary" type="button" data-action="shake" data-id="${m.id}" ${canAct && !busy ? '' : 'disabled'}>Agitar y dejar reposar</button>`;
+        } else {
+          const tapTxt = state.decant.tapOpen ? 'Cerrar llave' : (state.decant.oilEscaped > OIL_TOL ? 'Intentar de nuevo' : 'Abrir llave');
+          body += `<button class="btn primary" type="button" data-action="tap" data-id="${m.id}" ${canAct && !busy ? '' : 'disabled'}>${tapTxt}</button>`;
+        }
+      }
+      if (m.id === 'm4' && state.components.includes('sal') && !state.components.includes('agua')) {
+        body += `<button class="btn primary" type="button" data-action="addwater" data-id="${m.id}" ${canAct && !busy ? '' : 'disabled'}>Agregar agua y agitar</button>`;
+      }
+      body += `</div>`;
+
+      if (m.id === 'm4') {
+        const d = state.m4.dishes;
+        body += `<div class="dishes-row" aria-label="Platillos recuperados">
+          <div class="dish-pill ${d.hierro ? 'got' : ''}"><span class="swatch" style="background:var(--iron);border-color:var(--iron-edge)"></span>hierro</div>
+          <div class="dish-pill ${d.arena ? 'got' : ''}"><span class="swatch" style="background:var(--sand);border-color:var(--sand-edge)"></span>arena</div>
+          <div class="dish-pill ${d.sal ? 'got' : ''}"><span class="swatch" style="background:var(--salt);border-color:var(--salt-edge)"></span>sal</div>
+        </div>`;
+      }
+
+      body += `<div class="tool-grid" role="group" aria-label="Métodos de separación">`;
+      for (const method of METHODS) {
+        const isAct = state.anim && state.anim.method === method;
+        body += `<button class="tool-btn ${isAct ? 'active-tool' : ''}" type="button" data-action="method" data-id="${m.id}" data-method="${method}" ${canAct && !busy ? '' : 'disabled'}>${method}</button>`;
+      }
+      body += `</div>`;
+
+      if (!canAct) {
+        body += `<p class="gate-reason">Elige una predicción arriba para activar los métodos.</p>`;
+      }
+      if (state.feedback) {
+        body += `<p class="feedback-line ${state.feedbackWarn ? 'warn' : ''}">${state.feedback}</p>`;
+      }
+      body += `<div class="goal" id="goal-${m.id}">${m.goalText(p)}</div>`;
+    } else {
+      const ok = p.pred === m.correct;
+      body += `<div class="reveal">
+        <div class="verdict ${ok ? 'good' : 'bad'}">${ok ? '¡Tu predicción coincidió con el modelo!' : 'El modelo mostró otra cosa: así se aprende.'}</div>
+        <p class="why"><strong>Compara con el modelo:</strong> ${m.explain}</p>`;
+      if (m.follow) {
+        body += `<p class="mission-q"><strong>Pregunta extra:</strong> ${m.follow.ask}</p>
+          <div class="opts">${optHtml(m.follow.options, p.fol, m.follow.correct, 'fol', true)}</div>`;
+        if (p.fol !== null) body += `<p class="why">${m.follow.feedback}</p>`;
+      }
+      const nextIdx = MISSIONS.findIndex((x) => x.id === m.id) + 1;
+      const nextM = MISSIONS[nextIdx];
+      body += `<div class="actions">
+        ${nextM ? `<button class="btn primary" type="button" data-action="goto" data-id="${nextM.id}">Siguiente: ${nextM.tab}</button>` : ''}
+        <button class="btn" type="button" data-action="replay" data-id="${m.id}">Repetir misión</button>
+      </div></div>`;
+    }
+
+    $('active-mission').innerHTML = body;
+    renderCustomTools();
+
+    $('mission-grid').innerHTML = MISSIONS.map((item) => {
+      const ip = prog(item.id);
+      const istars = starsFor(item);
+      const isAct = state.mode === 'mission' && state.activeMission === item.id;
+      return `<article class="mini-card ${isAct ? 'active' : ''} ${ip.done ? 'done' : ''}">
+        <div>
+          <div class="mission-head">
+            <div><div class="mission-kicker">${item.kicker}</div><h4>${item.title}</h4></div>
+            <div class="stars" aria-label="${istars.filter(Boolean).length} de ${istars.length} estrellas">${istars.map((s) => STAR.replace('<svg', `<svg class="${s ? 'on' : ''}"`)).join('')}</div>
+          </div>
+          <p style="margin-top:6px">${ip.done ? 'Completada' : item.goalText(ip)}</p>
+        </div>
+        <button class="btn ${isAct ? 'primary' : ''}" type="button" data-goto="${item.id}">${isAct ? 'Misión abierta' : 'Abrir misión'}</button>
+      </article>`;
+    }).join('');
+  }
+
+  function selectMission(id) {
+    state.mode = 'mission';
+    state.activeMission = id;
+    const m = MISSIONS.find((x) => x.id === id);
+    if (m) m.setup();
+    renderMissionUI();
+    toast(`Misión abierta: ${m.title}`);
+  }
+
+  function scrollToSimIfNeeded() {
+    const r = sim.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > window.innerHeight) {
+      sim.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'center' });
+    }
+  }
+
+  function prepareCustomFromChecks() {
+    const picked = Array.from(document.querySelectorAll('#custom-checks input:checked')).map((el) => el.value);
+    state.mode = 'custom';
+    const isWaterOil = picked.includes('agua') && picked.includes('aceite') && picked.length === 2;
+    setupMixture(picked, { saltDissolved: false, decantView: isWaterOil });
+    const msg = picked.length
+      ? `Mezcla preparada: ${picked.join(' + ')}.`
+      : 'Elige al menos un componente para preparar la mezcla.';
+    $('custom-feedback').textContent = msg;
+    setStatus('Laboratorio libre', msg);
+    renderMissionUI();
+    toast(picked.length ? 'Mezcla personalizada lista' : 'Marca componentes primero');
+  }
+
+  // ---------- Event Listeners ----------
+  $('mission-tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-tab]');
+    if (!b) return;
+    selectMission(b.dataset.tab);
+  });
+
+  $('mission-grid').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-goto]');
+    if (!b) return;
+    selectMission(b.dataset.goto);
+    scrollToSimIfNeeded();
+  });
+
+  $('active-mission').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-action]');
+    if (!b) return;
+    const id = b.dataset.id;
+    const m = MISSIONS.find((x) => x.id === id);
+    if (!m) return;
+    const p = prog(id);
+
+    switch (b.dataset.action) {
+      case 'pred':
+        p.pred = +b.dataset.i;
+        saveProgress();
+        state.mode = 'mission';
+        state.feedback = 'Predicción guardada. Ahora prueba un método con un toque.';
+        state.feedbackWarn = false;
+        renderMissionUI();
+        toast('Predicción guardada');
+        break;
+      case 'setup':
+        state.mode = 'mission';
+        m.setup();
+        renderMissionUI();
+        toast('Mezcla preparada');
+        break;
+      case 'dissolve':
+        state.mode = 'mission';
+        triggerDissolve();
+        break;
+      case 'shake':
+        state.mode = 'mission';
+        triggerDecantShake();
+        break;
+      case 'tap':
+        state.mode = 'mission';
+        toggleDecantTap();
+        break;
+      case 'addwater':
+        state.mode = 'mission';
+        triggerAddWaterM4();
+        break;
+      case 'method':
+        state.mode = 'mission';
+        handleMethodAction(b.dataset.method);
+        break;
+      case 'fol':
+        p.fol = +b.dataset.i;
+        saveProgress();
+        if (p.fol === m.follow.correct) {
+          toast('¡Estrella extra!');
+          celebrate();
+        } else {
+          toast('Lee la explicación abajo para ver por qué.');
+        }
+        renderMissionUI();
+        break;
+      case 'goto':
+        selectMission(id);
+        break;
+      case 'replay':
+        progress[id] = { pred: null, done: false, fol: null };
+        saveProgress();
+        selectMission(id);
+        break;
+    }
+  });
+
+  $('stage-action').addEventListener('click', () => {
+    if (state.decant.active) {
+      if (!state.decant.settled) triggerDecantShake();
+      else toggleDecantTap();
+    } else if (state.mode === 'mission' && state.activeMission === 'm4' && state.components.includes('sal') && !state.components.includes('agua')) {
+      if (!canRunMissionActions()) {
+        promptPredictionFirst();
+        return;
+      }
+      triggerAddWaterM4();
+    } else {
+      if (state.mode === 'mission' && !canRunMissionActions()) {
+        promptPredictionFirst();
+        return;
+      }
+      triggerDissolve();
+    }
+  });
+
+  $('stage-prepare').addEventListener('click', () => {
+    if (state.mode === 'custom') {
+      prepareCustomFromChecks();
+    } else {
+      const m = MISSIONS.find((x) => x.id === state.activeMission);
+      if (m) m.setup();
+      renderMissionUI();
+      toast('Mezcla preparada');
+    }
+  });
+
+  $('custom-prepare').addEventListener('click', prepareCustomFromChecks);
+  $('custom-dissolve').addEventListener('click', () => {
+    state.mode = 'custom';
+    triggerDissolve();
+  });
+
+  $('custom-tools').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-custom-method]');
+    if (!b) return;
+    if (state.mode !== 'custom') {
+      prepareCustomFromChecks();
+    }
+    handleMethodAction(b.dataset.customMethod);
+  });
+
+  sim.addEventListener('pointerdown', (e) => {
+    const rect = sim.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * W;
+    const y = ((e.clientY - rect.top) / rect.height) * H;
+    state.tapRing = { x, y, life: 1.0 };
+    state.dirty = true;
+    ensureLoop();
+
+    // Check bottom tool shelf
+    if (y >= SHELF.y && y <= SHELF.y + SHELF.h) {
+      for (let i = 0; i < METHODS.length; i++) {
+        const bx = SHELF.padX + i * (SHELF_BTN_W + SHELF.gap);
+        if (x >= bx && x <= bx + SHELF_BTN_W) {
+          handleMethodAction(METHODS[i]);
+          return;
+        }
+      }
+    }
+
+    // Check separatory funnel tap
+    if (state.decant.active && Math.abs(x - FUNNEL_BOX.cx) <= 50 && Math.abs(y - FUNNEL_BOX.tapY) <= 40) {
+      toggleDecantTap();
+      return;
+    }
+
+    // Check beaker tap when salt can be dissolved
+    if (!state.decant.active && x >= BEAKER.l && x <= BEAKER.r && y >= BEAKER.t && y <= BEAKER.b) {
+      if (state.components.includes('sal') && state.components.includes('agua') && !state.saltDissolved) {
+        triggerDissolve();
+      } else {
+        toast('Elige un método en la mesa de abajo para aplicarlo');
+      }
+    }
+  });
+
+  // Theme toggle
+  function syncThemeButton() {
+    const isDark = document.documentElement.dataset.theme === 'dark' ||
+      (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+    const b = $('theme-toggle');
+    b.setAttribute('aria-pressed', String(isDark));
+    b.textContent = isDark ? 'Usar tema claro' : 'Usar tema oscuro';
+  }
+  $('theme-toggle').addEventListener('click', () => {
+    const currentlyDark = document.documentElement.dataset.theme === 'dark' ||
+      (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.dataset.theme = currentlyDark ? 'light' : 'dark';
+    syncThemeButton();
+    readColors();
+  });
+  syncThemeButton();
+
+  $('reset-progress').addEventListener('click', (e) => {
+    const b = e.currentTarget;
+    if (b.dataset.confirm !== '1') {
+      b.dataset.confirm = '1';
+      b.textContent = '¿Seguro? Toca otra vez';
+      setTimeout(() => {
+        b.dataset.confirm = '';
+        b.textContent = 'Borrar progreso';
+      }, 3000);
+      return;
+    }
+    progress = {};
+    saveProgress();
+    b.dataset.confirm = '';
+    b.textContent = 'Borrar progreso';
+    selectMission('m1');
+    toast('Progreso borrado');
+  });
+
+  // ---------- Init ----------
+  MISSIONS[0].setup();
+  renderMissionUI();
+  new ResizeObserver(resize).observe(sim);
+  resize();
+})();
+</script>
+</body>
+</html>

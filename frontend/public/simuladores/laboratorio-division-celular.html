@@ -1,0 +1,3405 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratorio de la división celular</title>
+<style>
+/* Layout: stage-first lab bench; active mission beside stage on landscape tablets, below stage on narrow screens. */
+:root {
+  --bg: #f4f1f8;
+  --panel: #ffffff;
+  --ink: #1e1829;
+  --muted: #5a506b;
+  --line: #d8cfe5;
+  --stage-bg: #faf8fc;
+  --cytoplasm: #ede4f7;
+  --cell-edge: #6f5299;
+  --nucleus: #cbb8e8;
+  --nucleus-edge: #5c3d8c;
+  --chrom-teal: #0d9488;
+  --chrom-orange: #ea580c;
+  --spindle: #94a3b8;
+  --centrosome: #d97706;
+  --stain-wall: #b86b86;
+  --stain-cyto: #f9e4ec;
+  --stain-nuc: #be3465;
+  --stain-chrom: #7f123d;
+  --accent: #0f766e;
+  --accent-ink: #ffffff;
+  --star: #e3a008;
+  --good: #15803d;
+  --bad: #b45309;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-body: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-data: ui-monospace, "Cascadia Mono", Consolas, "Roboto Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #120f1a;
+    --panel: #1b1626;
+    --ink: #f1ecf9;
+    --muted: #aea3c2;
+    --line: #342b47;
+    --stage-bg: #15111f;
+    --cytoplasm: #281f38;
+    --cell-edge: #a78bfa;
+    --nucleus: #3e2f59;
+    --nucleus-edge: #c4b5fd;
+    --chrom-teal: #2dd4bf;
+    --chrom-orange: #fb923c;
+    --spindle: #64748b;
+    --centrosome: #fbbf24;
+    --stain-wall: #d685a2;
+    --stain-cyto: #331926;
+    --stain-nuc: #f472b6;
+    --stain-chrom: #fbcfe8;
+    --accent: #2dd4bf;
+    --accent-ink: #072623;
+    --star: #fbbf24;
+    --good: #4ade80;
+    --bad: #fbbf24;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #120f1a;
+  --panel: #1b1626;
+  --ink: #f1ecf9;
+  --muted: #aea3c2;
+  --line: #342b47;
+  --stage-bg: #15111f;
+  --cytoplasm: #281f38;
+  --cell-edge: #a78bfa;
+  --nucleus: #3e2f59;
+  --nucleus-edge: #c4b5fd;
+  --chrom-teal: #2dd4bf;
+  --chrom-orange: #fb923c;
+  --spindle: #64748b;
+  --centrosome: #fbbf24;
+  --stain-wall: #d685a2;
+  --stain-cyto: #331926;
+  --stain-nuc: #f472b6;
+  --stain-chrom: #fbcfe8;
+  --accent: #2dd4bf;
+  --accent-ink: #072623;
+  --star: #fbbf24;
+  --good: #4ade80;
+  --bad: #fbbf24;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: hidden; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.45 var(--font-body);
+  padding-left: max(14px, env(safe-area-inset-left, 0px));
+  padding-right: max(14px, env(safe-area-inset-right, 0px));
+  padding-block: 10px 24px;
+}
+
+.wrap {
+  max-width: 1220px;
+  margin: 0 auto;
+  display: grid;
+  gap: 12px;
+}
+
+header.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+.grade {
+  font: 650 .72rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--accent);
+}
+h1 {
+  font: 750 clamp(1.2rem, 2.7vw, 1.7rem)/1.15 var(--font-display);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+.top-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.score {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 4px 2px 12px;
+  font: 700 .95rem var(--font-data);
+  font-variant-numeric: tabular-nums;
+  min-height: 44px;
+}
+.score svg { width: 19px; height: 19px; fill: var(--star); flex: none; }
+.score button {
+  font: 600 .76rem var(--font-body);
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 6px 10px;
+  min-height: 44px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 396px;
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 1080px) and (min-width: 901px) {
+  .layout { grid-template-columns: minmax(0, 1fr) 360px; }
+}
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+.stage {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  min-width: 0;
+}
+.stage-canvas-wrap {
+  background: var(--stage-bg);
+}
+#sim {
+  display: block;
+  width: 100%;
+  touch-action: manipulation;
+}
+.m2-sorter {
+  background: var(--stage-bg);
+  padding: 12px;
+  display: grid;
+  gap: 10px;
+}
+.m2-sorter[hidden], #sim[hidden] {
+  display: none;
+}
+.m2-sorter-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.m2-sorter-head p {
+  margin: 0;
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.m2-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 480px) {
+  .m2-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.phase-card {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 12px;
+  border: 2px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+  min-height: 44px;
+}
+.phase-card.picked {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.phase-card canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  background: var(--stage-bg);
+}
+.phase-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: .82rem;
+  font-weight: 650;
+}
+.order-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font: 700 .78rem var(--font-data);
+  background: color-mix(in srgb, var(--line) 55%, transparent);
+  color: var(--ink);
+}
+.phase-card.picked .order-pill {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.m2-feedback {
+  margin: 0;
+  font-size: .86rem;
+  font-weight: 600;
+  color: var(--bad);
+}
+
+.phase-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+.phase-strip[hidden] {
+  display: none;
+}
+.phase-pill {
+  font: 650 .74rem var(--font-data);
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  background: transparent;
+}
+.phase-pill.active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.phase-pill.done {
+  border-color: color-mix(in srgb, var(--good) 55%, var(--line));
+  color: var(--good);
+}
+.phase-strip-note {
+  font-size: .82rem;
+  color: var(--muted);
+  margin: 0;
+}
+
+.stagebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+}
+.stage-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-right: auto;
+  min-width: 0;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 650 .78rem var(--font-data);
+  font-variant-numeric: tabular-nums;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+.badge.pair-badge {
+  background: color-mix(in srgb, var(--chrom-orange) 13%, transparent);
+  color: var(--chrom-orange);
+}
+.badge[hidden] { display: none; }
+.clock {
+  font: 700 .86rem var(--font-data);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.classify-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--stain-cyto) 45%, var(--panel));
+}
+.classify-bar[hidden],
+button.btn[hidden],
+.pair-legend[hidden] {
+  display: none;
+}
+.classify-label {
+  font-size: .84rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-right: 4px;
+}
+
+.stage-notes {
+  padding: 6px 12px 9px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+  display: grid;
+  gap: 2px;
+}
+.stage-note {
+  margin: 0;
+  font-size: .79rem;
+  color: var(--muted);
+}
+.pair-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: .78rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.swatch {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  vertical-align: -1px;
+  margin-right: 4px;
+}
+
+.panel {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.card h2 {
+  font: 700 .76rem var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+  margin: 0;
+}
+
+button.btn {
+  font: 650 .86rem var(--font-body);
+  padding: 8px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+button.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+button.btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+button:disabled {
+  opacity: .52;
+  cursor: not-allowed;
+}
+button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.mission-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+@media (max-width: 420px) {
+  .mission-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.tab {
+  min-height: 44px;
+  padding: 6px 4px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: 650 .76rem var(--font-body);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.tab.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+.tab.done-tab::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--good);
+  flex: none;
+}
+
+.mission-card {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.mission-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.mission-kicker {
+  font: 650 .7rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--muted);
+}
+.mission-head h3 {
+  margin: 1px 0 0;
+  font: 750 1rem/1.22 var(--font-display);
+}
+.stars {
+  display: flex;
+  gap: 2px;
+  flex: none;
+  padding-top: 2px;
+}
+.stars svg { width: 18px; height: 18px; fill: var(--line); }
+.stars svg.on { fill: var(--star); }
+
+.mission-q {
+  margin: 0;
+  font-size: .89rem;
+}
+.opts {
+  display: grid;
+  gap: 5px;
+}
+.opt {
+  text-align: left;
+  font: 550 .86rem var(--font-body);
+  padding: 8px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+}
+.opt.picked {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  font-weight: 700;
+}
+.opt.right { border-color: var(--good); }
+.opt.wrong { border-color: var(--bad); }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.gate-reason {
+  font-size: .8rem;
+  color: var(--muted);
+  margin: 0;
+}
+.goal {
+  font: 650 .83rem var(--font-data);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.reveal {
+  border-top: 1px dashed var(--line);
+  padding-top: 9px;
+  display: grid;
+  gap: 7px;
+}
+.verdict { font-weight: 700; font-size: .9rem; }
+.verdict.good { color: var(--good); }
+.verdict.bad { color: var(--bad); }
+.why {
+  margin: 0;
+  font-size: .85rem;
+  color: var(--muted);
+}
+.phase-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: .83rem;
+  color: var(--muted);
+  display: grid;
+  gap: 3px;
+}
+
+.row { display: grid; gap: 4px; }
+.row label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: .86rem;
+  font-weight: 650;
+}
+.seg-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.seg-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.note {
+  font-size: .78rem;
+  color: var(--muted);
+  margin: 0;
+}
+
+.missions-overview {
+  display: grid;
+  gap: 10px;
+}
+.missions-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.missions-head h2 { font: 750 1.12rem var(--font-display); margin: 0; }
+.missions-head p { margin: 0; color: var(--muted); font-size: .86rem; }
+.mission-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 10px;
+}
+.mini-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+  align-content: space-between;
+}
+.mini-card.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.mini-card.done {
+  border-color: color-mix(in srgb, var(--good) 50%, var(--line));
+}
+.mini-card h4 { margin: 0; font: 700 .94rem var(--font-display); }
+.mini-card p { margin: 0; font-size: .82rem; color: var(--muted); }
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 20px);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-weight: 650;
+  font-size: .9rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s, transform .22s;
+  max-width: calc(100% - 28px);
+  text-align: center;
+  z-index: 30;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="grade">Ciencia y Tecnología · 1.º secundaria · Organización de los seres vivos</div>
+      <h1>Laboratorio de la división celular</h1>
+    </div>
+    <div class="top-tools">
+      <button class="btn" id="theme-toggle" type="button" aria-pressed="false">Usar tema oscuro</button>
+      <div class="score" aria-live="polite">
+        <svg aria-hidden="true"><use href="#star"/></svg>
+        <span id="score">0 / 12</span>
+        <button id="reset-progress" type="button">Borrar progreso</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="stage" aria-label="Escenario de simulación">
+      <div class="stage-canvas-wrap">
+        <canvas id="sim" aria-label="Célula con cromosomas visibles durante la división celular"></canvas>
+        <div class="m2-sorter" id="m2-sorter" hidden>
+          <div class="m2-sorter-head">
+            <p>Toca las 4 tarjetas en el orden correcto (1.º a 4.º). Toca una tarjeta marcada para quitarla.</p>
+            <button class="btn" id="m2-clear" type="button">Limpiar orden</button>
+          </div>
+          <div class="m2-grid" id="m2-grid"></div>
+          <p class="m2-feedback" id="m2-feedback" hidden></p>
+        </div>
+      </div>
+
+      <div class="phase-strip" id="phase-strip" aria-label="Fases de la división"></div>
+
+      <div class="classify-bar" id="classify-bar" hidden aria-label="Clasificar célula resaltada">
+        <span class="classify-label" id="classify-label">Célula #1 de 10:</span>
+        <button class="btn" type="button" data-classify="interfase">Interfase</button>
+        <button class="btn" type="button" data-classify="profase">Profase</button>
+        <button class="btn" type="button" data-classify="metafase">Metafase</button>
+        <button class="btn" type="button" data-classify="anafase">Anafase</button>
+        <button class="btn" type="button" data-classify="telofase">Telofase</button>
+      </div>
+
+      <div class="stagebar">
+        <div class="stage-status">
+          <span class="badge" id="process-badge">Mitosis</span>
+          <span class="badge pair-badge" id="mother-badge">Célula madre: 4 cromosomas</span>
+          <span class="clock" id="readout-main">Lista para empezar</span>
+        </div>
+        <button class="btn primary" id="run-stage" type="button">Dividir</button>
+        <button class="btn" id="pause" type="button" disabled title="Disponible durante la división">Pausar</button>
+        <button class="btn" id="reset" type="button">Reiniciar</button>
+      </div>
+
+      <div class="stage-notes">
+        <p class="stage-note" id="scale-note">Usamos una célula con 4 cromosomas para poder contarlos; una célula de tu cuerpo tiene 46. El movimiento es un dibujo: en una célula real la mitosis tarda alrededor de una hora.</p>
+        <div class="pair-legend" id="pair-legend">
+          <span><i class="swatch" style="background:var(--chrom-teal)"></i>Cromosoma de un progenitor</span>
+          <span><i class="swatch" style="background:var(--chrom-orange)"></i>Su pareja del otro progenitor</span>
+          <span><i class="swatch" style="background:var(--spindle)"></i>Fibras del huso</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <section class="card mission-card" aria-label="Misión activa">
+        <div class="mission-tabs" id="mission-tabs" role="tablist" aria-label="Elegir misión"></div>
+        <div id="active-mission"></div>
+      </section>
+
+      <section class="card" aria-label="Laboratorio libre">
+        <h2>Laboratorio libre (personalizar)</h2>
+        <div class="row">
+          <label>Proceso de división</label>
+          <div class="seg-2" role="group" aria-label="Elegir proceso">
+            <button class="btn" id="proc-mitosis" type="button" data-process="mitosis" aria-pressed="true">Mitosis</button>
+            <button class="btn" id="proc-meiosis" type="button" data-process="meiosis" aria-pressed="false">Meiosis</button>
+          </div>
+        </div>
+        <div class="row">
+          <label>Cromosomas en la célula madre</label>
+          <div class="seg-3" role="group" aria-label="Número de cromosomas">
+            <button class="btn" id="chrom-2" type="button" data-chrom="2" aria-pressed="false">2 (1 par)</button>
+            <button class="btn" id="chrom-4" type="button" data-chrom="4" aria-pressed="true">4 (2 pares)</button>
+            <button class="btn" id="chrom-6" type="button" data-chrom="6" aria-pressed="false">6 (3 pares)</button>
+          </div>
+        </div>
+        <div class="seg-2">
+          <button class="btn primary" id="custom-divide" type="button">Dividir</button>
+          <button class="btn" id="custom-step" type="button">Siguiente fase</button>
+        </div>
+        <p class="note">Prueba cómo cambia el resultado final entre mitosis y meiosis con 2, 4 o 6 cromosomas.</p>
+      </section>
+    </aside>
+  </div>
+
+  <section class="missions-overview" aria-labelledby="missions-title">
+    <div class="missions-head">
+      <h2 id="missions-title">Todas las misiones</h2>
+      <p>Predice primero, experimenta después y al final compara tus ideas con el modelo.</p>
+    </div>
+    <div class="mission-grid" id="mission-grid"></div>
+  </section>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------- Pure Cell Division Model (independent from rendering) ----------
+  const MITOSIS_DURATION = 7.2;
+  const MEIOSIS_DURATION = 8.0;
+
+  const MITOSIS_PHASES = [
+    { id: 'interfase',   label: 'Interfase',   start: 0.00, end: 0.18, summary: 'La célula crece y copia su ADN; cada cromosoma queda formado por dos cromátidas unidas.' },
+    { id: 'profase',     label: 'Profase',     start: 0.18, end: 0.34, summary: 'Los cromosomas se condensan y la membrana del núcleo empieza a desaparecer.' },
+    { id: 'metafase',    label: 'Metafase',    start: 0.34, end: 0.50, summary: 'Los cromosomas se alinean en el centro de la célula unidos a las fibras del huso.' },
+    { id: 'anafase',     label: 'Anafase',     start: 0.50, end: 0.68, summary: 'Las cromátidas hermanas se separan y viajan hacia polos opuestos.' },
+    { id: 'telofase',    label: 'Telofase',    start: 0.68, end: 0.84, summary: 'Se forman dos núcleos nuevos y los cromosomas comienzan a desenrollarse.' },
+    { id: 'citocinesis', label: 'Citocinesis', start: 0.84, end: 1.00, summary: 'La membrana se estrecha y divide el citoplasma en dos células hijas iguales.' }
+  ];
+
+  const MEIOSIS_PHASES = [
+    { id: 'interfase',    label: 'Interfase',     start: 0.00, end: 0.12, summary: 'Se copia el ADN antes de iniciar las dos divisiones.' },
+    { id: 'profase1',     label: 'Profase I',     start: 0.12, end: 0.22, summary: 'Los cromosomas se condensan y forman parejas homólogas.' },
+    { id: 'metafase1',    label: 'Metafase I',    start: 0.22, end: 0.32, summary: 'Las parejas homólogas se alinean juntas en el centro.' },
+    { id: 'anafase1',     label: 'Anafase I',     start: 0.32, end: 0.42, summary: 'Se separan los cromosomas homólogos; cada polo recibe la mitad.' },
+    { id: 'telofase1',    label: 'Telofase I',    start: 0.42, end: 0.50, summary: 'Se forman dos grupos con la mitad de cromosomas (aún duplicados).' },
+    { id: 'citocinesis1', label: 'Citocinesis I', start: 0.50, end: 0.56, summary: 'La célula se divide en dos células con la mitad de cromosomas.' },
+    { id: 'profase2',     label: 'Profase II',    start: 0.56, end: 0.64, summary: 'Cada una de las dos células prepara la segunda división.' },
+    { id: 'metafase2',    label: 'Metafase II',   start: 0.64, end: 0.73, summary: 'Los cromosomas se alinean en el centro de cada célula.' },
+    { id: 'anafase2',     label: 'Anafase II',    start: 0.73, end: 0.84, summary: 'Las cromátidas hermanas se separan hacia polos opuestos.' },
+    { id: 'telofase2',    label: 'Telofase II',   start: 0.84, end: 0.92, summary: 'Se forman cuatro núcleos nuevos alrededor de cada grupo.' },
+    { id: 'citocinesis2', label: 'Citocinesis II',start: 0.92, end: 1.00, summary: 'Cada célula se divide y resultan 4 células con la mitad de cromosomas.' }
+  ];
+
+  const ONION_COUNTS = { total: 30, interfase: 25, profase: 2, metafase: 1, anafase: 1, telofase: 1 };
+
+  function clamp(v, lo, hi) {
+    return Math.min(hi, Math.max(lo, v));
+  }
+
+  function lerp(a, b, u) {
+    return a + (b - a) * clamp(u, 0, 1);
+  }
+
+  function smoothstep(u) {
+    const x = clamp(u, 0, 1);
+    return x * x * (3 - 2 * x);
+  }
+
+  function phasesOf(process) {
+    return (process === 'meiosis' ? MEIOSIS_PHASES : MITOSIS_PHASES).map((p) => ({ ...p }));
+  }
+
+  function cellsAfter(process, chromosomesInMother = 4) {
+    const n = Math.max(2, Math.round(chromosomesInMother));
+    if (process === 'meiosis') {
+      const perCell = Math.floor(n / 2);
+      return {
+        process: 'meiosis',
+        chromosomesInMother: n,
+        cellCount: 4,
+        chromosomesPerCell: perCell,
+        cells: [perCell, perCell, perCell, perCell]
+      };
+    }
+    return {
+      process: 'mitosis',
+      chromosomesInMother: n,
+      cellCount: 2,
+      chromosomesPerCell: n,
+      cells: [n, n]
+    };
+  }
+
+  function pairDescriptor(index) {
+    const pairIndex = Math.floor(index / 2);
+    const color = index % 2 === 0 ? 'teal' : 'orange';
+    const lengths = ['long', 'short', 'medium'];
+    const pxLengths = [68, 52, 60];
+    return {
+      id: index,
+      pairIndex,
+      color,
+      length: lengths[pairIndex % lengths.length],
+      pxLength: pxLengths[pairIndex % pxLengths.length]
+    };
+  }
+
+  function findPhase(list, t) {
+    const u = clamp(t, 0, 1);
+    for (let i = 0; i < list.length; i++) {
+      const p = list[i];
+      if (u < p.end || i === list.length - 1) {
+        const span = Math.max(1e-6, p.end - p.start);
+        return { phase: p, index: i, progress: clamp((u - p.start) / span, 0, 1) };
+      }
+    }
+    const last = list[list.length - 1];
+    return { phase: last, index: list.length - 1, progress: 1 };
+  }
+
+  // Computes a pure, coordinate-normalized (0..1 around cell center) state at normalized time t in [0, 1].
+  function stateAt(process, t, chromosomesInMother = 4) {
+    const u = clamp(t, 0, 1);
+    const n = [2, 4, 6].includes(chromosomesInMother) ? chromosomesInMother : 4;
+    const list = phasesOf(process);
+    const found = findPhase(list, u);
+    const phaseId = found.phase.id;
+    const pp = found.progress;
+
+    if (process !== 'meiosis') {
+      return mitosisStateAt(u, found.index, phaseId, pp, n);
+    }
+    return meiosisStateAt(u, found.index, phaseId, pp, n);
+  }
+
+  function mitosisSlotsY(count) {
+    const out = [];
+    const span = count === 2 ? 0.38 : count === 4 ? 0.72 : 0.80;
+    for (let i = 0; i < count; i++) {
+      const f = count === 1 ? 0 : (i / (count - 1)) * 2 - 1;
+      out.push(f * span);
+    }
+    return out;
+  }
+
+  function mitosisDaughterCoords(i, n, isSplit2) {
+    if (n === 2) {
+      const dx = (i === 0 ? -1 : 1) * (isSplit2 ? 0.24 : 0.16);
+      return { dx, dy: 0, angle: i === 0 ? -0.10 : 0.10 };
+    }
+    if (n === 4) {
+      const cols4 = [-0.24, -0.08, 0.08, 0.24];
+      const dx = cols4[i] * (isSplit2 ? 1.75 : 1);
+      const dy = i % 2 === 0 ? -0.06 : 0.06;
+      return { dx, dy, angle: i % 2 === 0 ? -0.10 : 0.10 };
+    }
+    // 6 chromosomes: 3 columns x 2 rows keeps each homologous pair together with clear gaps
+    const col = Math.floor(i / 2) - 1;
+    const row = i % 2 === 0 ? -1 : 1;
+    const dx = col * (isSplit2 ? 0.34 : 0.22);
+    const dy = row * (isSplit2 ? 0.30 : 0.28);
+    return { dx, dy, angle: i % 2 === 0 ? -0.08 : 0.08 };
+  }
+
+  function mitosisAnafaseCoords(i, n, slots, pull) {
+    const sy = slots[i];
+    if (n === 2) {
+      return {
+        leftX: lerp(-0.04, -0.52, pull),
+        rightX: lerp(0.04, 0.52, pull),
+        ny: sy * lerp(1, 0.92, pull)
+      };
+    }
+    if (n === 4) {
+      const stagger = i % 2 === 0 ? 0.10 : -0.10;
+      const stagP = smoothstep(Math.min(1, pull * 1.35));
+      return {
+        leftX: lerp(-0.04, -0.52, pull) + stagger * stagP,
+        rightX: lerp(0.04, 0.52, pull) - stagger * stagP,
+        ny: sy * lerp(1, 0.92, pull)
+      };
+    }
+    // 6 chromosomes: separate into 2 columns x 3 rows per pole so V-chromatids never overlap
+    const col = i % 2 === 0 ? -0.11 : 0.11;
+    const row = (Math.floor(i / 2) - 1) * 0.62;
+    const colP = smoothstep(Math.min(1, pull * 1.8));
+    const rowP = smoothstep(Math.min(1, pull * 1.4));
+    return {
+      leftX: lerp(-0.04, -0.52, pull) + col * colP,
+      rightX: lerp(0.04, 0.52, pull) - col * colP,
+      ny: lerp(sy, row, rowP)
+    };
+  }
+
+  function mitosisStateAt(t, phaseIndex, phaseId, pp, n) {
+    const base = {
+      process: 'mitosis',
+      t,
+      phase: phaseId,
+      phaseLabel: MITOSIS_PHASES[phaseIndex].label,
+      phaseIndex,
+      phaseProgress: pp
+    };
+
+    const slots = mitosisSlotsY(n);
+    const duplicated = t >= 0.06;
+    const copyFade = t < 0.06 ? 0 : t < 0.15 ? smoothstep((t - 0.06) / 0.09) : 1;
+    // Rotate chromosomes horizontally in metaphase when 4 or 6 share the equator so they never overlap vertically
+    const metaAngle = n >= 4 ? Math.PI / 2 : 0;
+
+    // 1) Interfase -> Profase -> Metafase -> Anafase -> Telofase -> Citocinesis
+    if (phaseId === 'interfase' || phaseId === 'profase' || phaseId === 'metafase') {
+      let nuclearAlpha = 1;
+      let nuclearDashed = false;
+      let condensation = 0.12;
+      let spindleAlpha = 0;
+      let poleProgress = 0;
+      const chromosomes = [];
+
+      if (phaseId === 'interfase') {
+        nuclearAlpha = 1;
+        condensation = 0.10;
+      } else if (phaseId === 'profase') {
+        nuclearAlpha = 1 - 0.85 * smoothstep(pp);
+        nuclearDashed = true;
+        condensation = lerp(0.15, 0.95, smoothstep(pp));
+        spindleAlpha = smoothstep(pp) * 0.75;
+        poleProgress = smoothstep(pp);
+      } else {
+        nuclearAlpha = 0;
+        condensation = 1;
+        spindleAlpha = 1;
+        poleProgress = 1;
+      }
+
+      for (let i = 0; i < n; i++) {
+        const desc = pairDescriptor(i);
+        const homeX = (i % 2 === 0 ? -0.22 : 0.22) * (n === 6 ? 1.08 : 1);
+        const homeY = (Math.floor(i / 2) - (n / 2 - 1) / 2) * 0.42;
+        const metaY = slots[i];
+        let nx = homeX;
+        let ny = homeY;
+        let ang = (i % 2 === 0 ? -0.25 : 0.25);
+
+        if (phaseId === 'profase') {
+          const ep = smoothstep(pp);
+          nx = lerp(homeX, 0, ep * (n === 6 ? 0.25 : 0.45));
+          ny = lerp(homeY, metaY, ep * (n === 6 ? 0.65 : 0.45));
+          ang = lerp(ang, metaAngle, ep * 0.45);
+        } else if (phaseId === 'metafase') {
+          const e = smoothstep(Math.min(1, pp * 1.6));
+          nx = lerp(homeX * (n === 6 ? 0.75 : 0.55), 0, e);
+          ny = lerp(lerp(homeY, metaY, n === 6 ? 0.65 : 0.45), metaY, e);
+          ang = metaAngle;
+        }
+
+        chromosomes.push({
+          ...desc,
+          nx,
+          ny,
+          angle: ang,
+          duplicated: duplicated,
+          copyAlpha: copyFade,
+          chromatidCount: duplicated ? 2 : 1,
+          condensation,
+          poleDir: 0
+        });
+      }
+
+      return {
+        ...base,
+        cells: [{
+          id: 'c0',
+          layout: 'single',
+          offsetX: 0,
+          offsetY: 0,
+          rxScale: 1,
+          ryScale: 1,
+          pinch: 0,
+          nuclearAlpha,
+          nuclearDashed,
+          nucleiCount: 1,
+          spindleAlpha,
+          poleProgress,
+          chromosomeCount: n,
+          perPoleCount: n,
+          chromosomes
+        }],
+        totalChromosomesDrawn: n
+      };
+    }
+
+    if (phaseId === 'anafase') {
+      const pull = smoothstep(pp);
+      const chromosomes = [];
+      for (let i = 0; i < n; i++) {
+        const desc = pairDescriptor(i);
+        const pos = mitosisAnafaseCoords(i, n, slots, pull);
+        chromosomes.push({
+          ...desc,
+          side: 'left',
+          nx: pos.leftX,
+          ny: pos.ny,
+          angle: 0,
+          duplicated: false,
+          copyAlpha: 1,
+          chromatidCount: 1,
+          condensation: 1,
+          poleDir: -1
+        });
+        chromosomes.push({
+          ...desc,
+          side: 'right',
+          nx: pos.rightX,
+          ny: pos.ny,
+          angle: 0,
+          duplicated: false,
+          copyAlpha: 1,
+          chromatidCount: 1,
+          condensation: 1,
+          poleDir: 1
+        });
+      }
+
+      return {
+        ...base,
+        cells: [{
+          id: 'c0',
+          layout: 'single',
+          offsetX: 0,
+          offsetY: 0,
+          rxScale: 1 + 0.08 * pull,
+          ryScale: 1 - 0.04 * pull,
+          pinch: 0,
+          nuclearAlpha: 0,
+          nuclearDashed: false,
+          nucleiCount: 1,
+          spindleAlpha: 1,
+          poleProgress: 1,
+          chromosomeCount: n * 2,
+          perPoleCount: n,
+          chromosomes
+        }],
+        totalChromosomesDrawn: n * 2
+      };
+    }
+
+    if (phaseId === 'telofase' || (phaseId === 'citocinesis' && pp < 0.62)) {
+      const rawPinch = phaseId === 'telofase'
+        ? lerp(0.05, 0.45, smoothstep(pp))
+        : lerp(0.45, 0.99, smoothstep(pp / 0.62));
+      const nucAlpha = phaseId === 'telofase' ? smoothstep(pp) : 1;
+      const cond = phaseId === 'telofase' ? lerp(0.95, 0.68, smoothstep(pp)) : lerp(0.68, 0.58, smoothstep(pp));
+      const spindleA = phaseId === 'telofase' ? 1 - smoothstep(pp) : 0;
+      const teloSettle = phaseId === 'telofase' ? smoothstep(Math.min(1, pp * 1.5)) : 1;
+      const chromosomes = [];
+      for (let i = 0; i < n; i++) {
+        const desc = pairDescriptor(i);
+        const anaEnd = mitosisAnafaseCoords(i, n, slots, 1);
+        const dc = mitosisDaughterCoords(i, n, false);
+        chromosomes.push({
+          ...desc,
+          side: 'left',
+          nx: lerp(anaEnd.leftX, -0.61 + dc.dx, teloSettle),
+          ny: lerp(anaEnd.ny, dc.dy, teloSettle),
+          angle: dc.angle * 0.5 * teloSettle,
+          duplicated: false,
+          copyAlpha: 1,
+          chromatidCount: 1,
+          condensation: cond,
+          poleDir: phaseId === 'telofase' ? -0.35 * (1 - teloSettle) : 0
+        });
+        chromosomes.push({
+          ...desc,
+          side: 'right',
+          nx: lerp(anaEnd.rightX, 0.61 + dc.dx, teloSettle),
+          ny: lerp(anaEnd.ny, dc.dy, teloSettle),
+          angle: dc.angle * 0.5 * teloSettle,
+          duplicated: false,
+          copyAlpha: 1,
+          chromatidCount: 1,
+          condensation: cond,
+          poleDir: phaseId === 'telofase' ? 0.35 * (1 - teloSettle) : 0
+        });
+      }
+
+      return {
+        ...base,
+        cells: [{
+          id: 'c0',
+          layout: 'pinching',
+          offsetX: 0,
+          offsetY: 0,
+          rxScale: 1.08,
+          ryScale: 0.95,
+          pinch: rawPinch,
+          nuclearAlpha: nucAlpha,
+          nuclearDashed: phaseId === 'telofase' && pp < 0.75,
+          nucleiCount: 2,
+          spindleAlpha: spindleA,
+          poleProgress: 1,
+          chromosomeCount: n * 2,
+          perPoleCount: n,
+          chromosomes
+        }],
+        totalChromosomesDrawn: n * 2
+      };
+    }
+
+    // Completed cytokinesis: 2 independent daughter cells, each with n clearly separated chromosomes
+    const splitSettle = smoothstep((pp - 0.62) / 0.38);
+    const makeDaughter = (sideSign, id) => {
+      const chroms = [];
+      for (let i = 0; i < n; i++) {
+        const desc = pairDescriptor(i);
+        const startPos = mitosisDaughterCoords(i, n, false);
+        const endPos = mitosisDaughterCoords(i, n, true);
+        const startScaleX = n === 4 ? 1.5 : n === 2 ? 1.35 : 1.5;
+        chroms.push({
+          ...desc,
+          nx: lerp(startPos.dx * startScaleX, endPos.dx, splitSettle),
+          ny: lerp(startPos.dy, endPos.dy, splitSettle),
+          angle: lerp(endPos.angle * 0.5, endPos.angle, splitSettle),
+          duplicated: false,
+          copyAlpha: 1,
+          chromatidCount: 1,
+          condensation: 0.56,
+          poleDir: 0
+        });
+      }
+      return {
+        id,
+        layout: 'split2',
+        offsetX: sideSign * lerp(0.86, 1.0, splitSettle),
+        offsetY: 0,
+        rxScale: 0.72,
+        ryScale: 0.86,
+        pinch: 0,
+        nuclearAlpha: 1,
+        nuclearDashed: false,
+        nucleiCount: 1,
+        spindleAlpha: 0,
+        poleProgress: 0,
+        chromosomeCount: n,
+        perPoleCount: n,
+        chromosomes: chroms
+      };
+    };
+
+    return {
+      ...base,
+      cells: [makeDaughter(-1, 'd1'), makeDaughter(1, 'd2')],
+      totalChromosomesDrawn: n * 2
+    };
+  }
+
+  function meiosisStateAt(t, phaseIndex, phaseId, pp, n) {
+    const base = {
+      process: 'meiosis',
+      t,
+      phase: phaseId,
+      phaseLabel: MEIOSIS_PHASES[phaseIndex].label,
+      phaseIndex,
+      phaseProgress: pp
+    };
+
+    const pairs = n / 2; // 1, 2, or 3 pairs
+    const copyFade = t < 0.04 ? 0 : t < 0.10 ? smoothstep((t - 0.04) / 0.06) : 1;
+    const pairSlotsY = mitosisSlotsY(pairs);
+
+    // Division I before split (interfase .. telofase1)
+    if (['interfase', 'profase1', 'metafase1', 'anafase1', 'telofase1'].includes(phaseId)) {
+      let nuclearAlpha = 1;
+      let nuclearDashed = false;
+      let condensation = 0.12;
+      let spindleAlpha = 0;
+      let pinch = 0;
+      let nucleiCount = 1;
+      const chromosomes = [];
+
+      if (phaseId === 'interfase') {
+        nuclearAlpha = 1;
+        condensation = 0.12;
+      } else if (phaseId === 'profase1') {
+        nuclearAlpha = 1 - 0.85 * smoothstep(pp);
+        nuclearDashed = true;
+        condensation = lerp(0.15, 0.95, smoothstep(pp));
+        spindleAlpha = smoothstep(pp) * 0.7;
+      } else if (phaseId === 'metafase1') {
+        nuclearAlpha = 0;
+        condensation = 1;
+        spindleAlpha = 1;
+      } else if (phaseId === 'anafase1') {
+        nuclearAlpha = 0;
+        condensation = 1;
+        spindleAlpha = 1;
+      } else {
+        // telofase1
+        nuclearAlpha = smoothstep(pp);
+        nuclearDashed = pp < 0.7;
+        condensation = lerp(1, 0.78, smoothstep(pp));
+        spindleAlpha = 1 - smoothstep(pp);
+        pinch = lerp(0.08, 0.72, smoothstep(pp));
+        nucleiCount = 2;
+      }
+
+      for (let i = 0; i < n; i++) {
+        const desc = pairDescriptor(i);
+        const pairIdx = desc.pairIndex;
+        const isFirstInPair = i % 2 === 0;
+        const homeX = isFirstInPair ? -0.22 : 0.22;
+        const homeY = (pairIdx - (pairs - 1) / 2) * 0.42;
+        const metaY = pairSlotsY[pairIdx];
+        const metaX = isFirstInPair ? -0.14 : 0.14;
+        // Independent assortment visual: alternate which member of each pair goes left/right on pair 1
+        const goLeft = pairIdx % 2 === 0 ? isFirstInPair : !isFirstInPair;
+        const poleX = goLeft ? -0.54 : 0.54;
+        const poleY = metaY * 0.75;
+
+        let nx = homeX;
+        let ny = homeY;
+        let ang = isFirstInPair ? -0.2 : 0.2;
+        let poleDir = 0;
+
+        if (phaseId === 'profase1') {
+          const e = smoothstep(pp) * 0.55;
+          nx = lerp(homeX, metaX, e);
+          ny = lerp(homeY, metaY, e);
+          ang = lerp(ang, 0, e);
+        } else if (phaseId === 'metafase1') {
+          const e = smoothstep(Math.min(1, pp * 1.7));
+          nx = lerp(lerp(homeX, metaX, 0.55), metaX, e);
+          ny = lerp(lerp(homeY, metaY, 0.55), metaY, e);
+          ang = 0;
+        } else if (phaseId === 'anafase1') {
+          const e = smoothstep(pp);
+          nx = lerp(metaX, poleX, e);
+          ny = lerp(metaY, poleY, e);
+          ang = 0;
+          poleDir = goLeft ? -0.6 : 0.6;
+        } else if (phaseId === 'telofase1') {
+          const teloSpread = pairs === 1 ? 0 : pairs === 2 ? (pairIdx === 0 ? -0.12 : 0.12) : (pairIdx - 1) * 0.18;
+          const teloY = pairs === 1 ? 0 : pairs === 2 ? (pairIdx === 0 ? -0.06 : 0.06) : (pairIdx === 1 ? 0.08 : -0.08);
+          nx = (goLeft ? -0.58 : 0.58) + teloSpread;
+          ny = teloY;
+          ang = 0;
+        }
+
+        chromosomes.push({
+          ...desc,
+          nx,
+          ny,
+          angle: ang,
+          duplicated: t >= 0.04,
+          copyAlpha: copyFade,
+          chromatidCount: t >= 0.04 ? 2 : 1,
+          condensation,
+          poleDir
+        });
+      }
+
+      return {
+        ...base,
+        cells: [{
+          id: 'c0',
+          layout: pinch > 0 ? 'pinching' : 'single',
+          offsetX: 0,
+          offsetY: 0,
+          rxScale: phaseId === 'anafase1' || phaseId === 'telofase1' ? 1.08 : 1,
+          ryScale: 1,
+          pinch,
+          nuclearAlpha,
+          nuclearDashed,
+          nucleiCount,
+          spindleAlpha,
+          poleProgress: phaseId === 'interfase' ? 0 : 1,
+          chromosomeCount: n,
+          perPoleCount: (phaseId === 'anafase1' || phaseId === 'telofase1') ? pairs : n,
+          chromosomes
+        }],
+        totalChromosomesDrawn: n
+      };
+    }
+
+    // Helper: which chromosome indices belong to intermediate cell 0 (left) and cell 1 (right)
+    const group0 = [];
+    const group1 = [];
+    for (let p = 0; p < pairs; p++) {
+      if (p % 2 === 0) {
+        group0.push(p * 2);
+        group1.push(p * 2 + 1);
+      } else {
+        group0.push(p * 2 + 1);
+        group1.push(p * 2);
+      }
+    }
+    const groups = [group0, group1];
+
+    // Citocinesis I -> Profase II -> Metafase II (2 cells, each with pairs duplicated chromosomes)
+    if (['citocinesis1', 'profase2', 'metafase2'].includes(phaseId)) {
+      const cells = groups.map((idxs, gIdx) => {
+        const sign = gIdx === 0 ? -1 : 1;
+        let nuclearAlpha = 0.9;
+        let nuclearDashed = false;
+        let condensation = 0.78;
+        let spindleAlpha = 0;
+
+        if (phaseId === 'citocinesis1') {
+          nuclearAlpha = 1;
+          condensation = 0.72;
+        } else if (phaseId === 'profase2') {
+          nuclearAlpha = 1 - 0.85 * smoothstep(pp);
+          nuclearDashed = true;
+          condensation = lerp(0.75, 1, smoothstep(pp));
+          spindleAlpha = smoothstep(pp) * 0.7;
+        } else {
+          nuclearAlpha = 0;
+          condensation = 1;
+          spindleAlpha = 1;
+        }
+
+        const chroms = idxs.map((cIdx, slotIdx) => {
+          const desc = pairDescriptor(cIdx);
+          const sx = pairs === 1 ? 0 : pairs === 2 ? (slotIdx === 0 ? -0.31 : 0.31) : (slotIdx - 1) * 0.42;
+          const restY = pairs === 1 ? 0 : pairs === 2 ? (slotIdx % 2 === 0 ? -0.10 : 0.10) : (slotIdx === 1 ? 0.22 : -0.22);
+          const ny = phaseId === 'citocinesis1' ? restY : phaseId === 'profase2' ? lerp(restY, 0, smoothstep(pp) * 0.5) : 0;
+          return {
+            ...desc,
+            nx: sx,
+            ny,
+            angle: Math.PI / 2,
+            duplicated: true,
+            copyAlpha: 1,
+            chromatidCount: 2,
+            condensation,
+            poleDir: 0
+          };
+        });
+
+        return {
+          id: 'm1_' + gIdx,
+          layout: 'split2',
+          offsetX: sign,
+          offsetY: 0,
+          rxScale: 0.72,
+          ryScale: 0.84,
+          pinch: 0,
+          nuclearAlpha,
+          nuclearDashed,
+          nucleiCount: 1,
+          spindleAlpha,
+          poleProgress: phaseId === 'citocinesis1' ? 0 : 1,
+          poleAxis: 'y',
+          chromosomeCount: pairs,
+          perPoleCount: pairs,
+          chromosomes: chroms
+        };
+      });
+
+      return { ...base, cells, totalChromosomesDrawn: n };
+    }
+
+    // Anafase II & Telofase II (2 cells splitting vertically/horizontally into 4)
+    if (phaseId === 'anafase2' || (phaseId === 'telofase2') || (phaseId === 'citocinesis2' && pp < 0.45)) {
+      const isAna = phaseId === 'anafase2';
+      const pull = isAna ? smoothstep(pp) : 1;
+      const pinch = isAna ? 0 : phaseId === 'telofase2' ? lerp(0.08, 0.65, smoothstep(pp)) : lerp(0.65, 0.99, smoothstep(pp / 0.45));
+      const nucAlpha = isAna ? 0 : phaseId === 'telofase2' ? smoothstep(pp) : 1;
+      const cond = isAna ? 1 : lerp(1, 0.65, smoothstep(pp));
+
+      const cells = groups.map((idxs, gIdx) => {
+        const sign = gIdx === 0 ? -1 : 1;
+        const chroms = [];
+        idxs.forEach((cIdx, slotIdx) => {
+          const desc = pairDescriptor(cIdx);
+          const sx = pairs === 1 ? 0 : pairs === 2 ? (slotIdx === 0 ? -0.31 : 0.31) : (slotIdx - 1) * 0.42;
+          // In division II, poles are top (-Y) and bottom (+Y) so 4 cells form a clean 2x2 grid!
+          chroms.push({
+            ...desc,
+            side: 'top',
+            nx: sx,
+            ny: lerp(-0.04, -0.54, pull),
+            angle: Math.PI / 2,
+            duplicated: false,
+            copyAlpha: 1,
+            chromatidCount: 1,
+            condensation: cond,
+            poleDir: isAna ? -1 : 0
+          });
+          chroms.push({
+            ...desc,
+            side: 'bottom',
+            nx: sx,
+            ny: lerp(0.04, 0.54, pull),
+            angle: Math.PI / 2,
+            duplicated: false,
+            copyAlpha: 1,
+            chromatidCount: 1,
+            condensation: cond,
+            poleDir: isAna ? 1 : 0
+          });
+        });
+
+        return {
+          id: 'm2_' + gIdx,
+          layout: pinch > 0 ? 'pinching-v' : 'split2-v',
+          offsetX: sign,
+          offsetY: 0,
+          rxScale: 0.72,
+          ryScale: isAna ? 0.95 : 0.98,
+          pinch,
+          pinchAxis: 'y',
+          nuclearAlpha: nucAlpha,
+          nuclearDashed: phaseId === 'telofase2' && pp < 0.7,
+          nucleiCount: isAna ? 1 : 2,
+          spindleAlpha: isAna ? 1 : phaseId === 'telofase2' ? 1 - smoothstep(pp) : 0,
+          poleProgress: 1,
+          poleAxis: 'y',
+          chromosomeCount: pairs * 2,
+          perPoleCount: pairs,
+          chromosomes: chroms
+        };
+      });
+
+      return { ...base, cells, totalChromosomesDrawn: n * 2 };
+    }
+
+    // Final 4 daughter cells (2x2 grid), each with n/2 chromosomes
+    const settle = smoothstep((pp - 0.45) / 0.55);
+    const cells = [];
+    groups.forEach((idxs, gIdx) => {
+      const signX = gIdx === 0 ? -1 : 1;
+      [-1, 1].forEach((signY, rIdx) => {
+        const chroms = idxs.map((cIdx, slotIdx) => {
+          const desc = pairDescriptor(cIdx);
+          const spreadX = pairs === 1 ? 0 : (slotIdx - (pairs - 1) / 2) * (pairs === 3 ? 0.42 : 0.48);
+          return {
+            ...desc,
+            nx: spreadX,
+            ny: 0,
+            angle: (slotIdx % 2 === 0 ? -0.14 : 0.14) * settle,
+            duplicated: false,
+            copyAlpha: 1,
+            chromatidCount: 1,
+            condensation: 0.56,
+            poleDir: 0
+          };
+        });
+        cells.push({
+          id: `d_${gIdx}_${rIdx}`,
+          layout: 'split4',
+          offsetX: signX,
+          offsetY: signY,
+          rxScale: 0.56,
+          ryScale: 0.46,
+          pinch: 0,
+          nuclearAlpha: 1,
+          nuclearDashed: false,
+          nucleiCount: 1,
+          spindleAlpha: 0,
+          poleProgress: 0,
+          chromosomeCount: pairs,
+          perPoleCount: pairs,
+          chromosomes: chroms
+        });
+      });
+    });
+
+    return { ...base, cells, totalChromosomesDrawn: n * 2 };
+  }
+
+  window.DivisionLab = {
+    MITOSIS_DURATION,
+    MEIOSIS_DURATION,
+    ONION_COUNTS,
+    phasesOf,
+    cellsAfter,
+    stateAt
+  };
+
+  // ---------- Constants, DOM Refs & Loop State (ALL declared BEFORE any init call) ----------
+  const W = 820;
+  const H = 440;
+  const STEP = 1 / 60;
+  const COMPARE_DURATION = 8.0;
+  const M2_ORDER_TARGET = ['profase', 'metafase', 'anafase', 'telofase'];
+  const M2_SHUFFLED_DEFAULT = ['anafase', 'telofase', 'profase', 'metafase'];
+  const M2_SNAPSHOT_T = {
+    profase: 0.28,
+    metafase: 0.43,
+    anafase: 0.61,
+    telofase: 0.78
+  };
+  const PHASE_NAMES_ES = {
+    interfase: 'Interfase',
+    profase: 'Profase',
+    metafase: 'Metafase',
+    anafase: 'Anafase',
+    telofase: 'Telofase',
+    citocinesis: 'Citocinesis'
+  };
+
+  const STAR = '<svg aria-hidden="true"><use href="#star"/></svg>';
+  const sim = document.getElementById('sim');
+  const ctx = sim.getContext('2d');
+  const $ = (id) => document.getElementById(id);
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  let rafId = 0;
+  let lastTime = 0;
+  let simAcc = 0;
+  let idleTick = 0;
+  let scaleSim = 1;
+  let toastTimer = 0;
+
+  const state = {
+    mode: 'mission',      // 'mission' | 'custom'
+    activeMission: 'm1',
+    view: 'single',       // 'single' | 'm2-sort' | 'onion' | 'compare'
+    process: 'mitosis',   // 'mitosis' | 'meiosis'
+    chromosomes: 4,       // 2 | 4 | 6
+    phase: 'ready',       // 'ready' | 'running' | 'paused' | 'done'
+    stepping: false,
+    elapsed: 0,
+    duration: MITOSIS_DURATION,
+    tNorm: 0,
+    tMitosis: 0,
+    tMeiosis: 0,
+    idlePhase: 0,
+    m2: {
+      cards: [...M2_SHUFFLED_DEFAULT],
+      picked: [],
+      ordered: false,
+      errorMsg: ''
+    },
+    onion: {
+      cells: [],
+      targets: [],
+      classified: {},
+      selectedIdx: 0,
+      wrongMsg: ''
+    },
+    confetti: [],
+    dirty: true
+  };
+
+  const colors = {};
+  const fontFamily = getComputedStyle(document.body).fontFamily;
+  const dataFont = getComputedStyle(document.documentElement).getPropertyValue('--font-data').trim() || 'monospace';
+
+  function readColors() {
+    const cs = getComputedStyle(document.documentElement);
+    const keys = [
+      'panel', 'ink', 'muted', 'line', 'stage-bg', 'cytoplasm', 'cell-edge',
+      'nucleus', 'nucleus-edge', 'chrom-teal', 'chrom-orange', 'spindle',
+      'centrosome', 'stain-wall', 'stain-cyto', 'stain-nuc', 'stain-chrom',
+      'accent', 'accent-ink', 'star', 'good', 'bad'
+    ];
+    for (const k of keys) colors[k] = cs.getPropertyValue('--' + k).trim();
+    state.dirty = true;
+    ensureLoop();
+  }
+  readColors();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    readColors();
+    syncThemeButton();
+    if (state.view === 'm2-sort') drawM2Cards();
+  });
+  new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // ---------- Storage (safe when blocked) ----------
+  const STORAGE_KEY = 'eval-division-progress';
+  let progress = {};
+  try {
+    progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+  } catch {
+    progress = {};
+  }
+  function saveProgress() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    } catch { /* storage blocked: progress lives in memory */ }
+  }
+  function prog(id) {
+    if (!progress[id]) {
+      progress[id] = { pred: null, done: false, fol: null, ordered: false };
+    }
+    return progress[id];
+  }
+
+  // ---------- Onion Root Tip Builder (30 realistic cells: 25 interfase, 2 profase, 1 metafase, 1 anafase, 1 telofase) ----------
+  function buildOnionField() {
+    // 5 rows x 6 cols = 30 cells. Targets: 6 interfase + 1 profase + 1 metafase + 1 anafase + 1 telofase = 10 highlighted cells.
+    const phases = [
+      'interfase', 'interfase', 'profase',   'interfase', 'interfase', 'interfase',
+      'interfase', 'metafase',  'interfase', 'interfase', 'interfase', 'interfase',
+      'interfase', 'interfase', 'interfase', 'anafase',   'interfase', 'profase',
+      'interfase', 'interfase', 'telofase',  'interfase', 'interfase', 'interfase',
+      'interfase', 'interfase', 'interfase', 'interfase', 'interfase', 'interfase'
+    ];
+    // Highlight 10 cells spanning all 5 phases with realistic majority in interfase (6/10)
+    const targetIndices = [0, 2, 4, 7, 10, 15, 17, 20, 24, 28];
+
+    const cols = 6;
+    const rows = 5;
+    const fieldL = 32;
+    const fieldR = 788;
+    const fieldT = 48;
+    const fieldB = 396;
+    const cellW = (fieldR - fieldL) / cols;
+    const cellH = (fieldB - fieldT) / rows;
+    const cells = [];
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const idx = r * cols + c;
+        const stagger = (r % 2) * 8 - 4;
+        const x = fieldL + c * cellW + 4 + (c > 0 && c < cols - 1 ? stagger * 0.4 : 0);
+        const y = fieldT + r * cellH + 4;
+        const w = cellW - 8;
+        const h = cellH - 8;
+        const tIdx = targetIndices.indexOf(idx);
+        cells.push({
+          idx,
+          x,
+          y,
+          w,
+          h,
+          cx: x + w / 2,
+          cy: y + h / 2,
+          phase: phases[idx],
+          targetNumber: tIdx >= 0 ? tIdx + 1 : 0
+        });
+      }
+    }
+
+    return {
+      cells,
+      targets: targetIndices,
+      classified: {},
+      selectedIdx: targetIndices[0],
+      wrongMsg: ''
+    };
+  }
+
+  // ---------- Missions Definition ----------
+  const MISSIONS = [
+    {
+      id: 'm1',
+      tab: 'M1 · Mitosis',
+      kicker: 'Misión 1 · Conteo',
+      title: 'Después de la mitosis, ¿cuántos cromosomas tiene cada célula hija?',
+      ask: 'Partimos de una célula madre con 4 cromosomas (2 pares). Si se divide por mitosis, ¿cuántos cromosomas tendrá cada célula hija?',
+      options: [
+        '4, los mismos que la madre',
+        '2, la mitad',
+        '8, el doble'
+      ],
+      correct: 0,
+      startLabel: 'Dividir',
+      setup() {
+        setupSingleScenario('mitosis', 4, 'mission');
+      },
+      goalText(p) {
+        if (p.done) return 'Meta: 2 / 2 células hijas con 4 cromosomas · ¡completada!';
+        if (state.phase === 'running') return 'Meta: observa la mitosis y lee ambos contadores al terminar';
+        return 'Meta: ejecuta la mitosis y lee los contadores de ambas células hijas';
+      },
+      explain: 'Antes de dividirse, la célula copia todo su ADN en la interfase. Así, cada célula hija recibe una copia completa e idéntica de los 4 cromosomas; de este modo tu cuerpo crece y repara heridas.',
+      follow: {
+        ask: '¿Para qué usa tu cuerpo la mitosis?',
+        options: [
+          'Para crecer y reparar tejidos',
+          'Para formar óvulos y espermatozoides',
+          'Para digerir los alimentos'
+        ],
+        correct: 0,
+        feedback: '¡Exacto! Tu cuerpo usa la mitosis para producir células idénticas al crecer, renovar la piel o cicatrizar heridas. Los óvulos y espermatozoides se forman por meiosis.'
+      }
+    },
+    {
+      id: 'm2',
+      tab: 'M2 · Fases',
+      kicker: 'Misión 2 · Secuencia',
+      title: '¿En qué orden ocurren las fases?',
+      ask: 'Primero predice: ¿qué pasa en la metafase? Luego ordena las 4 tarjetas y observa la división completa.',
+      options: [
+        'Los cromosomas se alinean en el centro',
+        'Los cromosomas se separan hacia los polos',
+        'Se forman dos núcleos'
+      ],
+      correct: 0,
+      startLabel: 'Dividir',
+      setup() {
+        setupMission2Scenario();
+      },
+      goalText(p) {
+        if (p.done) return 'Meta: 4 fases ordenadas y mitosis observada · ¡completada!';
+        if (!state.m2.ordered) {
+          return `Meta: ordena las 4 tarjetas (${state.m2.picked.length} / 4 marcadas) y luego toca «Dividir»`;
+        }
+        return 'Meta: ¡orden correcto! Toca «Dividir» para ver la tira de fases con sus nombres';
+      },
+      explainHtml: `<p class="why"><strong>Compara con el modelo:</strong> Cada fase cumple un paso preciso:</p>
+        <ul class="phase-list">
+          <li><strong>Interfase:</strong> la célula crece y duplica sus cromosomas antes de dividirse.</li>
+          <li><strong>Profase:</strong> los cromosomas se condensan y la membrana nuclear desaparece.</li>
+          <li><strong>Metafase:</strong> los cromosomas se alinean en el centro unidos al huso.</li>
+          <li><strong>Anafase:</strong> las cromátidas hermanas se separan hacia polos opuestos.</li>
+          <li><strong>Telofase:</strong> se forman dos núcleos nuevos y empieza la separación.</li>
+          <li><strong>Citocinesis:</strong> la célula se parte en dos células hijas iguales.</li>
+        </ul>`,
+      follow: {
+        ask: '¿Una célula hija de la mitosis es más pequeña para siempre?',
+        options: [
+          'Sí, cada división la hace más chica',
+          'No, crece en la interfase',
+          'Solo crece si hace meiosis'
+        ],
+        correct: 1,
+        feedback: '¡Correcto! Al entrar en la interfase, cada célula hija crece, produce nuevos materiales y copia su ADN antes de volver a dividirse.'
+      }
+    },
+    {
+      id: 'm3',
+      tab: 'M3 · Raíz real',
+      kicker: 'Misión 3 · Microscopio',
+      title: 'En la punta de una raíz de cebolla, ¿en qué etapa está la mayoría de las células?',
+      ask: 'Observas 30 células teñidas, como se ven en el microscopio. ¿En qué etapa crees que está la mayoría?',
+      options: [
+        'En interfase (preparándose)',
+        'En metafase',
+        'En anafase'
+      ],
+      correct: 0,
+      startLabel: 'Clasificar células',
+      setup() {
+        setupOnionScenario();
+      },
+      goalText(p) {
+        const count = Object.keys(state.onion.classified).length;
+        if (p.done) return `Meta: 10 / 10 clasificadas · 25 de 30 (83 %) están en interfase`;
+        return `Meta: clasifica ${count} / 10 células resaltadas con los botones de abajo`;
+      },
+      explain: 'La mayor parte de la vida de una célula transcurre en interfase (25 de 30 células, un 83 %); la división celular es solo una parte corta del ciclo.',
+      follow: {
+        ask: 'Si la mayoría de las células están en interfase, ¿están «descansando» sin hacer nada?',
+        options: [
+          'Sí, esperan quietas hasta la mitosis',
+          'No, crecen y copian su ADN activamente',
+          'Solo esperan para morir'
+        ],
+        correct: 1,
+        feedback: '¡Bien! La interfase es una etapa muy activa: la célula realiza sus funciones vitales, crece y duplica su ADN para prepararse.'
+      }
+    },
+    {
+      id: 'm4',
+      tab: 'M4 · Comparar',
+      kicker: 'Misión 4 · Mitosis vs meiosis',
+      title: '¿En qué se diferencian la mitosis y la meiosis?',
+      ask: 'Las dos empiezan con la misma célula madre de 4 cromosomas. ¿Qué cambia al final de cada proceso?',
+      options: [
+        'La meiosis forma 4 células con la mitad de cromosomas',
+        'Las dos forman 2 células iguales',
+        'La meiosis forma 4 células con el doble'
+      ],
+      correct: 0,
+      startLabel: 'Dividir',
+      setup() {
+        setupCompareScenario();
+      },
+      goalText(p) {
+        if (p.done) return 'Meta: mitosis (2 × 4) y meiosis (4 × 2) comparadas · ¡completada!';
+        if (state.phase === 'running') return 'Meta: observa ambas divisiones y compara los contadores finales';
+        return 'Meta: toca «Dividir» para ejecutar ambas y leer todos los contadores';
+      },
+      explain: 'La meiosis realiza dos divisiones seguidas para fabricar células sexuales (óvulos y espermatozoides) con la mitad de cromosomas (2 en este modelo, 23 en humanos). Así, al unirse en la fecundación, se recupera el número completo.',
+      follow: {
+        ask: 'Si una célula humana tiene 46 cromosomas, ¿cuántos tendrá cada óvulo o espermatozoide formado por meiosis?',
+        options: [
+          '46 cromosomas',
+          '23 cromosomas (la mitad)',
+          '92 cromosomas'
+        ],
+        correct: 1,
+        feedback: '¡Exacto! La meiosis reduce a la mitad: de 46 pasa a 23 cromosomas. Luego, al unirse óvulo y espermatozoide (23 + 23), la nueva célula vuelve a tener 46.'
+      }
+    }
+  ];
+  const TOTAL_STARS = MISSIONS.reduce((sum, m) => sum + 2 + (m.follow ? 1 : 0), 0);
+
+  function starsFor(m) {
+    const p = prog(m.id);
+    return [
+      p.done,
+      p.done && p.pred === m.correct,
+      m.follow ? p.fol === m.follow.correct : null
+    ].filter((v) => v !== null);
+  }
+
+  // ---------- Scenario Setup ----------
+  function setupSingleScenario(process, chromosomes, mode) {
+    state.mode = mode;
+    state.view = 'single';
+    state.process = process;
+    state.chromosomes = chromosomes;
+    state.phase = 'ready';
+    state.stepping = false;
+    state.elapsed = 0;
+    state.duration = process === 'meiosis' ? MEIOSIS_DURATION : MITOSIS_DURATION;
+    state.tNorm = 0;
+    updateViewControls();
+    updatePhaseStrip();
+    updateStageBar();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function setupMission2Scenario() {
+    state.mode = 'mission';
+    state.process = 'mitosis';
+    state.chromosomes = 4;
+    state.phase = 'ready';
+    state.stepping = false;
+    state.elapsed = 0;
+    state.duration = MITOSIS_DURATION;
+    state.tNorm = 0;
+    const p = prog('m2');
+    if (p.done || p.ordered) {
+      state.m2.ordered = true;
+      state.m2.picked = [...M2_ORDER_TARGET];
+      state.m2.errorMsg = '';
+      state.view = 'single';
+    } else {
+      state.m2.ordered = false;
+      state.m2.picked = [];
+      state.m2.errorMsg = '';
+      state.view = 'm2-sort';
+    }
+    updateViewControls();
+    renderM2Sorter();
+    updatePhaseStrip();
+    updateStageBar();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function setupOnionScenario() {
+    state.mode = 'mission';
+    state.view = 'onion';
+    state.process = 'mitosis';
+    state.chromosomes = 4;
+    state.phase = 'ready';
+    state.stepping = false;
+    state.elapsed = 0;
+    state.tNorm = 0;
+    state.onion = buildOnionField();
+    updateViewControls();
+    updatePhaseStrip();
+    updateStageBar();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function setupCompareScenario() {
+    state.mode = 'mission';
+    state.view = 'compare';
+    state.process = 'compare';
+    state.chromosomes = 4;
+    state.phase = 'ready';
+    state.stepping = false;
+    state.elapsed = 0;
+    state.duration = COMPARE_DURATION;
+    state.tNorm = 0;
+    state.tMitosis = 0;
+    state.tMeiosis = 0;
+    updateViewControls();
+    updatePhaseStrip();
+    updateStageBar();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function updateViewControls() {
+    const isSorter = state.view === 'm2-sort';
+    const isOnion = state.view === 'onion';
+    sim.hidden = isSorter;
+    $('m2-sorter').hidden = !isSorter;
+    $('classify-bar').hidden = !isOnion;
+    $('pair-legend').hidden = isOnion;
+
+    if (isOnion) {
+      $('scale-note').textContent = 'Punta de raíz de cebolla teñida con acetocarmín (30 células). Toca los botones de fase para clasificar las 10 células numeradas.';
+    } else if (state.mode === 'custom' && state.chromosomes !== 4) {
+      $('scale-note').textContent = `Célula madre elegida: ${state.chromosomes} cromosomas (${state.chromosomes / 2} ${state.chromosomes === 2 ? 'par' : 'pares'}). Una célula de tu cuerpo tiene 46. El movimiento es un dibujo: en una célula real la mitosis tarda alrededor de una hora.`;
+    } else {
+      $('scale-note').textContent = 'Usamos una célula con 4 cromosomas para poder contarlos; una célula de tu cuerpo tiene 46. El movimiento es un dibujo: en una célula real la mitosis tarda alrededor de una hora.';
+    }
+    resize();
+  }
+
+  function isMission2SpoilerLocked() {
+    if (state.mode !== 'mission' || state.activeMission !== 'm2') return false;
+    const p = prog('m2');
+    return p.pred === null || !state.m2.ordered;
+  }
+
+  function updatePhaseStrip() {
+    const strip = $('phase-strip');
+    if (state.view === 'onion') {
+      strip.hidden = true;
+      return;
+    }
+    strip.hidden = false;
+
+    if (isMission2SpoilerLocked()) {
+      strip.innerHTML = '<p class="phase-strip-note">Los nombres de las fases aparecerán cuando hagas tu predicción y ordenes las 4 tarjetas.</p>';
+      return;
+    }
+
+    if (state.view === 'compare') {
+      const mState = stateAt('mitosis', state.tMitosis, 4);
+      const meState = stateAt('meiosis', state.tMeiosis, 4);
+      const mTxt = state.tMitosis <= 0 && state.phase === 'ready' ? 'Mitosis: Interfase' : `Mitosis: ${mState.phaseLabel}`;
+      const meTxt = state.tMeiosis <= 0 && state.phase === 'ready' ? 'Meiosis: Interfase' : `Meiosis: ${meState.phaseLabel}`;
+      strip.innerHTML = `<span class="phase-pill ${state.phase === 'running' || state.phase === 'done' ? 'active' : ''}">${mTxt}</span>
+        <span class="phase-pill ${state.phase === 'running' || state.phase === 'done' ? 'active' : ''}">${meTxt}</span>`;
+      return;
+    }
+
+    const list = phasesOf(state.process);
+    const snap = stateAt(state.process, state.tNorm, state.chromosomes);
+    strip.innerHTML = list.map((ph, idx) => {
+      let cls = 'phase-pill';
+      if (state.phase === 'done' || idx < snap.phaseIndex) cls += ' done';
+      else if (idx === snap.phaseIndex && (state.phase === 'running' || state.phase === 'paused' || state.tNorm > 0)) cls += ' active';
+      else if (idx === 0 && state.phase === 'ready') cls += ' active';
+      return `<span class="${cls}">${ph.label}</span>`;
+    }).join('');
+  }
+
+  function updateStageBar() {
+    const procBadge = $('process-badge');
+    const motherBadge = $('mother-badge');
+    const readout = $('readout-main');
+    const runBtn = $('run-stage');
+    const pauseBtn = $('pause');
+    const resetBtn = $('reset');
+
+    if (state.view === 'onion') {
+      const doneN = Object.keys(state.onion.classified).length;
+      procBadge.textContent = 'Microscopio · Cebolla';
+      motherBadge.textContent = '30 células';
+      readout.textContent = `Clasificadas: ${doneN} / 10`;
+      runBtn.hidden = true;
+      pauseBtn.hidden = true;
+      resetBtn.hidden = true;
+      updateClassifyBar();
+      return;
+    }
+
+    runBtn.hidden = false;
+    pauseBtn.hidden = false;
+    resetBtn.hidden = false;
+
+    if (state.view === 'compare') {
+      procBadge.textContent = 'Mitosis vs Meiosis';
+      motherBadge.textContent = 'Madre: 4 cromosomas';
+      const mDone = state.tMitosis >= 1 ? '2 × 4' : '…';
+      const meDone = state.tMeiosis >= 1 ? '4 × 2' : '…';
+      readout.textContent = state.phase === 'done' ? `Mitosis: ${mDone} · Meiosis: ${meDone}` : `Tiempo: ${state.elapsed.toFixed(1).replace('.', ',')} s`;
+    } else {
+      procBadge.textContent = state.process === 'meiosis' ? 'Meiosis' : 'Mitosis';
+      motherBadge.textContent = `Madre: ${state.chromosomes} cromosomas`;
+      const snap = stateAt(state.process, state.tNorm, state.chromosomes);
+      if (isMission2SpoilerLocked()) {
+        readout.textContent = state.view === 'm2-sort' ? `Orden: ${state.m2.picked.length} / 4` : 'Lista para ordenar';
+      } else {
+        readout.textContent = state.phase === 'done'
+          ? `${snap.cells.length} células × ${snap.cells[0].chromosomeCount} crom.`
+          : `${snap.phaseLabel} · ${state.elapsed.toFixed(1).replace('.', ',')} s`;
+      }
+    }
+
+    const blockedByM2 = state.mode === 'mission' && state.activeMission === 'm2' && (!state.m2.ordered || prog('m2').pred === null);
+    const blockedByPred = state.mode === 'mission' && prog(state.activeMission).pred === null;
+
+    if (state.phase === 'running') {
+      runBtn.textContent = 'Dividiendo…';
+      runBtn.disabled = true;
+      runBtn.title = 'División en curso';
+      pauseBtn.disabled = false;
+      pauseBtn.textContent = 'Pausar';
+    } else if (state.phase === 'paused') {
+      runBtn.textContent = 'Dividir otra vez';
+      runBtn.disabled = false;
+      runBtn.title = '';
+      pauseBtn.disabled = false;
+      pauseBtn.textContent = 'Continuar';
+    } else {
+      runBtn.textContent = state.phase === 'done' ? 'Dividir otra vez' : 'Dividir';
+      runBtn.disabled = blockedByM2 || blockedByPred;
+      runBtn.title = blockedByPred ? 'Elige primero tu predicción en la misión' : blockedByM2 ? 'Ordena las 4 tarjetas primero' : '';
+      pauseBtn.disabled = true;
+      pauseBtn.textContent = 'Pausar';
+    }
+  }
+
+  function updateClassifyBar() {
+    const bar = $('classify-bar');
+    const c = state.onion.cells.find((x) => x.idx === state.onion.selectedIdx);
+    const predPicked = prog('m3').pred !== null;
+    const allDone = Object.keys(state.onion.classified).length >= 10;
+    const label = $('classify-label');
+    if (allDone) {
+      label.textContent = '¡10 / 10 clasificadas!';
+    } else if (!predPicked) {
+      label.textContent = `Célula #${c ? c.targetNumber : 1} (elige tu predicción arriba para clasificar):`;
+    } else {
+      label.textContent = `Célula #${c ? c.targetNumber : 1} de 10 — ¿qué fase es?`;
+    }
+    for (const btn of bar.querySelectorAll('button[data-classify]')) {
+      btn.disabled = !predPicked || allDone;
+    }
+  }
+
+  function syncCustomControls() {
+    $('proc-mitosis').setAttribute('aria-pressed', String(state.process === 'mitosis'));
+    $('proc-meiosis').setAttribute('aria-pressed', String(state.process === 'meiosis'));
+    for (const n of [2, 4, 6]) {
+      $('chrom-' + n).setAttribute('aria-pressed', String(state.chromosomes === n));
+    }
+  }
+
+  // ---------- Mission 2 Sorter Rendering ----------
+  function renderM2Sorter() {
+    const grid = $('m2-grid');
+    const fb = $('m2-feedback');
+    if (state.m2.errorMsg) {
+      fb.hidden = false;
+      fb.textContent = state.m2.errorMsg;
+    } else {
+      fb.hidden = true;
+      fb.textContent = '';
+    }
+
+    grid.innerHTML = state.m2.cards.map((phaseId, idx) => {
+      const orderPos = state.m2.picked.indexOf(phaseId);
+      const isPicked = orderPos >= 0;
+      const badgeTxt = isPicked ? `${orderPos + 1}.º` : 'Toca para ordenar';
+      return `<button class="phase-card ${isPicked ? 'picked' : ''}" type="button" data-phase-card="${phaseId}" aria-pressed="${isPicked}">
+        <canvas width="340" height="200" data-snap="${phaseId}" aria-label="Tarjeta ${idx + 1} de fase celular sin nombre"></canvas>
+        <div class="phase-card-foot">
+          <span>Tarjeta ${String.fromCharCode(65 + idx)}</span>
+          <span class="order-pill">${badgeTxt}</span>
+        </div>
+      </button>`;
+    }).join('');
+
+    drawM2Cards();
+  }
+
+  function drawM2Cards() {
+    const canvases = $('m2-grid').querySelectorAll('canvas[data-snap]');
+    for (const cv of canvases) {
+      const phaseId = cv.dataset.snap;
+      const c2 = cv.getContext('2d');
+      const cw = 340;
+      const ch = 200;
+      c2.clearRect(0, 0, cw, ch);
+      c2.fillStyle = colors['stage-bg'];
+      c2.fillRect(0, 0, cw, ch);
+      const snap = stateAt('mitosis', M2_SNAPSHOT_T[phaseId], 4);
+      drawCellObject(c2, snap.cells[0], cw / 2, ch / 2, 128, 82, 0.54, false);
+    }
+  }
+
+  // ---------- Experiment Lifecycle ----------
+  function startExperiment(source) {
+    if (state.mode === 'mission') {
+      const p = prog(state.activeMission);
+      if (p.pred === null) {
+        toast('Elige primero tu predicción en la tarjeta de la misión.');
+        return;
+      }
+      if (state.activeMission === 'm2' && !state.m2.ordered) {
+        toast('Ordena primero las 4 tarjetas de fase en el escenario.');
+        return;
+      }
+    }
+
+    if (state.phase === 'done') {
+      resetRunOnly();
+    }
+    if (state.phase === 'paused' && !state.stepping) {
+      state.phase = 'running';
+      updateStageBar();
+      updatePhaseStrip();
+      ensureLoop();
+      return;
+    }
+
+    state.stepping = false;
+    if (state.phase === 'paused') {
+      state.elapsed = 0;
+      state.tNorm = 0;
+    }
+    state.phase = 'running';
+    updateStageBar();
+    updatePhaseStrip();
+    state.dirty = true;
+    ensureLoop();
+    if (source === 'mission') scrollToSimIfNeeded();
+  }
+
+  function resetRunOnly() {
+    state.phase = 'ready';
+    state.stepping = false;
+    state.elapsed = 0;
+    state.tNorm = 0;
+    state.tMitosis = 0;
+    state.tMeiosis = 0;
+    updatePhaseStrip();
+    updateStageBar();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function resetCurrentScenario() {
+    if (state.mode === 'custom') {
+      setupSingleScenario(state.process, state.chromosomes, 'custom');
+    } else {
+      const m = MISSIONS.find((x) => x.id === state.activeMission);
+      if (m) m.setup();
+    }
+    renderMissionUI();
+  }
+
+  function stepNextPhase() {
+    state.mode = 'custom';
+    if (state.view !== 'single') {
+      setupSingleScenario(state.process, state.chromosomes, 'custom');
+    }
+    state.phase = 'paused';
+    state.stepping = true;
+    const list = phasesOf(state.process);
+    // Find current phase index and jump cleanly to midpoint/end of next phase
+    let idx = 0;
+    for (let i = 0; i < list.length; i++) {
+      if (state.tNorm >= list[i].start - 1e-4) idx = i;
+    }
+    const nextIdx = (idx + 1) % list.length;
+    const target = list[nextIdx];
+    const targetT = nextIdx === 0 ? 0 : nextIdx === list.length - 1 ? 1.0 : (target.start + target.end) * 0.55;
+    state.tNorm = targetT;
+    state.elapsed = targetT * state.duration;
+    if (nextIdx === list.length - 1) {
+      state.phase = 'done';
+      state.stepping = false;
+    }
+    updatePhaseStrip();
+    updateStageBar();
+    state.dirty = true;
+    ensureLoop();
+    toast(`Fase: ${target.label}`);
+  }
+
+  function finishRun() {
+    state.phase = 'done';
+    state.tNorm = 1;
+    state.tMitosis = 1;
+    state.tMeiosis = 1;
+    updatePhaseStrip();
+    updateStageBar();
+
+    if (state.mode !== 'mission') {
+      const res = cellsAfter(state.process, state.chromosomes);
+      toast(`${state.process === 'meiosis' ? 'Meiosis' : 'Mitosis'} lista: ${res.cellCount} células × ${res.chromosomesPerCell} cromosomas`);
+      renderMissionUI();
+      return;
+    }
+
+    const m = MISSIONS.find((x) => x.id === state.activeMission);
+    if (!m) return;
+    const p = prog(m.id);
+    if (!p.done) {
+      p.done = true;
+      saveProgress();
+      toast(`¡Misión cumplida! ${m.title}`);
+      celebrate();
+    } else {
+      saveProgress();
+    }
+    renderMissionUI();
+  }
+
+  // ---------- Simulation Stepping (fixed step) ----------
+  function stepDivisionSim(dt) {
+    state.elapsed += dt;
+    if (state.view === 'compare') {
+      state.tMitosis = clamp(state.elapsed / MITOSIS_DURATION, 0, 1);
+      state.tMeiosis = clamp(state.elapsed / MEIOSIS_DURATION, 0, 1);
+      state.tNorm = clamp(state.elapsed / COMPARE_DURATION, 0, 1);
+      updatePhaseStrip();
+      updateStageBar();
+      if (state.elapsed >= COMPARE_DURATION) {
+        finishRun();
+      }
+      return;
+    }
+
+    state.tNorm = clamp(state.elapsed / state.duration, 0, 1);
+    updatePhaseStrip();
+    updateStageBar();
+
+    if (state.mode === 'mission') {
+      const goalEl = $('goal-' + state.activeMission);
+      const m = MISSIONS.find((x) => x.id === state.activeMission);
+      if (m && goalEl) goalEl.textContent = m.goalText(prog(m.id));
+    }
+
+    if (state.tNorm >= 1) {
+      finishRun();
+    }
+  }
+
+  // ---------- Canvas Drawing Helpers ----------
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const sw = sim.clientWidth;
+    if (sw) {
+      const sh = Math.round((sw * H) / W);
+      sim.style.height = sh + 'px';
+      sim.width = Math.round(sw * dpr);
+      sim.height = Math.round(sh * dpr);
+      scaleSim = sim.width / W;
+    }
+    state.dirty = true;
+    draw();
+  }
+
+  function roundRect(c, x, y, w, h, r) {
+    const rad = Math.max(0, Math.min(r, w / 2, h / 2));
+    c.beginPath();
+    c.moveTo(x + rad, y);
+    c.arcTo(x + w, y, x + w, y + h, rad);
+    c.arcTo(x + w, y + h, x, y + h, rad);
+    c.arcTo(x, y + h, x, y, rad);
+    c.arcTo(x, y, x + w, y, rad);
+    c.closePath();
+    c.fill();
+  }
+
+  function isDarkActive() {
+    return document.documentElement.dataset.theme === 'dark' ||
+      (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+  }
+
+  function drawPill(c, text, cx, cy, bgColor, textColor, borderColor) {
+    c.save();
+    c.font = '700 13px ' + fontFamily;
+    const tw = c.measureText(text).width + 20;
+    const x = clamp(cx - tw / 2, 6, W - tw - 6);
+    const y = cy - 13;
+    c.fillStyle = bgColor;
+    roundRect(c, x, y, tw, 26, 13);
+    if (borderColor) {
+      c.strokeStyle = borderColor;
+      c.lineWidth = 1.6;
+      c.stroke();
+    }
+    c.fillStyle = textColor;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(text, x + tw / 2, cy);
+    c.restore();
+  }
+
+  function drawCellMembrane(c, cx, cy, rx, ry, pinch, pinchAxis) {
+    c.save();
+    c.fillStyle = colors.cytoplasm;
+    c.strokeStyle = colors['cell-edge'];
+    c.lineWidth = 3.2;
+
+    if (pinch <= 0.02) {
+      c.beginPath();
+      c.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+      c.restore();
+      return;
+    }
+
+    if (pinchAxis === 'y') {
+      const waist = rx * (1 - pinch * 0.88);
+      const lobe = rx * 0.96;
+      c.beginPath();
+      c.moveTo(cx - waist, cy);
+      c.bezierCurveTo(cx - lobe, cy - ry * 0.28, cx - lobe, cy - ry, cx, cy - ry);
+      c.bezierCurveTo(cx + lobe, cy - ry, cx + lobe, cy - ry * 0.28, cx + waist, cy);
+      c.bezierCurveTo(cx + lobe, cy + ry * 0.28, cx + lobe, cy + ry, cx, cy + ry);
+      c.bezierCurveTo(cx - lobe, cy + ry, cx - lobe, cy + ry * 0.28, cx - waist, cy);
+      c.closePath();
+      c.fill();
+      c.stroke();
+      c.restore();
+      return;
+    }
+
+    // Horizontal cleavage furrow
+    const waist = ry * (1 - pinch * 0.88);
+    const lobe = ry * 0.96;
+    c.beginPath();
+    c.moveTo(cx, cy - waist);
+    c.bezierCurveTo(cx + rx * 0.28, cy - lobe, cx + rx, cy - lobe, cx + rx, cy);
+    c.bezierCurveTo(cx + rx, cy + lobe, cx + rx * 0.28, cy + lobe, cx, cy + waist);
+    c.bezierCurveTo(cx - rx * 0.28, cy + lobe, cx - rx, cy + lobe, cx - rx, cy);
+    c.bezierCurveTo(cx - rx, cy - lobe, cx - rx * 0.28, cy - lobe, cx, cy - waist);
+    c.closePath();
+    c.fill();
+    c.stroke();
+    c.restore();
+  }
+
+  function drawNucleus(c, nx, ny, rX, rY, alpha, dashed) {
+    if (alpha <= 0.02) return;
+    c.save();
+    c.globalAlpha = alpha * 0.58;
+    c.fillStyle = colors.nucleus;
+    c.beginPath();
+    c.ellipse(nx, ny, rX, rY, 0, 0, Math.PI * 2);
+    c.fill();
+
+    c.globalAlpha = alpha * 0.95;
+    c.strokeStyle = colors['nucleus-edge'];
+    c.lineWidth = 2.4;
+    if (dashed) c.setLineDash([7, 6]);
+    c.beginPath();
+    c.ellipse(nx, ny, rX, rY, 0, 0, Math.PI * 2);
+    c.stroke();
+    c.restore();
+  }
+
+  function drawCentrosome(c, x, y, alpha) {
+    if (alpha <= 0.03) return;
+    c.save();
+    c.globalAlpha = alpha;
+    c.strokeStyle = colors.centrosome;
+    c.lineWidth = 2.4;
+    c.lineCap = 'round';
+    // Pair of perpendicular centrioles + short aster rays
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3;
+      c.beginPath();
+      c.moveTo(x + Math.cos(a) * 4, y + Math.sin(a) * 4);
+      c.lineTo(x + Math.cos(a) * 10, y + Math.sin(a) * 10);
+      c.stroke();
+    }
+    c.fillStyle = colors.centrosome;
+    c.beginPath();
+    c.arc(x, y, 3.6, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+  }
+
+  function drawChromosome(c, ch, px, py, lenScale, idleWobble) {
+    const col = ch.color === 'teal' ? colors['chrom-teal'] : colors['chrom-orange'];
+    const baseLen = ch.pxLength * lenScale;
+    const half = baseLen / 2;
+    const thick = Math.max(5.5, 9 * lenScale);
+
+    c.save();
+    c.translate(px, py);
+    c.rotate(ch.angle + idleWobble * 0.05);
+
+    // Relaxed chromatin in interphase
+    if (ch.condensation < 0.4) {
+      const waveAmp = 7 * lenScale;
+      const drawStrand = (offsetY, alpha) => {
+        c.save();
+        c.globalAlpha = alpha;
+        c.strokeStyle = col;
+        c.lineWidth = Math.max(4, 5.6 * lenScale);
+        c.lineCap = 'round';
+        c.beginPath();
+        c.moveTo(-half * 0.85, offsetY);
+        c.bezierCurveTo(-half * 0.3, offsetY - waveAmp, half * 0.3, offsetY + waveAmp, half * 0.85, offsetY);
+        c.stroke();
+        c.restore();
+      };
+      if (ch.duplicated && ch.copyAlpha > 0.05) {
+        drawStrand(-4 * lenScale, 0.95);
+        drawStrand(4 * lenScale, ch.copyAlpha * 0.9);
+      } else {
+        drawStrand(0, 0.95);
+      }
+      // Small centromere dot
+      c.fillStyle = colors.panel;
+      c.strokeStyle = col;
+      c.lineWidth = 1.8;
+      c.beginPath();
+      c.arc(0, 0, 3.8 * lenScale, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+      c.restore();
+      return;
+    }
+
+    // Condensed chromosome: either X-shaped (2 sister chromatids) or single chromatid
+    c.strokeStyle = col;
+    c.lineWidth = thick;
+    c.lineCap = 'round';
+
+    if (ch.duplicated) {
+      const tilt = 0.25; // clean X arms
+      for (const sgn of [-1, 1]) {
+        c.save();
+        c.rotate(sgn * tilt);
+        c.beginPath();
+        c.moveTo(0, -half);
+        c.lineTo(0, half);
+        c.stroke();
+        c.restore();
+      }
+    } else if (ch.poleDir !== 0) {
+      // V-shaped single chromatid being pulled centromere-first toward poleDir (-1 left/top, +1 right/bottom)
+      const bend = -ch.poleDir * 11 * lenScale;
+      c.beginPath();
+      c.moveTo(bend, -half * 0.92);
+      c.lineTo(0, 0);
+      c.lineTo(bend, half * 0.92);
+      c.stroke();
+    } else {
+      // Relaxed single chromosome in daughter cell
+      c.beginPath();
+      c.moveTo(-2.5 * lenScale, -half * 0.9);
+      c.quadraticCurveTo(3 * lenScale, 0, -2.5 * lenScale, half * 0.9);
+      c.stroke();
+    }
+
+    // Centromere bead
+    c.fillStyle = colors.panel;
+    c.strokeStyle = colors.ink;
+    c.lineWidth = 1.6;
+    c.beginPath();
+    c.arc(0, 0, Math.max(3.4, 4.8 * lenScale), 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+    c.restore();
+  }
+
+  function drawCellObject(c, cell, cx, cy, rxBase, ryBase, lenScale, allowIdle) {
+    const rx = rxBase * cell.rxScale;
+    const ry = ryBase * cell.ryScale;
+    const poleYAxis = cell.poleAxis === 'y';
+
+    drawCellMembrane(c, cx, cy, rx, ry, cell.pinch, cell.pinchAxis);
+
+    // Nucleus / Nuclei
+    if (cell.nucleiCount === 2) {
+      if (cell.pinchAxis === 'y') {
+        drawNucleus(c, cx, cy - ry * 0.52, rx * 0.58, ry * 0.34, cell.nuclearAlpha, cell.nuclearDashed);
+        drawNucleus(c, cx, cy + ry * 0.52, rx * 0.58, ry * 0.34, cell.nuclearAlpha, cell.nuclearDashed);
+      } else {
+        drawNucleus(c, cx - rx * 0.52, cy, rx * 0.34, ry * 0.58, cell.nuclearAlpha, cell.nuclearDashed);
+        drawNucleus(c, cx + rx * 0.52, cy, rx * 0.34, ry * 0.58, cell.nuclearAlpha, cell.nuclearDashed);
+      }
+    } else {
+      drawNucleus(c, cx, cy, rx * 0.56, ry * 0.62, cell.nuclearAlpha, cell.nuclearDashed);
+    }
+
+    // Centrosomes & spindle fibers
+    const p1x = poleYAxis ? cx : cx - rx * (0.35 + 0.45 * cell.poleProgress);
+    const p1y = poleYAxis ? cy - ry * (0.35 + 0.45 * cell.poleProgress) : cy;
+    const p2x = poleYAxis ? cx : cx + rx * (0.35 + 0.45 * cell.poleProgress);
+    const p2y = poleYAxis ? cy + ry * (0.35 + 0.45 * cell.poleProgress) : cy;
+
+    if (cell.spindleAlpha > 0.03) {
+      c.save();
+      c.globalAlpha = cell.spindleAlpha * 0.72;
+      c.strokeStyle = colors.spindle;
+      c.lineWidth = 1.5;
+      for (const ch of cell.chromosomes) {
+        const px = cx + ch.nx * rx * 0.85;
+        const py = cy + ch.ny * ry * 0.85;
+        if (!ch.side || ch.side === 'left' || ch.side === 'top') {
+          c.beginPath();
+          c.moveTo(p1x, p1y);
+          c.lineTo(px, py);
+          c.stroke();
+        }
+        if (!ch.side || ch.side === 'right' || ch.side === 'bottom') {
+          c.beginPath();
+          c.moveTo(p2x, p2y);
+          c.lineTo(px, py);
+          c.stroke();
+        }
+      }
+      c.restore();
+
+      drawCentrosome(c, p1x, p1y, cell.spindleAlpha);
+      drawCentrosome(c, p2x, p2y, cell.spindleAlpha);
+    }
+
+    // Chromosomes
+    const chromLenScale = cell.perPoleCount >= 6
+      ? lenScale * 0.80
+      : (cell.perPoleCount === 3 && cell.layout !== 'single' ? lenScale * 0.86 : lenScale);
+    cell.chromosomes.forEach((ch, idx) => {
+      const wobble = allowIdle ? Math.sin(state.idlePhase * 1.4 + idx * 1.3) : 0;
+      const dx = allowIdle ? Math.cos(state.idlePhase + idx * 1.7) * 2.2 : 0;
+      const dy = allowIdle ? Math.sin(state.idlePhase * 1.1 + idx * 2.1) * 2.2 : 0;
+      const px = cx + ch.nx * rx * 0.84 + dx;
+      const py = cy + ch.ny * ry * 0.84 + dy;
+      drawChromosome(c, ch, px, py, chromLenScale, wobble);
+    });
+  }
+
+  function counterTextForCell(cell) {
+    if (cell.nucleiCount === 2) {
+      return `Núcleo 1: ${cell.perPoleCount} · Núcleo 2: ${cell.perPoleCount}`;
+    }
+    if (cell.chromosomeCount > cell.perPoleCount) {
+      return `Cromosomas: ${cell.chromosomeCount} (${cell.perPoleCount} por polo)`;
+    }
+    return `Cromosomas: ${cell.chromosomeCount}`;
+  }
+
+  function drawSingleView() {
+    ctx.setTransform(scaleSim, 0, 0, scaleSim, 0, 0);
+    ctx.fillStyle = colors['stage-bg'];
+    ctx.fillRect(0, 0, W, H);
+
+    const snap = stateAt(state.process, state.tNorm, state.chromosomes);
+    const allowIdle = state.phase === 'ready' && !reduceMotion.matches && !document.hidden;
+
+    // Top phase badge (respecting Mission 2 anti-spoiler)
+    const topLabel = isMission2SpoilerLocked()
+      ? 'Célula lista'
+      : `${state.process === 'meiosis' ? 'Meiosis' : 'Mitosis'} · ${snap.phaseLabel}`;
+    drawPill(ctx, topLabel, W / 2, 22, colors.accent, colors['accent-ink']);
+
+    if (snap.cells.length === 1) {
+      const cell = snap.cells[0];
+      drawCellObject(ctx, cell, W / 2, 216, 215, 152, 1.0, allowIdle);
+      drawPill(ctx, counterTextForCell(cell), W / 2, 408, colors.panel, colors.ink, colors.line);
+    } else if (snap.cells.length === 2) {
+      snap.cells.forEach((cell) => {
+        const cx = W / 2 + cell.offsetX * 185;
+        const cy = 216;
+        drawCellObject(ctx, cell, cx, cy, 200, 148, 0.92, allowIdle);
+        drawPill(ctx, counterTextForCell(cell), cx, 408, colors.panel, colors.ink, colors.line);
+      });
+    } else {
+      // 4 cells (Meiosis II complete) in 2x2 grid with non-overlapping counters below each row
+      snap.cells.forEach((cell) => {
+        const cx = W / 2 + cell.offsetX * 185;
+        const cy = cell.offsetY < 0 ? 124 : 320;
+        drawCellObject(ctx, cell, cx, cy, 200, 150, 0.82, allowIdle);
+        drawPill(ctx, counterTextForCell(cell), cx, cy + 88, colors.panel, colors.ink, colors.line);
+      });
+    }
+  }
+
+  function drawCompareView() {
+    ctx.setTransform(scaleSim, 0, 0, scaleSim, 0, 0);
+    ctx.fillStyle = colors['stage-bg'];
+    ctx.fillRect(0, 0, W, H);
+
+    // Center divider
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(W / 2, 12);
+    ctx.lineTo(W / 2, H - 12);
+    ctx.stroke();
+
+    const allowIdle = state.phase === 'ready' && !reduceMotion.matches && !document.hidden;
+    const mSnap = stateAt('mitosis', state.tMitosis, 4);
+    const meSnap = stateAt('meiosis', state.tMeiosis, 4);
+
+    // Left: Mitosis
+    const mHead = state.phase === 'ready' ? 'MITOSIS' : `MITOSIS · ${mSnap.phaseLabel}`;
+    drawPill(ctx, mHead, 205, 22, colors.accent, colors['accent-ink']);
+
+    if (mSnap.cells.length === 1) {
+      drawCellObject(ctx, mSnap.cells[0], 205, 216, 155, 128, 0.82, allowIdle);
+      drawPill(ctx, counterTextForCell(mSnap.cells[0]), 205, 408, colors.panel, colors.ink, colors.line);
+    } else {
+      // Stack 2 mitosis daughter cells vertically on left side for generous room
+      mSnap.cells.forEach((cell, idx) => {
+        const cy = idx === 0 ? 124 : 320;
+        drawCellObject(ctx, cell, 205, cy, 180, 78, 0.78, allowIdle);
+        drawPill(ctx, counterTextForCell(cell), 205, cy + 88, colors.panel, colors.ink, colors.line);
+      });
+    }
+
+    // Right: Meiosis
+    const meHead = state.phase === 'ready' ? 'MEIOSIS' : `MEIOSIS · ${meSnap.phaseLabel}`;
+    drawPill(ctx, meHead, 615, 22, colors['chrom-orange'], isDarkActive() ? '#1b1106' : '#ffffff');
+
+    if (meSnap.cells.length === 1) {
+      drawCellObject(ctx, meSnap.cells[0], 615, 216, 155, 128, 0.82, allowIdle);
+      drawPill(ctx, counterTextForCell(meSnap.cells[0]), 615, 408, colors.panel, colors.ink, colors.line);
+    } else if (meSnap.cells.length === 2) {
+      meSnap.cells.forEach((cell, idx) => {
+        const cy = idx === 0 ? 124 : 320;
+        drawCellObject(ctx, cell, 615, cy, 180, 78, 0.76, allowIdle);
+        drawPill(ctx, counterTextForCell(cell), 615, cy + 88, colors.panel, colors.ink, colors.line);
+      });
+    } else {
+      meSnap.cells.forEach((cell) => {
+        const cx = 615 + cell.offsetX * 100;
+        const cy = cell.offsetY < 0 ? 124 : 320;
+        drawCellObject(ctx, cell, cx, cy, 155, 148, 0.68, allowIdle);
+        drawPill(ctx, `Crom.: ${cell.chromosomeCount}`, cx, cy + 88, colors.panel, colors.ink, colors.line);
+      });
+    }
+  }
+
+  function drawOnionCellContents(cell) {
+    const cx = cell.cx;
+    const cy = cell.cy;
+    ctx.save();
+    if (cell.phase === 'interfase') {
+      ctx.fillStyle = colors['stain-nuc'];
+      ctx.globalAlpha = 0.82;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 16, 0, Math.PI * 2);
+      ctx.fill();
+      // Nucleolus dot
+      ctx.fillStyle = colors['stain-chrom'];
+      ctx.globalAlpha = 0.95;
+      ctx.beginPath();
+      ctx.arc(cx + 4, cy - 3, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (cell.phase === 'profase') {
+      // Fading nuclear outline + irregular condensed chromosome squiggles (acetocarmine)
+      ctx.fillStyle = colors['stain-nuc'];
+      ctx.globalAlpha = 0.16;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 19, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalAlpha = 0.72;
+      ctx.strokeStyle = colors['stain-nuc'];
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, 19, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.globalAlpha = 0.96;
+      ctx.strokeStyle = colors['stain-chrom'];
+      ctx.lineWidth = 2.8;
+      ctx.lineCap = 'round';
+      const squiggles = [
+        [-10, -7, -2, -13, 3, -5],
+        [4, -10, 12, -6, 8, 2],
+        [-12, 1, -5, -2, -3, 8],
+        [-2, 2, 4, -2, 6, 7],
+        [-9, 9, -1, 13, 5, 10],
+        [8, 4, 13, 9, 7, 13]
+      ];
+      for (const [x0, y0, mx, my, x1, y1] of squiggles) {
+        ctx.beginPath();
+        ctx.moveTo(cx + x0, cy + y0);
+        ctx.quadraticCurveTo(cx + mx, cy + my, cx + x1, cy + y1);
+        ctx.stroke();
+      }
+    } else if (cell.phase === 'metafase') {
+      // Stained metaphase plate: dense, organically curved chromosomes clustered along the equator
+      ctx.fillStyle = colors['stain-nuc'];
+      ctx.globalAlpha = 0.16;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 12, 22, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalAlpha = 0.96;
+      ctx.strokeStyle = colors['stain-chrom'];
+      ctx.lineWidth = 2.9;
+      ctx.lineCap = 'round';
+      const plateStrands = [
+        [-8, -17, 1, -13, 9, -16],
+        [-9, -10, 0, -14, 8, -7],
+        [-10, -4, 0, -1, 10, -5],
+        [-8, 3, -1, 7, 9, 2],
+        [-10, 10, 1, 6, 8, 12],
+        [-7, 17, 2, 13, 9, 17]
+      ];
+      for (const [x0, y0, mx, my, x1, y1] of plateStrands) {
+        ctx.beginPath();
+        ctx.moveTo(cx + x0, cy + y0);
+        ctx.quadraticCurveTo(cx + mx, cy + my, cx + x1, cy + y1);
+        ctx.stroke();
+      }
+    } else if (cell.phase === 'anafase') {
+      // Two separating clusters of curved V/J-shaped stained chromatids pulled toward opposite poles
+      ctx.globalAlpha = 0.96;
+      ctx.strokeStyle = colors['stain-chrom'];
+      ctx.lineWidth = 2.7;
+      ctx.lineCap = 'round';
+      const arms = [
+        [-14, -4, -10, 4],
+        [-5, -4, -2, 3],
+        [4, -3, 7, 4],
+        [12, -3, 16, 4]
+      ];
+      for (const [dy, topOff, midOff, botOff] of arms) {
+        // Left pole cluster (centromeres facing left, arms trailing right)
+        ctx.beginPath();
+        ctx.moveTo(cx - 15, cy + dy + topOff);
+        ctx.quadraticCurveTo(cx - 28, cy + dy + midOff * 0.2, cx - 16, cy + dy + botOff);
+        ctx.stroke();
+        // Right pole cluster (centromeres facing right, arms trailing left)
+        ctx.beginPath();
+        ctx.moveTo(cx + 15, cy + dy + topOff);
+        ctx.quadraticCurveTo(cx + 28, cy + dy + midOff * 0.2, cx + 16, cy + dy + botOff);
+        ctx.stroke();
+      }
+    } else if (cell.phase === 'telofase') {
+      // Two reforming stained nuclei with condensed chromatin inside + forming cell plate
+      for (const side of [-23, 23]) {
+        ctx.fillStyle = colors['stain-nuc'];
+        ctx.globalAlpha = 0.72;
+        ctx.beginPath();
+        ctx.ellipse(cx + side, cy, 10, 13, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = colors['stain-chrom'];
+        ctx.globalAlpha = 0.92;
+        ctx.lineWidth = 2.1;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx + side - 5, cy - 6);
+        ctx.quadraticCurveTo(cx + side + 2, cy - 8, cx + side + 4, cy - 2);
+        ctx.moveTo(cx + side - 4, cy + 2);
+        ctx.quadraticCurveTo(cx + side + 1, cy + 8, cx + side + 5, cy + 4);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 0.9;
+      ctx.strokeStyle = colors['stain-wall'];
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 22);
+      ctx.lineTo(cx, cy + 22);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawOnionView() {
+    ctx.setTransform(scaleSim, 0, 0, scaleSim, 0, 0);
+    ctx.fillStyle = colors['stage-bg'];
+    ctx.fillRect(0, 0, W, H);
+
+    const doneCount = Object.keys(state.onion.classified).length;
+    drawPill(ctx, 'Punta de raíz de cebolla · Microscopio (30 células)', 235, 24, colors.panel, colors.ink, colors.line);
+    drawPill(ctx, `Clasificadas: ${doneCount} / 10`, 675, 24, colors.accent, colors['accent-ink']);
+
+    for (const cell of state.onion.cells) {
+      const isTarget = cell.targetNumber > 0;
+      const isSelected = cell.idx === state.onion.selectedIdx && doneCount < 10;
+      const isDone = Boolean(state.onion.classified[cell.idx]);
+
+      ctx.fillStyle = colors['stain-cyto'];
+      roundRect(ctx, cell.x, cell.y, cell.w, cell.h, 8);
+      ctx.strokeStyle = isSelected ? colors.accent : isDone ? colors.good : colors['stain-wall'];
+      ctx.lineWidth = isSelected ? 3.8 : isDone ? 2.6 : 1.8;
+      ctx.stroke();
+
+      drawOnionCellContents(cell);
+
+      if (isTarget) {
+        const bx = cell.x + 15;
+        const by = cell.y + 14;
+        ctx.fillStyle = isDone ? colors.good : isSelected ? colors.accent : colors.panel;
+        ctx.beginPath();
+        ctx.arc(bx, by, 11, 0, Math.PI * 2);
+        ctx.fill();
+        if (!isDone && !isSelected) {
+          ctx.strokeStyle = colors.ink;
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
+        ctx.fillStyle = isSelected ? colors['accent-ink'] : isDone ? (isDarkActive() ? '#072623' : '#ffffff') : colors.ink;
+        ctx.font = '750 11px ' + dataFont;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(isDone ? '✓' : String(cell.targetNumber), bx, by + 0.5);
+      }
+    }
+
+    // Bottom status / hint bar (never overlaps cells!)
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    if (doneCount >= 10) {
+      drawPill(ctx, 'Campo completo (30): 25 interfase (83 %) · 2 profase · 1 metafase · 1 anafase · 1 telofase', W / 2, 418, colors.panel, colors.good, colors.good);
+    } else if (state.onion.wrongMsg) {
+      drawPill(ctx, state.onion.wrongMsg, W / 2, 418, colors.panel, colors.bad, colors.bad);
+    } else {
+      ctx.fillStyle = colors.ink;
+      ctx.font = '600 13px ' + fontFamily;
+      ctx.fillText('Toca una célula numerada o usa los botones de abajo para clasificar la célula resaltada.', W / 2, 418);
+    }
+  }
+
+  function drawPausedOverlay() {
+    if (state.phase !== 'paused' || state.stepping) return;
+    ctx.save();
+    ctx.fillStyle = colors.ink;
+    ctx.globalAlpha = 0.55;
+    ctx.font = '750 26px ' + fontFamily;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('EN PAUSA', W / 2, H / 2);
+    ctx.restore();
+  }
+
+  function drawConfetti() {
+    const palette = [colors.star, colors.accent, colors.good, colors['chrom-orange'], colors['chrom-teal']];
+    for (let i = 0; i < state.confetti.length; i++) {
+      const c = state.confetti[i];
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.a);
+      ctx.fillStyle = palette[c.colorIdx % palette.length];
+      ctx.globalAlpha = Math.max(0, c.life);
+      ctx.fillRect(-6, -3, 12, 6);
+      ctx.restore();
+    }
+  }
+
+  function draw() {
+    if (!scaleSim || state.view === 'm2-sort') return;
+    if (state.view === 'onion') {
+      drawOnionView();
+    } else if (state.view === 'compare') {
+      drawCompareView();
+    } else {
+      drawSingleView();
+    }
+    drawPausedOverlay();
+    drawConfetti();
+  }
+
+  // ---------- Toast & Celebration ----------
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2700);
+  }
+
+  function celebrate() {
+    if (reduceMotion.matches) return;
+    for (let i = 0; i < 80; i++) {
+      state.confetti.push({
+        x: W / 2 + (Math.random() - 0.5) * 260,
+        y: H * 0.35,
+        vx: (Math.random() - 0.5) * 600,
+        vy: -180 - Math.random() * 400,
+        a: Math.random() * 6,
+        va: (Math.random() - 0.5) * 11,
+        life: 1.5,
+        colorIdx: i
+      });
+    }
+    ensureLoop();
+  }
+
+  function updateConfetti(realDt) {
+    for (const c of state.confetti) {
+      c.vy += 850 * realDt;
+      c.x += c.vx * realDt;
+      c.y += c.vy * realDt;
+      c.a += c.va * realDt;
+      c.life -= realDt * 0.85;
+    }
+    state.confetti = state.confetti.filter((c) => c.life > 0 && c.y < H + 30);
+  }
+
+  // ---------- Main Loop (fixed step; stops while idle or paused) ----------
+  function needsAnimation() {
+    if (state.phase === 'running' || state.confetti.length > 0 || state.dirty) return true;
+    if (state.phase === 'paused' || state.phase === 'done') return false;
+    return (state.view === 'single' || state.view === 'compare') && !reduceMotion.matches && !document.hidden;
+  }
+
+  function ensureLoop() {
+    if (rafId) return;
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function loop(now) {
+    rafId = 0;
+    const realDt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+    lastTime = now;
+
+    if (state.phase === 'running') {
+      simAcc += realDt;
+      let steps = 0;
+      while (simAcc >= STEP && steps < 12 && state.phase === 'running') {
+        stepDivisionSim(STEP);
+        simAcc -= STEP;
+        steps++;
+      }
+      if (steps >= 12 || state.phase !== 'running') simAcc = 0;
+      state.dirty = true;
+    } else {
+      simAcc = 0;
+      if ((state.view === 'single' || state.view === 'compare') && state.phase === 'ready' && !reduceMotion.matches && !document.hidden) {
+        idleTick += realDt;
+        if (idleTick >= 0.05) {
+          state.idlePhase += idleTick * 1.4;
+          idleTick = 0;
+          state.dirty = true;
+        }
+      }
+    }
+
+    if (state.confetti.length > 0) {
+      updateConfetti(realDt);
+      state.dirty = true;
+    }
+
+    if (state.dirty) {
+      draw();
+      state.dirty = false;
+    }
+
+    if (needsAnimation()) {
+      rafId = requestAnimationFrame(loop);
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) ensureLoop();
+  });
+
+  // ---------- Mission UI Rendering ----------
+  function renderMissionUI() {
+    let totalStars = 0;
+    for (const m of MISSIONS) {
+      totalStars += starsFor(m).filter(Boolean).length;
+    }
+    $('score').textContent = `${totalStars} / ${TOTAL_STARS}`;
+
+    $('mission-tabs').innerHTML = MISSIONS.map((m) => {
+      const p = prog(m.id);
+      const active = state.activeMission === m.id;
+      return `<button class="tab ${active ? 'active' : ''} ${p.done ? 'done-tab' : ''}" type="button" role="tab" aria-selected="${active}" data-tab="${m.id}">${m.tab}</button>`;
+    }).join('');
+
+    const m = MISSIONS.find((x) => x.id === state.activeMission) || MISSIONS[0];
+    const p = prog(m.id);
+    const stars = starsFor(m);
+
+    const optHtml = (list, picked, correct, action, reveal) => list.map((o, i) => {
+      let cls = 'opt';
+      if (picked === i) cls += ' picked';
+      if (reveal && picked === i) cls += i === correct ? ' right' : ' wrong';
+      return `<button class="${cls}" type="button" data-action="${action}" data-id="${m.id}" data-i="${i}" ${picked !== null ? 'disabled' : ''}>${o}</button>`;
+    }).join('');
+
+    let body = `<div class="mission-head">
+      <div><div class="mission-kicker">${m.kicker}</div><h3>${m.title}</h3></div>
+      <div class="stars" aria-label="${stars.filter(Boolean).length} de ${stars.length} estrellas">${stars.map((s) => STAR.replace('<svg', `<svg class="${s ? 'on' : ''}"`)).join('')}</div>
+    </div>`;
+
+    body += `<p class="mission-q">${m.ask}</p>`;
+    body += `<div class="opts">${optHtml(m.options, p.pred, m.correct, 'pred', p.done)}</div>`;
+
+    if (!p.done) {
+      const needOrder = m.id === 'm2' && !state.m2.ordered;
+      const canStart = p.pred !== null && !needOrder;
+      if (m.id === 'm3') {
+        body += `<div class="actions">
+          <button class="btn" type="button" data-action="setup" data-id="${m.id}">Preparar experimento</button>
+        </div>`;
+        if (p.pred === null) {
+          body += '<p class="gate-reason">Elige una predicción arriba para activar los botones de clasificación.</p>';
+        }
+      } else {
+        body += `<div class="actions">
+          <button class="btn" type="button" data-action="setup" data-id="${m.id}">Preparar experimento</button>
+          <button class="btn primary" type="button" data-action="start" data-id="${m.id}" ${canStart ? '' : 'disabled'}>${m.startLabel}</button>
+        </div>`;
+        if (p.pred === null) {
+          body += `<p class="gate-reason">Elige una predicción arriba para activar «${m.startLabel}».</p>`;
+        } else if (needOrder) {
+          body += `<p class="gate-reason">Ordena primero las 4 tarjetas en el escenario para activar «${m.startLabel}».</p>`;
+        }
+      }
+      body += `<div class="goal" id="goal-${m.id}">${m.goalText(p)}</div>`;
+    } else {
+      const ok = p.pred === m.correct;
+      body += `<div class="reveal">
+        <div class="verdict ${ok ? 'good' : 'bad'}">${ok ? '¡Tu predicción coincidió con el modelo!' : 'El modelo mostró otra cosa: así se aprende.'}</div>
+        ${m.explainHtml ? m.explainHtml : `<p class="why"><strong>Compara con el modelo:</strong> ${m.explain}</p>`}`;
+      if (m.follow) {
+        body += `<p class="mission-q"><strong>Pregunta extra:</strong> ${m.follow.ask}</p>
+          <div class="opts">${optHtml(m.follow.options, p.fol, m.follow.correct, 'fol', true)}</div>`;
+        if (p.fol !== null) body += `<p class="why">${m.follow.feedback}</p>`;
+      }
+      const nextIdx = MISSIONS.findIndex((x) => x.id === m.id) + 1;
+      const nextM = MISSIONS[nextIdx];
+      body += `<div class="actions">
+        ${nextM ? `<button class="btn primary" type="button" data-action="goto" data-id="${nextM.id}">Siguiente: ${nextM.tab}</button>` : ''}
+        <button class="btn" type="button" data-action="replay" data-id="${m.id}">Repetir misión</button>
+      </div></div>`;
+    }
+
+    $('active-mission').innerHTML = body;
+
+    $('mission-grid').innerHTML = MISSIONS.map((item) => {
+      const ip = prog(item.id);
+      const istars = starsFor(item);
+      const isAct = state.activeMission === item.id;
+      return `<article class="mini-card ${isAct ? 'active' : ''} ${ip.done ? 'done' : ''}">
+        <div>
+          <div class="mission-head">
+            <div><div class="mission-kicker">${item.kicker}</div><h4>${item.title}</h4></div>
+            <div class="stars" aria-label="${istars.filter(Boolean).length} de ${istars.length} estrellas">${istars.map((s) => STAR.replace('<svg', `<svg class="${s ? 'on' : ''}"`)).join('')}</div>
+          </div>
+          <p style="margin-top:6px">${ip.done ? 'Completada' : item.goalText(ip)}</p>
+        </div>
+        <button class="btn ${isAct ? 'primary' : ''}" type="button" data-goto="${item.id}">${isAct ? 'Misión abierta' : 'Abrir misión'}</button>
+      </article>`;
+    }).join('');
+  }
+
+  function selectMission(id, shouldSetup = true) {
+    state.mode = 'mission';
+    state.activeMission = id;
+    const m = MISSIONS.find((x) => x.id === id);
+    if (m && shouldSetup) m.setup();
+    renderMissionUI();
+    toast(`Misión seleccionada: ${m.title}`);
+  }
+
+  function scrollToSimIfNeeded() {
+    const target = state.view === 'm2-sort' ? $('m2-sorter') : sim;
+    const r = target.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > window.innerHeight) {
+      target.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'center' });
+    }
+  }
+
+  // ---------- Event Listeners ----------
+  $('mission-tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-tab]');
+    if (!b) return;
+    selectMission(b.dataset.tab, true);
+  });
+
+  $('mission-grid').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-goto]');
+    if (!b) return;
+    selectMission(b.dataset.goto, true);
+    scrollToSimIfNeeded();
+  });
+
+  $('active-mission').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-action]');
+    if (!b) return;
+    const id = b.dataset.id;
+    const m = MISSIONS.find((x) => x.id === id);
+    if (!m) return;
+    const p = prog(id);
+
+    switch (b.dataset.action) {
+      case 'pred':
+        p.pred = +b.dataset.i;
+        saveProgress();
+        state.mode = 'mission';
+        updatePhaseStrip();
+        updateStageBar();
+        renderMissionUI();
+        toast(id === 'm2' ? 'Predicción guardada. Ahora ordena las 4 tarjetas.' : id === 'm3' ? 'Predicción guardada. Clasifica las 10 células resaltadas.' : 'Predicción guardada. ¡Toca «Dividir» para probar!');
+        break;
+      case 'setup':
+        state.mode = 'mission';
+        m.setup();
+        renderMissionUI();
+        toast('Experimento preparado');
+        break;
+      case 'start':
+        state.mode = 'mission';
+        if (state.view === 'm2-sort' && state.m2.ordered) {
+          state.view = 'single';
+          updateViewControls();
+        }
+        startExperiment('mission');
+        break;
+      case 'fol':
+        p.fol = +b.dataset.i;
+        saveProgress();
+        if (p.fol === m.follow.correct) {
+          toast('¡Estrella extra!');
+          celebrate();
+        } else {
+          toast('Lee la explicación abajo para ver por qué.');
+        }
+        renderMissionUI();
+        break;
+      case 'goto':
+        selectMission(id, true);
+        break;
+      case 'replay':
+        progress[id] = { pred: null, done: false, fol: null, ordered: false };
+        saveProgress();
+        selectMission(id, true);
+        break;
+    }
+  });
+
+  // Mission 2 card ordering
+  $('m2-grid').addEventListener('click', (e) => {
+    const card = e.target.closest('button[data-phase-card]');
+    if (!card) return;
+    const phaseId = card.dataset.phaseCard;
+    const idx = state.m2.picked.indexOf(phaseId);
+    state.m2.errorMsg = '';
+
+    if (idx >= 0) {
+      state.m2.picked.splice(idx, 1);
+      renderM2Sorter();
+      updateStageBar();
+      renderMissionUI();
+      return;
+    }
+
+    if (state.m2.picked.length < 4) {
+      state.m2.picked.push(phaseId);
+    }
+
+    if (state.m2.picked.length === 4) {
+      const ok = M2_ORDER_TARGET.every((val, i) => state.m2.picked[i] === val);
+      if (ok) {
+        state.m2.ordered = true;
+        prog('m2').ordered = true;
+        saveProgress();
+        state.view = 'single';
+        updateViewControls();
+        updatePhaseStrip();
+        updateStageBar();
+        renderMissionUI();
+        toast(prog('m2').pred === null ? '¡Orden correcto! Elige tu predicción arriba para tocar «Dividir».' : '¡Orden correcto! Ahora toca «Dividir» para ver las fases con sus nombres.');
+        return;
+      }
+      // Helpful non-blocking hint on wrong order
+      const firstWrong = state.m2.picked.findIndex((val, i) => val !== M2_ORDER_TARGET[i]);
+      const hints = [
+        'Pista para el 1.º paso: primero los cromosomas se condensan mientras desaparece el núcleo.',
+        'Pista para el 2.º paso: después de condensarse, los cromosomas se alinean justo en el centro.',
+        'Pista para el 3.º paso: luego las cromátidas se separan hacia polos opuestos.',
+        'Pista para el 4.º paso: al final se forman dos núcleos nuevos.'
+      ];
+      state.m2.errorMsg = hints[firstWrong] || 'Ese orden no coincide; toca una tarjeta para quitarla y probar otro.';
+    }
+
+    renderM2Sorter();
+    updateStageBar();
+    renderMissionUI();
+  });
+
+  $('m2-clear').addEventListener('click', () => {
+    state.m2.picked = [];
+    state.m2.errorMsg = '';
+    renderM2Sorter();
+    updateStageBar();
+    renderMissionUI();
+    toast('Orden limpiado');
+  });
+
+  // Mission 3 onion cell tap + classification buttons
+  sim.addEventListener('click', (e) => {
+    if (state.view !== 'onion') return;
+    const rect = sim.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * W;
+    const y = ((e.clientY - rect.top) / rect.height) * H;
+    const hit = state.onion.cells.find((c) => c.targetNumber > 0 && x >= c.x - 4 && x <= c.x + c.w + 4 && y >= c.y - 4 && y <= c.y + c.h + 4);
+    if (hit) {
+      state.onion.selectedIdx = hit.idx;
+      state.onion.wrongMsg = '';
+      updateClassifyBar();
+      state.dirty = true;
+      ensureLoop();
+    }
+  });
+
+  $('classify-bar').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-classify]');
+    if (!b || state.view !== 'onion') return;
+    if (prog('m3').pred === null) {
+      toast('Elige primero tu predicción en la misión.');
+      return;
+    }
+
+    const pickedPhase = b.dataset.classify;
+    const cell = state.onion.cells.find((c) => c.idx === state.onion.selectedIdx);
+    if (!cell) return;
+
+    if (pickedPhase === cell.phase) {
+      state.onion.classified[cell.idx] = true;
+      state.onion.wrongMsg = '';
+      const nextIdx = state.onion.targets.find((idx) => !state.onion.classified[idx]);
+      if (nextIdx !== undefined) {
+        state.onion.selectedIdx = nextIdx;
+        toast(`¡Correcto! Era ${PHASE_NAMES_ES[cell.phase]}.`);
+      } else {
+        const p = prog('m3');
+        if (!p.done) {
+          p.done = true;
+          saveProgress();
+          toast('¡10 / 10 clasificadas! Revisa la mayoría en interfase.');
+          celebrate();
+        }
+      }
+      updateStageBar();
+      renderMissionUI();
+      state.dirty = true;
+      ensureLoop();
+    } else {
+      const phaseHints = {
+        interfase: 'Pista: ¿ves cromosomas separados o solo un núcleo redondo?',
+        profase: 'Pista: ¿los cromosomas se ven gruesos dentro del núcleo, sin fila ni grupos?',
+        metafase: 'Pista: ¿los cromosomas están en fila en el centro?',
+        anafase: 'Pista: ¿hay dos grupos que se alejan hacia los extremos?',
+        telofase: 'Pista: ¿ya se ven dos núcleos?'
+      };
+      const hint = phaseHints[cell.phase] || 'Pista: observa la forma del núcleo y los cromosomas.';
+      state.onion.wrongMsg = hint;
+      toast(hint);
+      state.dirty = true;
+      ensureLoop();
+    }
+  });
+
+  // Stagebar controls
+  $('run-stage').addEventListener('click', () => {
+    if (state.phase === 'running') return;
+    startExperiment('stage');
+  });
+
+  $('pause').addEventListener('click', () => {
+    if (state.phase === 'running') {
+      state.phase = 'paused';
+      state.stepping = false;
+      state.dirty = true;
+      updateStageBar();
+      draw();
+    } else if (state.phase === 'paused') {
+      state.phase = 'running';
+      state.stepping = false;
+      updateStageBar();
+      ensureLoop();
+    }
+  });
+
+  $('reset').addEventListener('click', () => {
+    resetCurrentScenario();
+    toast('Escenario reiniciado');
+  });
+
+  // Custom Mode ("Laboratorio libre")
+  $('proc-mitosis').addEventListener('click', () => {
+    setupSingleScenario('mitosis', state.chromosomes, 'custom');
+    syncCustomControls();
+    toast('Proceso: Mitosis');
+  });
+  $('proc-meiosis').addEventListener('click', () => {
+    setupSingleScenario('meiosis', state.chromosomes, 'custom');
+    syncCustomControls();
+    toast('Proceso: Meiosis');
+  });
+  for (const n of [2, 4, 6]) {
+    $('chrom-' + n).addEventListener('click', () => {
+      setupSingleScenario(state.process, n, 'custom');
+      syncCustomControls();
+      toast(`Célula madre con ${n} cromosomas`);
+    });
+  }
+  $('custom-divide').addEventListener('click', () => {
+    setupSingleScenario(state.process, state.chromosomes, 'custom');
+    syncCustomControls();
+    startExperiment('custom');
+  });
+  $('custom-step').addEventListener('click', () => {
+    stepNextPhase();
+    syncCustomControls();
+  });
+
+  // Theme toggle (labeled with the action it performs)
+  function syncThemeButton() {
+    const isDark = isDarkActive();
+    const b = $('theme-toggle');
+    b.setAttribute('aria-pressed', String(isDark));
+    b.textContent = isDark ? 'Usar tema claro' : 'Usar tema oscuro';
+  }
+  $('theme-toggle').addEventListener('click', () => {
+    const currentlyDark = isDarkActive();
+    document.documentElement.dataset.theme = currentlyDark ? 'light' : 'dark';
+    syncThemeButton();
+    readColors();
+    if (state.view === 'm2-sort') drawM2Cards();
+  });
+  syncThemeButton();
+
+  // Reset progress with confirmation
+  $('reset-progress').addEventListener('click', (e) => {
+    const b = e.currentTarget;
+    if (b.dataset.confirm !== '1') {
+      b.dataset.confirm = '1';
+      b.textContent = '¿Seguro? Toca otra vez';
+      setTimeout(() => {
+        b.dataset.confirm = '';
+        b.textContent = 'Borrar progreso';
+      }, 3000);
+      return;
+    }
+    progress = {};
+    saveProgress();
+    b.dataset.confirm = '';
+    b.textContent = 'Borrar progreso';
+    selectMission('m1', true);
+    toast('Progreso borrado');
+  });
+
+  // ---------- Init ----------
+  MISSIONS[0].setup();
+  syncCustomControls();
+  renderMissionUI();
+  new ResizeObserver(resize).observe(document.querySelector('.stage-canvas-wrap'));
+  resize();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2903 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratorio de máquinas simples</title>
+<style>
+/* Layout: stage-first lab bench; active mission sits beside the stage on landscape screens, below on narrow screens. */
+:root {
+  --bg: #f4f0e6;
+  --panel: #ffffff;
+  --ink: #1b2420;
+  --muted: #526059;
+  --line: #d4cdbd;
+  --wall: #fbf9f4;
+  --ground: #e4dbc7;
+  --ground-edge: #b3a484;
+  --wood: #b87b44;
+  --wood-light: #d69f69;
+  --wood-dark: #7d4e24;
+  --steel: #64748b;
+  --steel-dark: #334155;
+  --rope: #d5b47c;
+  --rope-dark: #93713b;
+  --brass: #d4a024;
+  --brass-dark: #875e08;
+  --brass-face: #fffbeb;
+  --brass-ink: #271b04;
+  --tape: #eab308;
+  --tape-ink: #292007;
+  --force-arrow: #dc4c18;
+  --load-arrow: #0369a1;
+  --child: #0284c7;
+  --adult: #0f766e;
+  --truck: #35606e;
+  --truck-cab: #244752;
+  --box: #c48547;
+  --box-dark: #875525;
+  --rock: #78716c;
+  --rock-dark: #44403c;
+  --accent: #0f766e;
+  --accent-ink: #ffffff;
+  --star: #e3a008;
+  --good: #15803d;
+  --good-ink: #ffffff;
+  --bad: #b45309;
+  --bad-ink: #ffffff;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-body: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-data: ui-monospace, "Cascadia Mono", Consolas, "Roboto Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121715;
+    --panel: #1a221f;
+    --ink: #ece8de;
+    --muted: #9aa7a1;
+    --line: #2e3934;
+    --wall: #161d1b;
+    --ground: #2a2820;
+    --ground-edge: #564f3e;
+    --wood: #9b6434;
+    --wood-light: #b97d48;
+    --wood-dark: #5e3817;
+    --steel: #94a3b8;
+    --steel-dark: #475569;
+    --rope: #d8bc88;
+    --rope-dark: #997947;
+    --brass: #eab308;
+    --brass-dark: #a16207;
+    --brass-face: #2c2410;
+    --brass-ink: #fef3c7;
+    --tape: #ca8a04;
+    --tape-ink: #1a1204;
+    --force-arrow: #fb923c;
+    --load-arrow: #38bdf8;
+    --child: #38bdf8;
+    --adult: #2dd4bf;
+    --truck: #386878;
+    --truck-cab: #264c59;
+    --box: #b6783d;
+    --box-dark: #75481c;
+    --rock: #8c857f;
+    --rock-dark: #57534e;
+    --accent: #2dd4bf;
+    --accent-ink: #052b27;
+    --star: #fbbf24;
+    --good: #22c55e;
+    --good-ink: #052e16;
+    --bad: #fbbf24;
+    --bad-ink: #271702;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #121715;
+  --panel: #1a221f;
+  --ink: #ece8de;
+  --muted: #9aa7a1;
+  --line: #2e3934;
+  --wall: #161d1b;
+  --ground: #2a2820;
+  --ground-edge: #564f3e;
+  --wood: #9b6434;
+  --wood-light: #b97d48;
+  --wood-dark: #5e3817;
+  --steel: #94a3b8;
+  --steel-dark: #475569;
+  --rope: #d8bc88;
+  --rope-dark: #997947;
+  --brass: #eab308;
+  --brass-dark: #a16207;
+  --brass-face: #2c2410;
+  --brass-ink: #fef3c7;
+  --tape: #ca8a04;
+  --tape-ink: #1a1204;
+  --force-arrow: #fb923c;
+  --load-arrow: #38bdf8;
+  --child: #38bdf8;
+  --adult: #2dd4bf;
+  --truck: #386878;
+  --truck-cab: #264c59;
+  --box: #b6783d;
+  --box-dark: #75481c;
+  --rock: #8c857f;
+  --rock-dark: #57534e;
+  --accent: #2dd4bf;
+  --accent-ink: #052b27;
+  --star: #fbbf24;
+  --good: #22c55e;
+  --good-ink: #052e16;
+  --bad: #fbbf24;
+  --bad-ink: #271702;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: hidden; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.45 var(--font-body);
+  padding-left: max(14px, env(safe-area-inset-left, 0px));
+  padding-right: max(14px, env(safe-area-inset-right, 0px));
+  padding-block: 10px 28px;
+}
+
+.wrap {
+  max-width: 1220px;
+  margin: 0 auto;
+  display: grid;
+  gap: 12px;
+}
+
+header.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+.grade {
+  font: 650 .72rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--accent);
+}
+h1 {
+  font: 750 clamp(1.22rem, 2.7vw, 1.7rem)/1.15 var(--font-display);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+.top-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.score {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 4px 2px 12px;
+  font: 700 .95rem var(--font-data);
+  font-variant-numeric: tabular-nums;
+  min-height: 44px;
+}
+.score svg { width: 19px; height: 19px; fill: var(--star); flex: none; }
+.score button {
+  font: 600 .76rem var(--font-body);
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 6px 10px;
+  min-height: 44px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: 12px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+.stage {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  min-width: 0;
+}
+.stage canvas {
+  display: block;
+  width: 100%;
+  touch-action: manipulation;
+}
+.stagebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+}
+.stage-status {
+  display: grid;
+  gap: 2px;
+  margin-right: auto;
+  min-width: 0;
+}
+.stage-note {
+  font-size: .82rem;
+  color: var(--muted);
+  margin: 0;
+}
+.stage-model {
+  font-size: .76rem;
+  color: var(--muted);
+  margin: 0;
+}
+
+.panel {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 11px 14px;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.card h2 {
+  font: 700 .76rem var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+  margin: 0;
+}
+
+button.btn {
+  font: 650 .87rem var(--font-body);
+  padding: 8px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+button.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+button.btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  color: var(--accent);
+}
+button:disabled {
+  opacity: .52;
+  cursor: not-allowed;
+}
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.mission-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+@media (max-width: 420px) {
+  .mission-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.tab {
+  min-height: 44px;
+  padding: 4px 4px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: 650 .75rem/1.15 var(--font-body);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+}
+.tab.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+.tab.done-tab::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--good);
+  flex: none;
+}
+
+.mission-card {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.mission-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.mission-kicker {
+  font: 650 .69rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--muted);
+}
+.mission-head h3 {
+  margin: 1px 0 0;
+  font: 750 .98rem/1.2 var(--font-display);
+}
+.stars {
+  display: flex;
+  gap: 2px;
+  flex: none;
+  padding-top: 2px;
+}
+.stars svg { width: 17px; height: 17px; fill: var(--line); }
+.stars svg.on { fill: var(--star); }
+
+.mission-q {
+  margin: 0;
+  font-size: .87rem;
+  line-height: 1.36;
+}
+.opts {
+  display: grid;
+  gap: 5px;
+}
+.opt {
+  text-align: left;
+  font: 550 .85rem var(--font-body);
+  padding: 8px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+}
+.opt.picked {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  font-weight: 700;
+}
+.opt.right { border-color: var(--good); }
+.opt.wrong { border-color: var(--bad); }
+
+.choice-strip {
+  display: grid;
+  gap: 4px;
+}
+.choice-label {
+  font-size: .78rem;
+  font-weight: 650;
+  color: var(--muted);
+}
+.seat-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+@media (max-width: 420px) {
+  .seat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.choice-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.choice-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+.pick-btn {
+  min-height: 44px;
+  padding: 5px 6px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: 650 .78rem/1.15 var(--font-body);
+  cursor: pointer;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+}
+.pick-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+.pick-btn.tested::after {
+  content: "probado";
+  font: 650 .64rem var(--font-data);
+  color: var(--good);
+  text-transform: uppercase;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.gate-reason {
+  font-size: .8rem;
+  color: var(--muted);
+  margin: 0;
+}
+.goal {
+  font: 650 .82rem var(--font-data);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.reveal {
+  border-top: 1px dashed var(--line);
+  padding-top: 8px;
+  display: grid;
+  gap: 7px;
+}
+.verdict { font-weight: 700; font-size: .88rem; }
+.verdict.good { color: var(--good); }
+.verdict.bad { color: var(--bad); }
+.why {
+  margin: 0;
+  font-size: .84rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.table-wrap { overflow-x: auto; }
+table.runs {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+}
+table.runs th, table.runs td {
+  text-align: left;
+  padding: 4px 5px;
+  border-bottom: 1px solid var(--line);
+}
+table.runs th {
+  color: var(--muted);
+  font-weight: 650;
+  font-size: .7rem;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+.machine-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+@media (max-width: 420px) {
+  .machine-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.custom-box {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 11px;
+  display: grid;
+  gap: 8px;
+  background: color-mix(in srgb, var(--wall) 55%, var(--panel));
+}
+.row { display: grid; gap: 2px; }
+.row label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: .84rem;
+  font-weight: 650;
+}
+.row output {
+  font: 700 .84rem var(--font-data);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+input[type="range"] {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.readout-box {
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  padding: 8px 10px;
+  display: grid;
+  gap: 4px;
+  font-size: .83rem;
+}
+.readout-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.readout-line strong {
+  font: 700 .88rem var(--font-data);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.note {
+  font-size: .78rem;
+  color: var(--muted);
+  margin: 0;
+}
+
+.missions-overview {
+  display: grid;
+  gap: 10px;
+}
+.missions-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.missions-head h2 { font: 750 1.1rem var(--font-display); margin: 0; }
+.missions-head p { margin: 0; color: var(--muted); font-size: .86rem; }
+.mission-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 10px;
+}
+.mini-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+  align-content: space-between;
+}
+.mini-card.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.mini-card.done {
+  border-color: color-mix(in srgb, var(--good) 50%, var(--line));
+}
+.mini-card h4 { margin: 0; font: 700 .94rem var(--font-display); }
+.mini-card p { margin: 0; font-size: .82rem; color: var(--muted); }
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 20px);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-weight: 650;
+  font-size: .9rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s, transform .22s;
+  max-width: calc(100% - 28px);
+  text-align: center;
+  z-index: 30;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="grade">Ciencia y Tecnología · 1.º secundaria · Energía y trabajo</div>
+      <h1>Laboratorio de máquinas simples</h1>
+    </div>
+    <div class="top-tools">
+      <div class="score" aria-live="polite">
+        <svg aria-hidden="true"><use href="#star"/></svg>
+        <span id="score">0 / 12</span>
+        <button id="reset-progress" type="button">Borrar progreso</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="stage" aria-label="Escenario experimental">
+      <canvas id="sim" aria-label="Simulador interactivo de máquinas simples"></canvas>
+      <div class="stagebar">
+        <div class="stage-status">
+          <p class="stage-note" id="stage-note">El movimiento es un dibujo: lo que mide el laboratorio son las fuerzas.</p>
+          <p class="stage-model">Modelo ideal: sin roce y con barra, cuerdas y poleas sin peso. g = 9,8 m/s².</p>
+        </div>
+        <button class="btn primary" id="run-stage" type="button">Probar</button>
+        <button class="btn" id="reset-stage" type="button">Reiniciar</button>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <section class="card mission-card" aria-label="Misión activa">
+        <div class="mission-tabs" id="mission-tabs" role="tablist" aria-label="Elegir misión"></div>
+        <div id="active-mission"></div>
+      </section>
+
+      <section class="card" aria-label="Laboratorio libre">
+        <h2>Laboratorio libre (personalizar)</h2>
+        <div class="machine-tabs" id="machine-tabs" role="tablist" aria-label="Elegir máquina simple"></div>
+        <div class="custom-box" id="custom-controls"></div>
+        <p class="note">Modelo ideal: sin roce y con barra, cuerdas y poleas sin peso.</p>
+      </section>
+    </aside>
+  </div>
+
+  <section class="missions-overview" aria-labelledby="missions-title">
+    <div class="missions-head">
+      <h2 id="missions-title">Todas las misiones</h2>
+      <p>Predice primero, experimenta y compara tus ideas con el modelo.</p>
+    </div>
+    <div class="mission-grid" id="mission-grid"></div>
+  </section>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------- Pure Physics Model (separate from rendering) ----------
+  const G = 9.8;
+  const STEP = 1 / 60;
+
+  function clamp(v, lo, hi) {
+    return Math.min(hi, Math.max(lo, v));
+  }
+
+  /**
+   * Lever / seesaw balance around the fulcrum: m1 * d1 vs m2 * d2.
+   * Returns { balanced, tilt (-1 left, 0 level, +1 right), leftMoment, rightMoment, leftTorque, rightTorque }.
+   */
+  function leverBalance(m1, d1, m2, d2) {
+    const leftMoment = Math.max(0, Number(m1)) * Math.max(0, Number(d1));
+    const rightMoment = Math.max(0, Number(m2)) * Math.max(0, Number(d2));
+    const leftTorque = leftMoment * G;
+    const rightTorque = rightMoment * G;
+    const diff = rightMoment - leftMoment;
+    const tol = 1e-6 * Math.max(1, leftMoment, rightMoment);
+    const balanced = Math.abs(diff) <= tol;
+    const tilt = balanced ? 0 : (diff > 0 ? 1 : -1);
+    return {
+      balanced,
+      tilt,
+      leftMoment,
+      rightMoment,
+      leftTorque,
+      rightTorque
+    };
+  }
+
+  /**
+   * Effort force (N) needed on a lever: effort = loadWeight * dLoad / dEffort.
+   */
+  function effortForLever(loadWeight, dLoad, dEffort) {
+    const w = Math.max(0, Number(loadWeight));
+    const dl = Math.max(0, Number(dLoad));
+    const de = Number(dEffort);
+    if (!Number.isFinite(de) || de <= 0) return Infinity;
+    return (w * dl) / de;
+  }
+
+  /**
+   * Pulley effort and pulled rope length.
+   * Fixed pulley: effort = weight, ropePulled = liftHeight.
+   * One movable pulley: effort = weight / 2, ropePulled = 2 * liftHeight.
+   */
+  function pulleyEffort(weight, pulleyType = 'fixed', liftHeight = 1) {
+    const w = Math.max(0, Number(weight));
+    const h = Math.max(0, Number(liftHeight));
+    const isMovable = pulleyType === 'movable' || pulleyType === 'movil' || pulleyType === 'móvil' || pulleyType === 2;
+    const effort = isMovable ? w / 2 : w;
+    const ropePulled = isMovable ? 2 * h : h;
+    return {
+      type: isMovable ? 'movable' : 'fixed',
+      effort,
+      ropePulled,
+      work: effort * ropePulled
+    };
+  }
+
+  /**
+   * Inclined plane (ramp): effort = weight * height / length, distance = length.
+   */
+  function rampEffort(weight, height, length) {
+    const w = Math.max(0, Number(weight));
+    const h = Math.max(0, Number(height));
+    const len = Math.max(h, Number(length));
+    if (len <= 0) return { effort: Infinity, distance: 0, work: 0 };
+    const effort = (w * h) / len;
+    return {
+      effort,
+      distance: len,
+      work: effort * len
+    };
+  }
+
+  /**
+   * Mechanical work (J): work = force * distance.
+   */
+  function work(force, distance) {
+    return Math.max(0, Number(force)) * Math.max(0, Number(distance));
+  }
+
+  window.MachinesLab = {
+    G,
+    leverBalance,
+    effortForLever,
+    pulleyEffort,
+    rampEffort,
+    work
+  };
+
+  // ---------- Formatting ----------
+  function fmtNum(n, dec) {
+    return n.toFixed(dec).replace('.', ',');
+  }
+
+  function fmtTrim(n, maxDec = 2) {
+    const factor = Math.pow(10, maxDec);
+    const rounded = Math.round(n * factor) / factor;
+    if (Math.abs(rounded - Math.round(rounded)) < 1e-6) {
+      return String(Math.round(rounded));
+    }
+    const s = rounded.toFixed(maxDec).replace(/0+$/, '').replace(/\.$/, '');
+    return s.replace('.', ',');
+  }
+
+  function fmtForce(f) {
+    if (!Number.isFinite(f)) return '—';
+    return fmtTrim(f, 1) + ' N';
+  }
+
+  function fmtMeters(m) {
+    return fmtTrim(m, 2) + ' m';
+  }
+
+  function fmtWork(j) {
+    return fmtTrim(j, 1) + ' J';
+  }
+
+  // ---------- Constants & State (Loop variables declared BEFORE any startup calls!) ----------
+  const W = 900;
+  const H_CANVAS = 420;
+  const GROUND_Y = 354;
+  const SEATS = [0.5, 1, 1.5, 2, 2.5, 3];
+  const FULCRUMS = [0.25, 1, 1.75];
+  const LEVER_TOTAL_LEN = 2.0;
+
+  const sim = document.getElementById('sim');
+  const ctx = sim.getContext('2d');
+  const $ = (id) => document.getElementById(id);
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Animation loop state MUST be declared before readColors() calls ensureLoop().
+  let rafId = 0;
+  let lastTime = 0;
+  let simAcc = 0;
+  let scale = 1;
+  let toastTimer = 0;
+
+  const state = {
+    mode: 'mission',         // 'mission' | 'custom'
+    activeMission: 'm1',
+    machine: 'seesaw',       // 'seesaw' | 'lever' | 'pulley' | 'ramp'
+    phase: 'ready',          // 'ready' | 'running' | 'finished'
+    animT: 0,
+    animDuration: 5.0,
+    seesaw: { m1: 30, d1: 2, m2: 60, d2: 2 },
+    lever: { mass: 100, dLoad: 0.25, length: 2.0 },
+    pulley: { mass: 20, type: 'fixed', height: 1.0 },
+    ramp: { mass: 50, height: 1.0, length: 2.0 },
+    confetti: [],
+    dirty: true
+  };
+
+  // ---------- Theme Colors ----------
+  const colors = {};
+  function readColors() {
+    const cs = getComputedStyle(document.documentElement);
+    const keys = [
+      'panel', 'ink', 'muted', 'line', 'wall', 'ground', 'ground-edge',
+      'wood', 'wood-light', 'wood-dark', 'steel', 'steel-dark',
+      'rope', 'rope-dark', 'brass', 'brass-dark', 'brass-face', 'brass-ink',
+      'tape', 'tape-ink', 'force-arrow', 'load-arrow',
+      'child', 'adult', 'truck', 'truck-cab', 'box', 'box-dark', 'rock', 'rock-dark',
+      'accent', 'accent-ink', 'star', 'good', 'good-ink', 'bad', 'bad-ink'
+    ];
+    for (const k of keys) colors[k] = cs.getPropertyValue('--' + k).trim();
+    state.dirty = true;
+    ensureLoop();
+  }
+  readColors();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColors);
+  new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  const fontFamily = getComputedStyle(document.body).fontFamily;
+  const dataFont = getComputedStyle(document.documentElement).getPropertyValue('--font-data').trim() || 'monospace';
+
+  // ---------- Durations (4 to 8 s in every scenario) ----------
+  function durationForMachine(machine) {
+    if (machine === 'seesaw') return 5.0;
+    if (machine === 'lever') return 4.5;
+    if (machine === 'pulley') return 5.0;
+    if (machine === 'ramp') {
+      // 2 m -> 4.6 s, 4 m -> 5.7 s, 1..6 m -> 4.2..6.7 s (always inside 4-8 s)
+      return clamp(4.2 + (state.ramp.length - 1) * 0.5, 4.2, 7.2);
+    }
+    return 5.0;
+  }
+
+  // ---------- Storage (safe when blocked) ----------
+  const STORAGE_KEY = 'eval-maquinas-simples-progress';
+  let progress = {};
+  try {
+    progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+  } catch {
+    progress = {};
+  }
+  function saveProgress() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    } catch { /* storage blocked: progress stays in memory */ }
+  }
+  function prog(id) {
+    if (!progress[id]) {
+      progress[id] = { pred: null, done: false, fol: null, tested: {}, results: {} };
+    }
+    if (!progress[id].tested) progress[id].tested = {};
+    if (!progress[id].results) progress[id].results = {};
+    return progress[id];
+  }
+
+  // ---------- Missions Definition ----------
+  const STAR = '<svg aria-hidden="true"><use href="#star"/></svg>';
+
+  const MISSIONS = [
+    {
+      id: 'm1',
+      tab: 'M1 · Sube y baja',
+      machine: 'seesaw',
+      kicker: 'Misión 1 · Palanca y equilibrio',
+      title: '¿Dónde se sienta el adulto para equilibrar el sube y baja?',
+      ask: 'Un niño de 30 kg está sentado a 2 m del centro. Un adulto de 60 kg quiere equilibrar el sube y baja. ¿Dónde debe sentarse?',
+      options: ['A 1 m del centro', 'A 2 m del centro', 'A 4 m del centro'],
+      correct: 0,
+      setup() {
+        state.machine = 'seesaw';
+        state.seesaw.m1 = 30;
+        state.seesaw.d1 = 2;
+        state.seesaw.m2 = 60;
+        if (!SEATS.includes(state.seesaw.d2)) state.seesaw.d2 = 2;
+        resetPlayback();
+      },
+      renderControls(m, p) {
+        const cur = state.seesaw.d2;
+        const btns = SEATS.map((d) =>
+          `<button class="pick-btn" type="button" data-action="seat" data-id="${m.id}" data-val="${d}" aria-pressed="${cur === d}">${fmtMeters(d)}</button>`
+        ).join('');
+        return `<div class="choice-strip">
+          <div class="choice-label">Asiento del adulto (toca aquí o sobre la tabla):</div>
+          <div class="seat-grid">${btns}</div>
+        </div>`;
+      },
+      recordRun(p) {
+        const res = leverBalance(state.seesaw.m1, state.seesaw.d1, state.seesaw.m2, state.seesaw.d2);
+        p.tested[String(state.seesaw.d2)] = true;
+        if (res.balanced) p.results.balancedAt = state.seesaw.d2;
+        return res.balanced;
+      },
+      goalText(p) {
+        if (p.done) return 'Meta: ¡equilibrado! 30 kg × 2 m = 60 kg × 1 m';
+        return `Meta: equilibra el sube y baja (asiento actual: ${fmtMeters(state.seesaw.d2)})`;
+      },
+      isDone(p) {
+        return p.results.balancedAt === 1;
+      },
+      explain: 'La persona más pesada debe sentarse más cerca del centro para compensar su peso: 30 kg × 2 m = 60 kg × 1 m. Cuando el producto masa × distancia es igual en ambos lados, el sube y baja queda horizontal.',
+      follow: {
+        ask: 'Si el niño de 30 kg se sienta a 3 m, ¿dónde debe ir el adulto de 60 kg?',
+        options: ['A 1 m', 'A 1,5 m', 'A 3 m'],
+        correct: 1,
+        feedback: '¡Exacto! 30 kg × 3 m = 90 y 60 kg × 1,5 m = 90. Como el niño se alejó, el adulto también debe alejarse en proporción.'
+      }
+    },
+    {
+      id: 'm2',
+      tab: 'M2 · Palanca',
+      machine: 'lever',
+      kicker: 'Misión 2 · Barreta y apoyo',
+      title: '¿Dónde pones el apoyo para mover la roca con menos fuerza?',
+      ask: 'Tienes una barreta de 2 m para levantar una roca de 100 kg (peso: 980 N) en un extremo, con tus manos en el otro extremo. ¿Dónde conviene poner el apoyo?',
+      options: ['Cerca de la roca', 'En el medio', 'Cerca de mis manos'],
+      correct: 0,
+      setup() {
+        state.machine = 'lever';
+        state.lever.mass = 100;
+        state.lever.length = 2.0;
+        if (!FULCRUMS.includes(state.lever.dLoad)) state.lever.dLoad = 0.25;
+        resetPlayback();
+      },
+      renderControls(m, p) {
+        const labels = {
+          '0.25': { name: 'Cerca roca', sub: '0,25 m' },
+          '1': { name: 'En medio', sub: '1 m' },
+          '1.75': { name: 'Cerca manos', sub: '1,75 m' }
+        };
+        const btns = FULCRUMS.map((d) => {
+          const k = String(d);
+          const tested = !!p.tested[k];
+          return `<button class="pick-btn ${tested ? 'tested' : ''}" type="button" data-action="fulcrum" data-id="${m.id}" data-val="${d}" aria-pressed="${state.lever.dLoad === d}">
+            <span>${labels[k].name}</span><span>${labels[k].sub}</span>
+          </button>`;
+        }).join('');
+        return `<div class="choice-strip">
+          <div class="choice-label">Posición del apoyo (prueba los 3):</div>
+          <div class="choice-grid-3">${btns}</div>
+        </div>` + renderLeverTable(p);
+      },
+      recordRun(p) {
+        const dLoad = state.lever.dLoad;
+        const dHands = LEVER_TOTAL_LEN - dLoad;
+        const effort = effortForLever(state.lever.mass * G, dLoad, dHands);
+        p.tested[String(dLoad)] = true;
+        p.results[String(dLoad)] = { dLoad, dHands, effort };
+        return true;
+      },
+      goalText(p) {
+        const n = FULCRUMS.filter((d) => p.tested[String(d)]).length;
+        return `Meta: ${n}/3 apoyos probados`;
+      },
+      isDone(p) {
+        return FULCRUMS.every((d) => !!p.tested[String(d)]);
+      },
+      explain: 'Cuanto más largo es el brazo de tu lado respecto al lado de la roca, menos fuerza necesitas: con el apoyo a 0,25 m tu brazo mide 1,75 m (7 veces más) y solo aplicas 140 N en vez de 980 N.',
+      follow: {
+        ask: 'Con el apoyo cerca de la roca haces 7 veces menos fuerza (140 N en vez de 980 N). ¿Qué pasa con la distancia que bajan tus manos?',
+        options: ['Bajan 7 veces menos distancia', 'Bajan la misma distancia', 'Bajan 7 veces más distancia'],
+        correct: 2,
+        feedback: '¡Muy bien! La palanca reduce la fuerza necesaria, pero a cambio tus manos recorren un tramo 7 veces mayor.'
+      }
+    },
+    {
+      id: 'm3',
+      tab: 'M3 · Poleas',
+      machine: 'pulley',
+      kicker: 'Misión 3 · Poleas',
+      title: '¿Una polea móvil cambia la fuerza?',
+      ask: 'Vas a subir un balde de 20 kg (peso: 196 N) a 1 m de altura con una polea fija y luego con una polea móvil. ¿Qué fuerza pedirá la polea móvil?',
+      options: ['Misma fuerza', 'La mitad de fuerza', 'El doble de fuerza'],
+      correct: 1,
+      setup() {
+        state.machine = 'pulley';
+        state.pulley.mass = 20;
+        state.pulley.height = 1.0;
+        if (state.pulley.type !== 'fixed' && state.pulley.type !== 'movable') {
+          state.pulley.type = 'fixed';
+        }
+        resetPlayback();
+      },
+      renderControls(m, p) {
+        const items = [
+          { k: 'fixed', label: 'Polea fija' },
+          { k: 'movable', label: 'Polea móvil' }
+        ];
+        const btns = items.map((it) =>
+          `<button class="pick-btn ${p.tested[it.k] ? 'tested' : ''}" type="button" data-action="pulley" data-id="${m.id}" data-val="${it.k}" aria-pressed="${state.pulley.type === it.k}">${it.label}</button>`
+        ).join('');
+        return `<div class="choice-strip">
+          <div class="choice-label">Elige la polea y prueba ambas:</div>
+          <div class="choice-grid-2">${btns}</div>
+        </div>` + renderPulleyTable(p);
+      },
+      recordRun(p) {
+        const res = pulleyEffort(state.pulley.mass * G, state.pulley.type, state.pulley.height);
+        p.tested[state.pulley.type] = true;
+        p.results[state.pulley.type] = res;
+        return true;
+      },
+      goalText(p) {
+        const n = ['fixed', 'movable'].filter((k) => p.tested[k]).length;
+        return `Meta: ${n}/2 poleas probadas`;
+      },
+      isDone(p) {
+        return !!p.tested.fixed && !!p.tested.movable;
+      },
+      explain: 'Con la polea fija aplicas 196 N y jalas 1 m de cuerda. La polea móvil reparte el peso entre dos tramos de cuerda, así que pide la mitad de fuerza (98 N), pero te obliga a jalar el doble de cuerda (2 m).',
+      follow: {
+        ask: 'Con la polea móvil, ¿haces menos trabajo?',
+        options: ['Sí, porque haces menos fuerza', 'No, el trabajo es el mismo: menos fuerza, más cuerda'],
+        correct: 1,
+        feedback: '¡Exacto! El trabajo es fuerza × distancia: 196 N × 1 m = 196 J y 98 N × 2 m = 196 J. La máquina cambia la fuerza, no el trabajo total.'
+      }
+    },
+    {
+      id: 'm4',
+      tab: 'M4 · Rampa',
+      machine: 'ramp',
+      kicker: 'Misión 4 · Plano inclinado',
+      title: '¿Rampa corta o rampa larga?',
+      ask: 'Hay que subir una caja de 50 kg (peso: 490 N) a la tolva de un camión a 1 m de altura. ¿Qué rampa necesita menos fuerza para empujar?',
+      options: ['La rampa larga necesita menos fuerza', 'La corta necesita menos fuerza', 'Necesitan la misma fuerza'],
+      correct: 0,
+      setup() {
+        state.machine = 'ramp';
+        state.ramp.mass = 50;
+        state.ramp.height = 1.0;
+        if (state.ramp.length !== 2 && state.ramp.length !== 4) {
+          state.ramp.length = 2;
+        }
+        resetPlayback();
+      },
+      renderControls(m, p) {
+        const items = [
+          { len: 2, label: 'Rampa corta (2 m)' },
+          { len: 4, label: 'Rampa larga (4 m)' }
+        ];
+        const btns = items.map((it) =>
+          `<button class="pick-btn ${p.tested[String(it.len)] ? 'tested' : ''}" type="button" data-action="ramp" data-id="${m.id}" data-val="${it.len}" aria-pressed="${state.ramp.length === it.len}">${it.label}</button>`
+        ).join('');
+        return `<div class="choice-strip">
+          <div class="choice-label">Elige la rampa y prueba ambas:</div>
+          <div class="choice-grid-2">${btns}</div>
+        </div>` + renderRampTable(p);
+      },
+      recordRun(p) {
+        const res = rampEffort(state.ramp.mass * G, state.ramp.height, state.ramp.length);
+        p.tested[String(state.ramp.length)] = true;
+        p.results[String(state.ramp.length)] = res;
+        return true;
+      },
+      goalText(p) {
+        const n = ['2', '4'].filter((k) => p.tested[k]).length;
+        return `Meta: ${n}/2 rampas probadas`;
+      },
+      isDone(p) {
+        return !!p.tested['2'] && !!p.tested['4'];
+      },
+      explain: 'La rampa más larga es menos inclinada y necesita menos fuerza (122,5 N en 4 m frente a 245 N en 2 m), aunque recorras un camino más largo. En ambos casos el trabajo es 490 J, igual que subirla directo 1 m (490 N × 1 m).',
+      follow: {
+        ask: 'Comparando subir la caja por la rampa de 4 m con levantarla directo 1 m hacia arriba, ¿en cuál haces más trabajo?',
+        options: ['Al levantarla directo 1 m', 'En la rampa de 4 m', 'En ambos haces el mismo trabajo (490 J)'],
+        correct: 2,
+        feedback: '¡Correcto! Sin roce, el trabajo para elevar la caja 1 m siempre es 490 J: 490 N × 1 m = 245 N × 2 m = 122,5 N × 4 m.'
+      }
+    }
+  ];
+
+  const TOTAL_STARS = MISSIONS.reduce((sum, m) => sum + 2 + (m.follow ? 1 : 0), 0);
+
+  function renderLeverTable(p) {
+    const any = FULCRUMS.some((d) => !!p.results[String(d)]);
+    if (!any) return '';
+    const rows = FULCRUMS.map((d) => {
+      const r = p.results[String(d)];
+      return `<tr>
+        <td>${fmtMeters(d)}</td>
+        <td>${r ? fmtMeters(r.dHands) : '—'}</td>
+        <td><strong>${r ? fmtForce(r.effort) : '—'}</strong></td>
+      </tr>`;
+    }).join('');
+    return `<div class="table-wrap"><table class="runs">
+      <thead><tr><th>Apoyo (roca)</th><th>Tu brazo</th><th>Fuerza</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>`;
+  }
+
+  function renderPulleyTable(p) {
+    if (!p.results.fixed && !p.results.movable) return '';
+    const row = (k, label) => {
+      const r = p.results[k];
+      return `<tr>
+        <td>${label}</td>
+        <td><strong>${r ? fmtForce(r.effort) : '—'}</strong></td>
+        <td>${r ? fmtMeters(r.ropePulled) : '—'}</td>
+        <td>${r ? fmtWork(r.work) : '—'}</td>
+      </tr>`;
+    };
+    return `<div class="table-wrap"><table class="runs">
+      <thead><tr><th>Polea</th><th>Fuerza</th><th>Cuerda</th><th>Trabajo</th></tr></thead>
+      <tbody>${row('fixed', 'Fija')}${row('movable', 'Móvil')}</tbody>
+    </table></div>`;
+  }
+
+  function renderRampTable(p) {
+    if (!p.results['2'] && !p.results['4']) return '';
+    const row = (len, label) => {
+      const r = p.results[String(len)];
+      return `<tr>
+        <td>${label}</td>
+        <td><strong>${r ? fmtForce(r.effort) : '—'}</strong></td>
+        <td>${r ? fmtMeters(r.distance) : '—'}</td>
+        <td>${r ? fmtWork(r.work) : '—'}</td>
+      </tr>`;
+    };
+    return `<div class="table-wrap"><table class="runs">
+      <thead><tr><th>Rampa</th><th>Fuerza</th><th>Camino</th><th>Trabajo</th></tr></thead>
+      <tbody>
+        ${row(2, 'Corta (2 m)')}
+        ${row(4, 'Larga (4 m)')}
+        <tr><td>Directo (1 m)</td><td>490 N</td><td>1 m</td><td>490 J</td></tr>
+      </tbody>
+    </table></div>`;
+  }
+
+  function starsFor(m) {
+    const p = prog(m.id);
+    return [
+      p.done,
+      p.done && p.pred === m.correct,
+      m.follow ? p.fol === m.follow.correct : null
+    ].filter((v) => v !== null);
+  }
+
+  // ---------- Playback & Trial Flow ----------
+  function resetPlayback() {
+    state.phase = 'ready';
+    state.animT = 0;
+    state.animDuration = durationForMachine(state.machine);
+    simAcc = 0;
+    updateStageBar();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function updateStageBar() {
+    const runBtn = $('run-stage');
+    if (state.phase === 'running') {
+      runBtn.textContent = 'Probando…';
+      runBtn.disabled = true;
+    } else if (state.phase === 'finished') {
+      runBtn.textContent = 'Probar otra vez';
+      runBtn.disabled = false;
+    } else {
+      runBtn.textContent = 'Probar';
+      runBtn.disabled = false;
+    }
+  }
+
+  function startTrial(source) {
+    state.phase = 'running';
+    state.animT = 0;
+    state.animDuration = durationForMachine(state.machine);
+    simAcc = 0;
+    updateStageBar();
+    state.dirty = true;
+    ensureLoop();
+    if (source === 'mission') {
+      scrollToSimIfNeeded();
+    }
+  }
+
+  function onTrialFinished() {
+    state.phase = 'finished';
+    state.animT = state.animDuration;
+    updateStageBar();
+
+    if (state.mode !== 'mission') {
+      const readout = currentMachineSummary();
+      toast(readout);
+      return;
+    }
+
+    const m = MISSIONS.find((x) => x.id === state.activeMission);
+    if (!m) return;
+    const p = prog(m.id);
+
+    if (p.pred === null) {
+      toast('Ensayo libre listo. Elige tu predicción en la misión para registrarlo.');
+      return;
+    }
+
+    const ok = m.recordRun(p);
+    if (m.id === 'm1' && !ok) {
+      const bal = leverBalance(state.seesaw.m1, state.seesaw.d1, state.seesaw.m2, state.seesaw.d2);
+      toast(bal.tilt < 0 ? 'Se inclinó a la izquierda. Aleja al adulto o prueba otro asiento.' : 'Se inclinó a la derecha. Acerca al adulto al centro.');
+    }
+
+    if (!p.done && m.isDone(p)) {
+      p.done = true;
+      saveProgress();
+      toast(`¡Misión cumplida: ${m.title}!`);
+      celebrate();
+    } else {
+      saveProgress();
+      if (m.id !== 'm1') {
+        toast(m.goalText(p));
+      }
+    }
+    renderMissionUI();
+  }
+
+  function stepAnimation(dt) {
+    state.animT = Math.min(state.animDuration, state.animT + dt);
+    if (state.animT + 1e-9 >= state.animDuration) {
+      onTrialFinished();
+    }
+  }
+
+  function currentMachineSummary() {
+    if (state.machine === 'seesaw') {
+      const b = leverBalance(state.seesaw.m1, state.seesaw.d1, state.seesaw.m2, state.seesaw.d2);
+      return b.balanced ? '¡Sube y baja equilibrado!' : (b.tilt > 0 ? 'Se inclinó hacia la derecha.' : 'Se inclinó hacia la izquierda.');
+    }
+    if (state.machine === 'lever') {
+      const dHands = state.lever.length - state.lever.dLoad;
+      const f = effortForLever(state.lever.mass * G, state.lever.dLoad, dHands);
+      return `Fuerza aplicada: ${fmtForce(f)}`;
+    }
+    if (state.machine === 'pulley') {
+      const r = pulleyEffort(state.pulley.mass * G, state.pulley.type, state.pulley.height);
+      return `Fuerza: ${fmtForce(r.effort)} · Cuerda: ${fmtMeters(r.ropePulled)}`;
+    }
+    const r = rampEffort(state.ramp.mass * G, state.ramp.height, state.ramp.length);
+    return `Fuerza: ${fmtForce(r.effort)} · Trabajo: ${fmtWork(r.work)}`;
+  }
+
+  // ---------- Canvas Geometry & Drawing ----------
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = sim.clientWidth;
+    if (!w) return;
+    const h = Math.round(w * H_CANVAS / W);
+    sim.style.height = h + 'px';
+    sim.width = Math.round(w * dpr);
+    sim.height = Math.round(h * dpr);
+    scale = sim.width / W;
+    state.dirty = true;
+    draw();
+  }
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawPill(cx, cy, text, bg, fg, align = 'center') {
+    ctx.save();
+    ctx.font = '700 12.5px ' + dataFont;
+    const tw = ctx.measureText(text).width + 16;
+    let xLeft = cx - tw / 2;
+    if (align === 'left') xLeft = cx;
+    if (align === 'right') xLeft = cx - tw;
+    xLeft = clamp(xLeft, 10, W - tw - 10);
+    const yTop = clamp(cy - 12, 8, H_CANVAS - 32);
+    ctx.fillStyle = bg;
+    roundRect(xLeft, yTop, tw, 24, 12);
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = fg;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, xLeft + tw / 2, yTop + 12);
+    ctx.restore();
+  }
+
+  function drawGround() {
+    ctx.fillStyle = colors.ground;
+    ctx.fillRect(0, GROUND_Y, W, H_CANVAS - GROUND_Y);
+    ctx.fillStyle = colors['ground-edge'];
+    ctx.fillRect(0, GROUND_Y, W, 3);
+  }
+
+  function drawForceArrow(x0, y0, dx, dy, color, label, labelOffset = { x: 0, y: 0 }) {
+    const len = Math.hypot(dx, dy);
+    if (len < 4) return;
+    const ux = dx / len;
+    const uy = dy / len;
+    const x1 = x0 + dx;
+    const y1 = y0 + dy;
+    const head = 10;
+
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x1 - ux * 7, y1 - uy * 7);
+    ctx.stroke();
+
+    const px = -uy;
+    const py = ux;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x1 - ux * head + px * 6, y1 - uy * head + py * 6);
+    ctx.lineTo(x1 - ux * head - px * 6, y1 - uy * head - py * 6);
+    ctx.closePath();
+    ctx.fill();
+
+    if (label) {
+      const lx = clamp((x0 + x1) / 2 + labelOffset.x, 58, W - 58);
+      const ly = clamp((y0 + y1) / 2 + labelOffset.y, 20, H_CANVAS - 20);
+      drawPill(lx, ly, label, colors.panel, color);
+    }
+    ctx.restore();
+  }
+
+  /**
+   * Draw the brass dynamometer (spring scale) with a stretching spring, needle, and force readout.
+   * Anchor is (ax, ay); it extends along unit direction (ux, uy) toward the hand.
+   */
+  function drawDynamometer(ax, ay, ux, uy, forceN, maxRefN, showReading) {
+    const ratio = showReading && Number.isFinite(forceN) ? clamp(forceN / maxRefN, 0, 1) : 0;
+    const springLen = 18 + ratio * 30;
+    const angle = Math.atan2(uy, ux);
+
+    ctx.save();
+    ctx.translate(ax, ay);
+    ctx.rotate(angle);
+
+    // Hook & stretching coil spring
+    ctx.strokeStyle = colors.steel;
+    ctx.lineWidth = 2.4;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(6, 0);
+    const coils = 5;
+    const startX = 6;
+    const stepX = (springLen - 6) / (coils * 2);
+    for (let i = 0; i < coils * 2; i++) {
+      const sx = startX + (i + 0.5) * stepX;
+      const sy = i % 2 === 0 ? -5 : 5;
+      ctx.lineTo(sx, sy);
+    }
+    ctx.lineTo(springLen, 0);
+    ctx.stroke();
+
+    // Brass dial body (diameter 46 px)
+    const cx = springLen + 23;
+    const cy = 0;
+    ctx.fillStyle = colors.brass;
+    ctx.strokeStyle = colors['brass-dark'];
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Gauge face
+    ctx.fillStyle = colors['brass-face'];
+    ctx.beginPath();
+    ctx.arc(cx, cy, 16, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Scale ticks inside dial (from -135 deg to +135 deg in local coords)
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(-angle); // Keep dial upright so the needle is intuitive!
+    ctx.strokeStyle = colors['brass-dark'];
+    ctx.lineWidth = 1.4;
+    for (let i = 0; i <= 4; i++) {
+      const a = Math.PI * 0.75 + (i / 4) * Math.PI * 1.5;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * 11, Math.sin(a) * 11);
+      ctx.lineTo(Math.cos(a) * 15, Math.sin(a) * 15);
+      ctx.stroke();
+    }
+    // Needle
+    const needleA = Math.PI * 0.75 + ratio * Math.PI * 1.5;
+    ctx.strokeStyle = colors['force-arrow'];
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(Math.cos(needleA) * 13, Math.sin(needleA) * 13);
+    ctx.stroke();
+    ctx.fillStyle = colors['brass-ink'];
+    ctx.beginPath();
+    ctx.arc(0, 0, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Handle grip
+    ctx.strokeStyle = colors['brass-dark'];
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.arc(cx + 25, 0, 6, -Math.PI * 0.6, Math.PI * 0.6);
+    ctx.stroke();
+
+    ctx.restore();
+
+    // Return world position of dial center and handle tip
+    const dialX = ax + ux * (springLen + 23);
+    const dialY = ay + uy * (springLen + 23);
+    const tipX = ax + ux * (springLen + 52);
+    const tipY = ay + uy * (springLen + 52);
+    const text = showReading ? `Dinamómetro: ${fmtForce(forceN)}` : 'Dinamómetro: listo';
+    return { dialX, dialY, tipX, tipY, text };
+  }
+
+  function drawPerson(cx, seatY, massKg, shirtColor, isAdult, label) {
+    // Size scales honestly: child (30 kg) is clearly smaller than adult (60 kg).
+    const s = isAdult
+      ? clamp(0.95 + (massKg - 40) * 0.0045, 0.92, 1.25)
+      : clamp(0.68 + (massKg - 15) * 0.005, 0.66, 0.88);
+    const torsoW = 28 * s;
+    const torsoH = 44 * s;
+    const headR = 13 * s;
+
+    ctx.save();
+    // Legs hanging/seated forward
+    ctx.strokeStyle = colors['steel-dark'];
+    ctx.lineWidth = 7 * s;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - 5 * s, seatY - 12 * s);
+    ctx.lineTo(cx - 5 * s, seatY - 1);
+    ctx.moveTo(cx + 6 * s, seatY - 12 * s);
+    ctx.lineTo(cx + 6 * s, seatY - 1);
+    ctx.stroke();
+
+    // Torso
+    ctx.fillStyle = shirtColor;
+    roundRect(cx - torsoW / 2, seatY - 10 * s - torsoH, torsoW, torsoH, 8 * s);
+
+    // Head
+    ctx.fillStyle = '#e8b994';
+    ctx.beginPath();
+    ctx.arc(cx, seatY - 14 * s - torsoH - headR, headR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Hair cap
+    ctx.fillStyle = colors.ink;
+    ctx.beginPath();
+    ctx.arc(cx, seatY - 15 * s - torsoH - headR, headR, Math.PI, 0);
+    ctx.fill();
+
+    // Return local anchor above head so caller can draw the pill in upright world coordinates
+    const topY = seatY - 14 * s - torsoH - headR * 2 - 18;
+    ctx.restore();
+    return { x: cx, y: topY, color: shirtColor, label };
+  }
+
+  // ---------- Scene 1: Seesaw ----------
+  function seesawMaxGroundAngle() {
+    const { pivotY, pxPerM } = seesawGeometry();
+    const halfSpan = 3.2 * pxPerM;
+    const plankBottom = 9; // 8 px plank bottom + 1 px half-stroke
+    const clearance = Math.max(0, GROUND_Y - pivotY);
+    const r = Math.hypot(halfSpan, plankBottom);
+    return Math.max(0, Math.asin(clamp(clearance / r, 0, 1)) - Math.atan2(plankBottom, halfSpan));
+  }
+
+  function seesawAngleAt(t, dur, tilt) {
+    if (state.phase === 'ready') return 0;
+    const u = clamp(t / dur, 0, 1);
+    const maxGround = seesawMaxGroundAngle();
+    if (tilt === 0) {
+      // Balanced: subtle damped release wobble settling completely level at u=1
+      const env = Math.pow(1 - u, 1.8);
+      return clamp(0.14 * env * Math.sin(u * Math.PI * 4.5), -maxGround, maxGround);
+    }
+    // Unbalanced: tilts toward heavier side with damped wobble, clamped at the ground stop
+    const rise = (1 - Math.exp(-5.5 * u)) / (1 - Math.exp(-5.5));
+    const wobble = Math.sin(u * Math.PI * 4) * Math.exp(-3.4 * u) * (1 - u) * 0.25;
+    return clamp(tilt * maxGround * clamp(rise + wobble, 0, 1), -maxGround, maxGround);
+  }
+
+  function seesawGeometry() {
+    const cx = W / 2;
+    const pivotY = 266;
+    const pxPerM = 115; // ±3 m => ±345 px (x = 105..795)
+    return { cx, pivotY, pxPerM };
+  }
+
+  function drawSeesawScene(t) {
+    drawGround();
+    const { cx, pivotY, pxPerM } = seesawGeometry();
+    const { m1, d1, m2, d2 } = state.seesaw;
+    const bal = leverBalance(m1, d1, m2, d2);
+    const angle = seesawAngleAt(t, state.animDuration, bal.tilt);
+
+    // Ground seat ruler every 0.5 m on both sides
+    ctx.save();
+    for (const side of [-1, 1]) {
+      for (const d of SEATS) {
+        const sx = cx + side * d * pxPerM;
+        ctx.strokeStyle = colors.line;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(sx, pivotY + 20);
+        ctx.lineTo(sx, GROUND_Y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Highlight clickable right seats (and left seats in custom mode)
+        const isSelected = side === 1 ? Math.abs(d - d2) < 0.01 : Math.abs(d - d1) < 0.01;
+        const canTap = side === 1 || state.mode === 'custom';
+        ctx.fillStyle = isSelected ? colors.accent : colors.panel;
+        ctx.strokeStyle = isSelected ? colors.accent : colors.line;
+        ctx.lineWidth = isSelected ? 2 : 1.2;
+        roundRect(sx - 21, GROUND_Y + 12, 42, 26, 7);
+        ctx.stroke();
+
+        ctx.fillStyle = isSelected ? colors['accent-ink'] : colors.ink;
+        ctx.font = '700 11px ' + dataFont;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(fmtTrim(d, 1) + ' m', sx, GROUND_Y + 25);
+
+        if (canTap && side === 1 && state.mode === 'mission' && state.phase === 'ready') {
+          ctx.fillStyle = colors.muted;
+          ctx.font = '600 10px ' + fontFamily;
+          ctx.fillText(isSelected ? 'elegido' : 'tocar', sx, GROUND_Y + 48);
+        }
+      }
+    }
+    ctx.restore();
+
+    // Fulcrum triangle
+    ctx.save();
+    ctx.fillStyle = colors.steel;
+    ctx.strokeStyle = colors['steel-dark'];
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(cx, pivotY);
+    ctx.lineTo(cx - 28, GROUND_Y);
+    ctx.lineTo(cx + 28, GROUND_Y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Pivot pin
+    ctx.fillStyle = colors.brass;
+    ctx.beginPath();
+    ctx.arc(cx, pivotY + 3, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Ready-state wooden chocks holding the plank level before testing
+    if (state.phase === 'ready') {
+      ctx.save();
+      ctx.strokeStyle = colors.muted;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 4]);
+      for (const sx of [cx - 300, cx + 300]) {
+        ctx.beginPath();
+        ctx.moveTo(sx, pivotY + 8);
+        ctx.lineTo(sx, GROUND_Y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Tilting plank + riders
+    ctx.save();
+    ctx.translate(cx, pivotY);
+    ctx.rotate(angle);
+
+    const halfSpan = 3.2 * pxPerM;
+    ctx.fillStyle = colors.wood;
+    ctx.strokeStyle = colors['wood-dark'];
+    ctx.lineWidth = 2;
+    roundRect(-halfSpan, -10, halfSpan * 2, 18, 6);
+    ctx.stroke();
+
+    // Seat notch markers on the plank
+    for (const side of [-1, 1]) {
+      for (const d of SEATS) {
+        const mx = side * d * pxPerM;
+        ctx.fillStyle = colors['wood-dark'];
+        ctx.fillRect(mx - 2, -10, 4, 8);
+      }
+    }
+
+    // Left rider (child in M1, scaled in custom)
+    const leftX = -d1 * pxPerM;
+    const isAdultLeft = state.mode === 'custom' && m1 >= 45;
+    const leftBadge = drawPerson(leftX, -10, m1, colors.child, isAdultLeft, `${m1} kg`);
+
+    // Right rider (adult 60 kg in M1, scaled in custom)
+    const rightX = d2 * pxPerM;
+    const isAdultRight = state.mode === 'mission' || m2 >= 45;
+    const rightBadge = drawPerson(rightX, -10, m2, colors.adult, isAdultRight, `${m2} kg`);
+
+    ctx.restore();
+
+    // Draw mass badges in world coordinates directly above each person's tilted head
+    const cosA = Math.cos(angle);
+    const sinA = Math.sin(angle);
+    for (const badge of [leftBadge, rightBadge]) {
+      const wx = cx + badge.x * cosA - badge.y * sinA;
+      const wy = pivotY + badge.x * sinA + badge.y * cosA;
+      drawPill(wx, wy, badge.label, colors.panel, badge.color);
+    }
+
+    // Header / outcome status pill
+    if (state.phase === 'ready') {
+      drawPill(cx, 28, 'Toca un asiento de la derecha (0,5 m a 3 m) y pulsa Probar', colors.panel, colors.ink);
+    } else if (state.phase === 'finished') {
+      const msg = bal.balanced
+        ? `¡Equilibrado! ${m1} kg × ${fmtMeters(d1)} = ${m2} kg × ${fmtMeters(d2)}`
+        : (bal.tilt > 0
+          ? `Se inclinó a la derecha (${m2} kg × ${fmtMeters(d2)} > ${m1} kg × ${fmtMeters(d1)})`
+          : `Se inclinó a la izquierda (${m1} kg × ${fmtMeters(d1)} > ${m2} kg × ${fmtMeters(d2)})`);
+      drawPill(cx, 28, msg, bal.balanced ? colors.good : colors.bad, bal.balanced ? colors['good-ink'] : colors['bad-ink']);
+    } else {
+      drawPill(cx, 28, 'Probando equilibrio…', colors.panel, colors.ink);
+    }
+  }
+
+  // ---------- Scene 2: Lever / Crowbar ----------
+  function drawLeverScene(t) {
+    drawGround();
+    const { mass, dLoad, length } = state.lever;
+    const dHands = length - dLoad;
+    const weightN = mass * G;
+    const effortN = effortForLever(weightN, dLoad, dHands);
+
+    const barLeftX = 140;
+    const pxPerM = 275; // 2 m = 550 px -> hands end at x = 690, leaving 210 px on right for dynamometer & labels!
+    const fulcrumX = barLeftX + dLoad * pxPerM;
+    const handsX = barLeftX + length * pxPerM;
+    const fulcrumTopY = GROUND_Y - 36; // 318 px
+
+    const u = state.phase === 'ready' ? 0 : clamp(t / state.animDuration, 0, 1);
+    const ease = 1 - Math.pow(1 - u, 3);
+    // Bar starts tilted slightly up on the right (-0.09 rad) and pivots downward as hands push down.
+    const startAngle = -0.09;
+    const canLiftWell = effortN <= weightN * 1.2;
+    const sweepAngle = canLiftWell ? 0.11 : 0.015;
+    const angle = startAngle + ease * sweepAngle;
+
+    // Selectable fulcrum markers on ground in M2 (below arm-length labels)
+    if (state.mode === 'mission') {
+      const chipY = GROUND_Y + 38;
+      for (const d of FULCRUMS) {
+        const fx = barLeftX + d * pxPerM;
+        const active = Math.abs(d - dLoad) < 0.01;
+        ctx.save();
+        ctx.fillStyle = active ? colors.accent : colors.panel;
+        ctx.strokeStyle = active ? colors.accent : colors.line;
+        ctx.lineWidth = active ? 2 : 1.2;
+        roundRect(fx - 30, chipY, 60, 24, 7);
+        ctx.stroke();
+        ctx.fillStyle = active ? colors['accent-ink'] : colors.ink;
+        ctx.font = '700 11.5px ' + dataFont;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(fmtMeters(d), fx, chipY + 12);
+        ctx.restore();
+      }
+      ctx.save();
+      ctx.fillStyle = colors.muted;
+      ctx.font = '600 11px ' + fontFamily;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Apoyo desde la roca:', 18, chipY + 12);
+      ctx.restore();
+    }
+
+    // Dimension brackets and arm-length labels below ground, clear of fulcrum and each other
+    ctx.save();
+    ctx.strokeStyle = colors.muted;
+    ctx.lineWidth = 1.5;
+    const brY = GROUND_Y + 7;
+    const rockEnd = Math.max(barLeftX, fulcrumX - 4);
+    const handsStart = Math.min(handsX, fulcrumX + 4);
+    ctx.beginPath();
+    if (rockEnd > barLeftX + 2) {
+      ctx.moveTo(barLeftX, brY - 3); ctx.lineTo(barLeftX, brY + 3);
+      ctx.moveTo(barLeftX, brY); ctx.lineTo(rockEnd, brY);
+      ctx.moveTo(rockEnd, brY - 3); ctx.lineTo(rockEnd, brY + 3);
+    }
+    if (handsX > handsStart + 2) {
+      ctx.moveTo(handsStart, brY - 3); ctx.lineTo(handsStart, brY + 3);
+      ctx.moveTo(handsStart, brY); ctx.lineTo(handsX, brY);
+      ctx.moveTo(handsX, brY - 3); ctx.lineTo(handsX, brY + 3);
+    }
+    ctx.stroke();
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = '700 11px ' + dataFont;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    const drawSegmentLabel = (xStart, xEnd, prefix, valueText) => {
+      const segW = xEnd - xStart;
+      const midX = (xStart + xEnd) / 2;
+      const single = prefix ? `${prefix} ${valueText}` : valueText;
+      if (ctx.measureText(single).width <= segW - 4 || !prefix) {
+        ctx.fillText(single, midX, brY + 11);
+      } else {
+        ctx.fillText(prefix, midX, brY + 10);
+        ctx.fillText(valueText, midX, brY + 21);
+      }
+    };
+
+    drawSegmentLabel(barLeftX, rockEnd, '', fmtMeters(dLoad));
+    drawSegmentLabel(handsStart, handsX, 'Tu brazo:', fmtMeters(dHands));
+    ctx.restore();
+
+    // Fulcrum triangle
+    ctx.save();
+    ctx.fillStyle = colors.wood;
+    ctx.strokeStyle = colors['wood-dark'];
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(fulcrumX, fulcrumTopY);
+    ctx.lineTo(fulcrumX - 24, GROUND_Y);
+    ctx.lineTo(fulcrumX + 24, GROUND_Y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Crowbar rotating around (fulcrumX, fulcrumTopY)
+    const leftVec = barLeftX - fulcrumX;
+    const rightVec = handsX - fulcrumX;
+    const leftEndX = fulcrumX + leftVec * Math.cos(angle);
+    const leftEndY = fulcrumTopY + leftVec * Math.sin(angle);
+    const rightEndX = fulcrumX + rightVec * Math.cos(angle);
+    const rightEndY = fulcrumTopY + rightVec * Math.sin(angle);
+
+    // Rock resting on left end (lifts as left end rises above its starting height!)
+    const startLeftY = fulcrumTopY + leftVec * Math.sin(startAngle);
+    const rockLift = Math.max(0, startLeftY - leftEndY);
+    const rockScale = clamp(0.75 + (mass - 20) * 0.004, 0.72, 1.15);
+    const rockR = 42 * rockScale;
+    const rockCx = barLeftX - 18;
+    const rockCy = GROUND_Y - rockR * 0.72 - rockLift;
+
+    ctx.save();
+    ctx.fillStyle = colors.rock;
+    ctx.strokeStyle = colors['rock-dark'];
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(rockCx - rockR, rockCy + rockR * 0.55);
+    ctx.lineTo(rockCx - rockR * 0.82, rockCy - rockR * 0.45);
+    ctx.lineTo(rockCx - rockR * 0.15, rockCy - rockR * 0.85);
+    ctx.lineTo(rockCx + rockR * 0.7, rockCy - rockR * 0.55);
+    ctx.lineTo(rockCx + rockR * 0.95, rockCy + rockR * 0.35);
+    ctx.lineTo(rockCx + rockR * 0.35, rockCy + rockR * 0.72);
+    ctx.lineTo(rockCx - rockR * 0.5, rockCy + rockR * 0.72);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Rock weight label cleanly ABOVE the rock
+    drawPill(rockCx, rockCy - rockR - 22, `${mass} kg (${fmtForce(weightN)})`, colors.panel, colors['load-arrow']);
+    drawForceArrow(rockCx - rockR - 22, rockCy - 20, 0, 48, colors['load-arrow'], null);
+
+    // Crowbar
+    ctx.save();
+    ctx.strokeStyle = colors['steel-dark'];
+    ctx.lineWidth = 13;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(leftEndX, leftEndY);
+    ctx.lineTo(rightEndX, rightEndY);
+    ctx.stroke();
+
+    ctx.strokeStyle = colors.steel;
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(leftEndX, leftEndY);
+    ctx.lineTo(rightEndX, rightEndY);
+    ctx.stroke();
+    ctx.restore();
+
+    // Compression dynamometer mounted above the handle: hand pushes down onto it!
+    const showReading = state.mode === 'custom' || state.phase !== 'ready';
+    const liveForce = showReading ? effortN * (state.phase === 'running' ? clamp(u * 1.4, 0, 1) : 1) : 0;
+    const dyn = drawDynamometer(rightEndX, rightEndY - 8, 0, -1, liveForce, Math.max(1200, weightN), showReading);
+
+    // Student hand pressing down on top of the dynamometer
+    ctx.save();
+    ctx.fillStyle = '#e8b994';
+    ctx.strokeStyle = colors.ink;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(dyn.tipX, dyn.tipY - 6, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Force readout pill beside dynamometer (never over object body or clipped!)
+    const pillText = showReading ? fmtForce(effortN) : 'Listo';
+    drawPill(dyn.dialX + 78, dyn.dialY, pillText, colors.panel, colors['force-arrow']);
+
+    if (showReading) {
+      drawForceArrow(rightEndX + 28, dyn.tipY - 12, 0, clamp(28 + (effortN / 1000) * 30, 28, 64), colors['force-arrow'], null);
+    }
+
+    if (state.phase === 'finished') {
+      const msg = effortN > weightN
+        ? `Necesitas ${fmtForce(effortN)}: ¡más fuerza que levantar la roca directa (${fmtForce(weightN)})!`
+        : `Fuerza aplicada: ${fmtForce(effortN)} para mover ${fmtForce(weightN)}`;
+      drawPill(W / 2, 26, msg, effortN <= weightN ? colors.good : colors.bad, effortN <= weightN ? colors['good-ink'] : colors['bad-ink']);
+    }
+  }
+
+  // ---------- Scene 3: Pulleys ----------
+  function drawPulleyWheel(cx, cy, r, rot) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+    ctx.fillStyle = colors.steel;
+    ctx.strokeStyle = colors['steel-dark'];
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = colors.panel;
+    ctx.lineWidth = 2.5;
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 4;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * (r - 5), Math.sin(a) * (r - 5));
+      ctx.lineTo(-Math.cos(a) * (r - 5), -Math.sin(a) * (r - 5));
+      ctx.stroke();
+    }
+    ctx.fillStyle = colors.brass;
+    ctx.beginPath();
+    ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function bucketMetrics(massKg) {
+    const s = clamp(0.76 + (massKg - 10) * 0.0055, 0.74, 1.22);
+    const wTop = 58 * s;
+    const wBot = 42 * s;
+    const h = 54 * s;
+    const handleTopOffset = h - 2 + wTop * 0.4;
+    return { s, wTop, wBot, h, handleTopOffset };
+  }
+
+  function drawBucket(cx, bottomY, massKg) {
+    const { wTop, wBot, h } = bucketMetrics(massKg);
+    const topY = bottomY - h;
+
+    ctx.save();
+    // Handle arc
+    ctx.strokeStyle = colors['steel-dark'];
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(cx, topY + 2, wTop * 0.4, Math.PI, 0);
+    ctx.stroke();
+
+    // Bucket body
+    ctx.fillStyle = colors.truck;
+    ctx.strokeStyle = colors['truck-cab'];
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(cx - wTop / 2, topY);
+    ctx.lineTo(cx + wTop / 2, topY);
+    ctx.lineTo(cx + wBot / 2, bottomY);
+    ctx.lineTo(cx - wBot / 2, bottomY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Rim
+    ctx.fillStyle = colors['steel-dark'];
+    roundRect(cx - wTop / 2 - 3, topY - 4, wTop + 6, 8, 4);
+
+    // Label cleanly BESIDE the bucket (to the left) so never overlapping body
+    const weightN = massKg * G;
+    drawPill(cx - wTop / 2 - 78, topY + h / 2, `${massKg} kg (${fmtForce(weightN)})`, colors.panel, colors['load-arrow']);
+    ctx.restore();
+  }
+
+  function drawMeasuringTape(x, yStart, yEnd, maxMeters, pulledMeters, dirY) {
+    // Vertical measuring tape next to the pulled rope showing meters pulled.
+    const topY = Math.min(yStart, yEnd);
+    const botY = Math.max(yStart, yEnd);
+    const span = botY - topY;
+    const pxPerM = span / maxMeters;
+
+    ctx.save();
+    ctx.fillStyle = colors.tape;
+    roundRect(x - 10, topY - 8, 22, span + 16, 6);
+    ctx.strokeStyle = colors['tape-ink'];
+    ctx.lineWidth = 1.6;
+
+    for (let m = 0; m <= maxMeters + 1e-6; m += 0.5) {
+      const py = dirY > 0 ? topY + m * pxPerM : botY - m * pxPerM;
+      const whole = Math.abs(m - Math.round(m)) < 0.01;
+      ctx.beginPath();
+      ctx.moveTo(x - 10, py);
+      ctx.lineTo(x + (whole ? 5 : 0), py);
+      ctx.stroke();
+      if (whole) {
+        ctx.fillStyle = colors.ink;
+        ctx.font = '700 11.5px ' + dataFont;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(fmtTrim(m, 0) + ' m', x + 18, py);
+      }
+    }
+
+    // Active indicator at pulledMeters
+    const markY = dirY > 0 ? topY + pulledMeters * pxPerM : botY - pulledMeters * pxPerM;
+    ctx.fillStyle = colors.accent;
+    ctx.beginPath();
+    ctx.moveTo(x - 16, markY);
+    ctx.lineTo(x - 6, markY - 6);
+    ctx.lineTo(x - 6, markY + 6);
+    ctx.closePath();
+    ctx.fill();
+
+    drawPill(x + 70, markY, `Cuerda: ${fmtMeters(pulledMeters)}`, colors.panel, colors.accent);
+    ctx.restore();
+  }
+
+  function drawPulleyScene(t) {
+    drawGround();
+    const { mass, type, height } = state.pulley;
+    const res = pulleyEffort(mass * G, type, height);
+    const u = state.phase === 'ready' ? 0 : clamp(t / state.animDuration, 0, 1);
+    const ease = 1 - Math.pow(1 - u, 2.2);
+
+    const beamY = 26;
+    const liftPxPerM = height > 1.2 ? 72 / height : 72;
+    const liftNowM = ease * height;
+    const liftNowPx = liftNowM * liftPxPerM;
+    const bucketFloorY = GROUND_Y - 12;
+    const bucketBotY = bucketFloorY - liftNowPx;
+
+    // Overhead support beam
+    ctx.save();
+    ctx.fillStyle = colors.wood;
+    ctx.strokeStyle = colors['wood-dark'];
+    ctx.lineWidth = 2;
+    roundRect(220, beamY - 12, 420, 16, 5);
+    ctx.stroke();
+
+    // Left height ruler for the bucket (0 to height), well clear of the bucket weight pill
+    const rulerX = 148;
+    const topTargetY = bucketFloorY - height * liftPxPerM;
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(rulerX, bucketFloorY);
+    ctx.lineTo(rulerX, topTargetY);
+    ctx.stroke();
+    ctx.fillStyle = colors.ink;
+    ctx.font = '700 11.5px ' + dataFont;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('0 m', rulerX - 6, bucketFloorY);
+    ctx.fillText(fmtMeters(height), rulerX - 6, topTargetY);
+
+    const showReading = state.mode === 'custom' || state.phase !== 'ready';
+    const pulledNowM = ease * res.ropePulled;
+    const bucketHookY = bucketBotY - bucketMetrics(mass).handleTopOffset;
+
+    if (type === 'fixed') {
+      const wheelX = 375;
+      const wheelY = beamY + 34;
+      const wheelR = 26;
+
+      // Support bracket
+      ctx.strokeStyle = colors['steel-dark'];
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(wheelX, beamY + 4);
+      ctx.lineTo(wheelX, wheelY);
+      ctx.stroke();
+
+      // Rope: bucket -> up to left of wheel -> over wheel -> down to dynamometer
+      const handStartY = 114;
+      const pullSpanPx = Math.min(125, res.ropePulled * liftPxPerM);
+      const ropePullPxPerM = pullSpanPx / Math.max(0.01, res.ropePulled);
+      const ropeEndY = handStartY + pulledNowM * ropePullPxPerM;
+
+      ctx.strokeStyle = colors.rope;
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(wheelX - wheelR, bucketHookY);
+      ctx.lineTo(wheelX - wheelR, wheelY);
+      ctx.arc(wheelX, wheelY, wheelR, Math.PI, 0, false);
+      ctx.lineTo(wheelX + wheelR, ropeEndY);
+      ctx.stroke();
+
+      ctx.strokeStyle = colors['rope-dark'];
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      drawPulleyWheel(wheelX, wheelY, wheelR, pulledNowM * 2.5);
+      drawBucket(wheelX - wheelR, bucketBotY, mass);
+
+      // Dynamometer pulling downward
+      const dyn = drawDynamometer(wheelX + wheelR, ropeEndY, 0, 1, res.effort, Math.max(400, mass * G), showReading);
+      ctx.fillStyle = '#e8b994';
+      ctx.beginPath();
+      ctx.arc(dyn.tipX, dyn.tipY + 6, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      drawPill(dyn.dialX + 74, dyn.dialY, showReading ? fmtForce(res.effort) : 'Listo', colors.panel, colors['force-arrow']);
+
+      // Measuring tape beside pulled rope (goes down from 0 to height)
+      drawMeasuringTape(590, handStartY, handStartY + pullSpanPx, height, pulledNowM, 1);
+    } else {
+      // Movable pulley: left strand anchored to beam, pulley attached to bucket moves up, right strand pulled up!
+      const anchorX = 325;
+      const pulleyR = 25;
+      const wheelX = anchorX + pulleyR;
+      const wheelY = bucketHookY - 26;
+
+      // Anchor hook on beam
+      ctx.fillStyle = colors['steel-dark'];
+      roundRect(anchorX - 8, beamY + 2, 16, 10, 3);
+
+      // Hand pulls UP from y = 208 by up to 80 px (stays strictly above wheelY and below beamY!)
+      const handStartY = 208;
+      const pullSpanPx = Math.min(84, res.ropePulled * 40);
+      const ropePullPxPerM = pullSpanPx / Math.max(0.01, res.ropePulled);
+      const ropeEndY = handStartY - pulledNowM * ropePullPxPerM;
+
+      // Rope path
+      ctx.strokeStyle = colors.rope;
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(anchorX, beamY + 10);
+      ctx.lineTo(wheelX - pulleyR, wheelY);
+      ctx.arc(wheelX, wheelY, pulleyR, Math.PI, 0, true);
+      ctx.lineTo(wheelX + pulleyR, ropeEndY);
+      ctx.stroke();
+
+      ctx.strokeStyle = colors['rope-dark'];
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Straps connecting movable pulley axle to bucket handle
+      ctx.strokeStyle = colors['steel-dark'];
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(wheelX, wheelY);
+      ctx.lineTo(wheelX, bucketHookY);
+      ctx.stroke();
+
+      drawPulleyWheel(wheelX, wheelY, pulleyR, -pulledNowM * 2.5);
+      drawBucket(wheelX, bucketBotY, mass);
+
+      // Dynamometer pulling UPWARD at right strand
+      const dyn = drawDynamometer(wheelX + pulleyR, ropeEndY, 0, -1, res.effort, Math.max(400, mass * G), showReading);
+      ctx.fillStyle = '#e8b994';
+      ctx.beginPath();
+      ctx.arc(dyn.tipX, dyn.tipY - 6, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      drawPill(dyn.dialX + 74, dyn.dialY, showReading ? fmtForce(res.effort) : 'Listo', colors.panel, colors['force-arrow']);
+
+      // Measuring tape going UP from 0 to 2*height
+      drawMeasuringTape(590, handStartY - pullSpanPx, handStartY, res.ropePulled, pulledNowM, -1);
+    }
+
+    ctx.restore();
+
+    if (state.phase === 'finished') {
+      drawPill(W / 2, H_CANVAS - 26, `Subió ${fmtMeters(height)} · Fuerza: ${fmtForce(res.effort)} · Cuerda: ${fmtMeters(res.ropePulled)} · Trabajo: ${fmtWork(res.work)}`, colors.good, colors['good-ink']);
+    }
+  }
+
+  // ---------- Scene 4: Ramp / Inclined Plane ----------
+  function drawRampScene(t) {
+    drawGround();
+    const { mass, height, length } = state.ramp;
+    const res = rampEffort(mass * G, height, length);
+    const u = state.phase === 'ready' ? 0 : clamp(t / state.animDuration, 0, 1);
+    const ease = 1 - Math.pow(1 - u, 1.8);
+
+    const truckX = 685;
+    const heightPx = 104; // 1 m truck bed height = 104 px
+    const bedY = GROUND_Y - heightPx;
+    const pxPerM = 92;    // 6 m ramp => horiz ~ 5.916 * 92 = 544 px => starts at x = 141
+    const horizM = Math.sqrt(Math.max(0.05, length * length - height * height));
+    const horizPx = horizM * pxPerM;
+    const rampStartX = truckX - horizPx;
+    const rampLenPx = Math.hypot(horizPx, heightPx);
+    const alpha = Math.atan2(heightPx, horizPx); // slope angle above horizontal
+
+    // Truck on the right
+    ctx.save();
+    // Truck bed
+    ctx.fillStyle = colors.truck;
+    ctx.strokeStyle = colors['truck-cab'];
+    ctx.lineWidth = 2;
+    roundRect(truckX, bedY, 130, 18, 4);
+    ctx.stroke();
+    roundRect(truckX + 10, bedY + 18, 120, 46, 5);
+    // Cab
+    ctx.fillStyle = colors['truck-cab'];
+    roundRect(truckX + 132, bedY - 28, 52, 92, 8);
+    ctx.fillStyle = colors.wall;
+    roundRect(truckX + 144, bedY - 18, 30, 26, 4);
+    // Wheels
+    for (const wx of [truckX + 36, truckX + 152]) {
+      ctx.fillStyle = colors['steel-dark'];
+      ctx.beginPath();
+      ctx.arc(wx, GROUND_Y - 18, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = colors.panel;
+      ctx.beginPath();
+      ctx.arc(wx, GROUND_Y - 18, 7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Vertical height ruler at truck edge
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(truckX + 8, GROUND_Y);
+    ctx.lineTo(truckX + 8, bedY);
+    ctx.stroke();
+    drawPill(truckX + 45, (GROUND_Y + bedY) / 2, `Altura: ${fmtMeters(height)}`, colors.panel, colors.ink);
+    ctx.restore();
+
+    // Wooden ramp wedge
+    ctx.save();
+    ctx.fillStyle = colors.wood;
+    ctx.strokeStyle = colors['wood-dark'];
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(rampStartX, GROUND_Y);
+    ctx.lineTo(truckX, bedY);
+    ctx.lineTo(truckX, GROUND_Y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Ramp length label along base
+    ctx.fillStyle = colors.ink;
+    ctx.font = '700 12px ' + dataFont;
+    ctx.textAlign = 'center';
+    ctx.fillText(`Largo de rampa: ${fmtMeters(length)}`, (rampStartX + truckX) / 2, GROUND_Y + 24);
+    ctx.restore();
+
+    // Box moving up the ramp and settling flat onto the truck bed
+    const boxSize = clamp(42 + (mass - 10) * 0.25, 42, 64);
+    const ux = Math.cos(alpha);
+    const uy = -Math.sin(alpha); // up the ramp
+    const startS = Math.min(boxSize * 0.65, Math.max(0, rampLenPx - boxSize * 0.5));
+    const lipS = Math.max(startS, rampLenPx - boxSize * 0.5);
+    const d1 = lipS - startS;
+    const startBackX = truckX - boxSize * Math.cos(alpha);
+    const endBackX = truckX + 8;
+    const d2 = Math.max(1, endBackX - startBackX);
+    const splitEase = d1 / Math.max(1, d1 + d2);
+
+    let boxAngle = -alpha;
+    let boxCenterBaseX;
+    let boxCenterBaseY;
+    if (ease <= splitEase) {
+      const s = startS + (splitEase > 0 ? (ease / splitEase) * d1 : 0);
+      boxCenterBaseX = rampStartX + ux * s;
+      boxCenterBaseY = GROUND_Y + uy * s;
+    } else {
+      const p = clamp((ease - splitEase) / Math.max(1e-6, 1 - splitEase), 0, 1);
+      const backX = startBackX + p * d2;
+      const bedLift = 1.5 * clamp((backX - startBackX) / Math.max(1, truckX - startBackX), 0, 1);
+      const surfaceY = bedY - bedLift;
+      let backY;
+      if (backX < truckX) {
+        backY = surfaceY + (truckX - backX) * Math.tan(alpha);
+        const sinTheta = clamp((backY - surfaceY) / boxSize, 0, 1);
+        boxAngle = -Math.asin(sinTheta);
+      } else {
+        backY = surfaceY;
+        boxAngle = 0;
+      }
+      boxCenterBaseX = backX + (boxSize / 2) * Math.cos(boxAngle);
+      boxCenterBaseY = backY + (boxSize / 2) * Math.sin(boxAngle);
+    }
+
+    const bx = Math.cos(boxAngle);
+    const by = Math.sin(boxAngle);
+    const bnx = Math.sin(boxAngle);
+    const bny = -Math.cos(boxAngle);
+
+    ctx.save();
+    ctx.translate(boxCenterBaseX, boxCenterBaseY);
+    ctx.rotate(boxAngle);
+    ctx.fillStyle = colors.box;
+    ctx.strokeStyle = colors['box-dark'];
+    ctx.lineWidth = 2.5;
+    roundRect(-boxSize / 2, -boxSize, boxSize, boxSize, 5);
+    ctx.stroke();
+    // Crate cross slat
+    ctx.beginPath();
+    ctx.moveTo(-boxSize / 2 + 4, -boxSize + 4);
+    ctx.lineTo(boxSize / 2 - 4, -4);
+    ctx.stroke();
+    ctx.restore();
+
+    // Box mass & weight pill cleanly above-right of the crate
+    const weightN = mass * G;
+    const labelX = boxCenterBaseX + bnx * (boxSize + 24) + bx * 16;
+    const labelY = boxCenterBaseY + bny * (boxSize + 24) + by * 16;
+    drawPill(labelX, labelY, `${mass} kg (${fmtForce(weightN)})`, colors.panel, colors['load-arrow']);
+
+    // Dynamometer pushing behind the crate along the box motion direction
+    const showReading = state.mode === 'custom' || state.phase !== 'ready';
+    const backAnchorX = boxCenterBaseX - bx * (boxSize * 0.5) + bnx * (boxSize * 0.45);
+    const backAnchorY = boxCenterBaseY - by * (boxSize * 0.5) + bny * (boxSize * 0.45);
+    const dyn = drawDynamometer(backAnchorX, backAnchorY, -bx, -by, res.effort, Math.max(500, weightN), showReading);
+
+    // Hands behind dynamometer
+    ctx.save();
+    ctx.fillStyle = '#e8b994';
+    ctx.beginPath();
+    ctx.arc(dyn.tipX, dyn.tipY, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    const dynLabelX = dyn.dialX - 24;
+    const dynLabelY = dyn.dialY - 38;
+    drawPill(dynLabelX, dynLabelY, showReading ? fmtForce(res.effort) : 'Listo', colors.panel, colors['force-arrow']);
+
+    if (state.phase === 'finished') {
+      drawPill(W / 2, 28, `Fuerza: ${fmtForce(res.effort)} · Camino: ${fmtMeters(res.distance)} · Trabajo: ${fmtWork(res.work)}`, colors.good, colors['good-ink']);
+    } else if (state.phase === 'running') {
+      drawPill(W / 2, 28, `Recorrido: ${fmtMeters(ease * length)} / ${fmtMeters(length)}`, colors.panel, colors.ink);
+    }
+  }
+
+  // ---------- Confetti & Main Draw ----------
+  function drawConfetti() {
+    const palette = [colors.star, colors.accent, colors.good, colors['force-arrow'], colors['load-arrow']];
+    for (const c of state.confetti) {
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.a);
+      ctx.fillStyle = palette[c.colorIdx % palette.length];
+      ctx.globalAlpha = Math.max(0, c.life);
+      ctx.fillRect(-6, -3, 12, 6);
+      ctx.restore();
+    }
+  }
+
+  function draw() {
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.clearRect(0, 0, W, H_CANVAS);
+
+    ctx.fillStyle = colors.wall;
+    ctx.fillRect(0, 0, W, H_CANVAS);
+
+    const t = state.phase === 'running'
+      ? Math.min(state.animDuration, state.animT + simAcc)
+      : state.animT;
+
+    if (state.machine === 'seesaw') drawSeesawScene(t);
+    else if (state.machine === 'lever') drawLeverScene(t);
+    else if (state.machine === 'pulley') drawPulleyScene(t);
+    else drawRampScene(t);
+
+    drawConfetti();
+  }
+
+  // ---------- Toast & Celebration ----------
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  function celebrate() {
+    if (reduceMotion.matches) return;
+    for (let i = 0; i < 80; i++) {
+      state.confetti.push({
+        x: W / 2 + (Math.random() - 0.5) * 260,
+        y: H_CANVAS * 0.35,
+        vx: (Math.random() - 0.5) * 650,
+        vy: -180 - Math.random() * 420,
+        a: Math.random() * 6,
+        va: (Math.random() - 0.5) * 11,
+        life: 1.5,
+        colorIdx: i
+      });
+    }
+    ensureLoop();
+  }
+
+  function updateConfetti(realDt) {
+    for (const c of state.confetti) {
+      c.vy += 850 * realDt;
+      c.x += c.vx * realDt;
+      c.y += c.vy * realDt;
+      c.a += c.va * realDt;
+      c.life -= realDt * 0.85;
+    }
+    state.confetti = state.confetti.filter((c) => c.life > 0 && c.y < H_CANVAS + 30);
+  }
+
+  // ---------- Animation Loop (requestAnimationFrame fixed step; stops when idle) ----------
+  function needsAnimation() {
+    return state.phase === 'running' || state.confetti.length > 0 || state.dirty;
+  }
+
+  function ensureLoop() {
+    if (rafId) return;
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function loop(now) {
+    rafId = 0;
+    const realDt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+    lastTime = now;
+
+    if (state.phase === 'running') {
+      simAcc += realDt;
+      let steps = 0;
+      while (simAcc >= STEP && steps < 12 && state.phase === 'running') {
+        stepAnimation(STEP);
+        simAcc -= STEP;
+        steps++;
+      }
+      if (steps >= 12 || state.phase !== 'running') simAcc = 0;
+      state.dirty = true;
+    } else {
+      simAcc = 0;
+    }
+
+    if (state.confetti.length > 0) {
+      updateConfetti(realDt);
+      state.dirty = true;
+    }
+
+    if (state.dirty) {
+      draw();
+      state.dirty = false;
+    }
+
+    if (needsAnimation()) {
+      rafId = requestAnimationFrame(loop);
+    }
+  }
+
+  // ---------- Mission UI Rendering ----------
+  function renderMissionUI() {
+    let totalStars = 0;
+    for (const m of MISSIONS) {
+      totalStars += starsFor(m).filter(Boolean).length;
+    }
+    $('score').textContent = `${totalStars} / ${TOTAL_STARS}`;
+
+    $('mission-tabs').innerHTML = MISSIONS.map((m) => {
+      const p = prog(m.id);
+      const active = state.mode === 'mission' && state.activeMission === m.id;
+      return `<button class="tab ${active ? 'active' : ''} ${p.done ? 'done-tab' : ''}" type="button" role="tab" aria-selected="${active}" data-tab="${m.id}">${m.tab}</button>`;
+    }).join('');
+
+    const m = MISSIONS.find((x) => x.id === state.activeMission) || MISSIONS[0];
+    const p = prog(m.id);
+    const stars = starsFor(m);
+
+    const optHtml = (list, picked, correct, action, reveal) => list.map((o, i) => {
+      let cls = 'opt';
+      if (picked === i) cls += ' picked';
+      if (reveal && picked === i) cls += i === correct ? ' right' : ' wrong';
+      return `<button class="${cls}" type="button" data-action="${action}" data-id="${m.id}" data-i="${i}" ${picked !== null ? 'disabled' : ''}>${o}</button>`;
+    }).join('');
+
+    let body = `<div class="mission-head">
+      <div><div class="mission-kicker">${m.kicker}</div><h3>${m.title}</h3></div>
+      <div class="stars" aria-label="${stars.filter(Boolean).length} de ${stars.length} estrellas">${stars.map((s) => STAR.replace('<svg', `<svg class="${s ? 'on' : ''}"`)).join('')}</div>
+    </div>`;
+
+    body += `<p class="mission-q">${m.ask}</p>`;
+    body += `<div class="opts">${optHtml(m.options, p.pred, m.correct, 'pred', p.done)}</div>`;
+
+    if (!p.done) {
+      const canRun = p.pred !== null;
+      body += m.renderControls(m, p);
+      body += `<div class="actions">
+        <button class="btn" type="button" data-action="setup" data-id="${m.id}">Preparar experimento</button>
+        <button class="btn primary" type="button" data-action="run" data-id="${m.id}" ${canRun ? '' : 'disabled'}>Probar</button>
+      </div>`;
+      if (!canRun) {
+        body += '<p class="gate-reason">Elige una predicción arriba para activar el botón «Probar» de la misión.</p>';
+      }
+      body += `<div class="goal">${m.goalText(p)}</div>`;
+    } else {
+      const ok = p.pred === m.correct;
+      if (m.id === 'm2') body += renderLeverTable(p);
+      if (m.id === 'm3') body += renderPulleyTable(p);
+      if (m.id === 'm4') body += renderRampTable(p);
+      body += `<div class="reveal">
+        <div class="verdict ${ok ? 'good' : 'bad'}">${ok ? '¡Tu predicción coincidió con el modelo!' : 'El modelo mostró otra cosa: así se aprende.'}</div>
+        <p class="why"><strong>Compara con el modelo:</strong> ${m.explain}</p>`;
+      if (m.follow) {
+        body += `<p class="mission-q"><strong>Pregunta extra:</strong> ${m.follow.ask}</p>
+          <div class="opts">${optHtml(m.follow.options, p.fol, m.follow.correct, 'fol', true)}</div>`;
+        if (p.fol !== null) body += `<p class="why">${m.follow.feedback}</p>`;
+      }
+      const nextIdx = MISSIONS.findIndex((x) => x.id === m.id) + 1;
+      const nextM = MISSIONS[nextIdx];
+      body += `<div class="actions">
+        ${nextM ? `<button class="btn primary" type="button" data-action="goto" data-id="${nextM.id}">Siguiente: ${nextM.tab}</button>` : ''}
+        <button class="btn" type="button" data-action="replay" data-id="${m.id}">Repetir misión</button>
+      </div></div>`;
+    }
+
+    $('active-mission').innerHTML = body;
+
+    $('mission-grid').innerHTML = MISSIONS.map((item) => {
+      const ip = prog(item.id);
+      const istars = starsFor(item);
+      const isAct = state.mode === 'mission' && state.activeMission === item.id;
+      return `<article class="mini-card ${isAct ? 'active' : ''} ${ip.done ? 'done' : ''}">
+        <div>
+          <div class="mission-head">
+            <div><div class="mission-kicker">${item.kicker}</div><h4>${item.title}</h4></div>
+            <div class="stars" aria-label="${istars.filter(Boolean).length} de ${istars.length} estrellas">${istars.map((s) => STAR.replace('<svg', `<svg class="${s ? 'on' : ''}"`)).join('')}</div>
+          </div>
+          <p style="margin-top:6px">${ip.done ? 'Completada' : item.goalText(ip)}</p>
+        </div>
+        <button class="btn ${isAct ? 'primary' : ''}" type="button" data-goto="${item.id}">${isAct ? 'Misión abierta' : 'Abrir misión'}</button>
+      </article>`;
+    }).join('');
+  }
+
+  function selectMission(id, shouldSetup = true) {
+    state.mode = 'mission';
+    state.activeMission = id;
+    const m = MISSIONS.find((x) => x.id === id);
+    if (m && shouldSetup) m.setup();
+    renderCustomUI();
+    renderMissionUI();
+    toast(`Misión seleccionada: ${m.title}`);
+  }
+
+  // ---------- Custom Mode ("Laboratorio libre") ----------
+  const MACHINES = [
+    { id: 'seesaw', label: 'Sube y baja' },
+    { id: 'lever', label: 'Palanca' },
+    { id: 'pulley', label: 'Poleas' },
+    { id: 'ramp', label: 'Rampa' }
+  ];
+
+  function customReadoutHtml() {
+    if (state.machine === 'seesaw') {
+      const s = state.seesaw;
+      const bal = leverBalance(s.m1, s.d1, s.m2, s.d2);
+      const status = bal.balanced
+        ? 'Equilibrado (horizontal)'
+        : (bal.tilt > 0 ? 'Se inclina a la derecha' : 'Se inclina a la izquierda');
+      return `<div class="readout-line"><span>Izq. (${s.m1} kg × ${fmtMeters(s.d1)})</span><strong>${fmtTrim(bal.leftMoment, 1)} kg·m</strong></div>
+        <div class="readout-line"><span>Der. (${s.m2} kg × ${fmtMeters(s.d2)})</span><strong>${fmtTrim(bal.rightMoment, 1)} kg·m</strong></div>
+        <div class="readout-line"><span>Resultado</span><strong>${status}</strong></div>`;
+    }
+    if (state.machine === 'lever') {
+      const lv = state.lever;
+      const w = lv.mass * G;
+      const dHands = lv.length - lv.dLoad;
+      const f = effortForLever(w, lv.dLoad, dHands);
+      const liftDist = 0.15;
+      const handDist = liftDist * (dHands / lv.dLoad);
+      const wk = work(f, handDist);
+      return `<div class="readout-line"><span>Dinamómetro (fuerza)</span><strong>${fmtForce(f)}</strong></div>
+        <div class="readout-line"><span>Trabajo = fuerza × distancia (subir 0,15 m)</span><strong>${fmtWork(wk)}</strong></div>`;
+    }
+    if (state.machine === 'pulley') {
+      const pl = state.pulley;
+      const res = pulleyEffort(pl.mass * G, pl.type, pl.height);
+      return `<div class="readout-line"><span>Dinamómetro (fuerza)</span><strong>${fmtForce(res.effort)}</strong></div>
+        <div class="readout-line"><span>Cuerda jalada</span><strong>${fmtMeters(res.ropePulled)}</strong></div>
+        <div class="readout-line"><span>Trabajo = fuerza × distancia</span><strong>${fmtWork(res.work)}</strong></div>`;
+    }
+    const rp = state.ramp;
+    const res = rampEffort(rp.mass * G, rp.height, rp.length);
+    return `<div class="readout-line"><span>Dinamómetro (fuerza)</span><strong>${fmtForce(res.effort)}</strong></div>
+      <div class="readout-line"><span>Distancia recorrida</span><strong>${fmtMeters(res.distance)}</strong></div>
+      <div class="readout-line"><span>Trabajo = fuerza × distancia</span><strong>${fmtWork(res.work)}</strong></div>`;
+  }
+
+  function updateCustomOutputs() {
+    const outMap = {
+      'c-s-m1-out': `${state.seesaw.m1} kg (${fmtForce(state.seesaw.m1 * G)})`,
+      'c-s-d1-out': fmtMeters(state.seesaw.d1),
+      'c-s-m2-out': `${state.seesaw.m2} kg (${fmtForce(state.seesaw.m2 * G)})`,
+      'c-s-d2-out': fmtMeters(state.seesaw.d2),
+      'c-l-mass-out': `${state.lever.mass} kg (peso: ${fmtForce(state.lever.mass * G)})`,
+      'c-l-dload-out': `${fmtMeters(state.lever.dLoad)} (tu brazo: ${fmtMeters(state.lever.length - state.lever.dLoad)})`,
+      'c-p-mass-out': `${state.pulley.mass} kg (peso: ${fmtForce(state.pulley.mass * G)})`,
+      'c-p-h-out': fmtMeters(state.pulley.height),
+      'c-r-mass-out': `${state.ramp.mass} kg (peso: ${fmtForce(state.ramp.mass * G)})`,
+      'c-r-len-out': fmtMeters(state.ramp.length)
+    };
+    for (const [id, text] of Object.entries(outMap)) {
+      const el = $(id);
+      if (el) el.textContent = text;
+    }
+    const rEl = $('custom-readout');
+    if (rEl) rEl.innerHTML = customReadoutHtml();
+  }
+
+  function renderCustomUI() {
+    $('machine-tabs').innerHTML = MACHINES.map((mc) => {
+      const active = state.mode === 'custom' && state.machine === mc.id;
+      return `<button class="tab ${active ? 'active' : ''}" type="button" role="tab" aria-selected="${active}" data-machine="${mc.id}">${mc.label}</button>`;
+    }).join('');
+
+    let html = '';
+    if (state.machine === 'seesaw') {
+      const s = state.seesaw;
+      html = `
+        <div class="row">
+          <label for="c-s-m1">Masa izquierda <output id="c-s-m1-out">${s.m1} kg (${fmtForce(s.m1 * G)})</output></label>
+          <input id="c-s-m1" type="range" min="10" max="100" step="5" value="${s.m1}">
+        </div>
+        <div class="row">
+          <label for="c-s-d1">Posición izquierda <output id="c-s-d1-out">${fmtMeters(s.d1)}</output></label>
+          <input id="c-s-d1" type="range" min="0.5" max="3" step="0.5" value="${s.d1}">
+        </div>
+        <div class="row">
+          <label for="c-s-m2">Masa derecha <output id="c-s-m2-out">${s.m2} kg (${fmtForce(s.m2 * G)})</output></label>
+          <input id="c-s-m2" type="range" min="10" max="100" step="5" value="${s.m2}">
+        </div>
+        <div class="row">
+          <label for="c-s-d2">Posición derecha <output id="c-s-d2-out">${fmtMeters(s.d2)}</output></label>
+          <input id="c-s-d2" type="range" min="0.5" max="3" step="0.5" value="${s.d2}">
+        </div>`;
+    } else if (state.machine === 'lever') {
+      const lv = state.lever;
+      const w = lv.mass * G;
+      const dHands = lv.length - lv.dLoad;
+      html = `
+        <div class="row">
+          <label for="c-l-mass">Masa de la roca <output id="c-l-mass-out">${lv.mass} kg (peso: ${fmtForce(w)})</output></label>
+          <input id="c-l-mass" type="range" min="10" max="100" step="5" value="${lv.mass}">
+        </div>
+        <div class="row">
+          <label for="c-l-dload">Apoyo desde la roca <output id="c-l-dload-out">${fmtMeters(lv.dLoad)} (tu brazo: ${fmtMeters(dHands)})</output></label>
+          <input id="c-l-dload" type="range" min="0.25" max="1.75" step="0.25" value="${lv.dLoad}">
+        </div>`;
+    } else if (state.machine === 'pulley') {
+      const pl = state.pulley;
+      const w = pl.mass * G;
+      html = `
+        <div class="row">
+          <label for="c-p-mass">Masa de la carga <output id="c-p-mass-out">${pl.mass} kg (peso: ${fmtForce(w)})</output></label>
+          <input id="c-p-mass" type="range" min="10" max="100" step="5" value="${pl.mass}">
+        </div>
+        <div class="choice-strip">
+          <div class="choice-label">Tipo de polea:</div>
+          <div class="choice-grid-2">
+            <button class="pick-btn" type="button" data-cpulley="fixed" aria-pressed="${pl.type === 'fixed'}">Polea fija</button>
+            <button class="pick-btn" type="button" data-cpulley="movable" aria-pressed="${pl.type === 'movable'}">Polea móvil</button>
+          </div>
+        </div>
+        <div class="row">
+          <label for="c-p-h">Altura a subir <output id="c-p-h-out">${fmtMeters(pl.height)}</output></label>
+          <input id="c-p-h" type="range" min="0.5" max="2" step="0.5" value="${pl.height}">
+        </div>`;
+    } else {
+      const rp = state.ramp;
+      const w = rp.mass * G;
+      html = `
+        <div class="row">
+          <label for="c-r-mass">Masa de la caja <output id="c-r-mass-out">${rp.mass} kg (peso: ${fmtForce(w)})</output></label>
+          <input id="c-r-mass" type="range" min="10" max="100" step="5" value="${rp.mass}">
+        </div>
+        <div class="row">
+          <label for="c-r-len">Largo de rampa (altura fija: 1 m) <output id="c-r-len-out">${fmtMeters(rp.length)}</output></label>
+          <input id="c-r-len" type="range" min="1" max="6" step="0.5" value="${rp.length}">
+        </div>`;
+    }
+
+    html += `<div class="readout-box" id="custom-readout">${customReadoutHtml()}</div>`;
+    html += `<div class="actions"><button class="btn primary" type="button" id="run-custom">Probar</button></div>`;
+    $('custom-controls').innerHTML = html;
+  }
+
+  function switchToCustom(machineId) {
+    state.mode = 'custom';
+    if (machineId) state.machine = machineId;
+    resetPlayback();
+    renderMissionUI();
+    renderCustomUI();
+  }
+
+  function scrollToSimIfNeeded() {
+    const r = sim.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > window.innerHeight) {
+      sim.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'center' });
+    }
+  }
+
+  // ---------- Event Listeners ----------
+  $('mission-tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-tab]');
+    if (!b) return;
+    selectMission(b.dataset.tab, true);
+  });
+
+  $('mission-grid').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-goto]');
+    if (!b) return;
+    selectMission(b.dataset.goto, true);
+    scrollToSimIfNeeded();
+  });
+
+  $('active-mission').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-action]');
+    if (!b) return;
+    const id = b.dataset.id;
+    const m = MISSIONS.find((x) => x.id === id);
+    if (!m) return;
+    const p = prog(id);
+
+    switch (b.dataset.action) {
+      case 'pred':
+        p.pred = +b.dataset.i;
+        saveProgress();
+        state.mode = 'mission';
+        m.setup();
+        renderMissionUI();
+        toast('Predicción guardada. ¡Pulsa «Probar» para comprobarlo!');
+        break;
+      case 'setup':
+        state.mode = 'mission';
+        m.setup();
+        renderMissionUI();
+        toast('Experimento preparado');
+        break;
+      case 'run':
+        state.mode = 'mission';
+        m.setup();
+        startTrial('mission');
+        break;
+      case 'seat':
+        state.mode = 'mission';
+        state.seesaw.d2 = Number(b.dataset.val);
+        m.setup();
+        renderMissionUI();
+        toast(`Adulto sentado a ${fmtMeters(state.seesaw.d2)}`);
+        break;
+      case 'fulcrum':
+        state.mode = 'mission';
+        state.lever.dLoad = Number(b.dataset.val);
+        m.setup();
+        renderMissionUI();
+        toast(`Apoyo colocado a ${fmtMeters(state.lever.dLoad)} de la roca`);
+        break;
+      case 'pulley':
+        state.mode = 'mission';
+        state.pulley.type = b.dataset.val;
+        m.setup();
+        renderMissionUI();
+        toast(state.pulley.type === 'fixed' ? 'Polea fija seleccionada' : 'Polea móvil seleccionada');
+        break;
+      case 'ramp':
+        state.mode = 'mission';
+        state.ramp.length = Number(b.dataset.val);
+        m.setup();
+        renderMissionUI();
+        toast(`Rampa de ${fmtMeters(state.ramp.length)} seleccionada`);
+        break;
+      case 'fol':
+        p.fol = +b.dataset.i;
+        saveProgress();
+        if (p.fol === m.follow.correct) {
+          toast('¡Estrella extra!');
+          celebrate();
+        } else {
+          toast('Lee la explicación abajo para ver por qué.');
+        }
+        renderMissionUI();
+        break;
+      case 'goto':
+        selectMission(id, true);
+        break;
+      case 'replay':
+        progress[id] = { pred: null, done: false, fol: null, tested: {}, results: {} };
+        saveProgress();
+        selectMission(id, true);
+        break;
+    }
+  });
+
+  // Canvas tap: snap seats on seesaw or select fulcrum on crowbar
+  sim.addEventListener('click', (e) => {
+    const rect = sim.getBoundingClientRect();
+    const cx = ((e.clientX - rect.left) / rect.width) * W;
+    const cy = ((e.clientY - rect.top) / rect.height) * H_CANVAS;
+
+    if (state.machine === 'seesaw') {
+      const g = seesawGeometry();
+      const relM = (cx - g.cx) / g.pxPerM;
+      const absM = Math.abs(relM);
+      if (absM < 0.2 || cy < 130) return;
+      const snapped = SEATS.reduce((best, s) => Math.abs(s - absM) < Math.abs(best - absM) ? s : best, SEATS[0]);
+      if (relM > 0) {
+        state.seesaw.d2 = snapped;
+        resetPlayback();
+        if (state.mode === 'mission') renderMissionUI();
+        else renderCustomUI();
+        toast(`Posición derecha: ${fmtMeters(snapped)}`);
+      } else if (state.mode === 'custom') {
+        state.seesaw.d1 = snapped;
+        resetPlayback();
+        renderCustomUI();
+        toast(`Posición izquierda: ${fmtMeters(snapped)}`);
+      }
+      return;
+    }
+
+    if (state.machine === 'lever' && state.mode === 'mission') {
+      const barLeftX = 140;
+      const pxPerM = 275;
+      const meters = (cx - barLeftX) / pxPerM;
+      if (cy >= 280 && meters >= 0 && meters <= 2) {
+        const snapped = FULCRUMS.reduce((best, f) => Math.abs(f - meters) < Math.abs(best - meters) ? f : best, FULCRUMS[0]);
+        state.lever.dLoad = snapped;
+        resetPlayback();
+        renderMissionUI();
+        toast(`Apoyo colocado a ${fmtMeters(snapped)} de la roca`);
+      }
+    }
+  });
+
+  $('run-stage').addEventListener('click', () => {
+    if (state.phase === 'running') return;
+    startTrial('stage');
+  });
+
+  $('reset-stage').addEventListener('click', () => {
+    resetPlayback();
+    toast('Escenario listo para probar');
+  });
+
+  $('machine-tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-machine]');
+    if (!b) return;
+    switchToCustom(b.dataset.machine);
+  });
+
+  $('custom-controls').addEventListener('click', (e) => {
+    const pb = e.target.closest('button[data-cpulley]');
+    if (pb) {
+      state.mode = 'custom';
+      state.machine = 'pulley';
+      state.pulley.type = pb.dataset.cpulley;
+      resetPlayback();
+      renderMissionUI();
+      renderCustomUI();
+      return;
+    }
+    if (e.target.closest('#run-custom')) {
+      state.mode = 'custom';
+      startTrial('stage');
+      scrollToSimIfNeeded();
+    }
+  });
+
+  $('custom-controls').addEventListener('input', (e) => {
+    const t = e.target;
+    if (!t || t.tagName !== 'INPUT') return;
+    const wasCustom = state.mode === 'custom';
+    state.mode = 'custom';
+    const v = Number(t.value);
+    if (t.id === 'c-s-m1') state.seesaw.m1 = v;
+    else if (t.id === 'c-s-d1') state.seesaw.d1 = v;
+    else if (t.id === 'c-s-m2') state.seesaw.m2 = v;
+    else if (t.id === 'c-s-d2') state.seesaw.d2 = v;
+    else if (t.id === 'c-l-mass') state.lever.mass = v;
+    else if (t.id === 'c-l-dload') state.lever.dLoad = v;
+    else if (t.id === 'c-p-mass') state.pulley.mass = v;
+    else if (t.id === 'c-p-h') state.pulley.height = v;
+    else if (t.id === 'c-r-mass') state.ramp.mass = v;
+    else if (t.id === 'c-r-len') state.ramp.length = v;
+
+    resetPlayback();
+    updateCustomOutputs();
+    if (!wasCustom) {
+      // Only update tab highlight when transitioning from mission to custom without rebuilding the active slider.
+      for (const tab of $('machine-tabs').querySelectorAll('button[data-machine]')) {
+        const act = tab.dataset.machine === state.machine;
+        tab.classList.toggle('active', act);
+        tab.setAttribute('aria-selected', String(act));
+      }
+      renderMissionUI();
+    }
+  });
+
+  $('reset-progress').addEventListener('click', (e) => {
+    const b = e.currentTarget;
+    if (b.dataset.confirm !== '1') {
+      b.dataset.confirm = '1';
+      b.textContent = '¿Seguro? Toca otra vez';
+      setTimeout(() => {
+        b.dataset.confirm = '';
+        b.textContent = 'Borrar progreso';
+      }, 3000);
+      return;
+    }
+    progress = {};
+    saveProgress();
+    b.dataset.confirm = '';
+    b.textContent = 'Borrar progreso';
+    selectMission('m1', true);
+    toast('Progreso borrado');
+  });
+
+  // ---------- Init ----------
+  MISSIONS[0].setup();
+  renderMissionUI();
+  renderCustomUI();
+  new ResizeObserver(resize).observe(sim);
+  resize();
+})();
+</script>
+</body>
+</html>

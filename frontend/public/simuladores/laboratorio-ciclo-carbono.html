@@ -1,0 +1,2693 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratorio del ciclo del carbono</title>
+<style>
+/* Layout: stage-first lab bench; live bars + active mission beside stage on landscape tablets, stacked below on narrow screens. */
+:root {
+  --bg: #eef2ee;
+  --panel: #ffffff;
+  --ink: #16241d;
+  --muted: #4b5d53;
+  --line: #cfd9d1;
+  --sky-cool-top: #cfe8f7;
+  --sky-cool-bot: #eaf5fc;
+  --sky-warm-top: #f3dcc4;
+  --sky-warm-bot: #fbf0e3;
+  --space-top: #102033;
+  --space-bot: #1f3b5c;
+  --soil-top: #c7d9b8;
+  --ground: #8b7355;
+  --ground-dark: #4f4132;
+  --fossil: #262220;
+  --fossil-seam: #453d38;
+  --forest: #1f8a4c;
+  --forest-dark: #156236;
+  --ocean: #0284c7;
+  --ocean-deep: #0369a1;
+  --air: #0e7490;
+  --carbon-fill: #27272a;
+  --carbon-outline: #f8fafc;
+  --emit: #c2410c;
+  --resp: #b45309;
+  --sun: #eab308;
+  --heat: #dc2626;
+  --accent: #0f766e;
+  --accent-ink: #ffffff;
+  --star: #e3a008;
+  --good: #15803d;
+  --bad: #b45309;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-body: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-data: ui-monospace, "Cascadia Mono", Consolas, "Roboto Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1612;
+    --panel: #17221c;
+    --ink: #e8f0eb;
+    --muted: #9eb3a6;
+    --line: #293a30;
+    --sky-cool-top: #162b3b;
+    --sky-cool-bot: #1e384b;
+    --sky-warm-top: #382820;
+    --sky-warm-bot: #473227;
+    --space-top: #09131f;
+    --space-bot: #14263d;
+    --soil-top: #263827;
+    --ground: #4a3d2f;
+    --ground-dark: #2c241c;
+    --fossil: #111010;
+    --fossil-seam: #332c28;
+    --forest: #34d375;
+    --forest-dark: #1f9d55;
+    --ocean: #38bdf8;
+    --ocean-deep: #0284c7;
+    --air: #2dd4bf;
+    --carbon-fill: #27272a;
+    --carbon-outline: #f8fafc;
+    --emit: #fb923c;
+    --resp: #f59e0b;
+    --sun: #facc15;
+    --heat: #f87171;
+    --accent: #2dd4bf;
+    --accent-ink: #052824;
+    --star: #fbbf24;
+    --good: #4ade80;
+    --bad: #fbbf24;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0f1612;
+  --panel: #17221c;
+  --ink: #e8f0eb;
+  --muted: #9eb3a6;
+  --line: #293a30;
+  --sky-cool-top: #162b3b;
+  --sky-cool-bot: #1e384b;
+  --sky-warm-top: #382820;
+  --sky-warm-bot: #473227;
+  --space-top: #09131f;
+  --space-bot: #14263d;
+  --soil-top: #263827;
+  --ground: #4a3d2f;
+  --ground-dark: #2c241c;
+  --fossil: #111010;
+  --fossil-seam: #332c28;
+  --forest: #34d375;
+  --forest-dark: #1f9d55;
+  --ocean: #38bdf8;
+  --ocean-deep: #0284c7;
+  --air: #2dd4bf;
+  --carbon-fill: #27272a;
+  --carbon-outline: #f8fafc;
+  --emit: #fb923c;
+  --resp: #f59e0b;
+  --sun: #facc15;
+  --heat: #f87171;
+  --accent: #2dd4bf;
+  --accent-ink: #052824;
+  --star: #fbbf24;
+  --good: #4ade80;
+  --bad: #fbbf24;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: hidden; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.45 var(--font-body);
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+  padding-right: max(12px, env(safe-area-inset-right, 0px));
+  padding-block: 10px 24px;
+}
+
+.wrap {
+  max-width: 1230px;
+  margin: 0 auto;
+  display: grid;
+  gap: 10px;
+}
+
+header.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.grade {
+  font: 650 .72rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--accent);
+}
+h1 {
+  font: 750 clamp(1.18rem, 2.5vw, 1.65rem)/1.15 var(--font-display);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+.top-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.score {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 4px 2px 12px;
+  font: 700 .95rem var(--font-data);
+  font-variant-numeric: tabular-nums;
+  min-height: 44px;
+}
+.score svg { width: 19px; height: 19px; fill: var(--star); flex: none; }
+.score button {
+  font: 600 .76rem var(--font-body);
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 6px 10px;
+  min-height: 44px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 396px;
+  gap: 12px;
+  align-items: start;
+}
+@media (max-width: 1080px) and (min-width: 901px) {
+  .layout { grid-template-columns: minmax(0, 1fr) 356px; }
+}
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+.stage {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  min-width: 0;
+}
+.stage canvas {
+  display: block;
+  width: 100%;
+  touch-action: manipulation;
+}
+.stage canvas.interactive {
+  cursor: pointer;
+}
+.stagebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+}
+.stage-status {
+  display: grid;
+  gap: 2px;
+  margin-right: auto;
+  min-width: 0;
+}
+.clock-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.clock {
+  font: 700 .88rem var(--font-data);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.stage-subnote {
+  font-size: .78rem;
+  color: var(--muted);
+}
+
+.panel {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 11px 13px;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.card h2 {
+  font: 700 .74rem var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+  margin: 0;
+}
+
+.live-bars {
+  display: grid;
+  gap: 8px;
+}
+@media (max-width: 900px) and (min-width: 560px) {
+  .live-bars {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+}
+.bar-item {
+  display: grid;
+  gap: 4px;
+}
+.bar-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  font-size: .84rem;
+  font-weight: 650;
+}
+.bar-val {
+  font: 700 .88rem var(--font-data);
+  font-variant-numeric: tabular-nums;
+}
+.meter {
+  position: relative;
+  height: 11px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--line) 65%, transparent);
+  overflow: hidden;
+}
+.meter-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width .12s linear;
+}
+.meter-ref {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--ink);
+  opacity: .45;
+}
+.note {
+  font-size: .75rem;
+  color: var(--muted);
+  margin: 0;
+  line-height: 1.35;
+}
+
+button.btn {
+  font: 650 .86rem var(--font-body);
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+button.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+button.btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+button:disabled {
+  opacity: .52;
+  cursor: not-allowed;
+}
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.mission-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+@media (max-width: 460px) {
+  .mission-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.tab {
+  min-height: 44px;
+  padding: 4px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: 650 .76rem var(--font-body);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+}
+.tab.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+.tab.done-tab::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--good);
+  flex: none;
+}
+
+.mission-card {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 42%, transparent);
+}
+.mission-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.mission-kicker {
+  font: 650 .69rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--muted);
+}
+.mission-head h3 {
+  margin: 1px 0 0;
+  font: 750 .98rem/1.2 var(--font-display);
+}
+.stars {
+  display: flex;
+  gap: 2px;
+  flex: none;
+  padding-top: 2px;
+}
+.stars svg { width: 17px; height: 17px; fill: var(--line); }
+.stars svg.on { fill: var(--star); }
+
+.mission-q {
+  margin: 0;
+  font-size: .87rem;
+}
+.opts {
+  display: grid;
+  gap: 5px;
+}
+.opt {
+  text-align: left;
+  font: 550 .84rem/1.3 var(--font-body);
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+}
+.opt.picked {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  font-weight: 700;
+}
+.opt.right { border-color: var(--good); }
+.opt.wrong { border-color: var(--bad); }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.gate-reason {
+  font-size: .79rem;
+  color: var(--muted);
+  margin: 0;
+}
+.goal {
+  font: 650 .81rem var(--font-data);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.ctx-box {
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+  border: 1px solid var(--line);
+}
+.ctx-title {
+  font: 700 .75rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--muted);
+}
+.seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.seg-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.proc-btn {
+  min-height: 44px;
+  padding: 6px 9px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  font: 650 .81rem var(--font-body);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.proc-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+.proc-btn.seen::after {
+  content: "✓";
+  color: var(--good);
+  font-weight: 800;
+}
+.proc-readout {
+  font-size: .82rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 9px;
+}
+
+.row { display: grid; gap: 3px; }
+.row label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: .85rem;
+  font-weight: 650;
+}
+.row output {
+  font: 700 .84rem var(--font-data);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+input[type="range"] {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  margin: 0;
+}
+
+.table-wrap { overflow-x: auto; }
+table.runs {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+}
+table.runs th, table.runs td {
+  text-align: left;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--line);
+}
+table.runs th {
+  color: var(--muted);
+  font-weight: 700;
+  font-size: .71rem;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+.reveal {
+  border-top: 1px dashed var(--line);
+  padding-top: 8px;
+  display: grid;
+  gap: 7px;
+}
+.verdict { font-weight: 700; font-size: .88rem; }
+.verdict.good { color: var(--good); }
+.verdict.bad { color: var(--bad); }
+.why {
+  margin: 0;
+  font-size: .84rem;
+  color: var(--muted);
+}
+
+.missions-overview {
+  display: grid;
+  gap: 8px;
+}
+.missions-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.missions-head h2 { font: 750 1.08rem var(--font-display); margin: 0; }
+.missions-head p { margin: 0; color: var(--muted); font-size: .84rem; }
+.mission-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 10px;
+}
+.mini-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px;
+  display: grid;
+  gap: 8px;
+  align-content: space-between;
+}
+.mini-card.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.mini-card.done {
+  border-color: color-mix(in srgb, var(--good) 50%, var(--line));
+}
+.mini-card h4 { margin: 0; font: 700 .92rem var(--font-display); }
+.mini-card p { margin: 0; font-size: .8rem; color: var(--muted); }
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 20px);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-weight: 650;
+  font-size: .88rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s, transform .22s;
+  max-width: calc(100% - 28px);
+  text-align: center;
+  z-index: 30;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="grade">Ciencia y Tecnología · 1.º secundaria · Dinámica del ecosistema</div>
+      <h1>Laboratorio del ciclo del carbono</h1>
+    </div>
+    <div class="top-tools">
+      <button class="btn" id="theme-toggle" type="button">Usar tema oscuro</button>
+      <div class="score" aria-live="polite">
+        <svg aria-hidden="true"><use href="#star"/></svg>
+        <span id="score">0 / 12</span>
+        <button id="reset-progress" type="button">Borrar progreso</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="stage" aria-label="Escenario del ciclo del carbono">
+      <canvas id="sim" aria-label="Paisaje con atmósfera, bosque, fábrica, océano y combustibles fósiles"></canvas>
+      <div class="stagebar">
+        <div class="stage-status">
+          <div class="clock-row">
+            <span class="clock" id="clock-main">Año 1750 → 1770 (20 años)</span>
+          </div>
+          <span class="stage-subnote" id="stage-note">Cada segundo de animación representa varios años.</span>
+        </div>
+        <button class="btn primary" id="run-stage" type="button">Simular</button>
+        <button class="btn" id="pause" type="button" disabled>Pausar</button>
+        <button class="btn" id="reset" type="button">Reiniciar</button>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <section class="card" aria-label="Indicadores en vivo">
+        <h2>Lectura en vivo</h2>
+        <div class="live-bars">
+          <div class="bar-item">
+            <div class="bar-top">
+              <span>CO₂ en el aire</span>
+              <span class="bar-val" id="live-ppm" style="color:var(--air)">280 ppm</span>
+            </div>
+            <div class="meter" role="meter" aria-label="CO₂ en el aire" aria-valuemin="150" aria-valuemax="950" aria-valuenow="280" id="meter-ppm">
+              <div class="meter-fill" id="bar-ppm" style="width:16%;background:var(--air)"></div>
+              <div class="meter-ref" style="left:16.25%" title="280 ppm (preindustrial)"></div>
+            </div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-top">
+              <span>Calentamiento (ΔT)</span>
+              <span class="bar-val" id="live-dt" style="color:var(--heat)">0,0 °C</span>
+            </div>
+            <div class="meter" role="meter" aria-label="Cambio de temperatura" aria-valuemin="-2" aria-valuemax="5" aria-valuenow="0" id="meter-dt">
+              <div class="meter-fill" id="bar-dt" style="width:28.5%;background:var(--heat)"></div>
+              <div class="meter-ref" style="left:28.57%" title="0 °C (preindustrial)"></div>
+            </div>
+          </div>
+        </div>
+        <p class="note">Modelo simplificado con números redondeados: sirve para comparar, no para predecir el clima exacto.</p>
+      </section>
+
+      <section class="card mission-card" aria-label="Misión o laboratorio libre">
+        <div class="mission-tabs" id="mission-tabs" role="tablist" aria-label="Elegir misión o modo libre"></div>
+        <div id="active-mission"></div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="missions-overview" aria-labelledby="missions-title">
+    <div class="missions-head">
+      <h2 id="missions-title">Todas las misiones</h2>
+      <p>Predice primero, experimenta y compara tus ideas con el modelo.</p>
+    </div>
+    <div class="mission-grid" id="mission-grid"></div>
+  </section>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------- Pure Carbon Box Model (separate from rendering) ----------
+  const GTC_PER_PPM = 2.12;
+  const PREINDUSTRIAL_PPM = 280;
+  const INITIAL_RESERVOIRS = {
+    airToday: 870,
+    plants: 2000,
+    ocean: 900,
+    fossils: 5000
+  };
+  const BASE_PHOTOSYNTHESIS = 120;
+  const BASE_RESPIRATION = 120;
+  const PHOTO_COEFF = 0.009;
+  const OCEAN_COEFF = 0.0185;
+  const M4_PPMS = [280, 410, 560];
+  const M4_DURATION = 6.0;
+
+  function clamp(v, lo, hi) {
+    return Math.min(hi, Math.max(lo, v));
+  }
+
+  function ppmFor(airGtC) {
+    return airGtC / GTC_PER_PPM;
+  }
+
+  function airForPpm(ppm) {
+    return ppm * GTC_PER_PPM;
+  }
+
+  function temperatureFor(co2ppm) {
+    const ratio = Math.max(0.05, co2ppm / PREINDUSTRIAL_PPM);
+    return 3 * Math.log2(ratio);
+  }
+
+  function runDurationFor(years) {
+    return clamp(4.2 + ((years - 10) / 90) * 3.2, 4.2, 7.4);
+  }
+
+  function computeFlows(st, params = {}) {
+    const emissions = clamp(Number(params.emissions ?? 10), 0, 12);
+    const deforestation = clamp(Number(params.deforestation ?? 1.5), 0, 3);
+    const reforestation = clamp(Number(params.reforestation ?? 0), 0, 3);
+
+    const ppm = ppmFor(st.air);
+    const rawPhoto = Math.max(0, BASE_PHOTOSYNTHESIS + PHOTO_COEFF * (ppm - PREINDUSTRIAL_PPM));
+
+    const photosynthesis = Math.min(st.air, rawPhoto);
+    const respiration = Math.min(st.plants, BASE_RESPIRATION);
+    const deforestFlow = Math.min(Math.max(0, st.plants - respiration), deforestation);
+    const reforestFlow = Math.min(Math.max(0, st.air - photosynthesis), reforestation);
+    const combustion = Math.min(st.fossils, emissions);
+
+    const rawOcean = OCEAN_COEFF * (ppm - PREINDUSTRIAL_PPM);
+    const oceanFlow = rawOcean >= 0
+      ? Math.min(Math.max(0, st.air - photosynthesis - reforestFlow), rawOcean)
+      : -Math.min(st.ocean, -rawOcean);
+
+    return {
+      photosynthesis,
+      respiration,
+      combustion,
+      deforestation: deforestFlow,
+      reforestation: reforestFlow,
+      ocean: oceanFlow
+    };
+  }
+
+  function createState({ startPpm = 'today', startYear, emissions = 0, deforestation = 0, reforestation = 0 } = {}) {
+    const isPre = startPpm === 280 || startPpm === 'preindustrial';
+    const air = isPre
+      ? airForPpm(PREINDUSTRIAL_PPM)
+      : typeof startPpm === 'number' && startPpm !== 410
+        ? airForPpm(startPpm)
+        : INITIAL_RESERVOIRS.airToday;
+    const year = startYear !== undefined ? startYear : (isPre ? 1750 : 2025);
+    const ppm = ppmFor(air);
+    const base = {
+      year,
+      air,
+      plants: INITIAL_RESERVOIRS.plants,
+      ocean: INITIAL_RESERVOIRS.ocean,
+      fossils: INITIAL_RESERVOIRS.fossils,
+      ppm,
+      tempC: temperatureFor(ppm)
+    };
+    return {
+      ...base,
+      flows: computeFlows(base, { emissions, deforestation, reforestation })
+    };
+  }
+
+  function stepYear(st, params = {}) {
+    const f = computeFlows(st, params);
+
+    const air = st.air - f.photosynthesis + f.respiration + f.combustion + f.deforestation - f.reforestation - f.ocean;
+    const plants = st.plants + f.photosynthesis - f.respiration - f.deforestation + f.reforestation;
+    const ocean = st.ocean + f.ocean;
+    const fossils = st.fossils - f.combustion;
+    const nextPpm = ppmFor(air);
+
+    return {
+      year: st.year + 1,
+      air,
+      plants,
+      ocean,
+      fossils,
+      ppm: nextPpm,
+      tempC: temperatureFor(nextPpm),
+      flows: f
+    };
+  }
+
+  function simulate(params = {}, years = 50) {
+    const yrs = clamp(Math.round(years), 1, 200);
+    const initial = createState({
+      startPpm: params.startPpm ?? 'today',
+      startYear: params.startYear,
+      emissions: params.emissions ?? 10,
+      deforestation: params.deforestation ?? 1.5,
+      reforestation: params.reforestation ?? 0
+    });
+    const history = [initial];
+    let cur = initial;
+    for (let i = 0; i < yrs; i++) {
+      cur = stepYear(cur, params);
+      history.push(cur);
+    }
+    const totalOf = (s) => s.air + s.plants + s.ocean + s.fossils;
+    const initialTotal = totalOf(initial);
+    const finalTotal = totalOf(cur);
+    const driftGtC = Math.abs(finalTotal - initialTotal);
+    const driftPct = initialTotal > 0 ? (driftGtC / initialTotal) * 100 : 0;
+
+    return {
+      initial,
+      final: cur,
+      history,
+      initialTotal,
+      finalTotal,
+      driftGtC,
+      driftPct,
+      durationSec: runDurationFor(yrs)
+    };
+  }
+
+  window.CarbonLab = {
+    GTC_PER_PPM,
+    PREINDUSTRIAL_PPM,
+    INITIAL_RESERVOIRS,
+    M4_PPMS,
+    ppmFor,
+    airForPpm,
+    temperatureFor,
+    createState,
+    stepYear,
+    simulate,
+    runDurationFor
+  };
+
+  // ---------- Formatting ----------
+  function fmtNum(n, dec) {
+    const fixed = n.toFixed(dec);
+    return fixed === '-0.0' || fixed === '-0,0' ? '0,' + '0'.repeat(dec) : fixed.replace('.', ',');
+  }
+
+  function fmtDeltaT(dt) {
+    const rounded = Math.round(dt * 10) / 10;
+    if (Math.abs(rounded) < 0.05) return '0,0 °C';
+    return (rounded > 0 ? '+' : '') + fmtNum(rounded, 1) + ' °C';
+  }
+
+  // ---------- Stage & Animation Loop Variables (declared BEFORE any init call) ----------
+  const W = 900;
+  const H_CANVAS = 470;
+  const STEP = 1 / 60;
+  const STAR = '<svg aria-hidden="true"><use href="#star"/></svg>';
+  const STORAGE_KEY = 'eval-carbono-progress';
+  const THEME_KEY = 'eval-carbono-theme';
+
+  const sim = document.getElementById('sim');
+  const ctx = sim.getContext('2d');
+  const $ = (id) => document.getElementById(id);
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const darkMQ = matchMedia('(prefers-color-scheme: dark)');
+
+  let rafId = 0;
+  let lastTime = 0;
+  let simAcc = 0;
+  let scale = 1;
+  let toastTimer = 0;
+
+  const colors = {};
+  const fontFamily = getComputedStyle(document.body).fontFamily;
+  const dataFont = getComputedStyle(document.documentElement).getPropertyValue('--font-data').trim() || 'monospace';
+
+  const M1_PROCESSES = [
+    {
+      id: 'photo',
+      name: 'Fotosíntesis',
+      detail: 'Las plantas capturan 120 GtC/año de CO₂ del aire usando luz solar para fabricar su alimento.'
+    },
+    {
+      id: 'resp',
+      name: 'Respiración',
+      detail: 'Plantas, animales y descomponedores devuelven 120 GtC/año de CO₂ al aire al respirar y descomponerse.'
+    }
+  ];
+
+  const state = {
+    activeTab: 'm1',         // 'm1' | 'm2' | 'm3' | 'm4' | 'libre'
+    view: 'cycle',           // 'cycle' | 'greenhouse'
+    phase: 'ambient',        // 'ambient' | 'ready' | 'running' | 'paused' | 'done'
+    ambientTime: 0,
+    runTime: 0,
+    runDuration: 4.56,
+    yearsTarget: 20,
+    startPpm: 280,
+    params: { emissions: 0, deforestation: 0, reforestation: 0 },
+    model: createState({ startPpm: 280, startYear: 1750 }),
+    startYear: 1750,
+    simYearFloat: 0,
+    simYearsDone: 0,
+    scenarioChoice: { m2: 'e10', m3: 'def3' },
+    m1Selected: null,
+    m4Ppm: 280,
+    m4Elapsed: 0,
+    libre: { startPpm: 'today', emissions: 10, deforestation: 1.5, reforestation: 0, years: 50 },
+    tokenPhase: 0,
+    confetti: [],
+    dirty: true
+  };
+
+  // ---------- Storage (safe when blocked) ----------
+  let progress = {};
+  try {
+    progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+  } catch {
+    progress = {};
+  }
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    } catch { /* storage blocked: progress stays in memory */ }
+  }
+
+  function prog(id) {
+    if (!progress[id]) {
+      progress[id] = {
+        pred: null,
+        done: false,
+        fol: null,
+        runs: 0,
+        m1Seen: [false, false],
+        m2Runs: {},
+        m3Runs: {},
+        m4Tested: {}
+      };
+    }
+    if (!Array.isArray(progress[id].m1Seen)) progress[id].m1Seen = [false, false];
+    if (!progress[id].m2Runs) progress[id].m2Runs = {};
+    if (!progress[id].m3Runs) progress[id].m3Runs = {};
+    if (!progress[id].m4Tested) progress[id].m4Tested = {};
+    return progress[id];
+  }
+
+  // ---------- Theme Handling ----------
+  function effectiveTheme() {
+    const explicit = document.documentElement.dataset.theme;
+    if (explicit === 'dark' || explicit === 'light') return explicit;
+    return darkMQ.matches ? 'dark' : 'light';
+  }
+
+  function syncThemeButton() {
+    const dark = effectiveTheme() === 'dark';
+    $('theme-toggle').textContent = dark ? 'Usar tema claro' : 'Usar tema oscuro';
+  }
+
+  function readColors() {
+    const cs = getComputedStyle(document.documentElement);
+    const keys = [
+      'panel', 'ink', 'muted', 'line', 'sky-cool-top', 'sky-cool-bot',
+      'sky-warm-top', 'sky-warm-bot', 'space-top', 'space-bot', 'soil-top',
+      'ground', 'ground-dark', 'fossil', 'fossil-seam', 'forest', 'forest-dark',
+      'ocean', 'ocean-deep', 'air', 'carbon-fill', 'carbon-outline', 'emit',
+      'resp', 'sun', 'heat', 'accent', 'accent-ink', 'star', 'good', 'bad'
+    ];
+    for (const k of keys) colors[k] = cs.getPropertyValue('--' + k).trim();
+    state.dirty = true;
+    syncThemeButton();
+    ensureLoop();
+  }
+
+  function initTheme() {
+    try {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === 'dark' || saved === 'light') {
+        document.documentElement.dataset.theme = saved;
+      }
+    } catch { /* ignore storage errors */ }
+    readColors();
+  }
+
+  function toggleTheme() {
+    const next = effectiveTheme() === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem(THEME_KEY, next);
+    } catch { /* ignore storage errors */ }
+    readColors();
+  }
+
+  darkMQ.addEventListener('change', readColors);
+  new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // ---------- Color Blending Helper ----------
+  function parseHex(hex) {
+    const h = hex.replace('#', '');
+    if (h.length === 3) {
+      return [parseInt(h[0] + h[0], 16), parseInt(h[1] + h[1], 16), parseInt(h[2] + h[2], 16)];
+    }
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+
+  function lerpColor(hexA, hexB, t) {
+    const a = parseHex(hexA);
+    const b = parseHex(hexB);
+    const u = clamp(t, 0, 1);
+    const r = Math.round(a[0] + (b[0] - a[0]) * u);
+    const g = Math.round(a[1] + (b[1] - a[1]) * u);
+    const bl = Math.round(a[2] + (b[2] - a[2]) * u);
+    return `rgb(${r},${g},${bl})`;
+  }
+
+  // ---------- Missions Definition ----------
+  const MISSIONS = [
+    {
+      id: 'm1',
+      tab: 'M1 · Ciclo',
+      kicker: 'Misión 1 · Ciclo natural',
+      title: '¿Adónde va el carbono del aire?',
+      ask: 'Sin emisiones ni tala (280 ppm al inicio), simulamos 20 años. ¿Qué pasa con el carbono del aire?',
+      options: [
+        'Las plantas lo toman (fotosíntesis) y luego vuelve al aire (respiración)',
+        'Desaparece',
+        'Se va al espacio'
+      ],
+      correct: 0,
+      setup(ambient = false) {
+        applyCycleScenario({
+          startPpm: 280,
+          emissions: 0,
+          deforestation: 0,
+          reforestation: 0,
+          years: 20,
+          ambient
+        });
+      },
+      goalText(p) {
+        const seen = p.m1Seen.filter(Boolean).length;
+        const ran = p.runs >= 1 ? 1 : 0;
+        return `Meta: simula (${ran}/1) y toca Fotosíntesis y Respiración (${seen}/2)`;
+      },
+      isDone(p) {
+        return p.runs >= 1 && p.m1Seen[0] && p.m1Seen[1];
+      },
+      explain: 'El carbono no se crea ni se destruye: circula sin parar entre el aire, los seres vivos, los océanos y las rocas. Por eso el CO₂ en el aire se mantiene cerca de 280 ppm.',
+      follow: {
+        ask: '¿De dónde sacan las plantas el carbono para crecer?',
+        options: ['Del CO₂ del aire', 'Solo del agua del suelo', 'De la luz del Sol'],
+        correct: 0,
+        feedback: '¡Exacto! Las plantas capturan CO₂ del aire mediante la fotosíntesis y usan ese carbono para formar sus hojas, tallos y raíces.'
+      }
+    },
+    {
+      id: 'm2',
+      tab: 'M2 · Fósiles',
+      kicker: 'Misión 2 · Combustibles fósiles',
+      title: 'Si quemamos más combustibles, ¿qué pasa con la temperatura?',
+      ask: 'Partimos de hoy (410 ppm) y simulamos 50 años quemando combustibles (10 GtC/año) frente a 0 GtC/año.',
+      options: ['Sube', 'Baja', 'No cambia'],
+      correct: 0,
+      setup() {
+        const sc = state.scenarioChoice.m2 || 'e10';
+        applyCycleScenario({
+          startPpm: 'today',
+          emissions: sc === 'e10' ? 10 : 0,
+          deforestation: 0,
+          reforestation: 0,
+          years: 50
+        });
+      },
+      goalText(p) {
+        const n = (p.m2Runs.e10 ? 1 : 0) + (p.m2Runs.e0 ? 1 : 0);
+        return `Meta: ${n}/2 escenarios (10 GtC/año vs. 0 GtC/año)`;
+      },
+      isDone(p) {
+        return Boolean(p.m2Runs.e10 && p.m2Runs.e0);
+      },
+      explain: 'Quemar carbón, petróleo y gas saca carbono guardado bajo tierra y lo pasa al aire más rápido de lo que plantas y océanos lo absorben. Más CO₂ retiene más calor y eleva ΔT.',
+      follow: {
+        ask: '¿El calentamiento global se debe al agujero de la capa de ozono?',
+        options: [
+          'Sí, entra más calor por el agujero',
+          'No, se debe a los gases de efecto invernadero',
+          'Sí, porque el ozono calienta el mar'
+        ],
+        correct: 1,
+        feedback: '¡Correcto! La capa de ozono filtra rayos ultravioleta; el calentamiento global lo causan gases como el CO₂ que retienen el calor.'
+      }
+    },
+    {
+      id: 'm3',
+      tab: 'M3 · Bosques',
+      kicker: 'Misión 3 · Bosques del Perú',
+      title: '¿Talar el bosque ayuda o empeora?',
+      ask: 'Con emisiones de 10 GtC/año desde hoy (50 años), comparamos deforestación 3 frente a reforestación 3.',
+      options: [
+        'Talar empeora: hay más CO₂ en el aire',
+        'Talar no cambia nada',
+        'Talar ayuda porque hay menos plantas que respiran'
+      ],
+      correct: 0,
+      setup() {
+        const sc = state.scenarioChoice.m3 || 'def3';
+        applyCycleScenario({
+          startPpm: 'today',
+          emissions: 10,
+          deforestation: sc === 'def3' ? 3 : 0,
+          reforestation: sc === 'ref3' ? 3 : 0,
+          years: 50
+        });
+      },
+      goalText(p) {
+        const n = (p.m3Runs.def3 ? 1 : 0) + (p.m3Runs.ref3 ? 1 : 0);
+        return `Meta: ${n}/2 escenarios (talar vs. reforestar)`;
+      },
+      isDone(p) {
+        return Boolean(p.m3Runs.def3 && p.m3Runs.ref3);
+      },
+      explain: 'Los bosques, como la Amazonía en el Perú, almacenan carbono en troncos y suelo. Con emisiones de 10 GtC/año desde hoy (410 ppm), en 50 años el CO₂ sube a 522 ppm; talar (deforestación 3) lo empeora a 575 ppm y reforestar 3 lo reduce a 470 ppm. Reforestar ayuda, pero no cancela las emisiones fósiles (sigue por encima de 410 ppm): reducir las emisiones es lo que más importa.',
+      follow: {
+        ask: 'Si las plantas también respiran, ¿por qué los bosques ayudan a bajar el CO₂?',
+        options: [
+          'Porque capturan más carbono en fotosíntesis y lo guardan en madera y suelo',
+          'Porque los árboles no respiran nunca',
+          'Porque convierten el CO₂ en petróleo'
+        ],
+        correct: 0,
+        feedback: 'Así es: un bosque sano captura más carbono del que respira y lo guarda durante décadas en sus troncos, raíces y suelo.'
+      }
+    },
+    {
+      id: 'm4',
+      tab: 'M4 · Calor',
+      kicker: 'Misión 4 · Efecto invernadero',
+      title: '¿Por qué el CO₂ calienta la Tierra?',
+      ask: 'Observa la luz del Sol (amarilla) y el calor del suelo (rojo) al variar el CO₂ en el aire.',
+      options: [
+        'Deja pasar la luz del Sol pero retiene el calor que sale del suelo',
+        'Bloquea la luz del Sol',
+        'El CO₂ está caliente'
+      ],
+      correct: 0,
+      setup() {
+        applyGreenhouseScenario(state.m4Ppm);
+      },
+      goalText(p) {
+        const a = p.m4Tested['280'] ? '✓' : '○';
+        const b = p.m4Tested['560'] ? '✓' : '○';
+        return `Meta: simula con 280 ppm (${a}) y 560 ppm (${b})`;
+      },
+      isDone(p) {
+        return Boolean(p.m4Tested['280'] && p.m4Tested['560']);
+      },
+      explain: 'Los gases de efecto invernadero dejan pasar la luz solar que calienta el suelo, pero retienen parte del calor infrarrojo que intenta salir. Con más CO₂, el planeta conserva más calor.',
+      follow: {
+        ask: 'Si la atmósfera no tuviera nada de gases de efecto invernadero, ¿qué pasaría?',
+        options: [
+          'La Tierra sería mucho más fría (congelada)',
+          'Estaría igual de cálida',
+          'El Sol brillaría menos'
+        ],
+        correct: 0,
+        feedback: 'Exacto: un efecto invernadero natural mantiene habitable el planeta; el problema actual es sumar demasiado CO₂.'
+      }
+    }
+  ];
+  const TOTAL_STARS = MISSIONS.reduce((sum, m) => sum + 2 + (m.follow ? 1 : 0), 0);
+
+  function starsFor(m) {
+    const p = prog(m.id);
+    return [
+      p.done,
+      p.done && p.pred === m.correct,
+      m.follow ? p.fol === m.follow.correct : null
+    ].filter((v) => v !== null);
+  }
+
+  // ---------- Scenario Setup ----------
+  function applyCycleScenario({ startPpm, emissions, deforestation, reforestation, years, ambient = false }) {
+    state.view = 'cycle';
+    state.startPpm = startPpm;
+    state.params = { emissions, deforestation, reforestation };
+    state.yearsTarget = years;
+    state.runDuration = runDurationFor(years);
+    state.startYear = startPpm === 280 ? 1750 : 2025;
+    state.model = createState({
+      startPpm,
+      startYear: state.startYear,
+      emissions,
+      deforestation,
+      reforestation
+    });
+    state.runTime = 0;
+    state.simYearFloat = 0;
+    state.simYearsDone = 0;
+    state.ambientTime = 0;
+    state.phase = ambient && !reduceMotion.matches ? 'ambient' : 'ready';
+    updateStageBar();
+    updateLiveBars();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function applyGreenhouseScenario(ppm) {
+    state.view = 'greenhouse';
+    state.m4Ppm = ppm;
+    state.m4Elapsed = 0;
+    state.phase = 'ready';
+    const air = ppm === 410 ? INITIAL_RESERVOIRS.airToday : airForPpm(ppm);
+    state.model = {
+      ...state.model,
+      air,
+      ppm,
+      tempC: temperatureFor(ppm)
+    };
+    updateStageBar();
+    updateLiveBars();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function applyLibreScenario(ambient = false) {
+    const l = state.libre;
+    applyCycleScenario({
+      startPpm: l.startPpm === 'pre' ? 280 : 'today',
+      emissions: l.emissions,
+      deforestation: l.deforestation,
+      reforestation: l.reforestation,
+      years: l.years,
+      ambient
+    });
+  }
+
+  function resetCurrentScenario() {
+    if (state.activeTab === 'libre') {
+      applyLibreScenario(false);
+    } else {
+      const m = MISSIONS.find((x) => x.id === state.activeTab);
+      if (m) m.setup(false);
+    }
+  }
+
+  function updateLiveBars() {
+    const ppm = state.model.ppm;
+    const dt = state.model.tempC;
+    $('live-ppm').textContent = `${Math.round(ppm)} ppm`;
+    $('live-dt').textContent = fmtDeltaT(dt);
+
+    const ppmPct = clamp(((ppm - 150) / (950 - 150)) * 100, 2, 100);
+    const dtPct = clamp(((dt - (-2)) / (5 - (-2))) * 100, 2, 100);
+
+    $('bar-ppm').style.width = ppmPct.toFixed(1) + '%';
+    $('bar-dt').style.width = dtPct.toFixed(1) + '%';
+    $('meter-ppm').setAttribute('aria-valuenow', Math.round(ppm));
+    $('meter-dt').setAttribute('aria-valuenow', dt.toFixed(1));
+  }
+
+  function updateStageBar() {
+    const isGH = state.view === 'greenhouse';
+    const clock = $('clock-main');
+    const note = $('stage-note');
+    const runBtn = $('run-stage');
+    const pauseBtn = $('pause');
+
+    if (isGH) {
+      clock.textContent = `CO₂: ${state.m4Ppm} ppm · ${fmtNum(state.m4Elapsed, 1)} / ${fmtNum(M4_DURATION, 1)} s`;
+      note.textContent = 'Dibujo ilustrativo (6 s): la luz solar entra y parte del calor rebota.';
+    } else {
+      const endY = state.startYear + state.yearsTarget;
+      const curY = state.model.year;
+      clock.textContent = state.phase === 'running' || state.phase === 'done' || state.phase === 'paused'
+        ? `Año ${state.startYear} → ${endY} (actual: ${curY})`
+        : `Año ${state.startYear} → ${endY} (${state.yearsTarget} años)`;
+      note.textContent = 'Cada segundo de animación representa varios años.';
+    }
+
+    if (state.phase === 'running') {
+      runBtn.textContent = 'Simulando…';
+      runBtn.disabled = true;
+      pauseBtn.disabled = false;
+      pauseBtn.textContent = 'Pausar';
+    } else if (state.phase === 'paused') {
+      runBtn.textContent = 'Simular de nuevo';
+      runBtn.disabled = false;
+      pauseBtn.disabled = false;
+      pauseBtn.textContent = 'Continuar';
+    } else if (state.phase === 'done') {
+      runBtn.textContent = 'Simular otra vez';
+      runBtn.disabled = false;
+      pauseBtn.disabled = true;
+      pauseBtn.textContent = 'Pausar';
+    } else {
+      runBtn.textContent = 'Simular';
+      runBtn.disabled = false;
+      pauseBtn.disabled = true;
+      pauseBtn.textContent = 'Pausar';
+    }
+
+    sim.classList.toggle('interactive', state.activeTab === 'm1');
+  }
+
+  // ---------- Run Lifecycle ----------
+  function startRun(source) {
+    if (state.activeTab === 'libre') {
+      applyLibreScenario(false);
+    } else {
+      const m = MISSIONS.find((x) => x.id === state.activeTab);
+      if (m) m.setup(false);
+    }
+
+    state.phase = 'running';
+    state.runTime = 0;
+    state.simYearFloat = 0;
+    state.simYearsDone = 0;
+    state.m4Elapsed = 0;
+    updateStageBar();
+    state.dirty = true;
+    ensureLoop();
+    if (source === 'mission') scrollToSimIfNeeded();
+  }
+
+  function finishRun() {
+    state.phase = 'done';
+    updateStageBar();
+    updateLiveBars();
+
+    if (state.activeTab === 'libre') {
+      toast(`Simulación lista: ${Math.round(state.model.ppm)} ppm · ${fmtDeltaT(state.model.tempC)}`);
+      return;
+    }
+
+    const m = MISSIONS.find((x) => x.id === state.activeTab);
+    if (!m) return;
+    const p = prog(m.id);
+
+    if (p.pred === null) {
+      toast('Ensayo libre listo. Elige tu predicción en la misión para registrarla.');
+      return;
+    }
+
+    p.runs = (p.runs || 0) + 1;
+
+    if (m.id === 'm1') {
+      if (!p.done && m.isDone(p)) {
+        completeMission(m, p);
+      } else {
+        saveProgress();
+        renderMissionUI();
+        if (!p.m1Seen[0] || !p.m1Seen[1]) {
+          toast('¡Bien! Ahora toca Fotosíntesis y Respiración para leerlos.');
+        }
+      }
+      return;
+    }
+
+    if (m.id === 'm2') {
+      const key = state.scenarioChoice.m2;
+      p.m2Runs[key] = { ppm: Math.round(state.model.ppm), tempC: state.model.tempC };
+      if (!p.m2Runs.e0 && key === 'e10') state.scenarioChoice.m2 = 'e0';
+      if (!p.m2Runs.e10 && key === 'e0') state.scenarioChoice.m2 = 'e10';
+    } else if (m.id === 'm3') {
+      const key = state.scenarioChoice.m3;
+      p.m3Runs[key] = { ppm: Math.round(state.model.ppm), tempC: state.model.tempC };
+      if (!p.m3Runs.ref3 && key === 'def3') state.scenarioChoice.m3 = 'ref3';
+      if (!p.m3Runs.def3 && key === 'ref3') state.scenarioChoice.m3 = 'def3';
+    } else if (m.id === 'm4') {
+      p.m4Tested[String(state.m4Ppm)] = { ppm: state.m4Ppm, tempC: state.model.tempC };
+    }
+
+    if (!p.done && m.isDone(p)) {
+      completeMission(m, p);
+    } else {
+      saveProgress();
+      renderMissionUI();
+      toast(`Resultado: ${Math.round(state.model.ppm)} ppm (${fmtDeltaT(state.model.tempC)}). Prueba el otro escenario.`);
+    }
+  }
+
+  function completeMission(m, p) {
+    p.done = true;
+    saveProgress();
+    toast(`¡Misión cumplida: ${m.title}!`);
+    celebrate();
+    renderMissionUI();
+  }
+
+  function inspectM1Process(idx) {
+    if (state.activeTab !== 'm1') return;
+    const p = prog('m1');
+    state.m1Selected = idx;
+    p.m1Seen[idx] = true;
+    saveProgress();
+    state.dirty = true;
+    ensureLoop();
+
+    const m = MISSIONS[0];
+    if (!p.done && p.pred !== null && m.isDone(p)) {
+      completeMission(m, p);
+    } else {
+      renderMissionUI();
+      if (p.pred === null) {
+        toast('Elige tu predicción arriba para completar la misión.');
+      }
+    }
+  }
+
+  // ---------- Simulation Stepping ----------
+  function stepCycleAnim(dt) {
+    state.runTime += dt;
+    state.tokenPhase = (state.tokenPhase + dt * 0.55) % 1;
+
+    const yearsPerSec = state.yearsTarget / state.runDuration;
+    state.simYearFloat = Math.min(state.yearsTarget, state.simYearFloat + yearsPerSec * dt);
+    const targetInt = Math.floor(state.simYearFloat);
+    while (state.simYearsDone < targetInt && state.simYearsDone < state.yearsTarget) {
+      state.model = stepYear(state.model, state.params);
+      state.simYearsDone += 1;
+    }
+    updateLiveBars();
+    updateStageBar();
+
+    if (state.runTime >= state.runDuration) {
+      while (state.simYearsDone < state.yearsTarget) {
+        state.model = stepYear(state.model, state.params);
+        state.simYearsDone += 1;
+      }
+      finishRun();
+    }
+  }
+
+  function updateConfetti(realDt) {
+    for (const c of state.confetti) {
+      c.vy += 840 * realDt;
+      c.x += c.vx * realDt;
+      c.y += c.vy * realDt;
+      c.a += c.va * realDt;
+      c.life -= realDt * 0.85;
+    }
+    state.confetti = state.confetti.filter((c) => c.life > 0 && c.y < H_CANVAS + 25);
+  }
+
+  // ---------- Canvas Geometry & Drawing ----------
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = sim.clientWidth;
+    if (!w) return;
+    const h = Math.round((w * H_CANVAS) / W);
+    sim.style.height = h + 'px';
+    sim.width = Math.round(w * dpr);
+    sim.height = Math.round(h * dpr);
+    scale = sim.width / W;
+    state.dirty = true;
+    draw();
+  }
+
+  function roundRect(x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawCarbonToken(x, y, glow) {
+    if (glow > 0) {
+      ctx.save();
+      ctx.globalAlpha = 0.45 * glow;
+      ctx.fillStyle = colors.star;
+      ctx.beginPath();
+      ctx.arc(x, y, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.fillStyle = colors['carbon-fill'];
+    ctx.strokeStyle = colors['carbon-outline'];
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(x, y, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '750 11px ' + dataFont;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('C', x, y + 0.5);
+  }
+
+  function drawFlowArrow({ x0, y0, x1, y1, flow, maxFlow, color, label, labelX, labelY, activeHighlight, glowInAir }) {
+    if (flow <= 0.05) return;
+    // Honest proportional width (natural 120 GtC is thick; 1-12 GtC is thinner)
+    const width = clamp(2.2 + (flow / maxFlow) * 11, 2.2, 13.5);
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len;
+    const uy = dy / len;
+
+    // Shaft stopping slightly before arrowhead
+    const headLen = Math.max(10, width + 5);
+    const sx1 = x1 - ux * headLen;
+    const sy1 = y1 - uy * headLen;
+
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(sx1, sy1);
+    ctx.stroke();
+
+    // Arrowhead
+    const px = -uy;
+    const py = ux;
+    const hw = Math.max(7, width * 0.72);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(sx1 + px * hw, sy1 + py * hw);
+    ctx.lineTo(sx1 - px * hw, sy1 - py * hw);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Flowing carbon tokens along shaft
+    const tokenCount = flow >= 60 ? 3 : flow >= 5 ? 2 : 1;
+    const animActive = state.phase === 'running' || state.phase === 'ambient';
+    for (let i = 0; i < tokenCount; i++) {
+      const t = (state.tokenPhase + i / tokenCount) % 1;
+      const tx = x0 + (sx1 - x0) * t;
+      const ty = y0 + (sy1 - y0) * t;
+      const glow = animActive && glowInAir && ty < 135 ? clamp(1 - (ty - 88) / 47, 0, 1) : 0;
+      drawCarbonToken(tx, ty, glow);
+    }
+
+    // Label pill cleanly beside arrow (never overlapping shaft)
+    if (label) {
+      ctx.font = '700 11.5px ' + fontFamily;
+      const txt = `${label} (${fmtNum(flow, flow >= 20 ? 0 : 1)})`;
+      const tw = ctx.measureText(txt).width + 14;
+      const ph = 24;
+      const lx = clamp(labelX, 8, W - tw - 8);
+      const ly = clamp(labelY - ph / 2, 8, H_CANVAS - ph - 8);
+
+      ctx.fillStyle = colors.panel;
+      ctx.strokeStyle = activeHighlight ? colors.accent : color;
+      ctx.lineWidth = activeHighlight ? 2.5 : 1.4;
+      roundRect(lx, ly, tw, ph, 8);
+      ctx.stroke();
+
+      ctx.fillStyle = colors.ink;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(txt, lx + 7, ly + ph / 2);
+    }
+  }
+
+  function drawReservoirCard(x, y, w, h, title, valGtC, maxGtC, color) {
+    ctx.fillStyle = colors.panel;
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1.5;
+    roundRect(x, y, w, h, 9);
+    ctx.stroke();
+
+    // Color swatch bar on left
+    ctx.fillStyle = color;
+    roundRect(x, y, 6, h, 3);
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = '700 11.5px ' + fontFamily;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(title, x + 13, y + 15);
+
+    ctx.font = '700 11.5px ' + dataFont;
+    ctx.textAlign = 'right';
+    ctx.fillText(`${Math.round(valGtC)} GtC`, x + w - 10, y + 15);
+
+    // Honest shared-scale GtC bar (0..5200 GtC)
+    const bx = x + 13;
+    const by = y + 29;
+    const bw = w - 23;
+    const bh = 10;
+    ctx.fillStyle = colors.line;
+    roundRect(bx, by, bw, bh, 5);
+
+    const frac = clamp(valGtC / maxGtC, 0.015, 1);
+    ctx.fillStyle = color;
+    roundRect(bx, by, bw * frac, bh, 5);
+  }
+
+  function drawThermometerCard(x, y, w, h, ppm, dt) {
+    ctx.fillStyle = colors.panel;
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1.5;
+    roundRect(x, y, w, h, 10);
+    ctx.stroke();
+
+    // Thermometer icon on left
+    const tx = x + 22;
+    const topY = y + 14;
+    const botY = y + h - 18;
+    ctx.fillStyle = colors.line;
+    roundRect(tx - 4, topY, 8, botY - topY, 4);
+    const fillFrac = clamp((dt + 1.5) / 6.5, 0.12, 1);
+    const fillTop = botY - (botY - topY) * fillFrac;
+    ctx.fillStyle = colors.heat;
+    roundRect(tx - 3, fillTop, 6, botY - fillTop, 3);
+    ctx.beginPath();
+    ctx.arc(tx, botY + 3, 8, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = '750 13.5px ' + dataFont;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`CO₂: ${Math.round(ppm)} ppm`, x + 42, y + 23);
+
+    ctx.fillStyle = dt >= 1.5 ? colors.heat : colors.ink;
+    ctx.fillText(`ΔT: ${fmtDeltaT(dt)}`, x + 42, y + 48);
+  }
+
+  function drawCycleScene() {
+    const m = state.model;
+    const fl = m.flows;
+    const warmBlend = clamp(m.tempC / 4.2, 0, 1);
+
+    // 1. Sky / Atmosphere band (y = 0..275, subtle warming tint as ΔT rises)
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, 275);
+    skyGrad.addColorStop(0, lerpColor(colors['sky-cool-top'], colors['sky-warm-top'], warmBlend));
+    skyGrad.addColorStop(1, lerpColor(colors['sky-cool-bot'], colors['sky-warm-bot'], warmBlend));
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, W, 275);
+
+    // Sun in clear upper center
+    ctx.fillStyle = colors.sun;
+    ctx.beginPath();
+    ctx.arc(460, 40, 20, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Soft clouds clear of cards and arrows
+    ctx.fillStyle = colors.panel;
+    ctx.globalAlpha = 0.72;
+    for (const cx of [365, 550]) {
+      ctx.beginPath();
+      ctx.arc(cx, 44, 13, 0, Math.PI * 2);
+      ctx.arc(cx + 14, 41, 16, 0, Math.PI * 2);
+      ctx.arc(cx + 30, 45, 12, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // 2. Ground & Ocean & Underground layers
+    // Land surface (left + center: x=0..610, y=275..342)
+    ctx.fillStyle = colors['soil-top'];
+    ctx.fillRect(0, 275, 345, 16);
+    ctx.fillStyle = colors.ground;
+    ctx.fillRect(0, 291, 610, 56);
+
+    // Ocean body (right: x=625..900, y=202..347)
+    const ocGrad = ctx.createLinearGradient(0, 202, 0, 347);
+    ocGrad.addColorStop(0, colors.ocean);
+    ocGrad.addColorStop(1, colors['ocean-deep']);
+    ctx.fillStyle = ocGrad;
+    ctx.fillRect(625, 202, 275, 145);
+
+    // Underground / fossils layer (y=347..470)
+    ctx.fillStyle = colors['ground-dark'];
+    ctx.fillRect(0, 347, W, H_CANVAS - 347);
+
+    // Coal/oil fossil seam pocket beneath factory
+    ctx.fillStyle = colors.fossil;
+    roundRect(365, 366, 225, 32, 12);
+    ctx.fillStyle = colors['fossil-seam'];
+    roundRect(390, 374, 64, 14, 6);
+    roundRect(480, 372, 82, 16, 6);
+
+    // 3. Forest (x = 30..310, y = 195..275)
+    const sway = (state.phase === 'running' || state.phase === 'ambient') && !reduceMotion.matches
+      ? Math.sin((state.runTime + state.ambientTime) * 2.2) * 3.5
+      : 0;
+    const trees = [
+      { x: 56, h: 68, r: 24 },
+      { x: 118, h: 76, r: 27 },
+      { x: 184, h: 72, r: 25 },
+      { x: 246, h: 66, r: 23 }
+    ];
+    for (let i = 0; i < trees.length; i++) {
+      const tr = trees[i];
+      // Show a stump on the rightmost tree if heavy deforestation
+      if (i === 3 && state.params.deforestation >= 2) {
+        ctx.fillStyle = colors.ground;
+        roundRect(tr.x - 6, 258, 12, 18, 2);
+        continue;
+      }
+      ctx.fillStyle = colors.ground;
+      roundRect(tr.x - 5, 275 - tr.h * 0.55, 10, tr.h * 0.55, 3);
+      ctx.fillStyle = i % 2 === 0 ? colors.forest : colors['forest-dark'];
+      ctx.beginPath();
+      ctx.arc(tr.x + sway * (i % 2 ? 1 : 0.7), 275 - tr.h * 0.65, tr.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (state.params.reforestation > 0) {
+      // Young saplings growing
+      for (const sx of [292, 316]) {
+        ctx.fillStyle = colors.ground;
+        roundRect(sx - 2, 256, 4, 19, 2);
+        ctx.fillStyle = colors.forest;
+        ctx.beginPath();
+        ctx.arc(sx + sway * 0.6, 252, 11, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 4. Factory & Car (x = 466..608, y = 196..291)
+    // Paved base
+    ctx.fillStyle = colors['fossil-seam'];
+    ctx.fillRect(448, 275, 165, 16);
+    // Factory building
+    ctx.fillStyle = colors['fossil-seam'];
+    roundRect(466, 232, 68, 43, 4);
+    roundRect(484, 196, 16, 40, 3);
+    // Windows
+    ctx.fillStyle = colors.sun;
+    roundRect(476, 244, 12, 10, 2);
+    roundRect(496, 244, 12, 10, 2);
+    roundRect(516, 244, 10, 10, 2);
+    // Car
+    ctx.fillStyle = colors.emit;
+    roundRect(548, 256, 46, 14, 5);
+    roundRect(557, 246, 26, 12, 4);
+    ctx.fillStyle = colors.fossil;
+    ctx.beginPath();
+    ctx.arc(558, 271, 5, 0, Math.PI * 2);
+    ctx.arc(584, 271, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 5. Reservoir Cards (all on shared 5200 GtC honest scale)
+    const SHARED_MAX = 5200;
+    drawReservoirCard(18, 12, 270, 52, 'Atmósfera (aire)', m.air, SHARED_MAX, colors.air);
+    drawThermometerCard(626, 12, 256, 68, m.ppm, m.tempC);
+    drawReservoirCard(20, 286, 274, 52, 'Plantas y suelos', m.plants, SHARED_MAX, colors.forest);
+    drawReservoirCard(634, 272, 248, 52, 'Océano superficial', m.ocean, SHARED_MAX, colors.ocean);
+    drawReservoirCard(290, 406, 336, 52, 'Combustibles fósiles (subsuelo)', m.fossils, SHARED_MAX, colors['fossil-seam']);
+
+    // Factory zone label cleanly inside ground strip
+    ctx.fillStyle = colors.panel;
+    ctx.font = '700 11px ' + fontFamily;
+    const fTxt = 'Fábrica y vehículos';
+    const fW = ctx.measureText(fTxt).width + 14;
+    roundRect(530 - fW / 2, 298, fW, 20, 7);
+    ctx.fillStyle = colors.ink;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(fTxt, 530, 308);
+
+    // 6. Flow Arrows & Labels (separated x-lanes in y = 76..194 with zero overlap)
+    const m1Pending = state.activeTab === 'm1' && !prog('m1').done;
+    const m1HiPhoto = state.activeTab === 'm1' && (state.m1Selected === 0 || (m1Pending && !prog('m1').m1Seen[0]));
+    const m1HiResp = state.activeTab === 'm1' && (state.m1Selected === 1 || (m1Pending && !prog('m1').m1Seen[1]));
+
+    // Fotosíntesis (air -> plants)
+    drawFlowArrow({
+      x0: 42, y0: 76, x1: 42, y1: 186,
+      flow: fl.photosynthesis, maxFlow: 135,
+      color: colors.forest,
+      label: 'Fotosíntesis',
+      labelX: 54, labelY: 114,
+      activeHighlight: m1HiPhoto,
+      glowInAir: false
+    });
+
+    // Respiración (plants -> air)
+    drawFlowArrow({
+      x0: 196, y0: 186, x1: 196, y1: 76,
+      flow: fl.respiration, maxFlow: 135,
+      color: colors.resp,
+      label: 'Respiración',
+      labelX: 208, labelY: 114,
+      activeHighlight: m1HiResp,
+      glowInAir: true
+    });
+
+    // Deforestación / Reforestación (only drawn when active)
+    if (fl.deforestation > 0.05) {
+      drawFlowArrow({
+        x0: 344, y0: 188, x1: 344, y1: 82,
+        flow: fl.deforestation, maxFlow: 120,
+        color: colors.emit,
+        label: 'Deforestación',
+        labelX: 356, labelY: 156,
+        activeHighlight: false,
+        glowInAir: true
+      });
+    } else if (fl.reforestation > 0.05) {
+      drawFlowArrow({
+        x0: 344, y0: 82, x1: 344, y1: 188,
+        flow: fl.reforestation, maxFlow: 120,
+        color: colors.forest,
+        label: 'Reforestación',
+        labelX: 356, labelY: 156,
+        activeHighlight: false,
+        glowInAir: false
+      });
+    }
+
+    // Combustión (fossils -> factory -> air)
+    if (fl.combustion > 0.05) {
+      // Underground to factory riser
+      ctx.save();
+      ctx.strokeStyle = colors.emit;
+      ctx.lineWidth = clamp(2 + (fl.combustion / 120) * 10, 2, 5);
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(492, 366);
+      ctx.lineTo(492, 275);
+      ctx.stroke();
+      ctx.restore();
+
+      drawFlowArrow({
+        x0: 492, y0: 194, x1: 492, y1: 82,
+        flow: fl.combustion, maxFlow: 120,
+        color: colors.emit,
+        label: 'Combustión',
+        labelX: 506, labelY: 114,
+        activeHighlight: false,
+        glowInAir: true
+      });
+    }
+
+    // Océano (air <-> ocean)
+    if (Math.abs(fl.ocean) > 0.05) {
+      const intoOcean = fl.ocean > 0;
+      drawFlowArrow({
+        x0: 716, y0: intoOcean ? 92 : 194,
+        x1: 716, y1: intoOcean ? 194 : 92,
+        flow: Math.abs(fl.ocean), maxFlow: 120,
+        color: colors.ocean,
+        label: 'Océano',
+        labelX: 730, labelY: 142,
+        activeHighlight: false,
+        glowInAir: !intoOcean
+      });
+    } else {
+      // Equilibrium note badge when net ocean exchange ≈ 0 (280 ppm)
+      ctx.fillStyle = colors.panel;
+      ctx.strokeStyle = colors.ocean;
+      ctx.lineWidth = 1.4;
+      const txt = 'Océano (en equilibrio)';
+      ctx.font = '700 11.5px ' + fontFamily;
+      const tw = ctx.measureText(txt).width + 14;
+      roundRect(682, 130, tw, 24, 8);
+      ctx.stroke();
+      ctx.fillStyle = colors.ink;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(txt, 689, 142);
+    }
+  }
+
+  function m1Hotspots() {
+    return [
+      { idx: 0, x: 24, y: 74, w: 158, h: 116 },
+      { idx: 1, x: 184, y: 74, w: 148, h: 116 }
+    ];
+  }
+
+  function drawGreenhouseArrow(x0, y0, x1, y1, color, progress, width = 5) {
+    if (progress <= 0) return;
+    const cx = x0 + (x1 - x0) * progress;
+    const cy = y0 + (y1 - y0) * progress;
+    const dx = cx - x0;
+    const dy = cy - y0;
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len;
+    const uy = dy / len;
+    const head = Math.min(12, len * 0.45);
+
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(cx - ux * head, cy - uy * head);
+    ctx.stroke();
+
+    const px = -uy;
+    const py = ux;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx - ux * head + px * 7, cy - uy * head + py * 7);
+    ctx.lineTo(cx - ux * head - px * 7, cy - uy * head - py * 7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawGreenhouseReturnArrow(hx, color, progress, width = 5) {
+    if (progress <= 0) return;
+    const p0 = { x: hx + 11, y: 202 };
+    const c1 = { x: hx + 11, y: 166 };
+    const c2 = { x: hx + 31, y: 166 };
+    const p1 = { x: hx + 31, y: 202 };
+    const p2 = { x: hx + 31, y: 382 };
+
+    const pts = [];
+    const segs = 24;
+    for (let i = 0; i <= segs; i++) {
+      const t = i / segs;
+      const u = 1 - t;
+      pts.push({
+        x: u * u * u * p0.x + 3 * u * u * t * c1.x + 3 * u * t * t * c2.x + t * t * t * p1.x,
+        y: u * u * u * p0.y + 3 * u * u * t * c1.y + 3 * u * t * t * c2.y + t * t * t * p1.y
+      });
+    }
+    pts.push(p2);
+
+    const cum = [0];
+    for (let i = 1; i < pts.length; i++) {
+      cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
+    }
+    const totalLen = cum[cum.length - 1];
+    const targetLen = totalLen * clamp(progress, 0, 1);
+    if (targetLen < 1) return;
+
+    const head = Math.min(12, targetLen * 0.45);
+    const shaftEndLen = Math.max(0, targetLen - head);
+
+    function sampleAt(dist) {
+      for (let i = 1; i < pts.length; i++) {
+        if (dist <= cum[i] || i === pts.length - 1) {
+          const segLen = cum[i] - cum[i - 1] || 1;
+          const f = clamp((dist - cum[i - 1]) / segLen, 0, 1);
+          return {
+            x: pts[i - 1].x + (pts[i].x - pts[i - 1].x) * f,
+            y: pts[i - 1].y + (pts[i].y - pts[i - 1].y) * f,
+            idx: i
+          };
+        }
+      }
+      return { x: p2.x, y: p2.y, idx: pts.length - 1 };
+    }
+
+    const tip = sampleAt(targetLen);
+    const shaftEnd = sampleAt(shaftEndLen);
+    const dx = tip.x - shaftEnd.x;
+    const dy = tip.y - shaftEnd.y;
+    const d = Math.hypot(dx, dy) || 1;
+    const ux = dx / d;
+    const uy = dy / d;
+    const px = -uy;
+    const py = ux;
+
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < shaftEnd.idx; i++) {
+      ctx.lineTo(pts[i].x, pts[i].y);
+    }
+    ctx.lineTo(shaftEnd.x, shaftEnd.y);
+    ctx.stroke();
+
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(tip.x, tip.y);
+    ctx.lineTo(shaftEnd.x + px * 7, shaftEnd.y + py * 7);
+    ctx.lineTo(shaftEnd.x - px * 7, shaftEnd.y - py * 7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawGreenhouseScene() {
+    const ppm = state.m4Ppm;
+    const pFrac = state.phase === 'ready' ? 1 : clamp(state.m4Elapsed / M4_DURATION, 0, 1);
+
+    // Space / Upper sky
+    const spGrad = ctx.createLinearGradient(0, 0, 0, 125);
+    spGrad.addColorStop(0, colors['space-top']);
+    spGrad.addColorStop(1, colors['space-bot']);
+    ctx.fillStyle = spGrad;
+    ctx.fillRect(0, 0, W, 125);
+
+    // Lower atmosphere below greenhouse band
+    const airGrad = ctx.createLinearGradient(0, 125, 0, 385);
+    airGrad.addColorStop(0, colors['sky-cool-top']);
+    airGrad.addColorStop(1, colors['sky-warm-bot']);
+    ctx.fillStyle = airGrad;
+    ctx.fillRect(0, 125, W, 260);
+
+    // Greenhouse CO2 band (y = 125..245)
+    const bandAlpha = ppm === 280 ? 0.14 : ppm === 410 ? 0.24 : 0.36;
+    ctx.fillStyle = colors.air;
+    ctx.globalAlpha = bandAlpha;
+    ctx.fillRect(0, 125, W, 120);
+    ctx.globalAlpha = 1;
+
+    // CO2 molecules in layer proportional to ppm (6, 10, 16), clear of left label pill
+    const molCount = ppm === 280 ? 6 : ppm === 410 ? 10 : 16;
+    for (let i = 0; i < molCount; i++) {
+      const mx = 240 + ((i * 53) % 620);
+      const my = 148 + ((i * 31) % 82);
+      ctx.fillStyle = colors.heat;
+      ctx.beginPath();
+      ctx.arc(mx - 8, my, 4.5, 0, Math.PI * 2);
+      ctx.arc(mx + 8, my, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = colors['carbon-fill'];
+      ctx.strokeStyle = colors['carbon-outline'];
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(mx, my, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Sun at top-left
+    ctx.fillStyle = colors.sun;
+    ctx.beginPath();
+    ctx.arc(82, 56, 30, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Sun label pill
+    ctx.fillStyle = colors.panel;
+    ctx.strokeStyle = colors.sun;
+    ctx.lineWidth = 1.5;
+    roundRect(126, 40, 146, 28, 9);
+    ctx.stroke();
+    ctx.fillStyle = colors.ink;
+    ctx.font = '700 12px ' + fontFamily;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Sol (luz solar)', 138, 54);
+
+    // Layer label pill
+    ctx.fillStyle = colors.panel;
+    ctx.strokeStyle = colors.air;
+    ctx.lineWidth = 1.5;
+    roundRect(18, 134, 198, 26, 8);
+    ctx.stroke();
+    ctx.fillStyle = colors.ink;
+    ctx.fillText(`Aire con CO₂ (${ppm} ppm)`, 28, 147);
+
+    // Top-center thermometer/ppm card (clear of both Sun and escaping right-side arrows)
+    drawThermometerCard(314, 14, 256, 68, ppm, temperatureFor(ppm));
+
+    // Earth ground (y = 385..470)
+    ctx.fillStyle = colors.forest;
+    ctx.fillRect(0, 385, W, 14);
+    ctx.fillStyle = colors.ground;
+    ctx.fillRect(0, 399, W, H_CANVAS - 399);
+
+    // Sunlight arrows (yellow) — ALWAYS pass straight through to ground
+    const sunProg = clamp(pFrac / 0.45, 0, 1);
+    for (const sx of [118, 208, 298]) {
+      drawGreenhouseArrow(sx - 30, 94, sx + 22, 382, colors.sun, sunProg, 5);
+    }
+
+    // Heat / infrared arrows (red) rising from ground; more bounce back down with higher CO2
+    const upProg = clamp((pFrac - 0.25) / 0.4, 0, 1);
+    const retProg = clamp((pFrac - 0.55) / 0.45, 0, 1);
+    const bouncedCount = ppm === 280 ? 2 : ppm === 410 ? 3 : 4;
+    const heatXs = [598, 662, 726, 790, 854];
+
+    for (let i = 0; i < heatXs.length; i++) {
+      const hx = heatXs[i];
+      const bounces = i < bouncedCount;
+      if (bounces) {
+        drawGreenhouseArrow(hx, 382, hx, 196, colors.heat, upProg, 5);
+        if (retProg > 0) {
+          drawGreenhouseReturnArrow(hx, colors.heat, retProg, 5);
+        }
+      } else {
+        drawGreenhouseArrow(hx, 382, hx, 36, colors.heat, upProg, 4.5);
+      }
+    }
+
+    // Legend pills cleanly in bottom ground strip (never overlapping arrows)
+    ctx.fillStyle = colors.panel;
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1.4;
+    roundRect(22, 412, 856, 42, 10);
+    ctx.stroke();
+
+    ctx.font = '700 12px ' + fontFamily;
+    ctx.fillStyle = colors.ink;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    const summary = ppm === 280
+      ? '280 ppm: la luz del Sol entra · 3 flechas de calor escapan al espacio y 2 vuelven al suelo.'
+      : ppm === 410
+        ? '410 ppm (hoy): la luz del Sol entra · 2 flechas de calor escapan y 3 vuelven al suelo.'
+        : '560 ppm: la luz del Sol entra igual · solo 1 flecha de calor escapa y 4 vuelven al suelo.';
+    ctx.fillText(summary, 36, 433);
+  }
+
+  function drawPausedOverlay() {
+    if (state.phase !== 'paused') return;
+    ctx.fillStyle = colors.panel;
+    ctx.strokeStyle = colors.accent;
+    ctx.lineWidth = 2;
+    roundRect(W / 2 - 95, H_CANVAS / 2 - 26, 190, 52, 14);
+    ctx.stroke();
+    ctx.fillStyle = colors.ink;
+    ctx.font = '750 24px ' + fontFamily;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('EN PAUSA', W / 2, H_CANVAS / 2);
+  }
+
+  function drawConfetti() {
+    const palette = [colors.star, colors.accent, colors.good, colors.forest, colors.ocean];
+    for (let i = 0; i < state.confetti.length; i++) {
+      const c = state.confetti[i];
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.a);
+      ctx.fillStyle = palette[c.colorIdx % palette.length];
+      ctx.globalAlpha = Math.max(0, c.life);
+      ctx.fillRect(-6, -3, 12, 6);
+      ctx.restore();
+    }
+  }
+
+  function draw() {
+    if (!scale) return;
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.clearRect(0, 0, W, H_CANVAS);
+    if (state.view === 'greenhouse') {
+      drawGreenhouseScene();
+    } else {
+      drawCycleScene();
+    }
+    drawPausedOverlay();
+    drawConfetti();
+  }
+
+  // ---------- Toast & Celebration ----------
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  function celebrate() {
+    if (reduceMotion.matches) return;
+    for (let i = 0; i < 80; i++) {
+      state.confetti.push({
+        x: W / 2 + (Math.random() - 0.5) * 260,
+        y: H_CANVAS * 0.35,
+        vx: (Math.random() - 0.5) * 640,
+        vy: -180 - Math.random() * 400,
+        a: Math.random() * 6,
+        va: (Math.random() - 0.5) * 11,
+        life: 1.5,
+        colorIdx: i
+      });
+    }
+    ensureLoop();
+  }
+
+  // ---------- Main Loop (fixed step, stops when idle) ----------
+  function needsAnimation() {
+    return state.phase === 'running' || state.phase === 'ambient' || state.confetti.length > 0 || state.dirty;
+  }
+
+  function ensureLoop() {
+    if (rafId) return;
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function loop(now) {
+    rafId = 0;
+    const realDt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+    lastTime = now;
+
+    if (state.phase === 'running') {
+      if (state.view === 'greenhouse') {
+        simAcc += realDt;
+        while (simAcc >= STEP && state.phase === 'running') {
+          state.m4Elapsed = Math.min(M4_DURATION, state.m4Elapsed + STEP);
+          simAcc -= STEP;
+          state.dirty = true;
+          if (state.m4Elapsed >= M4_DURATION) {
+            updateStageBar();
+            finishRun();
+          }
+        }
+        if (state.phase === 'running') updateStageBar();
+      } else {
+        simAcc += realDt;
+        let steps = 0;
+        while (simAcc >= STEP && steps < 12 && state.phase === 'running') {
+          stepCycleAnim(STEP);
+          simAcc -= STEP;
+          steps++;
+        }
+        if (steps >= 12 || state.phase !== 'running') simAcc = 0;
+        state.dirty = true;
+      }
+    } else if (state.phase === 'ambient') {
+      simAcc += realDt;
+      while (simAcc >= STEP && state.phase === 'ambient') {
+        state.ambientTime += STEP;
+        state.tokenPhase = (state.tokenPhase + STEP * 0.4) % 1;
+        simAcc -= STEP;
+        state.dirty = true;
+        if (state.ambientTime >= 10) {
+          state.phase = 'ready';
+          simAcc = 0;
+        }
+      }
+    } else {
+      simAcc = 0;
+    }
+
+    if (state.confetti.length > 0) {
+      updateConfetti(realDt);
+      state.dirty = true;
+    }
+
+    if (state.dirty) {
+      draw();
+      state.dirty = false;
+    }
+
+    if (needsAnimation()) {
+      rafId = requestAnimationFrame(loop);
+    }
+  }
+
+  // ---------- Mission & Custom UI Rendering ----------
+  function renderMissionUI() {
+    let totalStars = 0;
+    for (const m of MISSIONS) totalStars += starsFor(m).filter(Boolean).length;
+    $('score').textContent = `${totalStars} / ${TOTAL_STARS}`;
+
+    const tabsHtml = MISSIONS.map((m) => {
+      const p = prog(m.id);
+      const active = state.activeTab === m.id;
+      return `<button class="tab ${active ? 'active' : ''} ${p.done ? 'done-tab' : ''}" type="button" role="tab" aria-selected="${active}" data-tab="${m.id}">${m.tab}</button>`;
+    }).join('') + `<button class="tab ${state.activeTab === 'libre' ? 'active' : ''}" type="button" role="tab" aria-selected="${state.activeTab === 'libre'}" data-tab="libre">Libre</button>`;
+    $('mission-tabs').innerHTML = tabsHtml;
+
+    if (state.activeTab === 'libre') {
+      renderLibreCard();
+    } else {
+      renderActiveMissionCard();
+    }
+
+    $('mission-grid').innerHTML = MISSIONS.map((item) => {
+      const ip = prog(item.id);
+      const istars = starsFor(item);
+      const isAct = state.activeTab === item.id;
+      return `<article class="mini-card ${isAct ? 'active' : ''} ${ip.done ? 'done' : ''}">
+        <div>
+          <div class="mission-head">
+            <div><div class="mission-kicker">${item.kicker}</div><h4>${item.title}</h4></div>
+            <div class="stars" aria-label="${istars.filter(Boolean).length} de ${istars.length} estrellas">${istars.map((s) => STAR.replace('<svg', `<svg class="${s ? 'on' : ''}"`)).join('')}</div>
+          </div>
+          <p style="margin-top:6px">${ip.done ? 'Completada' : item.goalText(ip)}</p>
+        </div>
+        <button class="btn ${isAct ? 'primary' : ''}" type="button" data-goto="${item.id}">${isAct ? 'Misión abierta' : 'Abrir misión'}</button>
+      </article>`;
+    }).join('');
+  }
+
+  function renderActiveMissionCard() {
+    const m = MISSIONS.find((x) => x.id === state.activeTab) || MISSIONS[0];
+    const p = prog(m.id);
+    const stars = starsFor(m);
+
+    const optHtml = (list, picked, correct, action, reveal) => list.map((o, i) => {
+      let cls = 'opt';
+      if (picked === i) cls += ' picked';
+      if (reveal && picked === i) cls += i === correct ? ' right' : ' wrong';
+      return `<button class="${cls}" type="button" data-action="${action}" data-id="${m.id}" data-i="${i}" ${picked !== null ? 'disabled' : ''}>${o}</button>`;
+    }).join('');
+
+    let body = `<div class="mission-head">
+      <div><div class="mission-kicker">${m.kicker}</div><h3>${m.title}</h3></div>
+      <div class="stars" aria-label="${stars.filter(Boolean).length} de ${stars.length} estrellas">${stars.map((s) => STAR.replace('<svg', `<svg class="${s ? 'on' : ''}"`)).join('')}</div>
+    </div>`;
+
+    body += `<p class="mission-q">${m.ask}</p>`;
+    body += `<div class="opts">${optHtml(m.options, p.pred, m.correct, 'pred', p.done)}</div>`;
+
+    // Context-specific controls ONLY in the missions that use them
+    if (m.id === 'm2') {
+      const sc = state.scenarioChoice.m2;
+      body += `<div class="ctx-box">
+        <span class="ctx-title">Escenario de emisiones fósiles</span>
+        <div class="seg">
+          <button class="proc-btn ${p.m2Runs.e10 ? 'seen' : ''}" type="button" data-action="sc2" data-id="m2" data-sc="e10" aria-pressed="${sc === 'e10'}">10 GtC/año (hoy)</button>
+          <button class="proc-btn ${p.m2Runs.e0 ? 'seen' : ''}" type="button" data-action="sc2" data-id="m2" data-sc="e0" aria-pressed="${sc === 'e0'}">0 GtC/año</button>
+        </div>
+      </div>`;
+    } else if (m.id === 'm3') {
+      const sc = state.scenarioChoice.m3;
+      body += `<div class="ctx-box">
+        <span class="ctx-title">Escenario de bosque (emisiones = 10)</span>
+        <div class="seg">
+          <button class="proc-btn ${p.m3Runs.def3 ? 'seen' : ''}" type="button" data-action="sc3" data-id="m3" data-sc="def3" aria-pressed="${sc === 'def3'}">Deforestación 3</button>
+          <button class="proc-btn ${p.m3Runs.ref3 ? 'seen' : ''}" type="button" data-action="sc3" data-id="m3" data-sc="ref3" aria-pressed="${sc === 'ref3'}">Reforestación 3</button>
+        </div>
+      </div>`;
+    } else if (m.id === 'm4') {
+      body += `<div class="ctx-box">
+        <div class="row">
+          <label for="m4-ppm">CO₂ en el aire <output id="m4-ppm-out">${state.m4Ppm} ppm</output></label>
+          <div class="seg-3">
+            ${M4_PPMS.map((v) => `<button class="proc-btn ${p.m4Tested[String(v)] ? 'seen' : ''}" type="button" data-action="m4ppm" data-id="m4" data-ppm="${v}" aria-pressed="${state.m4Ppm === v}">${v} ppm</button>`).join('')}
+          </div>
+          <input id="m4-ppm" type="range" min="0" max="2" step="1" value="${M4_PPMS.indexOf(state.m4Ppm)}" aria-label="CO₂ en el aire (280, 410 o 560 ppm)">
+        </div>
+      </div>`;
+    }
+
+    if (!p.done) {
+      const canStart = p.pred !== null;
+      body += `<div class="actions">
+        <button class="btn" type="button" data-action="setup" data-id="${m.id}">Preparar experimento</button>
+        <button class="btn primary" type="button" data-action="start" data-id="${m.id}" ${canStart ? '' : 'disabled'}>Simular</button>
+      </div>`;
+      if (!canStart) {
+        body += '<p class="gate-reason">Elige tu predicción arriba para activar «Simular» en esta misión.</p>';
+      }
+      body += `<div class="goal">${m.goalText(p)}</div>`;
+    }
+
+    if (m.id === 'm1') {
+      body += `<div class="ctx-box">
+        <span class="ctx-title">Procesos del escenario (toca en el dibujo o aquí)</span>
+        <div class="seg">
+          ${M1_PROCESSES.map((pr, idx) => `<button class="proc-btn ${p.m1Seen[idx] ? 'seen' : ''}" type="button" data-action="proc" data-id="m1" data-proc="${idx}" aria-pressed="${state.m1Selected === idx}">${pr.name}</button>`).join('')}
+        </div>
+        ${state.m1Selected !== null ? `<div class="proc-readout"><strong>${M1_PROCESSES[state.m1Selected].name}:</strong> ${M1_PROCESSES[state.m1Selected].detail}</div>` : ''}
+      </div>`;
+    }
+
+    if (m.id === 'm2' && (p.m2Runs.e10 || p.m2Runs.e0)) {
+      const r10 = p.m2Runs.e10;
+      const r0 = p.m2Runs.e0;
+      body += `<div class="table-wrap"><table class="runs"><thead><tr><th>Escenario (50 años)</th><th>CO₂ final</th><th>ΔT final</th></tr></thead><tbody>
+        <tr><td>10 GtC/año</td><td>${r10 ? r10.ppm + ' ppm' : '—'}</td><td>${r10 ? fmtDeltaT(r10.tempC) : '—'}</td></tr>
+        <tr><td>0 GtC/año</td><td>${r0 ? r0.ppm + ' ppm' : '—'}</td><td>${r0 ? fmtDeltaT(r0.tempC) : '—'}</td></tr>
+      </tbody></table></div>`;
+    }
+    if (m.id === 'm3' && (p.m3Runs.def3 || p.m3Runs.ref3)) {
+      const rDef = p.m3Runs.def3;
+      const rRef = p.m3Runs.ref3;
+      body += `<div class="table-wrap"><table class="runs"><thead><tr><th>Escenario (50 años)</th><th>CO₂ final</th><th>ΔT final</th></tr></thead><tbody>
+        <tr><td>Deforestación 3</td><td>${rDef ? rDef.ppm + ' ppm' : '—'}</td><td>${rDef ? fmtDeltaT(rDef.tempC) : '—'}</td></tr>
+        <tr><td>Reforestación 3</td><td>${rRef ? rRef.ppm + ' ppm' : '—'}</td><td>${rRef ? fmtDeltaT(rRef.tempC) : '—'}</td></tr>
+        <tr><td>Solo emisiones 10 (ref.)</td><td>522 ppm</td><td>+2,7 °C</td></tr>
+      </tbody></table></div>`;
+    }
+
+    if (p.done) {
+      const ok = p.pred === m.correct;
+      body += `<div class="reveal">
+        <div class="verdict ${ok ? 'good' : 'bad'}">${ok ? '¡Tu predicción coincidió con el modelo!' : 'El modelo mostró otra cosa: así se aprende.'}</div>
+        <p class="why"><strong>Compara con el modelo:</strong> ${m.explain}</p>`;
+      if (m.follow) {
+        body += `<p class="mission-q"><strong>Pregunta extra:</strong> ${m.follow.ask}</p>
+          <div class="opts">${optHtml(m.follow.options, p.fol, m.follow.correct, 'fol', true)}</div>`;
+        if (p.fol !== null) body += `<p class="why">${m.follow.feedback}</p>`;
+      }
+      const nextIdx = MISSIONS.findIndex((x) => x.id === m.id) + 1;
+      const nextM = MISSIONS[nextIdx];
+      body += `<div class="actions">
+        ${nextM ? `<button class="btn primary" type="button" data-action="goto" data-id="${nextM.id}">Siguiente: ${nextM.tab}</button>` : ''}
+        <button class="btn" type="button" data-action="replay" data-id="${m.id}">Repetir misión</button>
+      </div></div>`;
+    }
+
+    $('active-mission').innerHTML = body;
+  }
+
+  function renderLibreCard() {
+    const l = state.libre;
+    $('active-mission').innerHTML = `
+      <div class="mission-head">
+        <div><div class="mission-kicker">Modo abierto</div><h3>Laboratorio libre</h3></div>
+      </div>
+      <p class="mission-q">Ajusta las actividades humanas y simula entre 10 y 100 años.</p>
+      <div class="row">
+        <label>Inicio del experimento</label>
+        <div class="seg">
+          <button class="btn" type="button" data-action="lstart" data-id="custom" data-val="today" aria-pressed="${l.startPpm === 'today'}">Hoy (410 ppm)</button>
+          <button class="btn" type="button" data-action="lstart" data-id="custom" data-val="pre" aria-pressed="${l.startPpm === 'pre'}">Preindustrial (280)</button>
+        </div>
+      </div>
+      <div class="row">
+        <label for="l-emit">Emisiones fósiles <output id="l-emit-out">${fmtNum(l.emissions, 1)} GtC/año</output></label>
+        <input id="l-emit" type="range" min="0" max="12" step="0.5" value="${l.emissions}">
+      </div>
+      <div class="row">
+        <label for="l-def">Deforestación <output id="l-def-out">${fmtNum(l.deforestation, 1)} GtC/año</output></label>
+        <input id="l-def" type="range" min="0" max="3" step="0.5" value="${l.deforestation}">
+      </div>
+      <div class="row">
+        <label for="l-ref">Reforestación <output id="l-ref-out">${fmtNum(l.reforestation, 1)} GtC/año</output></label>
+        <input id="l-ref" type="range" min="0" max="3" step="0.5" value="${l.reforestation}">
+      </div>
+      <div class="row">
+        <label for="l-yrs">Años a simular <output id="l-yrs-out">${l.years} años</output></label>
+        <input id="l-yrs" type="range" min="10" max="100" step="5" value="${l.years}">
+      </div>
+      <div class="actions">
+        <button class="btn primary" type="button" data-action="lrun" data-id="custom">Simular</button>
+        <button class="btn" type="button" data-action="lreset" data-id="custom">Valores de hoy</button>
+      </div>
+    `;
+  }
+
+  function selectTab(tabId, shouldSetup = true) {
+    state.activeTab = tabId;
+    if (tabId === 'libre') {
+      if (shouldSetup) applyLibreScenario(false);
+      renderMissionUI();
+      toast('Modo libre listo');
+      return;
+    }
+    const m = MISSIONS.find((x) => x.id === tabId);
+    if (m && shouldSetup) m.setup(false);
+    renderMissionUI();
+    if (m) toast(`Misión seleccionada: ${m.title}`);
+  }
+
+  function scrollToSimIfNeeded() {
+    const r = sim.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > window.innerHeight) {
+      sim.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'center' });
+    }
+  }
+
+  // ---------- Event Listeners ----------
+  $('theme-toggle').addEventListener('click', toggleTheme);
+
+  $('mission-tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-tab]');
+    if (!b) return;
+    selectTab(b.dataset.tab, true);
+  });
+
+  $('mission-grid').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-goto]');
+    if (!b) return;
+    selectTab(b.dataset.goto, true);
+    scrollToSimIfNeeded();
+  });
+
+  $('active-mission').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-action]');
+    if (!b) return;
+    const id = b.dataset.id;
+    const action = b.dataset.action;
+
+    if (id === 'custom') {
+      if (action === 'lstart') {
+        state.libre.startPpm = b.dataset.val;
+        applyLibreScenario(false);
+        renderMissionUI();
+      } else if (action === 'lrun') {
+        startRun('mission');
+      } else if (action === 'lreset') {
+        state.libre = { startPpm: 'today', emissions: 10, deforestation: 1.5, reforestation: 0, years: 50 };
+        applyLibreScenario(false);
+        renderMissionUI();
+        toast('Valores restablecidos a hoy');
+      }
+      return;
+    }
+
+    const m = MISSIONS.find((x) => x.id === id);
+    if (!m) return;
+    const p = prog(id);
+
+    switch (action) {
+      case 'pred':
+        p.pred = +b.dataset.i;
+        saveProgress();
+        m.setup(false);
+        renderMissionUI();
+        toast('Predicción guardada. ¡Toca «Simular» para comprobarlo!');
+        break;
+      case 'setup':
+        m.setup(false);
+        renderMissionUI();
+        toast('Experimento preparado');
+        break;
+      case 'start':
+        startRun('mission');
+        break;
+      case 'proc':
+        inspectM1Process(+b.dataset.proc);
+        break;
+      case 'sc2':
+        state.scenarioChoice.m2 = b.dataset.sc;
+        m.setup(false);
+        renderMissionUI();
+        break;
+      case 'sc3':
+        state.scenarioChoice.m3 = b.dataset.sc;
+        m.setup(false);
+        renderMissionUI();
+        break;
+      case 'm4ppm':
+        state.m4Ppm = +b.dataset.ppm;
+        applyGreenhouseScenario(state.m4Ppm);
+        renderMissionUI();
+        break;
+      case 'fol':
+        p.fol = +b.dataset.i;
+        saveProgress();
+        if (p.fol === m.follow.correct) {
+          toast('¡Estrella extra!');
+          celebrate();
+        } else {
+          toast('Lee la respuesta abajo para descubrir por qué.');
+        }
+        renderMissionUI();
+        break;
+      case 'goto':
+        selectTab(id, true);
+        break;
+      case 'replay':
+        progress[id] = {
+          pred: null, done: false, fol: null, runs: 0,
+          m1Seen: [false, false], m2Runs: {}, m3Runs: {}, m4Tested: {}
+        };
+        if (id === 'm1') state.m1Selected = null;
+        saveProgress();
+        selectTab(id, true);
+        break;
+    }
+  });
+
+  $('active-mission').addEventListener('input', (e) => {
+    const t = e.target;
+    if (t.id === 'm4-ppm') {
+      state.m4Ppm = M4_PPMS[+t.value] || 280;
+      $('m4-ppm-out').textContent = `${state.m4Ppm} ppm`;
+      for (const btn of $('active-mission').querySelectorAll('button[data-action="m4ppm"]')) {
+        btn.setAttribute('aria-pressed', String(+btn.dataset.ppm === state.m4Ppm));
+      }
+      applyGreenhouseScenario(state.m4Ppm);
+      return;
+    }
+    if (t.id === 'l-emit') {
+      state.libre.emissions = Number(t.value);
+      $('l-emit-out').textContent = `${fmtNum(state.libre.emissions, 1)} GtC/año`;
+      applyLibreScenario(false);
+    } else if (t.id === 'l-def') {
+      state.libre.deforestation = Number(t.value);
+      $('l-def-out').textContent = `${fmtNum(state.libre.deforestation, 1)} GtC/año`;
+      applyLibreScenario(false);
+    } else if (t.id === 'l-ref') {
+      state.libre.reforestation = Number(t.value);
+      $('l-ref-out').textContent = `${fmtNum(state.libre.reforestation, 1)} GtC/año`;
+      applyLibreScenario(false);
+    } else if (t.id === 'l-yrs') {
+      state.libre.years = Number(t.value);
+      $('l-yrs-out').textContent = `${state.libre.years} años`;
+      applyLibreScenario(false);
+    }
+  });
+
+  sim.addEventListener('pointerdown', (e) => {
+    if (state.activeTab !== 'm1') return;
+    const rect = sim.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) * W) / rect.width;
+    const y = ((e.clientY - rect.top) * H_CANVAS) / rect.height;
+    const hit = m1Hotspots().find((h) => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h);
+    if (hit) inspectM1Process(hit.idx);
+  });
+
+  $('run-stage').addEventListener('click', () => {
+    if (state.phase === 'running') return;
+    startRun('stage');
+  });
+
+  $('pause').addEventListener('click', () => {
+    if (state.phase === 'running') {
+      state.phase = 'paused';
+      state.dirty = true;
+      updateStageBar();
+      draw();
+    } else if (state.phase === 'paused') {
+      state.phase = 'running';
+      updateStageBar();
+      ensureLoop();
+    }
+  });
+
+  $('reset').addEventListener('click', () => {
+    resetCurrentScenario();
+    toast('Escenario reiniciado');
+  });
+
+  $('reset-progress').addEventListener('click', (e) => {
+    const b = e.currentTarget;
+    if (b.dataset.confirm !== '1') {
+      b.dataset.confirm = '1';
+      b.textContent = '¿Seguro? Toca otra vez';
+      setTimeout(() => {
+        b.dataset.confirm = '';
+        b.textContent = 'Borrar progreso';
+      }, 3000);
+      return;
+    }
+    progress = {};
+    state.m1Selected = null;
+    saveProgress();
+    b.dataset.confirm = '';
+    b.textContent = 'Borrar progreso';
+    selectTab('m1', true);
+    toast('Progreso borrado');
+  });
+
+  // ---------- Init ----------
+  initTheme();
+  MISSIONS[0].setup(true);
+  renderMissionUI();
+  new ResizeObserver(resize).observe(sim);
+  resize();
+})();
+</script>
+</body>
+</html>

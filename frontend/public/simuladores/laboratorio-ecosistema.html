@@ -1,0 +1,3406 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratorio del ecosistema de la puna</title>
+<style>
+:root {
+  --bg: #f3efe4;
+  --panel: #fffdf8;
+  --panel-alt: #f7f3e8;
+  --ink: #1d2b24;
+  --muted: #536258;
+  --line: #d6cebc;
+  --sky-top: #7ec0e6;
+  --sky-bot: #d8eef8;
+  --sky-dry-top: #d9c89e;
+  --sky-dry-bot: #efe2be;
+  --mtn-far: #7d93a4;
+  --mtn-near: #8c867c;
+  --snow: #f8fbfc;
+  --rock: #7e8388;
+  --meadow: #dce2bc;
+  --meadow-dry: #dfd0a6;
+  --soil: #6b4c35;
+  --soil-dark: #4f3624;
+  --ichu: #b59428;
+  --ichu-base: #6e8b3d;
+  --stubble: #8a734b;
+  --viz: #7b6b5d;
+  --viz-belly: #efe5cf;
+  --viz-ear: #5a4c40;
+  --puma: #c97732;
+  --puma-light: #e7b57d;
+  --decomp: #f6f1e7;
+  --nutrients: #15803d;
+  --heat: #dc2626;
+  --sun: #f5b935;
+  --accent: #136f63;
+  --accent-ink: #ffffff;
+  --star: #d99100;
+  --good: #15803d;
+  --warn: #b45309;
+  --danger: #b91c1c;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-body: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-data: ui-monospace, "Cascadia Mono", Consolas, "Roboto Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101714;
+    --panel: #18231e;
+    --panel-alt: #1f2d26;
+    --ink: #e5eee8;
+    --muted: #9eb0a5;
+    --line: #2d3f35;
+    --sky-top: #15283a;
+    --sky-bot: #20384c;
+    --sky-dry-top: #2c2519;
+    --sky-dry-bot: #393020;
+    --mtn-far: #354959;
+    --mtn-near: #4b473f;
+    --snow: #cad7df;
+    --rock: #63696f;
+    --meadow: #253324;
+    --meadow-dry: #362e1e;
+    --soil: #4b3525;
+    --soil-dark: #332317;
+    --ichu: #e0bd47;
+    --ichu-base: #7ca34b;
+    --stubble: #8a734b;
+    --viz: #bfa894;
+    --viz-belly: #f0e6d2;
+    --viz-ear: #8d7967;
+    --puma: #f09a4b;
+    --puma-light: #f6c997;
+    --decomp: #f6f1e7;
+    --nutrients: #4ade80;
+    --heat: #f87171;
+    --sun: #fbbf24;
+    --accent: #2dd4bf;
+    --accent-ink: #072c27;
+    --star: #fbbf24;
+    --good: #4ade80;
+    --warn: #fbbf24;
+    --danger: #f87171;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #101714;
+  --panel: #18231e;
+  --panel-alt: #1f2d26;
+  --ink: #e5eee8;
+  --muted: #9eb0a5;
+  --line: #2d3f35;
+  --sky-top: #15283a;
+  --sky-bot: #20384c;
+  --sky-dry-top: #2c2519;
+  --sky-dry-bot: #393020;
+  --mtn-far: #354959;
+  --mtn-near: #4b473f;
+  --snow: #cad7df;
+  --rock: #63696f;
+  --meadow: #253324;
+  --meadow-dry: #362e1e;
+  --soil: #4b3525;
+  --soil-dark: #332317;
+  --ichu: #e0bd47;
+  --ichu-base: #7ca34b;
+  --stubble: #8a734b;
+  --viz: #bfa894;
+  --viz-belly: #f0e6d2;
+  --viz-ear: #8d7967;
+  --puma: #f09a4b;
+  --puma-light: #f6c997;
+  --decomp: #f6f1e7;
+  --nutrients: #4ade80;
+  --heat: #f87171;
+  --sun: #fbbf24;
+  --accent: #2dd4bf;
+  --accent-ink: #072c27;
+  --star: #fbbf24;
+  --good: #4ade80;
+  --warn: #fbbf24;
+  --danger: #f87171;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; max-width: 100%; overflow-x: hidden; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.42 var(--font-body);
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+  padding-right: max(12px, env(safe-area-inset-right, 0px));
+  padding-block: 8px 20px;
+}
+
+.wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: grid;
+  gap: 10px;
+}
+
+header.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.title-block { min-width: 0; }
+.grade {
+  font: 650 .72rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--accent);
+}
+h1 {
+  font: 750 clamp(1.12rem, 2.2vw, 1.54rem)/1.14 var(--font-display);
+  margin: 1px 0 0;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.top-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ghost-btn {
+  font: 650 .8rem var(--font-body);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 6px 13px;
+  min-height: 44px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.score {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 6px 2px 12px;
+  font: 700 .9rem var(--font-data);
+  font-variant-numeric: tabular-nums;
+  min-height: 44px;
+}
+.score svg { width: 18px; height: 18px; fill: var(--star); flex: none; }
+.score .sep { width: 1px; height: 18px; background: var(--line); margin: 0 2px; }
+.score button {
+  font: 600 .76rem var(--font-body);
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 6px 8px;
+  min-height: 44px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 412px;
+  gap: 12px;
+  align-items: start;
+}
+@media (max-width: 1120px) and (min-width: 940px) {
+  .layout { grid-template-columns: minmax(0, 1fr) 368px; }
+}
+
+.stage-col {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.stage, .card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  min-width: 0;
+}
+.stage { overflow: hidden; }
+
+.canvas-frame {
+  position: relative;
+  width: 100%;
+  background: var(--sky-bot);
+}
+.stage canvas#sim {
+  display: block;
+  width: min(100%, calc(336px * 920 / 420));
+  height: auto;
+  margin: 0 auto;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+@media (max-width: 939px) {
+  .stage canvas#sim {
+    width: min(100%, calc(320px * 920 / 420));
+  }
+}
+
+.counts-strip {
+  display: grid;
+  gap: 6px;
+  padding: 7px 12px;
+  border-top: 1px solid var(--line);
+  background: var(--panel-alt);
+  font-size: .82rem;
+}
+.counts-strip[hidden] { display: none; }
+
+.bars-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px 10px;
+}
+@media (max-width: 560px) {
+  .bars-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.stat-bar {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.stat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.stat-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.stat-top strong {
+  font-family: var(--font-data);
+  font-size: .84rem;
+}
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+  flex: none;
+  border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+}
+.track {
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--line) 60%, transparent);
+  overflow: hidden;
+}
+.track > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width .16s linear;
+}
+.inspect-line {
+  font-size: .79rem;
+  color: var(--muted);
+  min-width: 0;
+}
+
+.stagebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  padding: 7px 12px;
+  border-top: 1px solid var(--line);
+}
+.clock-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  font: 650 .82rem var(--font-data);
+  font-variant-numeric: tabular-nums;
+}
+.scale-tag {
+  font-weight: 600;
+  color: var(--muted);
+  font-size: .76rem;
+}
+.cond-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel-alt);
+  font: 600 .73rem var(--font-body);
+  color: var(--ink);
+}
+.cond-tag.warn { border-color: var(--warn); color: var(--warn); }
+
+.stage-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+button.btn {
+  font: 600 .84rem var(--font-body);
+  padding: 7px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: border-color .15s, background-color .15s, transform .08s;
+}
+button.btn:active { transform: scale(0.98); }
+button.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+button.btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+button.btn.warn[aria-pressed="true"] {
+  border-color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 14%, transparent);
+  color: var(--warn);
+}
+button:disabled { opacity: .48; cursor: not-allowed; }
+button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.chart-card {
+  padding: 8px 12px;
+  display: grid;
+  gap: 5px;
+}
+.chart-card[hidden] { display: none; }
+.chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+}
+.chart-head h2 {
+  font: 700 .74rem var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--muted);
+  margin: 0;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: .74rem;
+  color: var(--muted);
+}
+.legend span { display: inline-flex; align-items: center; gap: 4px; }
+.legend i {
+  display: inline-block;
+  width: 14px;
+  height: 0;
+  border-top: 3px solid;
+}
+.legend i.dash { border-top-style: dashed; border-top-width: 2px; }
+#chart {
+  width: 100%;
+  height: 112px;
+  display: block;
+}
+.note {
+  font-size: .76rem;
+  color: var(--muted);
+  margin: 0;
+}
+
+.panel {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+}
+@media (max-width: 939px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .stage-col, .panel { display: contents; }
+  .stage { order: 1; }
+  .tabs { order: 2; }
+  #workspace-card { order: 3; }
+  .chart-card { order: 4; }
+  details.rules { order: 5; }
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+@media (max-width: 480px) {
+  .tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.tab {
+  font: 650 .78rem var(--font-body);
+  padding: 5px 4px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--muted);
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  text-align: center;
+}
+.tab[aria-selected="true"] {
+  border-color: var(--accent);
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 11%, var(--panel));
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.tab small {
+  font: 600 .68rem var(--font-data);
+  color: var(--accent);
+}
+
+.card { padding: 12px 13px; display: grid; gap: 9px; }
+.mission-card-shell {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.kicker {
+  font: 650 .7rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--accent);
+}
+.card h2, .card h3 {
+  margin: 1px 0 0;
+  font: 750 1rem/1.2 var(--font-display);
+}
+.stars { display: flex; gap: 3px; flex: none; padding-top: 2px; }
+.stars svg { width: 18px; height: 18px; fill: var(--line); }
+.stars svg.on { fill: var(--star); }
+
+.ask { margin: 0; font-size: .89rem; }
+.opts { display: grid; gap: 5px; }
+.opt {
+  text-align: left;
+  font: 550 .85rem/1.28 var(--font-body);
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+}
+.opt.picked {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  font-weight: 700;
+}
+.opt.right { border-color: var(--good); background: color-mix(in srgb, var(--good) 10%, transparent); }
+.opt.wrong { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, transparent); }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.gate-reason {
+  font-size: .79rem;
+  color: var(--muted);
+  margin: 0;
+}
+.goal {
+  font: 650 .81rem/1.32 var(--font-data);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: var(--panel-alt);
+  border: 1px solid var(--line);
+}
+
+.level-btns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+@media (max-width: 400px) {
+  .level-btns { grid-template-columns: 1fr; }
+}
+.level-btn {
+  min-height: 44px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: 600 .78rem var(--font-body);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.level-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  color: var(--accent);
+}
+.level-btn.seen::after {
+  content: "✓";
+  color: var(--good);
+  font-weight: 800;
+}
+.level-readout {
+  background: var(--panel-alt);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 7px 9px;
+  font-size: .82rem;
+}
+
+.reveal {
+  border-top: 1px dashed var(--line);
+  padding-top: 9px;
+  display: grid;
+  gap: 7px;
+}
+.verdict { font-weight: 700; font-size: .89rem; }
+.verdict.good { color: var(--good); }
+.verdict.bad { color: var(--warn); }
+.explain { margin: 0; font-size: .85rem; color: var(--ink); }
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+@media (max-width: 390px) {
+  .compare-grid { grid-template-columns: 1fr; }
+}
+.cmp-box {
+  background: var(--panel-alt);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 9px;
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+}
+.cmp-box .lbl {
+  font: 700 .7rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+
+.mini-chart-box {
+  background: var(--panel-alt);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 9px;
+  display: grid;
+  gap: 5px;
+}
+.mini-chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px 8px;
+  font: 700 .7rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--muted);
+}
+#mini-chart {
+  width: 100%;
+  height: 118px;
+  display: block;
+}
+
+.interventions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+@media (max-width: 380px) {
+  .interventions { grid-template-columns: 1fr; }
+}
+.row { display: grid; gap: 2px; }
+.row label { display: flex; justify-content: space-between; font-size: .82rem; font-weight: 600; }
+.row output { font: 650 .81rem var(--font-data); color: var(--accent); font-variant-numeric: tabular-nums; }
+input[type="range"] { width: 100%; min-height: 36px; accent-color: var(--accent); cursor: pointer; }
+
+details.rules {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 7px 11px;
+  font-size: .8rem;
+}
+details.rules summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--muted);
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+details.rules ul {
+  margin: 7px 0 2px;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  color: var(--ink);
+}
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 16px);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-weight: 650;
+  font-size: .88rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s, transform .22s;
+  max-width: calc(100% - 28px);
+  text-align: center;
+  z-index: 30;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div class="title-block">
+      <div class="grade">Ciencia y Tecnología · 1.º de secundaria · Dinámica del ecosistema</div>
+      <h1>Laboratorio del ecosistema de la puna</h1>
+    </div>
+    <div class="top-tools">
+      <button class="ghost-btn" id="theme-btn" type="button" aria-label="Usar tema oscuro">Usar tema oscuro</button>
+      <div class="score" aria-live="polite">
+        <svg aria-hidden="true"><use href="#star"/></svg>
+        <span id="score">0 / 12</span>
+        <span class="sep" aria-hidden="true"></span>
+        <button id="reset-progress" type="button">Reiniciar avance</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stage-col" aria-label="Escenario del ecosistema de la puna y gráfica">
+      <div class="stage">
+        <div class="canvas-frame">
+          <canvas id="sim" width="920" height="420" aria-label="Ecosistema de la puna con ichu, vizcachas, pumas y suelo con descomponedores"></canvas>
+        </div>
+
+        <div class="counts-strip" id="counts-strip">
+          <div class="bars-row" aria-live="polite">
+            <div class="stat-bar">
+              <div class="stat-top"><span class="stat-lbl"><span class="swatch" style="background:var(--ichu)"></span>Ichu</span><strong id="cnt-ichu">100/120</strong></div>
+              <div class="track"><i id="bar-ichu" style="width:83%;background:var(--ichu)"></i></div>
+            </div>
+            <div class="stat-bar">
+              <div class="stat-top"><span class="stat-lbl"><span class="swatch" style="background:var(--viz)"></span>Vizcachas</span><strong id="cnt-viz">24</strong></div>
+              <div class="track"><i id="bar-viz" style="width:27%;background:var(--viz)"></i></div>
+            </div>
+            <div class="stat-bar">
+              <div class="stat-top"><span class="stat-lbl"><span class="swatch" style="background:var(--puma)"></span>Pumas</span><strong id="cnt-puma">4</strong></div>
+              <div class="track"><i id="bar-puma" style="width:20%;background:var(--puma)"></i></div>
+            </div>
+            <div class="stat-bar">
+              <div class="stat-top"><span class="stat-lbl"><span class="swatch" style="background:var(--nutrients)"></span>Nutrientes</span><strong id="cnt-nut">100 %</strong></div>
+              <div class="track"><i id="bar-nut" style="width:100%;background:var(--nutrients)"></i></div>
+            </div>
+          </div>
+          <span class="inspect-line" id="inspect-line">Toca un puma, una vizcacha, una mata de ichu o el suelo para observarlo de cerca.</span>
+        </div>
+
+        <div class="stagebar">
+          <div class="clock-group" aria-live="polite">
+            <span id="clock">Mes 0 → 24</span>
+            <span class="scale-tag" id="scale-tag">1 s = 4 meses</span>
+            <span class="cond-tag" id="cond-tag">Lluvia normal</span>
+          </div>
+          <div class="stage-btns">
+            <button class="btn" id="speed-btn" type="button" aria-pressed="false">Lento ½×</button>
+            <button class="btn" id="pause-btn" type="button">Pausar</button>
+            <button class="btn" id="reset-btn" type="button">Reiniciar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card chart-card" id="chart-card">
+        <div class="chart-head">
+          <h2 id="chart-title">Poblaciones en el tiempo (mes 0 → 24)</h2>
+          <div class="legend" id="chart-legend">
+            <span><i style="border-color:var(--ichu)"></i>Ichu</span>
+            <span><i style="border-color:var(--viz)"></i>Vizcachas</span>
+            <span><i style="border-color:var(--puma)"></i>Pumas</span>
+            <span id="legend-ref" hidden><i class="dash" style="border-color:var(--muted)"></i>Referencia normal</span>
+          </div>
+        </div>
+        <canvas id="chart" aria-label="Gráfica de poblaciones de ichu, vizcachas y pumas en el tiempo"></canvas>
+        <p class="note" id="chart-note">Cada segundo de animación representa varios meses. Modelo simplificado: topes fijos y encuentros al azar.</p>
+      </div>
+    </section>
+
+    <aside class="panel" aria-label="Misiones y laboratorio libre">
+      <div class="tabs" role="tablist" aria-label="Elegir misión o laboratorio libre">
+        <button class="tab" type="button" role="tab" data-mode="m1" aria-selected="true">M1 Pumas<small id="tab-m1">0/3 ★</small></button>
+        <button class="tab" type="button" role="tab" data-mode="m2" aria-selected="false">M2 Sequía<small id="tab-m2">0/3 ★</small></button>
+        <button class="tab" type="button" role="tab" data-mode="m3" aria-selected="false">M3 Suelo<small id="tab-m3">0/3 ★</small></button>
+        <button class="tab" type="button" role="tab" data-mode="m4" aria-selected="false">M4 Energía<small id="tab-m4">0/3 ★</small></button>
+        <button class="tab" type="button" role="tab" data-mode="free" aria-selected="false">Libre<small>Explorar</small></button>
+      </div>
+
+      <section class="card mission-card-shell" id="workspace-card" aria-live="polite"></section>
+
+      <details class="rules">
+        <summary>Modelo simplificado: cómo funciona la puna</summary>
+        <ul>
+          <li><strong>Ichu (productor, tope 120):</strong> crece con luz solar y nutrientes del suelo. Con <strong>sequía</strong> crece 5 veces más lento; si se sobrepastorea tarda más en rebrotar.</li>
+          <li><strong>Vizcachas (consumidor 1.º, tope 90):</strong> comen ichu cercano, se reproducen si tienen energía y mueren si pasan mucho tiempo sin pasto.</li>
+          <li><strong>Pumas (consumidor 2.º, tope 20):</strong> cazan vizcachas cercanas, tienen crías con suficiente energía y mueren tras <strong>3 meses sin cazar</strong>.</li>
+          <li><strong>Descomponedores (hongos y bacterias):</strong> reciclan restos muertos en nutrientes para el ichu. Sin ellos, los restos se acumulan y el suelo se empobrece.</li>
+        </ul>
+      </details>
+    </aside>
+  </main>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. PURE ECOLOGICAL & ENERGY PYRAMID MODEL (no DOM/Canvas dependencies)
+  // =========================================================================
+  const WORLD = {
+    W: 920,
+    H: 420,
+    minX: 40,
+    maxX: 880,
+    minY: 138,
+    maxY: 344,
+    pumaMinY: 118,
+    soilTopY: 354,
+    SUBSTEPS_PER_MONTH: 15,
+    TOTAL_MONTHS: 24,
+    PYRAMID_DURATION_S: 6.0,
+    MAX_ICHU: 120,
+    MAX_VIZCACHAS: 90,
+    MAX_PUMAS: 20,
+  };
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : v > hi ? hi : v;
+  }
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function runDurationSeconds(months = WORLD.TOTAL_MONTHS) {
+    return clamp(4.2 + months * 0.075, 4.5, 7.8);
+  }
+
+  function createIchuSlots(rng, activeCount) {
+    const cols = 15;
+    const rows = 8;
+    const dx = (WORLD.maxX - WORLD.minX) / cols;
+    const dy = (WORLD.maxY - WORLD.minY) / rows;
+    const coords = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        coords.push({
+          x: WORLD.minX + (c + 0.15 + rng() * 0.7) * dx,
+          y: WORLD.minY + (r + 0.15 + rng() * 0.7) * dy,
+        });
+      }
+    }
+    for (let i = coords.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [coords[i], coords[j]] = [coords[j], coords[i]];
+    }
+    return coords.map((pt, idx) => ({
+      id: idx + 1,
+      x: pt.x,
+      y: pt.y,
+      biomass: idx < activeCount ? 0.85 + rng() * 0.15 : 0.28 + rng() * 0.14,
+      sway: rng() * Math.PI * 2,
+    }));
+  }
+
+  function countEdibleIchu(m) {
+    let n = 0;
+    for (const g of m.ichu) {
+      if (g.biomass >= 0.5) n++;
+    }
+    return n;
+  }
+
+  function createModel(params = {}) {
+    const seed = (params.seed ?? 25) >>> 0;
+    const layoutRng = mulberry32(seed);
+    const rng = params.runSeed != null ? mulberry32(params.runSeed >>> 0) : mulberry32(seed);
+
+    const initialIchu = clamp(params.initialIchu ?? params.ichu ?? 100, 0, WORLD.MAX_ICHU);
+    const initialVizcachas = clamp(params.initialVizcachas ?? params.vizcachas ?? 24, 0, WORLD.MAX_VIZCACHAS);
+    const initialPumas = clamp(params.initialPumas ?? params.pumas ?? 4, 0, WORLD.MAX_PUMAS);
+
+    const ichu = createIchuSlots(layoutRng, initialIchu);
+    const vizcachas = [];
+    for (let i = 0; i < initialVizcachas; i++) {
+      const a = layoutRng() * Math.PI * 2;
+      vizcachas.push({
+        id: i + 1,
+        x: WORLD.minX + 20 + layoutRng() * (WORLD.maxX - WORLD.minX - 40),
+        y: WORLD.minY + 12 + layoutRng() * (WORLD.maxY - WORLD.minY - 24),
+        vx: Math.cos(a),
+        vy: Math.sin(a),
+        energy: 0.90 + layoutRng() * 0.25,
+        reproCooldown: 0.5 + layoutRng() * 1.6,
+        eatCooldown: layoutRng() * 0.6,
+        hop: layoutRng() * Math.PI * 2,
+        facing: Math.cos(a) >= 0 ? 1 : -1,
+      });
+    }
+
+    const pumas = [];
+    for (let i = 0; i < initialPumas; i++) {
+      const a = layoutRng() * Math.PI * 2;
+      pumas.push({
+        id: i + 1,
+        x: WORLD.minX + ((i + 0.5) / Math.max(1, initialPumas)) * (WORLD.maxX - WORLD.minX),
+        y: WORLD.pumaMinY + 22 + layoutRng() * (WORLD.maxY - WORLD.pumaMinY - 46),
+        vx: Math.cos(a),
+        vy: Math.sin(a),
+        energy: 0.96, // 0.96 / 0.32 = 3.0 months without prey
+        reproCooldown: 8.5 + layoutRng() * 4.0,
+        huntCooldown: 0.1 + layoutRng() * 0.2,
+        missCooldown: 0,
+        facing: Math.cos(a) >= 0 ? 1 : -1,
+        stride: layoutRng() * Math.PI * 2,
+        chasing: false,
+      });
+    }
+
+    const m = {
+      seed,
+      runSeed: params.runSeed ?? seed,
+      rng,
+      nextId: 1000,
+      substep: 0,
+      month: 0,
+      drought: Boolean(params.drought),
+      droughtUntilMonth: params.droughtUntilMonth ?? null,
+      decomposers: params.decomposers !== undefined ? Boolean(params.decomposers) : true,
+      deadMatter: clamp(params.deadMatter ?? 10, 0, 100),
+      nutrients: clamp(params.nutrients ?? 1.0, 0.08, 1.0),
+      ichu,
+      vizcachas,
+      pumas,
+      events: { birthsV: 0, starvedV: 0, huntedV: 0, birthsP: 0, starvedP: 0 },
+      popups: [],
+      history: [],
+    };
+    m.history.push({
+      month: 0,
+      ichu: countEdibleIchu(m),
+      vizcachas: m.vizcachas.length,
+      pumas: m.pumas.length,
+      deadMatter: Math.round(m.deadMatter),
+      nutrientsPct: Math.round(m.nutrients * 100),
+    });
+    return m;
+  }
+
+  function cloneModel(src, newRunSeed) {
+    const rng = newRunSeed != null
+      ? mulberry32(newRunSeed >>> 0)
+      : mulberry32((src.runSeed ?? src.seed) >>> 0);
+    return {
+      seed: src.seed,
+      runSeed: newRunSeed ?? src.runSeed ?? src.seed,
+      rng,
+      nextId: src.nextId,
+      substep: src.substep,
+      month: src.month,
+      drought: src.drought,
+      droughtUntilMonth: src.droughtUntilMonth,
+      decomposers: src.decomposers,
+      deadMatter: src.deadMatter,
+      nutrients: src.nutrients,
+      ichu: src.ichu.map((g) => ({ ...g })),
+      vizcachas: src.vizcachas.map((v) => ({ ...v })),
+      pumas: src.pumas.map((p) => ({ ...p })),
+      events: { ...src.events },
+      popups: [],
+      history: src.history.map((h) => ({ ...h })),
+    };
+  }
+
+  function pushPopup(m, x, y, text, color, life = 0.7) {
+    if (m.popups.length >= 4) return;
+    m.popups.push({
+      x: clamp(x, 76, WORLD.W - 76),
+      y: clamp(y, 128, WORLD.soilTopY - 14),
+      text,
+      color,
+      life,
+    });
+  }
+
+  function stepSubstep(m) {
+    const dtM = 1 / WORLD.SUBSTEPS_PER_MONTH;
+    const rng = m.rng;
+
+    // Scheduled rain return (e.g. Mission 2: drought months 0-12, rain returns at month 12)
+    if (m.drought && m.droughtUntilMonth != null && m.month >= m.droughtUntilMonth) {
+      m.drought = false;
+      pushPopup(m, WORLD.W / 2, 136, 'Volvió la lluvia', 'accent', 1.1);
+    }
+
+    // 1. Decomposers & soil nutrient cycle
+    let deadAdded = (m.ichu.length * 0.025 + m.vizcachas.length * 0.14 + m.pumas.length * 0.30) * dtM;
+
+    // 2. Ichu regrowth: slowed by drought (0.18x) and low soil nutrients
+    const droughtScale = m.drought ? 0.18 : 1.0;
+    const nutrientScale = 0.12 + 0.88 * m.nutrients;
+    for (const g of m.ichu) {
+      const baseRate = g.biomass >= 0.22 ? 0.24 : 0.032;
+      const rate = baseRate * droughtScale * nutrientScale;
+      g.biomass = Math.min(1.0, g.biomass + rate * dtM);
+      g.sway += dtM * 2.2;
+    }
+
+    // 3. Vizcachas: evade nearby pumas, forage edible ichu, reproduce, or starve
+    const newVizcachas = [];
+    for (let i = m.vizcachas.length - 1; i >= 0; i--) {
+      const v = m.vizcachas[i];
+      v.energy -= 0.45 * dtM;
+      v.reproCooldown = Math.max(0, v.reproCooldown - dtM);
+      v.eatCooldown = Math.max(0, v.eatCooldown - dtM);
+      v.hop += dtM * 9.0;
+
+      let evadeX = 0;
+      let evadeY = 0;
+      for (const p of m.pumas) {
+        const dx = v.x - p.x;
+        const dy = v.y - p.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < 70 * 70 && d2 > 1) {
+          const d = Math.sqrt(d2);
+          evadeX += (dx / d) * 0.95;
+          evadeY += (dy / d) * 0.95;
+        }
+      }
+
+      let seekX = 0;
+      let seekY = 0;
+      let nearestG = null;
+      let bestScore = Infinity;
+      if (v.energy < 1.25 && v.eatCooldown <= 0) {
+        for (const g of m.ichu) {
+          if (g.biomass < 0.5) continue;
+          const dx = g.x - v.x;
+          const dy = g.y - v.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < 210 * 210) {
+            const score = d2 / (g.biomass * g.biomass);
+            if (score < bestScore) {
+              bestScore = score;
+              nearestG = g;
+            }
+          }
+        }
+        if (nearestG) {
+          const d = Math.hypot(nearestG.x - v.x, nearestG.y - v.y) || 1;
+          seekX = (nearestG.x - v.x) / d;
+          seekY = (nearestG.y - v.y) / d;
+        }
+      }
+
+      const jitter = (rng() - 0.5) * 0.85;
+      const angle = Math.atan2(v.vy, v.vx) + jitter;
+      const dx = Math.cos(angle) * 0.6 + seekX * 1.35 + evadeX;
+      const dy = Math.sin(angle) * 0.6 + seekY * 1.35 + evadeY;
+      const mag = Math.hypot(dx, dy) || 1;
+      v.vx = dx / mag;
+      v.vy = dy / mag;
+
+      const speed = (evadeX || evadeY ? 135 : 118) * dtM;
+      v.x += v.vx * speed;
+      v.y += v.vy * speed;
+      if (v.x < WORLD.minX) { v.x = WORLD.minX; v.vx = Math.abs(v.vx); }
+      if (v.x > WORLD.maxX) { v.x = WORLD.maxX; v.vx = -Math.abs(v.vx); }
+      if (v.y < WORLD.minY) { v.y = WORLD.minY; v.vy = Math.abs(v.vy); }
+      if (v.y > WORLD.maxY) { v.y = WORLD.maxY; v.vy = -Math.abs(v.vy); }
+      if (Math.abs(v.vx) > 0.08) v.facing = v.vx >= 0 ? 1 : -1;
+
+      if (v.eatCooldown <= 0 && v.energy < 1.25 && nearestG) {
+        const dist2 = (nearestG.x - v.x) ** 2 + (nearestG.y - v.y) ** 2;
+        if (dist2 <= 24 * 24 && nearestG.biomass >= 0.5) {
+          nearestG.biomass = Math.max(0.02, nearestG.biomass - 0.38);
+          v.energy = Math.min(1.42, v.energy + 0.42);
+          v.eatCooldown = 0.65;
+        }
+      }
+
+      if (
+        v.energy >= 1.08 &&
+        v.reproCooldown <= 0 &&
+        m.vizcachas.length + newVizcachas.length < WORLD.MAX_VIZCACHAS &&
+        rng() < 0.07
+      ) {
+        v.energy -= 0.50;
+        v.reproCooldown = 2.15;
+        newVizcachas.push({
+          id: m.nextId++,
+          x: clamp(v.x + (rng() - 0.5) * 26, WORLD.minX, WORLD.maxX),
+          y: clamp(v.y + (rng() - 0.5) * 20, WORLD.minY, WORLD.maxY),
+          vx: -v.vx,
+          vy: v.vy,
+          energy: 0.62,
+          reproCooldown: 2.0,
+          eatCooldown: 0.4,
+          hop: rng() * Math.PI * 2,
+          facing: v.facing,
+        });
+        m.events.birthsV++;
+      }
+
+      if (v.energy <= 1e-6) {
+        pushPopup(m, v.x, v.y - 12, 'sin pasto', 'warn', 0.65);
+        m.vizcachas.splice(i, 1);
+        m.events.starvedV++;
+        deadAdded += 2.5;
+      }
+    }
+    for (const nv of newVizcachas) m.vizcachas.push(nv);
+
+    // 4. Pumas: territorial patrol, hunt vizcachas, reproduce, or starve after 3 months
+    const newPumas = [];
+    for (let i = m.pumas.length - 1; i >= 0; i--) {
+      const p = m.pumas[i];
+      p.energy -= 0.32 * dtM;
+      p.reproCooldown = Math.max(0, p.reproCooldown - dtM);
+      p.huntCooldown = Math.max(0, p.huntCooldown - dtM);
+      p.missCooldown = Math.max(0, p.missCooldown - dtM);
+      p.stride += dtM * 7.0;
+
+      const canHunt = p.energy < 1.56 && p.huntCooldown <= 0 && p.missCooldown <= 0;
+      const detectRange = m.vizcachas.length <= 14 ? 42 : 120 + Math.min(200, m.vizcachas.length * 7);
+      let targetIdx = -1;
+      let bestD2 = detectRange * detectRange;
+      if (canHunt) {
+        for (let j = 0; j < m.vizcachas.length; j++) {
+          const v = m.vizcachas[j];
+          const dx = v.x - p.x;
+          const dy = v.y - p.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < bestD2) {
+            bestD2 = d2;
+            targetIdx = j;
+          }
+        }
+      }
+
+      p.chasing = targetIdx >= 0;
+      let dx;
+      let dy;
+      if (targetIdx >= 0) {
+        const v = m.vizcachas[targetIdx];
+        const d = Math.sqrt(bestD2) || 1;
+        dx = (v.x - p.x) / d;
+        dy = (v.y - p.y) / d;
+      } else {
+        let sepX = 0;
+        let sepY = 0;
+        for (let k = 0; k < m.pumas.length; k++) {
+          if (k === i) continue;
+          const o = m.pumas[k];
+          const sdx = p.x - o.x;
+          const sdy = p.y - o.y;
+          const sd2 = sdx * sdx + sdy * sdy;
+          if (sd2 < 140 * 140 && sd2 > 1) {
+            const sd = Math.sqrt(sd2);
+            sepX += (sdx / sd) * 0.7;
+            sepY += (sdy / sd) * 0.7;
+          }
+        }
+        const angle = Math.atan2(p.vy, p.vx) + (rng() - 0.5) * 0.5;
+        dx = Math.cos(angle) + sepX;
+        dy = Math.sin(angle) + sepY;
+      }
+      const mag = Math.hypot(dx, dy) || 1;
+      p.vx = dx / mag;
+      p.vy = dy / mag;
+      const speed = (targetIdx >= 0 ? 310 : 145) * dtM;
+      p.x += p.vx * speed;
+      p.y += p.vy * speed;
+      if (p.x < WORLD.minX) { p.x = WORLD.minX; p.vx = Math.abs(p.vx); }
+      if (p.x > WORLD.maxX) { p.x = WORLD.maxX; p.vx = -Math.abs(p.vx); }
+      if (p.y < WORLD.pumaMinY) { p.y = WORLD.pumaMinY; p.vy = Math.abs(p.vy); }
+      if (p.y > WORLD.maxY) { p.y = WORLD.maxY; p.vy = -Math.abs(p.vy); }
+      if (Math.abs(p.vx) > 0.08) p.facing = p.vx >= 0 ? 1 : -1;
+
+      if (canHunt && targetIdx >= 0 && bestD2 <= 28 * 28) {
+        if (rng() < 0.76) {
+          const prey = m.vizcachas[targetIdx];
+          pushPopup(m, prey.x, prey.y - 14, 'caza', 'puma', 0.65);
+          m.vizcachas.splice(targetIdx, 1);
+          p.energy = Math.min(1.98, p.energy + 0.44);
+          p.huntCooldown = 0.22;
+          m.events.huntedV++;
+          deadAdded += 0.8;
+        } else {
+          p.missCooldown = 0.14;
+        }
+      }
+
+      if (
+        p.energy >= 1.82 &&
+        p.reproCooldown <= 0 &&
+        m.pumas.length + newPumas.length < WORLD.MAX_PUMAS &&
+        rng() < 0.016
+      ) {
+        p.energy -= 0.74;
+        p.reproCooldown = 11.5;
+        newPumas.push({
+          id: m.nextId++,
+          x: clamp(p.x + (rng() - 0.5) * 30, WORLD.minX, WORLD.maxX),
+          y: clamp(p.y + (rng() - 0.5) * 20, WORLD.pumaMinY, WORLD.maxY),
+          vx: -p.vx,
+          vy: p.vy,
+          energy: 0.96,
+          reproCooldown: 11.5,
+          huntCooldown: 0.5,
+          missCooldown: 0,
+          facing: p.facing,
+          stride: rng() * Math.PI * 2,
+          chasing: false,
+        });
+        m.events.birthsP++;
+        pushPopup(m, p.x, p.y - 18, '+1 puma', 'good', 0.8);
+      }
+
+      if (p.energy <= 1e-6) {
+        pushPopup(m, p.x, p.y - 16, 'sin caza', 'danger', 0.85);
+        m.pumas.splice(i, 1);
+        m.events.starvedP++;
+        deadAdded += 5.0;
+      }
+    }
+    for (const np of newPumas) m.pumas.push(np);
+
+    // Update dead matter & soil nutrients at end of substep
+    if (m.decomposers) {
+      const recycled = Math.min(m.deadMatter + deadAdded, (m.deadMatter * 0.65 + 1.8) * dtM);
+      m.deadMatter = clamp(m.deadMatter + deadAdded - recycled, 0, 100);
+      m.nutrients = clamp(m.nutrients + (0.34 + recycled * 0.04) * dtM, 0.08, 1.0);
+    } else {
+      m.deadMatter = clamp(m.deadMatter + deadAdded, 0, 100);
+      m.nutrients = clamp(m.nutrients - 0.09 * dtM, 0.08, 1.0);
+    }
+
+    for (const pop of m.popups) {
+      pop.y -= 14 * dtM;
+      pop.life -= dtM;
+    }
+    m.popups = m.popups.filter((p) => p.life > 0);
+
+    m.substep++;
+    if (m.substep % WORLD.SUBSTEPS_PER_MONTH === 0) {
+      m.month = m.substep / WORLD.SUBSTEPS_PER_MONTH;
+      m.history.push({
+        month: m.month,
+        ichu: countEdibleIchu(m),
+        vizcachas: m.vizcachas.length,
+        pumas: m.pumas.length,
+        deadMatter: Math.round(m.deadMatter),
+        nutrientsPct: Math.round(m.nutrients * 100),
+      });
+    }
+  }
+
+  function step(modelState, params) {
+    const m = modelState ? modelState : createModel(params || {});
+    if (params) {
+      if (params.drought !== undefined) m.drought = Boolean(params.drought);
+      if (params.droughtUntilMonth !== undefined) m.droughtUntilMonth = params.droughtUntilMonth;
+      if (params.decomposers !== undefined) m.decomposers = Boolean(params.decomposers);
+    }
+    for (let s = 0; s < WORLD.SUBSTEPS_PER_MONTH; s++) {
+      stepSubstep(m);
+    }
+    return m;
+  }
+
+  function simulate(params = {}, months = WORLD.TOTAL_MONTHS) {
+    const m = createModel(params);
+    const totalMonths = clamp(Math.round(months), 1, 120);
+    for (let i = 0; i < totalMonths; i++) {
+      step(m);
+    }
+    return {
+      month: m.month,
+      ichu: countEdibleIchu(m),
+      vizcachas: m.vizcachas.length,
+      pumas: m.pumas.length,
+      deadMatter: Math.round(m.deadMatter),
+      nutrientsPct: Math.round(m.nutrients * 100),
+      history: m.history.slice(),
+      events: { ...m.events },
+      model: m,
+    };
+  }
+
+  function addVizcachas(m, count) {
+    const rng = m.rng;
+    let added = 0;
+    for (let i = 0; i < count; i++) {
+      if (m.vizcachas.length >= WORLD.MAX_VIZCACHAS) break;
+      const a = rng() * Math.PI * 2;
+      m.vizcachas.push({
+        id: m.nextId++,
+        x: WORLD.minX + 35 + rng() * (WORLD.maxX - WORLD.minX - 70),
+        y: WORLD.minY + 18 + rng() * (WORLD.maxY - WORLD.minY - 36),
+        vx: Math.cos(a),
+        vy: Math.sin(a),
+        energy: 0.95 + rng() * 0.2,
+        reproCooldown: 0.6 + rng() * 1.4,
+        eatCooldown: 0.2,
+        hop: rng() * Math.PI * 2,
+        facing: Math.cos(a) >= 0 ? 1 : -1,
+      });
+      added++;
+    }
+    if (m.history.length > 0) {
+      const last = m.history[m.history.length - 1];
+      if (last.month === m.month) last.vizcachas = m.vizcachas.length;
+    }
+    return added;
+  }
+
+  function addPumas(m, count) {
+    const rng = m.rng;
+    let added = 0;
+    for (let i = 0; i < count; i++) {
+      if (m.pumas.length >= WORLD.MAX_PUMAS) break;
+      const a = rng() * Math.PI * 2;
+      m.pumas.push({
+        id: m.nextId++,
+        x: WORLD.minX + 60 + rng() * (WORLD.maxX - WORLD.minX - 120),
+        y: WORLD.pumaMinY + 22 + rng() * (WORLD.maxY - WORLD.pumaMinY - 46),
+        vx: Math.cos(a),
+        vy: Math.sin(a),
+        energy: 0.96,
+        reproCooldown: 8.5,
+        huntCooldown: 0.2,
+        missCooldown: 0,
+        facing: Math.cos(a) >= 0 ? 1 : -1,
+        stride: rng() * Math.PI * 2,
+        chasing: false,
+      });
+      added++;
+    }
+    if (m.history.length > 0) {
+      const last = m.history[m.history.length - 1];
+      if (last.month === m.month) last.pumas = m.pumas.length;
+    }
+    return added;
+  }
+
+  function energyPyramid(producerKJ = 10000) {
+    const pKJ = Math.max(0, Number(producerKJ) || 0);
+    const hKJ = Math.round(pKJ * 0.1);
+    const cKJ = Math.round(hKJ * 0.1);
+    return {
+      producerKJ: pKJ,
+      herbivoreKJ: hKJ,
+      carnivoreKJ: cKJ,
+      levels: [
+        {
+          id: 0,
+          key: 'ichu',
+          short: '1. Ichu',
+          name: 'Ichu (productores)',
+          energyKJ: pKJ,
+          heatAndLifeKJ: pKJ - hKJ,
+          passedKJ: hKJ,
+          pctOfProducers: 100,
+          colorKey: 'ichu',
+          detail: `Captura luz solar: guarda ${pKJ.toLocaleString('es-PE')} kJ. Pasa ~10 % (${hKJ.toLocaleString('es-PE')} kJ) a las vizcachas; el resto se usa al vivir, sale como calor y deja hojas secas.`,
+        },
+        {
+          id: 1,
+          key: 'viz',
+          short: '2. Vizcachas',
+          name: 'Vizcachas (consumidores 1.º)',
+          energyKJ: hKJ,
+          heatAndLifeKJ: hKJ - cKJ,
+          passedKJ: cKJ,
+          pctOfProducers: 10,
+          colorKey: 'viz',
+          detail: `Reciben ${hKJ.toLocaleString('es-PE')} kJ del ichu (10 %). Pasan ~10 % (${cKJ.toLocaleString('es-PE')} kJ) a los pumas; lo demás se gasta al moverse, sale como calor y va en desechos.`,
+        },
+        {
+          id: 2,
+          key: 'puma',
+          short: '3. Pumas',
+          name: 'Pumas (consumidores 2.º)',
+          energyKJ: cKJ,
+          heatAndLifeKJ: cKJ,
+          passedKJ: 0,
+          pctOfProducers: 1,
+          colorKey: 'puma',
+          detail: `Solo reciben ${cKJ.toLocaleString('es-PE')} kJ (1 % del ichu). Con tan poca energía disponible, el ecosistema sostiene muchos menos pumas que vizcachas.`,
+        },
+      ],
+      decomposersNote: 'Hongos y bacterias reciben restos de los 3 niveles, liberan calor y devuelven nutrientes al suelo.',
+    };
+  }
+
+  window.EcoLab = {
+    WORLD,
+    createModel,
+    cloneModel,
+    countEdibleIchu,
+    stepSubstep,
+    step,
+    simulate,
+    addVizcachas,
+    addPumas,
+    energyPyramid,
+    runDurationSeconds,
+  };
+
+  // =========================================================================
+  // 2. LOOP VARIABLES & STATE (declared BEFORE any startup or init call)
+  // =========================================================================
+  const $ = (id) => document.getElementById(id);
+  const sim = $('sim');
+  const ctx = sim.getContext('2d');
+  const chart = $('chart');
+  const cctx = chart.getContext('2d');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const fontFamily = getComputedStyle(document.body).fontFamily;
+  const dataFont = getComputedStyle(document.documentElement).getPropertyValue('--font-data').trim() || 'monospace';
+
+  const STAR_SVG = '<svg aria-hidden="true"><use href="#star"/></svg>';
+  const STORAGE_KEY = 'eval-ecosistema-puna-v1';
+
+  let rafId = 0;
+  let lastNow = 0;
+  let acc = 0;
+  let chartFrame = 0;
+  let toastTimer = 0;
+  const colors = {};
+
+  const PYRAMID_DATA = energyPyramid(10000);
+
+  const MISSIONS = [
+    {
+      id: 'm1',
+      kicker: 'Misión 1 · Control de población',
+      title: '¿Qué pasa si desaparecen los pumas?',
+      ask: 'El valle parte en equilibrio (100 matas de ichu, 24 vizcachas, 4 pumas). Si retiramos los pumas durante 24 meses, ¿qué ocurrirá?',
+      options: [
+        'Suben sin parar hasta el mes 24 porque nadie las caza',
+        'Suben primero, agotan el ichu y luego caen por falta de comida',
+        'Bajan desde el primer mes aunque haya bastante pasto',
+      ],
+      correct: 1,
+      months: 24,
+      initial: { seed: 25, initialIchu: 100, initialVizcachas: 24, initialPumas: 4, drought: false, decomposers: true },
+      intervene(m) { m.pumas = []; },
+      explain: 'Las vizcachas suben, se acaba el ichu, caen por hambre, y cuando el pasto vuelve a crecer suben otra vez: sin pumas, la población sube y baja bruscamente.',
+      follow: {
+        ask: 'Sin pumas, ¿por qué cayeron las vizcachas después de haber subido tanto?',
+        options: [
+          'Porque agotaron el ichu que el valle podía reponer',
+          'Porque las vizcachas dejan de reproducirse si no ven pumas',
+        ],
+        correct: 0,
+        feedback: 'Exacto: la caída llegó de forma indirecta por la falta de alimento. Compara la línea continua con la punteada de referencia.',
+      },
+    },
+    {
+      id: 'm2',
+      kicker: 'Misión 2 · Cadena alimentaria',
+      title: '¿Y si una sequía reduce el ichu?',
+      ask: 'Durante 12 meses una sequía frena el ichu y luego vuelve la lluvia hasta el mes 24. ¿Qué pasará primero con las vizcachas y después con los pumas?',
+      options: [
+        'Solo baja el ichu; vizcachas y pumas siguen igual todo el tiempo',
+        'Primero bajan las vizcachas al faltar pasto y después bajan los pumas por falta de presas',
+        'Los pumas aumentan porque encuentran más fácil a las vizcachas',
+      ],
+      correct: 1,
+      months: 24,
+      initial: { seed: 25, initialIchu: 100, initialVizcachas: 24, initialPumas: 4, drought: false, decomposers: true },
+      intervene(m) {
+        m.drought = true;
+        m.droughtUntilMonth = 12;
+      },
+      explain: 'Un cambio en la base de la cadena alimentaria (el ichu) alcanza a todos los niveles, con retraso: primero baja el ichu, luego disminuyen las vizcachas y después bajan los pumas. Cuando vuelve la lluvia en el mes 12, las plantas se recuperan primero.',
+      follow: {
+        ask: 'Los pumas no comen ichu. ¿Por qué les afectó una sequía que solo frenó el pasto?',
+        options: [
+          'Porque dependen de las vizcachas, y estas dependen del ichu',
+          'Porque sin lluvia los pumas se olvidan de cazar',
+        ],
+        correct: 0,
+        feedback: 'Así es: un cambio en los productores (ichu) se propaga a herbívoros (vizcachas) y depredadores (pumas).',
+      },
+    },
+    {
+      id: 'm3',
+      kicker: 'Misión 3 · Ciclo de la materia',
+      title: '¿Quiénes reciclan la materia del ecosistema?',
+      ask: 'Quitamos los hongos y bacterias del suelo durante 12 meses. Los restos se acumulan y el suelo pierde nutrientes. ¿Quiénes reciclan la materia?',
+      options: [
+        'Los descomponedores (hongos y bacterias)',
+        'Los pumas',
+        'Nadie: la materia desaparece',
+      ],
+      correct: 0,
+      months: 12,
+      initial: { seed: 25, initialIchu: 100, initialVizcachas: 24, initialPumas: 4, drought: false, decomposers: true },
+      intervene(m) { m.decomposers = false; },
+      explain: 'Los descomponedores (hongos y bacterias del suelo) convierten la materia muerta y los desechos en nutrientes que las plantas usan otra vez. Sin ellos, el suelo empobrece y el ichu crece menos: la materia sí se recicla.',
+      follow: {
+        ask: 'Si nadie descompone las hojas secas ni los restos de animales en la puna, ¿qué ocurre con el suelo?',
+        options: [
+          'Los restos se acumulan y faltan nutrientes para el ichu',
+          'Los restos desaparecen solos sin dejar rastro',
+        ],
+        correct: 0,
+        feedback: 'Correcto: sin descomponedores se corta el ciclo de la materia y las plantas reciben menos nutrientes.',
+      },
+    },
+    {
+      id: 'm4',
+      kicker: 'Misión 4 · Pirámide de energía',
+      title: '¿Cuánta energía del ichu llega al puma?',
+      ask: 'El ichu captura 10 000 kJ de energía del sol. ¿Cuánta energía llega al nivel de los pumas?',
+      options: [
+        'Casi toda (unos 9000 kJ)',
+        'La mitad (5000 kJ)',
+        'Muy poca (unos 100 kJ)',
+      ],
+      correct: 2,
+      months: 0,
+      explain: 'En cada paso la mayor parte de la energía se usa para vivir y sale como calor; solo ~10 % pasa al nivel siguiente (10 000 → 1000 → 100 kJ). Por eso hay muchos menos pumas que vizcachas, y la energía no se recicla.',
+      follow: {
+        ask: '¿La energía del ecosistema se recicla como la materia?',
+        options: [
+          'No, la energía fluye y se pierde como calor; la materia sí se recicla',
+          'Sí, los descomponedores devuelven la energía al sol',
+        ],
+        correct: 0,
+        feedback: 'Exacto: la energía fluye en un solo sentido y se disipa como calor, mientras los nutrientes de la materia sí vuelven al suelo.',
+      },
+    },
+  ];
+  const TOTAL_STARS = MISSIONS.length * 3;
+
+  function loadStorage(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+  function saveStorage(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch { /* storage blocked: keep progress in memory */ }
+  }
+
+  const defaultProgress = () => ({
+    m1: { pred: null, done: false, fol: null, trial: null, ref: null },
+    m2: { pred: null, done: false, fol: null, trial: null, ref: null },
+    m3: { pred: null, done: false, fol: null, trial: null, ref: null },
+    m4: { pred: null, done: false, fol: null, m4Runs: 0, m4Seen: [false, false, false] },
+  });
+
+  let progress = loadStorage(STORAGE_KEY, null) || defaultProgress();
+  if (!progress.m1 || !progress.m2 || !progress.m3 || !progress.m4) {
+    progress = defaultProgress();
+  }
+
+  const state = {
+    mode: 'm1', // 'm1' | 'm2' | 'm3' | 'm4' | 'free'
+    phase: 'preview', // 'preview' | 'running' | 'paused' | 'done'
+    prevPhase: 'preview',
+    speed: 1,
+    targetMonths: 24,
+    trialDurationS: runDurationSeconds(24),
+    simStepS: runDurationSeconds(24) / (24 * WORLD.SUBSTEPS_PER_MONTH),
+    model: null,
+    refHistory: null,
+    baseSnapshot: null,
+    freeConfig: {
+      seed: 25,
+      initialIchu: 100,
+      initialVizcachas: 24,
+      initialPumas: 4,
+      drought: false,
+      decomposers: true,
+      months: 24,
+    },
+    freeBaseSnapshot: null,
+    m4: {
+      elapsed: 0,
+      finished: false,
+      selectedLevel: null,
+      showNumbers: false,
+    },
+    inspect: null,
+    confetti: [],
+    rings: [],
+    dirty: true,
+  };
+
+  // =========================================================================
+  // 3. THEME & COLOR PALETTE
+  // =========================================================================
+  function isDarkActive() {
+    const t = document.documentElement.dataset.theme;
+    if (t === 'dark') return true;
+    if (t === 'light') return false;
+    return matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+
+  function updateThemeButton() {
+    const dark = isDarkActive();
+    const label = dark ? 'Usar tema claro' : 'Usar tema oscuro';
+    const btn = $('theme-btn');
+    btn.textContent = label;
+    btn.setAttribute('aria-label', label);
+  }
+
+  function readColors() {
+    const cs = getComputedStyle(document.documentElement);
+    const keys = [
+      'bg', 'panel', 'panel-alt', 'ink', 'muted', 'line', 'sky-top', 'sky-bot',
+      'sky-dry-top', 'sky-dry-bot', 'mtn-far', 'mtn-near', 'snow', 'rock',
+      'meadow', 'meadow-dry', 'soil', 'soil-dark', 'ichu', 'ichu-base',
+      'stubble', 'viz', 'viz-belly', 'viz-ear', 'puma', 'puma-light',
+      'decomp', 'nutrients', 'heat', 'sun', 'accent', 'accent-ink',
+      'star', 'good', 'warn', 'danger',
+    ];
+    for (const k of keys) {
+      colors[k] = cs.getPropertyValue('--' + k).trim();
+    }
+    updateThemeButton();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  // =========================================================================
+  // 4. ANIMATION LOOP CONTROL (fixed step, stops when idle)
+  // =========================================================================
+  function needsAnimation() {
+    if (state.phase === 'running') return true;
+    if (state.phase === 'preview' && state.mode !== 'm4' && !reduceMotion.matches) return true;
+    if (state.confetti.length > 0 || state.rings.length > 0 || state.dirty) return true;
+    return false;
+  }
+
+  function ensureLoop() {
+    if (rafId) return;
+    lastNow = performance.now();
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function celebrate() {
+    if (reduceMotion.matches) return;
+    const palette = ['ichu', 'viz', 'puma', 'star', 'accent'];
+    for (let i = 0; i < 80; i++) {
+      state.confetti.push({
+        x: WORLD.W / 2 + (Math.random() - 0.5) * 220,
+        y: WORLD.H * 0.35,
+        vx: (Math.random() - 0.5) * 620,
+        vy: -180 - Math.random() * 400,
+        a: Math.random() * 6,
+        va: (Math.random() - 0.5) * 11,
+        life: 1.5,
+        color: palette[i % palette.length],
+      });
+    }
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  // =========================================================================
+  // 5. SCENARIO SETUP, RUNS & MISSION PROGRESSION
+  // =========================================================================
+  function configureTiming(months) {
+    state.targetMonths = months;
+    state.trialDurationS = runDurationSeconds(months);
+    state.simStepS = state.trialDurationS / (months * WORLD.SUBSTEPS_PER_MONTH);
+  }
+
+  function setupMode(mode) {
+    state.mode = mode;
+    state.phase = 'preview';
+    state.refHistory = null;
+    state.inspect = null;
+    state.rings = [];
+    acc = 0;
+
+    const isM4 = mode === 'm4';
+    $('counts-strip').hidden = isM4;
+    $('chart-card').hidden = isM4;
+    $('speed-btn').hidden = isM4;
+
+    if (isM4) {
+      const p = progress.m4;
+      const doneOrRan = p.done || p.m4Runs >= 1;
+      state.m4 = {
+        elapsed: doneOrRan ? WORLD.PYRAMID_DURATION_S : 0,
+        finished: doneOrRan,
+        selectedLevel: doneOrRan ? 0 : null,
+        showNumbers: p.pred !== null || doneOrRan,
+      };
+      if (p.done) state.phase = 'done';
+      sim.setAttribute('aria-label', 'Pirámide de energía de la puna: sol, ichu, vizcachas, pumas y descomponedores');
+    } else if (mode === 'free') {
+      const cfg = state.freeConfig;
+      configureTiming(cfg.months);
+      const base = createModel(cfg);
+      state.freeBaseSnapshot = cloneModel(base, cfg.seed);
+      state.model = base;
+      $('inspect-line').textContent = 'Ajusta condiciones o aplica una intervención y toca «Simular».';
+      sim.setAttribute('aria-label', 'Ecosistema de la puna con ichu, vizcachas, pumas y suelo con descomponedores');
+    } else {
+      const m = MISSIONS.find((x) => x.id === mode);
+      const p = progress[mode];
+      configureTiming(m.months);
+      const base = createModel(m.initial);
+      state.baseSnapshot = cloneModel(base, m.initial.seed);
+      if (p.done && p.trial && p.ref) {
+        const doneModel = cloneModel(base, m.initial.seed);
+        m.intervene(doneModel);
+        for (let i = 0; i < m.months; i++) step(doneModel);
+        doneModel.popups = [];
+        state.model = doneModel;
+        state.refHistory = p.ref;
+        state.phase = 'done';
+      } else {
+        state.model = base;
+      }
+      $('inspect-line').textContent = 'Toca un puma, una vizcacha, una mata de ichu o el suelo para observarlo de cerca.';
+      sim.setAttribute('aria-label', 'Ecosistema de la puna con ichu, vizcachas, pumas y suelo con descomponedores');
+    }
+
+    updateStageControls();
+    renderWorkspace();
+    if (!isM4) drawChart();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function startMissionRun(id) {
+    const m = MISSIONS.find((x) => x.id === id);
+    const p = progress[id];
+    if (!m || p.pred === null) {
+      toast('Elige una predicción arriba para activar «Simular».');
+      return;
+    }
+
+    if (id === 'm4') {
+      state.m4.elapsed = 0;
+      state.m4.finished = false;
+      state.m4.showNumbers = true;
+      state.phase = 'running';
+      acc = 0;
+      lastNow = performance.now();
+      updateStageControls();
+      renderWorkspace();
+      state.dirty = true;
+      ensureLoop();
+      return;
+    }
+
+    configureTiming(m.months);
+    const snap = createModel(m.initial);
+    state.baseSnapshot = cloneModel(snap, m.initial.seed);
+    const simModel = cloneModel(snap, m.initial.seed);
+    m.intervene(simModel);
+    simModel.history = [{
+      month: 0,
+      ichu: countEdibleIchu(simModel),
+      vizcachas: simModel.vizcachas.length,
+      pumas: simModel.pumas.length,
+      deadMatter: Math.round(simModel.deadMatter),
+      nutrientsPct: Math.round(simModel.nutrients * 100),
+    }];
+    state.model = simModel;
+    state.refHistory = null;
+    state.inspect = null;
+    state.phase = 'running';
+    acc = 0;
+    lastNow = performance.now();
+    updateStageControls();
+    renderWorkspace();
+    drawChart();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function startFreeRun(options = {}) {
+    const cfg = state.freeConfig;
+    configureTiming(cfg.months);
+    let simModel;
+    if (options.sameStart && state.freeBaseSnapshot) {
+      simModel = cloneModel(state.freeBaseSnapshot, state.freeBaseSnapshot.seed);
+      simModel.drought = cfg.drought;
+      simModel.decomposers = cfg.decomposers;
+    } else {
+      simModel = options.keepCurrent ? state.model : createModel(cfg);
+      if (!options.keepCurrent) {
+        state.freeBaseSnapshot = cloneModel(simModel, simModel.seed);
+      }
+    }
+    simModel.substep = 0;
+    simModel.month = 0;
+    simModel.droughtUntilMonth = null;
+    simModel.history = [{
+      month: 0,
+      ichu: countEdibleIchu(simModel),
+      vizcachas: simModel.vizcachas.length,
+      pumas: simModel.pumas.length,
+      deadMatter: Math.round(simModel.deadMatter),
+      nutrientsPct: Math.round(simModel.nutrients * 100),
+    }];
+    state.model = simModel;
+    state.refHistory = null;
+    state.inspect = null;
+    state.phase = 'running';
+    acc = 0;
+    lastNow = performance.now();
+    updateStageControls();
+    renderWorkspace();
+    drawChart();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function finishRun() {
+    state.phase = 'done';
+    state.dirty = true;
+
+    if (state.mode === 'm4') {
+      const p = progress.m4;
+      state.m4.finished = true;
+      p.m4Runs = (p.m4Runs || 0) + 1;
+      if (!p.done && p.m4Seen.every(Boolean)) {
+        p.done = true;
+        saveStorage(STORAGE_KEY, progress);
+        toast('¡Misión completada: ¿Cuánta energía del ichu llega al puma?');
+        celebrate();
+      } else {
+        saveStorage(STORAGE_KEY, progress);
+        toast('Flujo listo. Toca los 3 niveles para leer cuánta energía llega.');
+      }
+      updateStageControls();
+      renderWorkspace();
+      return;
+    }
+
+    const m = state.model;
+    if (state.mode === 'free') {
+      if (state.freeBaseSnapshot) {
+        const refSim = simulate({
+          seed: state.freeBaseSnapshot.seed,
+          initialIchu: 100,
+          initialVizcachas: 24,
+          initialPumas: 4,
+          drought: false,
+          decomposers: true,
+        }, state.targetMonths);
+        state.refHistory = refSim.history;
+      }
+      toast(`Simulación de ${state.targetMonths} meses completada`);
+      updateStageControls();
+      renderWorkspace();
+      drawChart();
+      return;
+    }
+
+    const mission = MISSIONS.find((x) => x.id === state.mode);
+    const p = progress[state.mode];
+    const refSim = simulate(mission.initial, mission.months);
+    state.refHistory = refSim.history;
+    p.done = true;
+    p.trial = {
+      history: m.history.slice(),
+      peakV: Math.max(...m.history.map((h) => h.vizcachas)),
+      minI: Math.min(...m.history.map((h) => h.ichu)),
+      end: m.history[m.history.length - 1],
+    };
+    p.ref = refSim.history.slice();
+    saveStorage(STORAGE_KEY, progress);
+    toast(`¡Misión completada: ${mission.title}!`);
+    celebrate();
+    updateStageControls();
+    renderWorkspace();
+    drawChart();
+  }
+
+  function inspectM4Level(idx) {
+    if (state.mode !== 'm4') return;
+    const p = progress.m4;
+    if (!state.m4.finished && state.phase !== 'running' && !p.done) {
+      toast('Primero elige tu predicción y toca «Simular» para ver la pirámide.');
+      return;
+    }
+    state.m4.selectedLevel = idx;
+    p.m4Seen[idx] = true;
+    saveStorage(STORAGE_KEY, progress);
+    state.dirty = true;
+    ensureLoop();
+
+    if (!p.done && p.pred !== null && state.m4.finished && p.m4Seen.every(Boolean)) {
+      p.done = true;
+      saveStorage(STORAGE_KEY, progress);
+      toast('¡Misión completada: ¿Cuánta energía del ichu llega al puma?');
+      celebrate();
+    }
+    renderWorkspace();
+  }
+
+  // =========================================================================
+  // 6. UI READOUTS & WORKSPACE CARDS
+  // =========================================================================
+  function updateStageControls() {
+    const pauseBtn = $('pause-btn');
+    pauseBtn.textContent = state.phase === 'paused' ? 'Continuar' : 'Pausar';
+    pauseBtn.disabled = state.phase === 'done' || (state.mode === 'm4' && state.phase === 'preview');
+
+    if (state.mode === 'm4') {
+      $('clock').textContent = `Flujo ${state.m4.elapsed.toFixed(1).replace('.', ',')} / ${WORLD.PYRAMID_DURATION_S.toFixed(1).replace('.', ',')} s`;
+      $('scale-tag').textContent = 'Vista ilustrativa (6 s)';
+      const tag = $('cond-tag');
+      tag.textContent = '10 % por nivel';
+      tag.className = 'cond-tag';
+      return;
+    }
+
+    const m = state.model;
+    if (!m) return;
+
+    const ichuCount = countEdibleIchu(m);
+    const vizCount = m.vizcachas.length;
+    const pumaCount = m.pumas.length;
+    const nutPct = Math.round(m.nutrients * 100);
+
+    $('cnt-ichu').textContent = `${ichuCount}/${WORLD.MAX_ICHU}`;
+    $('bar-ichu').style.width = `${Math.round((ichuCount / WORLD.MAX_ICHU) * 100)}%`;
+    $('cnt-viz').textContent = String(vizCount);
+    $('bar-viz').style.width = `${Math.round((vizCount / WORLD.MAX_VIZCACHAS) * 100)}%`;
+    $('cnt-puma').textContent = String(pumaCount);
+    $('bar-puma').style.width = `${Math.round((pumaCount / WORLD.MAX_PUMAS) * 100)}%`;
+    $('cnt-nut').textContent = `${nutPct} %`;
+    $('bar-nut').style.width = `${nutPct}%`;
+
+    $('clock').textContent = `Mes ${m.month} → ${state.targetMonths}`;
+    const monthsPerSec = (state.targetMonths / state.trialDurationS) * state.speed;
+    $('scale-tag').textContent = `1 s ≈ ${monthsPerSec.toFixed(1).replace('.', ',')} meses`;
+
+    const tag = $('cond-tag');
+    if (m.drought) {
+      tag.textContent = 'Sequía';
+      tag.className = 'cond-tag warn';
+    } else if (!m.decomposers) {
+      tag.textContent = 'Sin descomponedores';
+      tag.className = 'cond-tag warn';
+    } else if (pumaCount === 0) {
+      tag.textContent = 'Sin pumas';
+      tag.className = 'cond-tag warn';
+    } else {
+      tag.textContent = 'Lluvia normal';
+      tag.className = 'cond-tag';
+    }
+
+    $('chart-title').textContent = `Poblaciones en el tiempo (mes 0 → ${state.targetMonths})`;
+  }
+
+  function starsFor(id) {
+    const p = progress[id];
+    const m = MISSIONS.find((x) => x.id === id);
+    return [
+      Boolean(p.done),
+      Boolean(p.done && p.pred === m.correct),
+      Boolean(p.fol === m.follow.correct),
+    ];
+  }
+
+  function renderTabsAndScore() {
+    let total = 0;
+    for (const m of MISSIONS) {
+      const count = starsFor(m.id).filter(Boolean).length;
+      total += count;
+      const badge = $('tab-' + m.id);
+      if (badge) badge.textContent = `${count}/3 ★`;
+    }
+    $('score').textContent = `${total} / ${TOTAL_STARS}`;
+    document.querySelectorAll('.tab[data-mode]').forEach((btn) => {
+      btn.setAttribute('aria-selected', String(btn.dataset.mode === state.mode));
+    });
+  }
+
+  function renderOptions(list, picked, correct, action, id, reveal) {
+    return list.map((txt, i) => {
+      let cls = 'opt';
+      if (picked === i) cls += ' picked';
+      if (reveal && picked === i) cls += i === correct ? ' right' : ' wrong';
+      const locked = reveal && picked !== null ? 'disabled' : '';
+      return `<button class="${cls}" type="button" data-action="${action}" data-id="${id}" data-i="${i}" ${locked}>${txt}</button>`;
+    }).join('');
+  }
+
+  function renderMissionCard(id) {
+    const m = MISSIONS.find((x) => x.id === id);
+    const p = progress[id];
+    const stars = starsFor(id);
+    const starHtml = stars.map((on) => STAR_SVG.replace('<svg', `<svg class="${on ? 'on' : ''}"`)).join('');
+    const isRunning = state.phase === 'running';
+
+    let body = `<p class="ask">${m.ask}</p>
+      <div class="opts">${renderOptions(m.options, p.pred, m.correct, 'pred', id, p.done)}</div>`;
+
+    if (!p.done) {
+      const gated = p.pred === null;
+      const runLabel = isRunning ? 'Simulando…' : 'Simular';
+      body += `<div class="actions">
+        <button class="btn" type="button" data-action="setup" data-id="${id}" ${isRunning ? 'disabled' : ''}>Preparar experimento</button>
+        <button class="btn primary" type="button" data-action="run" data-id="${id}" ${gated || isRunning ? 'disabled' : ''}>${runLabel}</button>
+      </div>`;
+      if (gated) {
+        body += '<p class="gate-reason">Elige una predicción arriba para activar el botón «Simular».</p>';
+      }
+
+      let goalText = '';
+      if (id === 'm1') {
+        const vNow = state.model ? state.model.vizcachas.length : 24;
+        const iNow = state.model ? countEdibleIchu(state.model) : 100;
+        goalText = isRunning
+          ? `Meta: observar 24 meses · Mes ${state.model.month}/24 · Vizcachas: ${vNow} · Ichu: ${iNow}`
+          : 'Meta: 0/1 ensayo · retira los 4 pumas y observa 24 meses';
+      } else if (id === 'm2') {
+        const iNow = state.model ? countEdibleIchu(state.model) : 100;
+        const phaseTxt = state.model && state.model.drought ? 'Sequía' : 'Lluvia volvió';
+        goalText = isRunning
+          ? `Meta: ${phaseTxt} · Mes ${state.model.month}/24 · Ichu: ${iNow} · Viz: ${state.model.vizcachas.length} · Pumas: ${state.model.pumas.length}`
+          : 'Meta: 0/1 ensayo · 12 meses de sequía y 12 meses con lluvia';
+      } else if (id === 'm3') {
+        const dNow = state.model ? Math.round(state.model.deadMatter) : 10;
+        const nNow = state.model ? Math.round(state.model.nutrients * 100) : 100;
+        goalText = isRunning
+          ? `Meta: Mes ${state.model.month}/12 · Restos: ${dNow} · Nutrientes: ${nNow} %`
+          : 'Meta: 0/1 ensayo · quita los descomponedores durante 12 meses';
+      } else if (id === 'm4') {
+        const seenCount = p.m4Seen.filter(Boolean).length;
+        goalText = `Meta: ejecuta el flujo y toca los 3 niveles para leer su energía (${seenCount}/3)`;
+      }
+      body += `<div class="goal">${goalText}</div>`;
+
+      if (id === 'm4' && (state.m4.finished || isRunning)) {
+        body += renderM4LevelButtons(p);
+      }
+    } else {
+      const ok = p.pred === m.correct;
+      body += `<div class="reveal">
+        <div class="verdict ${ok ? 'good' : 'bad'}">${ok ? '¡Tu predicción coincidió con el modelo!' : 'El modelo mostró otra cosa: así se aprende.'}</div>`;
+
+      if (id === 'm1' && p.trial && p.ref) {
+        const refEnd = p.ref[p.ref.length - 1];
+        const trEnd = p.trial.end;
+        body += `<div class="compare-grid">
+          <div class="cmp-box"><div class="lbl">Sin pumas (tu ensayo)</div>Subió a <strong>${p.trial.peakV}</strong> vizcachas, bajó el ichu a <strong>${p.trial.minI}</strong> y terminó en <strong>${trEnd.vizcachas}</strong>.</div>
+          <div class="cmp-box"><div class="lbl">Con pumas (referencia)</div>Ichu mín. <strong>${Math.min(...p.ref.map((r) => r.ichu))}</strong> · Final: <strong>${refEnd.vizcachas}</strong> vizcachas y <strong>${refEnd.pumas}</strong> pumas.</div>
+        </div>`;
+      } else if (id === 'm2' && p.trial && p.ref) {
+        const refEnd = p.ref[p.ref.length - 1];
+        const trEnd = p.trial.end;
+        const trMinV = Math.min(...p.trial.history.map((r) => r.vizcachas));
+        const trMinP = Math.min(...p.trial.history.map((r) => r.pumas));
+        body += `<div class="compare-grid">
+          <div class="cmp-box"><div class="lbl">Sequía 12 m + lluvia</div>Ichu mín. <strong>${p.trial.minI}</strong> · Viz. mín. <strong>${trMinV}</strong> · Pumas mín. <strong>${trMinP}</strong> · Final: <strong>${trEnd.vizcachas}</strong> viz., <strong>${trEnd.pumas}</strong> pum.</div>
+          <div class="cmp-box"><div class="lbl">Lluvia normal (referencia)</div>Ichu mín. <strong>${Math.min(...p.ref.map((r) => r.ichu))}</strong> · Final: <strong>${refEnd.vizcachas}</strong> vizcachas y <strong>${refEnd.pumas}</strong> pumas.</div>
+        </div>`;
+      } else if (id === 'm3' && p.trial && p.ref) {
+        const refEnd = p.ref[p.ref.length - 1];
+        const trEnd = p.trial.end;
+        body += `<div class="compare-grid">
+          <div class="cmp-box"><div class="lbl">Sin descomponedores (mes 12)</div>Restos: <strong>${trEnd.deadMatter}</strong> · Nutrientes: <strong>${trEnd.nutrientsPct} %</strong> · Ichu: <strong>${trEnd.ichu}</strong>.</div>
+          <div class="cmp-box"><div class="lbl">Con descomponedores</div>Restos: <strong>${refEnd.deadMatter}</strong> · Nutrientes: <strong>${refEnd.nutrientsPct} %</strong> · Ichu: <strong>${refEnd.ichu}</strong>.</div>
+        </div>`;
+      } else if (id === 'm4') {
+        body += renderM4LevelButtons(p);
+      }
+
+      if ((id === 'm1' || id === 'm2') && p.trial && p.ref) {
+        body += `<div class="mini-chart-box">
+          <div class="mini-chart-head">
+            <span>Curva completa (mes 0 → ${m.months})</span>
+            <div class="legend">
+              <span><i style="border-color:var(--ichu)"></i>Ichu</span>
+              <span><i style="border-color:var(--viz)"></i>Vizcachas</span>
+              <span><i style="border-color:var(--puma)"></i>Pumas</span>
+              <span><i class="dash" style="border-color:var(--muted)"></i>Ref.</span>
+            </div>
+          </div>
+          <canvas id="mini-chart" aria-label="Mini gráfica de poblaciones de ichu, vizcachas y pumas de mes 0 a ${m.months}"></canvas>
+        </div>`;
+      }
+
+      body += `<p class="explain"><strong>Compara con el modelo:</strong> ${m.explain}</p>
+        <p class="ask"><strong>Pregunta extra (+1 estrella):</strong> ${m.follow.ask}</p>
+        <div class="opts">${renderOptions(m.follow.options, p.fol, m.follow.correct, 'fol', id, true)}</div>`;
+      if (p.fol !== null) {
+        body += `<p class="note" style="color:var(--ink)">${m.follow.feedback}</p>`;
+      }
+      const nextIdx = MISSIONS.findIndex((x) => x.id === id) + 1;
+      const nextAction = nextIdx < MISSIONS.length
+        ? `<button class="btn primary" type="button" data-action="goto" data-id="${id}" data-mode="${MISSIONS[nextIdx].id}">Ir a Misión ${nextIdx + 1} →</button>`
+        : `<button class="btn primary" type="button" data-action="goto" data-id="${id}" data-mode="free">Ir a Laboratorio libre →</button>`;
+      body += `<div class="actions">
+        ${nextAction}
+        <button class="btn" type="button" data-action="replay" data-id="${id}">Repetir misión</button>
+      </div></div>`;
+    }
+
+    return `<div class="card-head">
+      <div><div class="kicker">${m.kicker}</div><h2>${m.title}</h2></div>
+      <div class="stars" aria-label="${stars.filter(Boolean).length} de 3 estrellas">${starHtml}</div>
+    </div>${body}`;
+  }
+
+  function renderM4LevelButtons(p) {
+    const btns = PYRAMID_DATA.levels.map((lv, idx) => {
+      const pressed = state.m4.selectedLevel === idx;
+      const seen = p.m4Seen[idx];
+      return `<button class="level-btn ${seen ? 'seen' : ''}" type="button" data-action="level" data-id="m4" data-stage="${idx}" aria-pressed="${pressed}">${lv.short}</button>`;
+    }).join('');
+    let readout = '';
+    if (state.m4.selectedLevel !== null && PYRAMID_DATA.levels[state.m4.selectedLevel]) {
+      const lv = PYRAMID_DATA.levels[state.m4.selectedLevel];
+      readout = `<div class="level-readout"><strong>${lv.name}:</strong> ${lv.detail}</div>`;
+    }
+    return `<div class="level-btns">${btns}</div>${readout}`;
+  }
+
+  function renderFreeCard() {
+    const m = state.model;
+    const cfg = state.freeConfig;
+    const isRunning = state.phase === 'running';
+    const noPumas = m.pumas.length === 0;
+    let compareHtml = '';
+    if (state.phase === 'done' && state.refHistory) {
+      const endT = m.history[m.history.length - 1];
+      const endR = state.refHistory[state.refHistory.length - 1];
+      compareHtml = `<div class="compare-grid">
+        <div class="cmp-box"><div class="lbl">Tu valle (mes ${state.targetMonths})</div>Ichu: <strong>${endT.ichu}</strong> · Viz: <strong>${endT.vizcachas}</strong> · Pumas: <strong>${endT.pumas}</strong> · Nutrientes: <strong>${endT.nutrientsPct} %</strong></div>
+        <div class="cmp-box"><div class="lbl">Referencia en equilibrio</div>Ichu: <strong>${endR.ichu}</strong> · Viz: <strong>${endR.vizcachas}</strong> · Pumas: <strong>${endR.pumas}</strong> · Nutrientes: <strong>${endR.nutrientsPct} %</strong></div>
+      </div>`;
+    }
+
+    return `<div class="card-head">
+      <div><div class="kicker">Laboratorio libre · Valle de la puna</div><h2>Prueba tus propias intervenciones</h2></div>
+    </div>
+    <div class="interventions">
+      <button class="btn" type="button" data-action="free-nopuma" data-id="free" aria-pressed="${noPumas}">${noPumas ? 'Agregar +4 pumas' : 'Retirar pumas'}</button>
+      <button class="btn warn" type="button" data-action="free-drought" data-id="free" aria-pressed="${m.drought}">${m.drought ? 'Sequía activa' : 'Activar sequía'}</button>
+      <button class="btn warn" type="button" data-action="free-decomp" data-id="free" aria-pressed="${!m.decomposers}">${m.decomposers ? 'Quitar descomponedores' : 'Restaurar descomponedores'}</button>
+      <button class="btn" type="button" data-action="free-addviz" data-id="free">Soltar +12 vizcachas</button>
+      <button class="btn" type="button" data-action="free-cap" data-id="free">Llenar al tope (90/20)</button>
+      <button class="btn" type="button" data-action="free-newseed" data-id="free" ${isRunning ? 'disabled' : ''}>Otra semilla</button>
+    </div>
+    <div class="actions">
+      <button class="btn primary" type="button" data-action="free-run" data-id="free" ${isRunning ? 'disabled' : ''}>${isRunning ? 'Simulando…' : 'Simular'}</button>
+      <button class="btn" type="button" data-action="free-repeat" data-id="free" ${isRunning ? 'disabled' : ''}>Repetir mismo inicio</button>
+    </div>
+    <div class="row">
+      <label for="sl-months">Duración <output id="out-months">${cfg.months} meses (${runDurationSeconds(cfg.months).toFixed(1).replace('.', ',')} s)</output></label>
+      <input id="sl-months" type="range" min="12" max="48" step="6" value="${cfg.months}">
+    </div>
+    <div class="row">
+      <label for="sl-ichu">Ichu inicial <output id="out-ichu">${cfg.initialIchu} matas</output></label>
+      <input id="sl-ichu" type="range" min="20" max="120" step="10" value="${cfg.initialIchu}">
+    </div>
+    <div class="row">
+      <label for="sl-viz">Vizcachas iniciales <output id="out-viz">${cfg.initialVizcachas}</output></label>
+      <input id="sl-viz" type="range" min="4" max="90" step="2" value="${cfg.initialVizcachas}">
+    </div>
+    <div class="row">
+      <label for="sl-puma">Pumas iniciales <output id="out-puma">${cfg.initialPumas}</output></label>
+      <input id="sl-puma" type="range" min="0" max="20" step="1" value="${cfg.initialPumas}">
+    </div>
+    <p class="note">Modelo simplificado: el valle tiene topes fijos (120 ichu, 90 vizcachas, 20 pumas) y encuentros al azar.</p>
+    ${compareHtml}`;
+  }
+
+  function renderWorkspace() {
+    renderTabsAndScore();
+    const card = $('workspace-card');
+    card.innerHTML = state.mode === 'free' ? renderFreeCard() : renderMissionCard(state.mode);
+    if (state.mode === 'free') bindFreeSliders();
+    drawMiniChart();
+  }
+
+  function bindFreeSliders() {
+    const bind = (id, key, fmt) => {
+      const el = $(id);
+      if (!el) return;
+      el.addEventListener('input', () => {
+        state.freeConfig[key] = +el.value;
+        $('out-' + id.split('-')[1]).textContent = fmt(+el.value);
+        setupMode('free');
+      });
+    };
+    bind('sl-months', 'months', (v) => `${v} meses (${runDurationSeconds(v).toFixed(1).replace('.', ',')} s)`);
+    bind('sl-ichu', 'initialIchu', (v) => `${v} matas`);
+    bind('sl-viz', 'initialVizcachas', (v) => `${v}`);
+    bind('sl-puma', 'initialPumas', (v) => `${v}`);
+  }
+
+  function renderGoalOnly() {
+    const goalEl = $('workspace-card').querySelector('.goal');
+    if (!goalEl || !state.model) return;
+    const m = state.model;
+    if (state.mode === 'm1') {
+      const peak = Math.max(...m.history.map((h) => h.vizcachas));
+      goalEl.textContent = `Meta: Mes ${m.month}/24 · Pico vizcachas: ${peak} · Ichu: ${countEdibleIchu(m)}`;
+    } else if (state.mode === 'm2') {
+      const phaseTxt = m.drought ? 'Sequía' : 'Lluvia volvió';
+      goalEl.textContent = `Meta: ${phaseTxt} · Mes ${m.month}/24 · Ichu: ${countEdibleIchu(m)} · Viz: ${m.vizcachas.length} · Pumas: ${m.pumas.length}`;
+    } else if (state.mode === 'm3') {
+      goalEl.textContent = `Meta: Mes ${m.month}/12 · Restos: ${Math.round(m.deadMatter)} · Nutrientes: ${Math.round(m.nutrients * 100)} %`;
+    }
+  }
+
+  // =========================================================================
+  // 7. CANVAS RENDERERS (Puna Valley + Soil Strip + M4 Pyramid + Chart)
+  // =========================================================================
+  function lerpColor(hexA, hexB, t) {
+    const pa = parseInt(hexA.slice(1), 16);
+    const pb = parseInt(hexB.slice(1), 16);
+    const ar = (pa >> 16) & 255;
+    const ag = (pa >> 8) & 255;
+    const ab = pa & 255;
+    const br = (pb >> 16) & 255;
+    const bg = (pb >> 8) & 255;
+    const bb = pb & 255;
+    return `rgb(${Math.round(ar + (br - ar) * t)},${Math.round(ag + (bg - ag) * t)},${Math.round(ab + (bb - ab) * t)})`;
+  }
+
+  function roundRect(c, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + rad, y);
+    c.arcTo(x + w, y, x + w, y + h, rad);
+    c.arcTo(x + w, y + h, x, y + h, rad);
+    c.arcTo(x, y + h, x, y, rad);
+    c.arcTo(x, y, x + w, y, rad);
+    c.closePath();
+    c.fill();
+  }
+
+  function drawSkyAndMountains(m) {
+    const grad = ctx.createLinearGradient(0, 0, 0, 142);
+    grad.addColorStop(0, m.drought ? colors['sky-dry-top'] : colors['sky-top']);
+    grad.addColorStop(1, m.drought ? colors['sky-dry-bot'] : colors['sky-bot']);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, WORLD.W, 142);
+
+    // Sun disc
+    ctx.fillStyle = colors.sun;
+    ctx.globalAlpha = m.drought ? 0.96 : 0.85;
+    ctx.beginPath();
+    ctx.arc(820, 44, m.drought ? 23 : 18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // Distant snowy cordillera
+    ctx.fillStyle = colors['mtn-far'];
+    ctx.beginPath();
+    ctx.moveTo(0, 126);
+    ctx.lineTo(110, 52); ctx.lineTo(220, 102); ctx.lineTo(350, 38);
+    ctx.lineTo(485, 98); ctx.lineTo(615, 44); ctx.lineTo(750, 94);
+    ctx.lineTo(860, 54); ctx.lineTo(920, 92); ctx.lineTo(920, 142); ctx.lineTo(0, 142);
+    ctx.closePath();
+    ctx.fill();
+
+    // Snow caps
+    ctx.fillStyle = colors.snow;
+    const caps = [[110, 52, 28], [350, 38, 34], [615, 44, 30], [860, 54, 22]];
+    for (const [px, py, w] of caps) {
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(px + w * 0.7, py + w * 0.65);
+      ctx.lineTo(px + w * 0.15, py + w * 0.52);
+      ctx.lineTo(px - w * 0.25, py + w * 0.68);
+      ctx.lineTo(px - w * 0.7, py + w * 0.58);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Near rocky foothills
+    ctx.fillStyle = colors['mtn-near'];
+    ctx.beginPath();
+    ctx.moveTo(0, 134);
+    ctx.quadraticCurveTo(170, 92, 330, 122);
+    ctx.quadraticCurveTo(510, 90, 690, 122);
+    ctx.quadraticCurveTo(820, 102, 920, 122);
+    ctx.lineTo(920, 145);
+    ctx.lineTo(0, 145);
+    ctx.closePath();
+    ctx.fill();
+
+    // Valley meadow floor
+    const edibleRatio = countEdibleIchu(m) / WORLD.MAX_ICHU;
+    const dryness = clamp((m.drought ? 0.55 : 0) + (1 - edibleRatio) * 0.6, 0, 1);
+    ctx.fillStyle = colors.meadow.startsWith('#') && colors['meadow-dry'].startsWith('#')
+      ? lerpColor(colors.meadow, colors['meadow-dry'], dryness)
+      : (m.drought ? colors['meadow-dry'] : colors.meadow);
+    ctx.fillRect(0, 136, WORLD.W, WORLD.soilTopY - 136);
+
+    // Rock clusters (where vizcachas shelter)
+    ctx.fillStyle = colors.rock;
+    const rocks = [
+      [88, 152, 24, 11], [110, 156, 16, 8],
+      [290, 210, 28, 12], [540, 168, 25, 11],
+      [740, 224, 30, 13], [766, 228, 18, 9],
+    ];
+    for (const [rx, ry, rw, rh] of rocks) {
+      ctx.beginPath();
+      ctx.ellipse(rx, ry, rw, rh, 0, Math.PI, 0);
+      ctx.fill();
+    }
+  }
+
+  function drawSoilStrip(m) {
+    const sy = WORLD.soilTopY;
+    const sh = WORLD.H - sy;
+
+    // Soil cross-section
+    ctx.fillStyle = colors.soil;
+    ctx.fillRect(0, sy, WORLD.W, sh);
+    ctx.fillStyle = colors['soil-dark'];
+    ctx.fillRect(0, sy, WORLD.W, 4);
+
+    // Measure soil pill badge first so remains stay strictly outside its box
+    const nutPct = Math.round(m.nutrients * 100);
+    const deadVal = Math.round(m.deadMatter);
+    const label = m.decomposers
+      ? `Suelo · Hongos y bacterias activos · Nutrientes: ${nutPct} % · Restos: ${deadVal}`
+      : `Suelo · Sin descomponedores · Restos acumulados: ${deadVal} · Nutrientes: ${nutPct} %`;
+    ctx.font = '700 12px ' + dataFont;
+    const tw = ctx.measureText(label).width + 20;
+    const bx = WORLD.W / 2 - tw / 2;
+    const by = sy + sh - 26;
+
+    // Accumulated dead matter in the soil strip, proportional to the counter
+    const litterCount = Math.round(clamp(m.deadMatter, 0, 100));
+    const maxW = WORLD.W - 40;
+    const bandTop = sy + 7;
+    const bandBot = by - 7;
+    const bandH = Math.max(12, bandBot - bandTop);
+    ctx.lineCap = 'round';
+    for (let i = 0; i < litterCount; i++) {
+      const hx = (Math.imul(i + 1, 2654435761) >>> 0) / 4294967296;
+      const hy = (Math.imul(i + 1, 2246822519) >>> 0) / 4294967296;
+      const useWing = i >= 24 && (i % 5 === 0);
+      let lx;
+      let ly;
+      if (useWing && bx > 44) {
+        const wingW = bx - 32;
+        const onRight = (i % 10 === 0);
+        lx = onRight ? (bx + tw + 16 + hx * wingW) : (18 + hx * wingW);
+        ly = by + 2 + hy * 16;
+      } else {
+        lx = 20 + hx * maxW;
+        ly = bandTop + hy * bandH;
+      }
+      const kind = i % 3;
+      const tilt = (i % 2 ? 1 : -1) * (1.5 + (i % 4) * 0.5);
+      if (kind === 0) {
+        ctx.strokeStyle = colors.ichu;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.moveTo(lx - 8, ly - tilt);
+        ctx.lineTo(lx + 8, ly + tilt);
+        ctx.stroke();
+      } else if (kind === 1) {
+        ctx.strokeStyle = colors['viz-belly'];
+        ctx.lineWidth = 3.1;
+        ctx.beginPath();
+        ctx.moveTo(lx - 6, ly + tilt * 0.8);
+        ctx.lineTo(lx + 6, ly - tilt * 0.8);
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = colors['puma-light'];
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(lx - 6.5, ly);
+        ctx.lineTo(lx + 6.5, ly + tilt);
+        ctx.stroke();
+      }
+    }
+
+    // Decomposers (white Andean mushrooms & bacteria dots) inside the soil
+    if (m.decomposers) {
+      const spots = [75, 185, 295, 415, 535, 650, 765, 855];
+      for (let i = 0; i < spots.length; i++) {
+        const mx = spots[i];
+        const my = sy + 28 + (i % 2) * 8;
+        // Stem
+        ctx.fillStyle = colors.decomp;
+        ctx.fillRect(mx - 2.5, my - 4, 5, 9);
+        // Mushroom cap
+        ctx.beginPath();
+        ctx.arc(mx, my - 4, 9, Math.PI, 0);
+        ctx.fill();
+        ctx.strokeStyle = colors['soil-dark'];
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        // Bacteria dots nearby
+        ctx.fillStyle = colors.decomp;
+        ctx.beginPath();
+        ctx.arc(mx + 16, my + 2, 2.2, 0, Math.PI * 2);
+        ctx.arc(mx + 22, my - 3, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Crisp pill badge inside soil strip (high contrast using panel + ink)
+    ctx.fillStyle = colors.panel;
+    ctx.strokeStyle = m.decomposers ? colors.nutrients : colors.warn;
+    ctx.lineWidth = 1.5;
+    roundRect(ctx, bx, by, tw, 22, 11);
+    ctx.stroke();
+    ctx.fillStyle = colors.ink;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, WORLD.W / 2, by + 11);
+  }
+
+  function drawIchu(g, drought) {
+    const bio = g.biomass;
+    const sway = Math.sin(g.sway) * 2.1 * bio;
+    if (bio < 0.22) {
+      ctx.strokeStyle = colors.stubble;
+      ctx.lineWidth = 2;
+      for (const ox of [-6, -2, 3, 7]) {
+        ctx.beginPath();
+        ctx.moveTo(g.x + ox, g.y + 3);
+        ctx.lineTo(g.x + ox * 1.2, g.y - 4);
+        ctx.stroke();
+      }
+      return;
+    }
+
+    const edible = bio >= 0.5;
+    const h = 10 + bio * 17;
+    const blades = edible ? 7 : 4;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < blades; i++) {
+      const k = (i / (blades - 1)) * 2 - 1;
+      const tipX = g.x + k * (10 + bio * 6) + sway;
+      const tipY = g.y - h * (1 - Math.abs(k) * 0.24);
+      ctx.strokeStyle = i % 2 === 0
+        ? (edible ? colors.ichu : colors.stubble)
+        : (drought ? colors.stubble : colors['ichu-base']);
+      ctx.lineWidth = edible ? 2.4 : 1.8;
+      ctx.beginPath();
+      ctx.moveTo(g.x + k * 3, g.y + 4);
+      ctx.quadraticCurveTo(g.x + k * 7, g.y - h * 0.55, tipX, tipY);
+      ctx.stroke();
+    }
+  }
+
+  function drawVizcacha(v) {
+    const hopOffset = Math.abs(Math.sin(v.hop)) * 3.4;
+    const hungry = v.energy < 0.35;
+    ctx.save();
+    ctx.translate(v.x, v.y - hopOffset);
+    ctx.scale(v.facing, 1);
+
+    ctx.fillStyle = 'rgba(0,0,0,0.14)';
+    ctx.beginPath();
+    ctx.ellipse(0, 15 + hopOffset, 17, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Curled tail
+    ctx.strokeStyle = colors['viz-ear'];
+    ctx.lineWidth = 4.6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-12, 7);
+    ctx.bezierCurveTo(-26, 8, -32, -4, -24, -13);
+    ctx.stroke();
+
+    // Body
+    ctx.fillStyle = hungry ? colors.stubble : colors.viz;
+    ctx.beginPath();
+    ctx.ellipse(-1, 2, 16, 12, -0.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Belly
+    ctx.fillStyle = colors['viz-belly'];
+    ctx.beginPath();
+    ctx.ellipse(2, 6, 10, 6.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Head
+    ctx.fillStyle = hungry ? colors.stubble : colors.viz;
+    ctx.beginPath();
+    ctx.ellipse(13, -5, 9.5, 8, 0.15, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Ears
+    ctx.fillStyle = colors['viz-ear'];
+    ctx.beginPath();
+    ctx.ellipse(9, -18, 3.8, 10.5, -0.22, 0, Math.PI * 2);
+    ctx.ellipse(15, -19, 3.6, 10.5, 0.08, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Eye
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(16, -6.5, 2.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#111815';
+    ctx.beginPath();
+    ctx.arc(16.8, -6.5, 1.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawPuma(p) {
+    // Clearly larger than vizcacha (~98x62 canvas units)
+    const bob = Math.sin(p.stride) * (p.chasing ? 3.0 : 1.4);
+    const swing = Math.sin(p.stride) * (p.chasing ? 7 : 4);
+    ctx.save();
+    ctx.translate(p.x, p.y + bob);
+    ctx.scale(p.facing, 1);
+
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    ctx.beginPath();
+    ctx.ellipse(0, 22 - bob, 32, 7.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Tail
+    ctx.strokeStyle = colors.puma;
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-25, 0);
+    ctx.bezierCurveTo(-42, 4, -48, -12, -40, -18);
+    ctx.stroke();
+
+    // Legs
+    ctx.strokeStyle = colors.puma;
+    ctx.lineWidth = 6.5;
+    for (const [lx, s] of [[-18, swing], [-9, -swing], [12, -swing], [20, swing]]) {
+      ctx.beginPath();
+      ctx.moveTo(lx, 7);
+      ctx.lineTo(lx + s, 21);
+      ctx.stroke();
+    }
+
+    // Body
+    ctx.fillStyle = colors.puma;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 28, 13.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Belly
+    ctx.fillStyle = colors['puma-light'];
+    ctx.beginPath();
+    ctx.ellipse(2, 6.5, 18, 5.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Head & muzzle
+    ctx.fillStyle = colors.puma;
+    ctx.beginPath();
+    ctx.ellipse(27, -7, 12.5, 10.5, 0.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = colors['puma-light'];
+    ctx.beginPath();
+    ctx.ellipse(34, -4, 6.5, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Ears
+    ctx.fillStyle = colors.puma;
+    ctx.beginPath();
+    ctx.arc(21, -17, 4.6, 0, Math.PI * 2);
+    ctx.arc(28, -17.5, 4.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Eye
+    ctx.fillStyle = '#fff9d6';
+    ctx.beginPath();
+    ctx.arc(30.5, -9, 2.7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#151815';
+    ctx.beginPath();
+    ctx.arc(31.2, -9, 1.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawValleyStage() {
+    const m = state.model;
+    if (!m) return;
+    ctx.clearRect(0, 0, WORLD.W, WORLD.H);
+    drawSkyAndMountains(m);
+
+    const items = [];
+    for (const g of m.ichu) items.push({ y: g.y - 2, kind: 'ichu', obj: g });
+    for (const v of m.vizcachas) items.push({ y: v.y, kind: 'viz', obj: v });
+    for (const p of m.pumas) items.push({ y: p.y + 4, kind: 'puma', obj: p });
+    items.sort((a, b) => a.y - b.y);
+
+    for (const it of items) {
+      if (it.kind === 'ichu') drawIchu(it.obj, m.drought);
+      else if (it.kind === 'viz') drawVizcacha(it.obj);
+      else drawPuma(it.obj);
+    }
+
+    drawSoilStrip(m);
+
+    // Touch rings
+    state.rings = state.rings.filter((r) => r.life > 0);
+    for (const r of state.rings) {
+      ctx.strokeStyle = colors[r.color] || colors.accent;
+      ctx.globalAlpha = clamp(r.life, 0, 1);
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, r.radius + (1 - r.life) * 20, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    if (state.inspect) {
+      ctx.strokeStyle = colors.accent;
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.arc(state.inspect.x, state.inspect.y, state.inspect.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Ecological popups (drawn inside safe margins with stage ink)
+    ctx.font = '700 13px ' + fontFamily;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const pop of m.popups) {
+      ctx.globalAlpha = clamp(pop.life * 1.4, 0, 1);
+      ctx.fillStyle = colors[pop.color] || colors.ink;
+      ctx.fillText(pop.text, pop.x, pop.y);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // ---------- Mission 4: Energy Pyramid View ----------
+  function m4LevelBoxes() {
+    // 3 clickable trophic level rows stacked bottom-up (idx 0 = Ichu, idx 1 = Vizcachas, idx 2 = Pumas)
+    return [
+      { idx: 0, x: 175, y: 242, w: 570, h: 66 }, // Ichu (bottom)
+      { idx: 1, x: 175, y: 154, w: 570, h: 66 }, // Vizcachas (middle)
+      { idx: 2, x: 175, y: 66,  w: 570, h: 66 }, // Pumas (top)
+    ];
+  }
+
+  function drawArrow(x1, y1, x2, y2, color, lw = 2.4) {
+    const ang = Math.atan2(y2 - y1, x2 - x1);
+    const head = 8;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = lw;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - head * Math.cos(ang - 0.45), y2 - head * Math.sin(ang - 0.45));
+    ctx.lineTo(x2 - head * Math.cos(ang + 0.45), y2 - head * Math.sin(ang + 0.45));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawPyramidStage() {
+    ctx.fillStyle = colors['panel-alt'];
+    ctx.fillRect(0, 0, WORLD.W, WORLD.H);
+
+    // Header
+    ctx.fillStyle = colors.ink;
+    ctx.font = '750 15px ' + fontFamily;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Pirámide de energía de la puna · Flujo desde el sol', 24, 24);
+
+    ctx.fillStyle = colors.muted;
+    ctx.font = '600 12px ' + fontFamily;
+    ctx.textAlign = 'right';
+    ctx.fillText('Toca cada nivel para leer su energía', WORLD.W - 24, 24);
+
+    const pFrac = clamp(state.m4.elapsed / WORLD.PYRAMID_DURATION_S, 0, 1);
+    const revealed = state.m4.showNumbers && (state.phase === 'running' || state.m4.finished || progress.m4.done);
+    const boxes = m4LevelBoxes();
+    const maxBarW = 320; // 10 000 kJ -> 320 px; 1000 kJ -> 32 px; 100 kJ -> 3.2 px -> min 6 px
+    const barCenterX = 532; // Track spans 372..692, leaving 189..362 clear for level names
+
+    // Sun on left feeding Ichu
+    const sunX = 72;
+    const sunY = 275;
+    ctx.fillStyle = colors.sun;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, 26, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = colors.ink;
+    ctx.font = '700 12.5px ' + fontFamily;
+    ctx.textAlign = 'center';
+    ctx.fillText('Sol', sunX, sunY + 40);
+    drawArrow(sunX + 32, sunY, boxes[0].x - 8, sunY, colors.sun, 3);
+
+    // Decomposers card at the bottom
+    const decX = 175;
+    const decY = 334;
+    const decW = 570;
+    const decH = 66;
+    ctx.fillStyle = colors.soil;
+    ctx.strokeStyle = colors['soil-dark'];
+    ctx.lineWidth = 1.5;
+    roundRect(ctx, decX, decY, decW, decH, 10);
+    ctx.stroke();
+
+    // Draw mushroom icons inside decomposer card
+    for (const dx of [decX + 30, decX + 58]) {
+      ctx.fillStyle = colors.decomp;
+      ctx.fillRect(dx - 2, decY + 34, 4, 10);
+      ctx.beginPath();
+      ctx.arc(dx, decY + 34, 8, Math.PI, 0);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = colors.decomp;
+    ctx.font = '700 13px ' + fontFamily;
+    ctx.textAlign = 'left';
+    ctx.fillText('Descomponedores (hongos y bacterias del suelo)', decX + 84, decY + 24);
+    ctx.font = '600 11.5px ' + fontFamily;
+    ctx.fillText('Reciben restos de los 3 niveles · Devuelven nutrientes al ichu (ciclo de la materia)', decX + 84, decY + 44);
+
+    // Draw level cards & proportional bars
+    const levelRevealAt = [0.05, 0.35, 0.68];
+    const shortLabels = ['Ichu (productores)', 'Vizcachas (herbívoros)', 'Pumas (depredadores)'];
+
+    for (const b of boxes) {
+      const lv = PYRAMID_DATA.levels[b.idx];
+      const isSel = state.m4.selectedLevel === b.idx;
+      const isSeen = progress.m4.m4Seen[b.idx];
+      const progLv = clamp((pFrac - levelRevealAt[b.idx]) / 0.25, 0, 1);
+
+      ctx.fillStyle = colors.panel;
+      ctx.strokeStyle = isSel ? colors.accent : isSeen ? colors.good : colors.line;
+      ctx.lineWidth = isSel ? 2.8 : 1.4;
+      roundRect(ctx, b.x, b.y, b.w, b.h, 11);
+      ctx.stroke();
+
+      // Level label on left of card (clear of bar track)
+      ctx.fillStyle = colors.ink;
+      ctx.font = '700 13px ' + fontFamily;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(shortLabels[b.idx], b.x + 14, b.y + 23);
+
+      // Value or '?' subtitle
+      const valKnown = lv.id === 0 || (revealed && progLv > 0.2);
+      const valText = valKnown ? `${lv.energyKJ.toLocaleString('es-PE')} kJ (${lv.pctOfProducers} %)` : '? kJ';
+      ctx.fillStyle = valKnown ? colors.ink : colors.muted;
+      ctx.font = '700 12px ' + dataFont;
+      ctx.fillText(valText, b.x + 14, b.y + 44);
+
+      // Proportional bar centered at barCenterX (100 kJ = 1% of 320 px = 3.2 -> 6 px min)
+      const targetBarW = lv.id === 0
+        ? maxBarW
+        : Math.max(6, Math.round(maxBarW * (lv.energyKJ / PYRAMID_DATA.producerKJ)));
+      const drawW = lv.id === 0
+        ? targetBarW
+        : revealed ? Math.max(6, Math.round(targetBarW * progLv)) : 0;
+
+      // Subtle track
+      ctx.fillStyle = colors['panel-alt'];
+      roundRect(ctx, barCenterX - maxBarW / 2, b.y + 18, maxBarW, 30, 5);
+
+      if (drawW > 0) {
+        ctx.fillStyle = colors[lv.colorKey];
+        roundRect(ctx, barCenterX - drawW / 2, b.y + 18, drawW, 30, 4);
+        if (valKnown && lv.id > 0) {
+          ctx.fillStyle = colors.ink;
+          ctx.font = '700 11.5px ' + dataFont;
+          ctx.textAlign = 'left';
+          ctx.fillText(`${lv.energyKJ.toLocaleString('es-PE')} kJ`, barCenterX + drawW / 2 + 8, b.y + 33);
+        } else if (lv.id === 0) {
+          ctx.fillStyle = '#181d18';
+          ctx.font = '700 12px ' + dataFont;
+          ctx.textAlign = 'center';
+          ctx.fillText('10 000 kJ', barCenterX, b.y + 33);
+        }
+      } else if (!revealed) {
+        ctx.fillStyle = colors.muted;
+        ctx.font = '600 11.5px ' + fontFamily;
+        ctx.textAlign = 'center';
+        ctx.fillText('Elige predicción y simula', barCenterX, b.y + 33);
+      }
+
+      // Checkmark if inspected
+      if (isSeen) {
+        ctx.fillStyle = colors.good;
+        ctx.font = '700 13px ' + dataFont;
+        ctx.textAlign = 'right';
+        ctx.fillText('✓', b.x + b.w - 12, b.y + 18);
+      }
+
+      // Heat arrow leaving every level to the right
+      if (revealed && progLv > 0.25) {
+        const hx1 = b.x + b.w + 6;
+        const hx2 = hx1 + 50;
+        const hy = b.y + b.h / 2;
+        drawArrow(hx1, hy, hx2, hy - 10, colors.heat, 2.4);
+        ctx.fillStyle = colors.heat;
+        ctx.font = '700 11.5px ' + dataFont;
+        ctx.textAlign = 'left';
+        ctx.fillText('Calor', hx2 + 6, hy - 13);
+        ctx.fillText(`${lv.heatAndLifeKJ.toLocaleString('es-PE')} kJ`, hx2 + 6, hy + 3);
+      }
+
+      // Matter / waste arrow from every level to decomposers on the left
+      const mx = b.x - 16 - b.idx * 13;
+      ctx.strokeStyle = colors.nutrients;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(b.x, b.y + 16);
+      ctx.lineTo(mx, b.y + 16);
+      ctx.lineTo(mx, decY + 14 + b.idx * 12);
+      ctx.lineTo(decX, decY + 14 + b.idx * 12);
+      ctx.stroke();
+      drawArrow(decX - 8, decY + 14 + b.idx * 12, decX, decY + 14 + b.idx * 12, colors.nutrients, 2);
+    }
+
+    // 10% upward energy arrows between pyramid levels
+    if (revealed && pFrac > 0.35) {
+      drawArrow(barCenterX, boxes[0].y, barCenterX, boxes[1].y + boxes[1].h + 2, colors.accent, 2.4);
+      ctx.fillStyle = colors.accent;
+      ctx.font = '700 11px ' + dataFont;
+      ctx.textAlign = 'left';
+      ctx.fillText('~10 % (1000 kJ)', barCenterX + 10, (boxes[0].y + boxes[1].y + boxes[1].h) / 2);
+    }
+    if (revealed && pFrac > 0.68) {
+      drawArrow(barCenterX, boxes[1].y, barCenterX, boxes[2].y + boxes[2].h + 2, colors.accent, 2.4);
+      ctx.fillStyle = colors.accent;
+      ctx.font = '700 11px ' + dataFont;
+      ctx.textAlign = 'left';
+      ctx.fillText('~10 % (100 kJ)', barCenterX + 10, (boxes[1].y + boxes[2].y + boxes[2].h) / 2);
+    }
+
+    // Nutrient return arrow from decomposers back up to Ichu on right inner edge
+    drawArrow(decX + decW - 44, decY, decX + decW - 44, boxes[0].y + boxes[0].h + 2, colors.nutrients, 2.4);
+    ctx.fillStyle = colors.nutrients;
+    ctx.font = '700 11px ' + fontFamily;
+    ctx.textAlign = 'right';
+    ctx.fillText('Nutrientes al ichu', decX + decW - 52, (decY + boxes[0].y + boxes[0].h) / 2);
+
+    // Side label for matter cycle cleanly left of all waste lines
+    ctx.fillStyle = colors.nutrients;
+    ctx.font = '700 11px ' + fontFamily;
+    ctx.textAlign = 'center';
+    ctx.fillText('Restos', 72, 184);
+    ctx.fillText('al suelo', 72, 198);
+
+    // Heat arrow leaving decomposers too
+    if (revealed && pFrac > 0.5) {
+      drawArrow(decX + decW + 6, decY + decH / 2, decX + decW + 54, decY + decH / 2 - 8, colors.heat, 2.2);
+      ctx.fillStyle = colors.heat;
+      ctx.font = '700 11.5px ' + dataFont;
+      ctx.textAlign = 'left';
+      ctx.fillText('Calor', decX + decW + 60, decY + decH / 2 - 8);
+    }
+  }
+
+  function drawStage() {
+    if (state.mode === 'm4') {
+      drawPyramidStage();
+    } else {
+      drawValleyStage();
+    }
+
+    // Confetti (skipped when prefers-reduced-motion)
+    for (const c of state.confetti) {
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.a);
+      ctx.fillStyle = colors[c.color] || colors.star;
+      ctx.globalAlpha = clamp(c.life, 0, 1);
+      ctx.fillRect(-5, -2.5, 10, 5);
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+
+    if (state.phase === 'paused') {
+      ctx.fillStyle = colors.ink;
+      ctx.globalAlpha = 0.65;
+      ctx.font = '750 26px ' + fontFamily;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('EN PAUSA', WORLD.W / 2, WORLD.H / 2);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function renderPopulationChart(targetCanvas, targetCtx, data, ref, totalMonths) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = targetCanvas.clientWidth;
+    const h = targetCanvas.clientHeight;
+    if (!w || !h) return;
+    if (targetCanvas.width !== Math.round(w * dpr) || targetCanvas.height !== Math.round(h * dpr)) {
+      targetCanvas.width = Math.round(w * dpr);
+      targetCanvas.height = Math.round(h * dpr);
+    }
+    targetCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    targetCtx.clearRect(0, 0, w, h);
+
+    const allPoints = [...data, ...ref];
+    const maxVal = Math.max(40, ...allPoints.map((d) => Math.max(d.ichu, d.vizcachas, d.pumas)));
+    const top = Math.min(120, Math.ceil(maxVal / 20) * 20);
+    const totalM = Math.max(1, totalMonths);
+    const pad = { l: 30, r: 14, t: 6, b: 18 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    targetCtx.font = '11px ' + fontFamily;
+    targetCtx.strokeStyle = colors.line;
+    targetCtx.fillStyle = colors.muted;
+    targetCtx.lineWidth = 1;
+    targetCtx.textAlign = 'right';
+    targetCtx.textBaseline = 'middle';
+    for (let i = 0; i <= 2; i++) {
+      const v = Math.round((top * i) / 2);
+      const y = pad.t + ph - (v / top) * ph;
+      targetCtx.beginPath();
+      targetCtx.moveTo(pad.l, y);
+      targetCtx.lineTo(w - pad.r, y);
+      targetCtx.stroke();
+      targetCtx.fillText(String(v), pad.l - 5, y);
+    }
+
+    targetCtx.textAlign = 'center';
+    targetCtx.textBaseline = 'alphabetic';
+    for (let i = 0; i <= 4; i++) {
+      const mTick = Math.round((totalM * i) / 4);
+      const tx = pad.l + (mTick / totalM) * pw;
+      targetCtx.fillText(`M${mTick}`, tx, h - 3);
+    }
+
+    const x = (month) => pad.l + (clamp(month, 0, totalM) / totalM) * pw;
+    const y = (val) => pad.t + ph - (clamp(val, 0, top) / top) * ph;
+
+    const plotSeries = (arr, key, color, opts = {}) => {
+      if (arr.length < 2) return;
+      targetCtx.save();
+      targetCtx.strokeStyle = color;
+      targetCtx.lineWidth = opts.width || 2.2;
+      targetCtx.globalAlpha = opts.alpha ?? 1;
+      if (opts.dash) targetCtx.setLineDash([5, 4]);
+      targetCtx.beginPath();
+      arr.forEach((d, idx) => (idx ? targetCtx.lineTo(x(d.month), y(d[key])) : targetCtx.moveTo(x(d.month), y(d[key]))));
+      targetCtx.stroke();
+      targetCtx.restore();
+    };
+
+    if (ref.length > 1) {
+      plotSeries(ref, 'ichu', colors.ichu, { width: 1.6, alpha: 0.6, dash: true });
+      plotSeries(ref, 'vizcachas', colors.viz, { width: 1.6, alpha: 0.65, dash: true });
+      plotSeries(ref, 'pumas', colors.puma, { width: 1.6, alpha: 0.65, dash: true });
+    }
+
+    plotSeries(data, 'ichu', colors.ichu, { width: 2.3 });
+    plotSeries(data, 'vizcachas', colors.viz, { width: 2.4 });
+    plotSeries(data, 'pumas', colors.puma, { width: 2.4 });
+  }
+
+  function drawMiniChart() {
+    const mc = $('mini-chart');
+    if (!mc) return;
+    const p = progress[state.mode];
+    const m = MISSIONS.find((x) => x.id === state.mode);
+    if (!m || !p || !p.done || !p.trial) return;
+    const mctx = mc.getContext('2d');
+    if (!mctx) return;
+    renderPopulationChart(mc, mctx, p.trial.history || [], p.ref || [], m.months);
+  }
+
+  function drawChart() {
+    if (state.mode === 'm4') return;
+    const data = state.model ? state.model.history : [];
+    const ref = state.refHistory || [];
+    $('legend-ref').hidden = ref.length === 0;
+    renderPopulationChart(chart, cctx, data, ref, state.targetMonths);
+    drawMiniChart();
+  }
+
+  // =========================================================================
+  // 8. ANIMATION TICK
+  // =========================================================================
+  function animatePreview(realDt) {
+    const m = state.model;
+    if (!m) return;
+    for (const g of m.ichu) g.sway += realDt * 2.1;
+    for (const v of m.vizcachas) {
+      v.hop += realDt * 4.2;
+      v.x += v.vx * realDt * 18;
+      v.y += v.vy * realDt * 14;
+      if (v.x < WORLD.minX + 10 || v.x > WORLD.maxX - 10) v.vx = -v.vx;
+      if (v.y < WORLD.minY + 10 || v.y > WORLD.maxY - 10) v.vy = -v.vy;
+      v.facing = v.vx >= 0 ? 1 : -1;
+    }
+    for (const p of m.pumas) {
+      p.stride += realDt * 3.6;
+      p.x += p.vx * realDt * 26;
+      p.y += p.vy * realDt * 16;
+      if (p.x < WORLD.minX + 20 || p.x > WORLD.maxX - 20) p.vx = -p.vx;
+      if (p.y < WORLD.pumaMinY + 10 || p.y > WORLD.maxY - 15) p.vy = -p.vy;
+      p.facing = p.vx >= 0 ? 1 : -1;
+    }
+  }
+
+  function tick(now) {
+    rafId = 0;
+    const real = Math.min(0.1, Math.max(0, (now - lastNow) / 1000));
+    lastNow = now;
+
+    if (state.confetti.length > 0) {
+      for (const c of state.confetti) {
+        c.vy += 860 * real;
+        c.x += c.vx * real;
+        c.y += c.vy * real;
+        c.a += c.va * real;
+        c.life -= real * 0.85;
+      }
+      state.confetti = state.confetti.filter((c) => c.life > 0 && c.y < WORLD.H + 20);
+      state.dirty = true;
+    }
+
+    if (state.rings.length > 0) {
+      for (const r of state.rings) r.life -= real * 1.4;
+      state.rings = state.rings.filter((r) => r.life > 0);
+      state.dirty = true;
+    }
+
+    if (state.phase === 'preview' && state.mode !== 'm4' && !reduceMotion.matches) {
+      animatePreview(real * state.speed);
+      state.dirty = true;
+    } else if (state.phase === 'running') {
+      if (state.mode === 'm4') {
+        state.m4.elapsed = Math.min(WORLD.PYRAMID_DURATION_S, state.m4.elapsed + real);
+        updateStageControls();
+        state.dirty = true;
+        if (state.m4.elapsed >= WORLD.PYRAMID_DURATION_S) {
+          finishRun();
+        }
+      } else {
+        acc += real * state.speed;
+        let n = 0;
+        const maxSteps = state.targetMonths * WORLD.SUBSTEPS_PER_MONTH;
+        while (acc >= state.simStepS && n < 12 && state.model.substep < maxSteps) {
+          stepSubstep(state.model);
+          acc -= state.simStepS;
+          n++;
+        }
+        if (n === 12) acc = 0;
+        state.dirty = true;
+        if (++chartFrame % 4 === 0) {
+          updateStageControls();
+          drawChart();
+          if (state.mode !== 'free') renderGoalOnly();
+        }
+        if (state.model.substep >= maxSteps) {
+          acc = 0;
+          finishRun();
+          drawChart();
+        }
+      }
+    }
+
+    if (state.dirty) {
+      drawStage();
+      state.dirty = false;
+    }
+
+    if (needsAnimation()) {
+      rafId = requestAnimationFrame(tick);
+    }
+  }
+
+  // =========================================================================
+  // 9. EVENT HANDLERS
+  // =========================================================================
+  document.querySelector('.tabs').addEventListener('click', (e) => {
+    const tab = e.target.closest('button.tab[data-mode]');
+    if (!tab) return;
+    setupMode(tab.dataset.mode);
+  });
+
+  $('workspace-card').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    const act = btn.dataset.action;
+    const id = btn.dataset.id || state.mode;
+
+    switch (act) {
+      case 'pred':
+        progress[id].pred = +btn.dataset.i;
+        saveStorage(STORAGE_KEY, progress);
+        if (id === 'm4') state.m4.showNumbers = true;
+        renderWorkspace();
+        state.dirty = true;
+        ensureLoop();
+        toast('Predicción guardada. Ahora toca «Simular».');
+        break;
+      case 'setup':
+        setupMode(id);
+        toast('Experimento preparado en el valle');
+        break;
+      case 'run':
+        startMissionRun(id);
+        break;
+      case 'level':
+        inspectM4Level(+btn.dataset.stage);
+        break;
+      case 'fol': {
+        const m = MISSIONS.find((x) => x.id === id);
+        progress[id].fol = +btn.dataset.i;
+        saveStorage(STORAGE_KEY, progress);
+        if (progress[id].fol === m.follow.correct) {
+          toast('¡Estrella extra!');
+          celebrate();
+        } else {
+          toast('Respuesta guardada. Revisa la explicación debajo.');
+        }
+        renderWorkspace();
+        break;
+      }
+      case 'goto':
+        setupMode(btn.dataset.mode);
+        break;
+      case 'replay':
+        if (id === 'm4') {
+          progress.m4 = { pred: null, done: false, fol: null, m4Runs: 0, m4Seen: [false, false, false] };
+        } else {
+          progress[id] = { pred: null, done: false, fol: null, trial: null, ref: null };
+        }
+        saveStorage(STORAGE_KEY, progress);
+        setupMode(id);
+        break;
+      case 'free-nopuma':
+        if (state.model.pumas.length > 0) {
+          state.model.pumas = [];
+          state.freeConfig.initialPumas = 0;
+          toast('Pumas retirados del valle');
+        } else {
+          addPumas(state.model, 4);
+          state.freeConfig.initialPumas = state.model.pumas.length;
+          toast('Se agregaron 4 pumas');
+        }
+        updateStageControls();
+        renderWorkspace();
+        state.dirty = true;
+        ensureLoop();
+        break;
+      case 'free-drought':
+        state.model.drought = !state.model.drought;
+        state.freeConfig.drought = state.model.drought;
+        toast(state.model.drought ? 'Sequía activada (ichu 5× más lento)' : 'Lluvia normal restaurada');
+        updateStageControls();
+        renderWorkspace();
+        state.dirty = true;
+        ensureLoop();
+        break;
+      case 'free-decomp':
+        state.model.decomposers = !state.model.decomposers;
+        state.freeConfig.decomposers = state.model.decomposers;
+        toast(state.model.decomposers ? 'Descomponedores activos en el suelo' : 'Descomponedores retirados del suelo');
+        updateStageControls();
+        renderWorkspace();
+        state.dirty = true;
+        ensureLoop();
+        break;
+      case 'free-addviz': {
+        const added = addVizcachas(state.model, 12);
+        state.freeConfig.initialVizcachas = state.model.vizcachas.length;
+        toast(added > 0 ? `Se soltaron +${added} vizcachas` : 'Tope máximo alcanzado (90 vizcachas)');
+        updateStageControls();
+        renderWorkspace();
+        state.dirty = true;
+        ensureLoop();
+        break;
+      }
+      case 'free-cap':
+        state.freeConfig = { ...state.freeConfig, initialIchu: 120, initialVizcachas: 90, initialPumas: 20 };
+        setupMode('free');
+        toast('Valle al tope: 120 ichu, 90 vizcachas, 20 pumas');
+        break;
+      case 'free-run':
+        startFreeRun({ keepCurrent: state.phase === 'preview' });
+        break;
+      case 'free-repeat':
+        startFreeRun({ sameStart: true });
+        break;
+      case 'free-newseed':
+        state.freeConfig.seed = ((state.freeConfig.seed * 1664525 + 1013904223) >>> 0) % 100000;
+        setupMode('free');
+        toast('Nueva distribución inicial lista');
+        break;
+    }
+  });
+
+  sim.addEventListener('pointerdown', (e) => {
+    const rect = sim.getBoundingClientRect();
+    const sx = ((e.clientX - rect.left) * WORLD.W) / rect.width;
+    const sy = ((e.clientY - rect.top) * WORLD.H) / rect.height;
+
+    if (state.mode === 'm4') {
+      const hit = m4LevelBoxes().find((b) => sx >= b.x && sx <= b.x + b.w && sy >= b.y && sy <= b.y + b.h);
+      if (hit) {
+        state.rings.push({ x: sx, y: sy, radius: 10, life: 1, color: 'accent' });
+        inspectM4Level(hit.idx);
+      }
+      return;
+    }
+
+    const m = state.model;
+    if (!m) return;
+
+    state.rings.push({ x: sx, y: sy, radius: 8, life: 1, color: 'accent' });
+
+    if (sy >= WORLD.soilTopY) {
+      state.inspect = null;
+      $('inspect-line').textContent = m.decomposers
+        ? `Suelo fértil (${Math.round(m.nutrients * 100)} %): hongos y bacterias reciclan restos en nutrientes.`
+        : `Suelo sin descomponedores: restos acumulados (${Math.round(m.deadMatter)}) y nutrientes en ${Math.round(m.nutrients * 100)} %.`;
+      state.dirty = true;
+      ensureLoop();
+      return;
+    }
+
+    let best = null;
+    let bestD2 = 55 * 55;
+    for (const p of m.pumas) {
+      const d2 = (p.x - sx) ** 2 + (p.y - sy) ** 2;
+      if (d2 < bestD2) { bestD2 = d2; best = { kind: 'puma', obj: p, r: 44 }; }
+    }
+    if (!best) {
+      bestD2 = 42 * 42;
+      for (const v of m.vizcachas) {
+        const d2 = (v.x - sx) ** 2 + (v.y - sy) ** 2;
+        if (d2 < bestD2) { bestD2 = d2; best = { kind: 'viz', obj: v, r: 28 }; }
+      }
+    }
+    if (!best) {
+      bestD2 = 34 * 34;
+      for (const g of m.ichu) {
+        const d2 = (g.x - sx) ** 2 + (g.y - sy) ** 2;
+        if (d2 < bestD2) { bestD2 = d2; best = { kind: 'ichu', obj: g, r: 20 }; }
+      }
+    }
+
+    if (best) {
+      state.inspect = { x: best.obj.x, y: best.obj.y, r: best.r };
+      if (best.kind === 'puma') {
+        const monthsLeft = (best.obj.energy / 0.32).toFixed(1).replace('.', ',');
+        $('inspect-line').textContent = `Puma · aguanta ~${monthsLeft} meses si no caza`;
+      } else if (best.kind === 'viz') {
+        const pct = Math.round(clamp(best.obj.energy / 1.42, 0, 1) * 100);
+        $('inspect-line').textContent = `Vizcacha · energía ${pct} % · busca ichu cercano`;
+      } else {
+        const pct = Math.round(best.obj.biomass * 100);
+        $('inspect-line').textContent = best.obj.biomass >= 0.5
+          ? `Mata de ichu (${pct} %) · comestible`
+          : `Brote de ichu (${pct} %) · recuperándose`;
+      }
+    } else {
+      state.inspect = null;
+      $('inspect-line').textContent = m.drought
+        ? 'Valle en sequía: el ichu tarda más en rebrotar.'
+        : 'Toca un puma, una vizcacha, una mata de ichu o el suelo para observarlo de cerca.';
+    }
+    state.dirty = true;
+    ensureLoop();
+  });
+
+  $('pause-btn').addEventListener('click', () => {
+    if (state.phase === 'paused') {
+      state.phase = state.prevPhase || 'preview';
+      updateStageControls();
+      state.dirty = true;
+      ensureLoop();
+    } else if (state.phase === 'running' || state.phase === 'preview') {
+      state.prevPhase = state.phase;
+      state.phase = 'paused';
+      updateStageControls();
+      state.dirty = true;
+      drawStage();
+      state.dirty = false;
+    }
+  });
+
+  $('speed-btn').addEventListener('click', () => {
+    state.speed = state.speed === 1 ? 0.5 : 1;
+    $('speed-btn').setAttribute('aria-pressed', String(state.speed === 0.5));
+    updateStageControls();
+  });
+
+  $('reset-btn').addEventListener('click', () => {
+    setupMode(state.mode);
+    toast(state.mode === 'm4' ? 'Pirámide reiniciada' : 'Valle reiniciado');
+  });
+
+  $('theme-btn').addEventListener('click', () => {
+    const darkNow = isDarkActive();
+    document.documentElement.dataset.theme = darkNow ? 'light' : 'dark';
+    readColors();
+    drawChart();
+  });
+
+  $('reset-progress').addEventListener('click', (e) => {
+    const b = e.currentTarget;
+    if (b.dataset.confirm !== '1') {
+      b.dataset.confirm = '1';
+      b.textContent = '¿Seguro? Toca otra vez';
+      setTimeout(() => {
+        b.dataset.confirm = '';
+        b.textContent = 'Reiniciar avance';
+      }, 3000);
+      return;
+    }
+    progress = defaultProgress();
+    saveStorage(STORAGE_KEY, progress);
+    b.dataset.confirm = '';
+    b.textContent = 'Reiniciar avance';
+    setupMode(state.mode);
+    toast('Avance borrado');
+  });
+
+  // =========================================================================
+  // 10. INITIALIZATION
+  // =========================================================================
+  readColors();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    readColors();
+    drawChart();
+  });
+  const resizeObserver = new ResizeObserver(() => {
+    drawChart();
+    state.dirty = true;
+    ensureLoop();
+  });
+  resizeObserver.observe(sim);
+  resizeObserver.observe($('workspace-card'));
+
+  setupMode('m1');
+})();
+</script>
+</body>
+</html>
