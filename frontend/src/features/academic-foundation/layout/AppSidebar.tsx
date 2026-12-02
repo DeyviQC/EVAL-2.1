@@ -20,6 +20,7 @@ import {
   Settings,
   ShieldAlert,
   FlaskConical,
+  QrCode,
 } from 'lucide-react';
 import type { DashboardRole } from '../role-dashboards.js';
 import type { OwnAccount } from '../accounts.js';
@@ -116,6 +117,7 @@ export function AppSidebar({
               { id: 'enrollments', label: 'Matrículas', icon: Users },
               { id: 'assignments', label: 'Docentes', icon: BookOpen },
               { id: 'users', label: 'Usuarios', icon: Settings },
+              { id: 'student_access', label: 'Tarjetas QR', icon: QrCode },
               { id: 'supervision', label: 'Supervisión', icon: ShieldAlert },
               { id: 'reports', label: 'Reportes', icon: TrendingUp },
               { id: 'audit', label: 'Auditoría', icon: ShieldAlert },

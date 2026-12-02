@@ -45,12 +45,6 @@ export const roleMenus: Record<DashboardRole, Entry[]> = {
     { id: 'library', label: 'Biblioteca', description: 'Consulta tus recursos organizados por aula.', icon: 'grid' },
     { id: 'labs', label: 'Laboratorios', description: 'Proyecta simuladores de tus cursos en clase.', icon: 'grid' },
     { id: 'history', label: 'Mi historial', description: 'Consulta tus asignaciones anteriores.', icon: 'chart' },
-    {
-      id: 'student_access',
-      label: 'Tarjetas QR',
-      description: 'Imprime las tarjetas de ingreso de tus estudiantes.',
-      icon: 'user',
-    },
     { id: 'notifications', label: 'Notificaciones', description: 'Entregas y novedades académicas.', icon: 'bell' },
     { id: 'account', label: 'Mi cuenta', description: 'Tu perfil y credenciales.', icon: 'user' },
   ],
