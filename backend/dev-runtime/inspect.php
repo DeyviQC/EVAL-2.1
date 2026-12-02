@@ -26,7 +26,7 @@ try {
     $tables = $db->select('SHOW TABLES');
     $migrations = $db->table('migrations')->count();
     $stage = 'schema';
-    if (! (($migrations === 12 && count($tables) === 23) || ($migrations === 13 && count($tables) === 24) || ($migrations === 14 && count($tables) === 25) || ($migrations === 15 && count($tables) === 27) || ($migrations === 16 && count($tables) === 30) || ($migrations === 17 && count($tables) === 31) || ($migrations === 18 && count($tables) === 34) || ($migrations === 19 && count($tables) === 38) || ($migrations === 20 && count($tables) === 39) || ($migrations === 22 && count($tables) === 40) || ($migrations === 23 && count($tables) === 42))) {
+    if (! (($migrations === 12 && count($tables) === 23) || ($migrations === 13 && count($tables) === 24) || ($migrations === 14 && count($tables) === 25) || ($migrations === 15 && count($tables) === 27) || ($migrations === 16 && count($tables) === 30) || ($migrations === 17 && count($tables) === 31) || ($migrations === 18 && count($tables) === 34) || ($migrations === 19 && count($tables) === 38) || ($migrations === 20 && count($tables) === 39) || ($migrations === 22 && count($tables) === 40) || ($migrations === 23 && count($tables) === 42) || ($migrations === 24 && count($tables) === 43 && $db->getSchemaBuilder()->hasTable('student_import_drafts')))) {
         throw new RuntimeException;
     }
     $stage = 'privileges';
