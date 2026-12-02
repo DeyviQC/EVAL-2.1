@@ -5,7 +5,8 @@ import { resolve } from 'node:path';
 import { certificateOptions,loopbackCertificate } from './browser-options.mjs';
 const root=process.env.EVAL_DEV_ROOT;
 const input=[];for await(const chunk of process.stdin)input.push(chunk);
-const account=JSON.parse(Buffer.concat(input).toString());
+// Windows PowerShell 5.1 prefixes piped stdin with a UTF-8 BOM.
+const account=JSON.parse(Buffer.concat(input).toString().replace(/^﻿/,''));
 if(!root||!['director_admin','vice_principal','teacher','student'].includes(account.role))throw new Error('Invalid dev browser binding.');
 const options=certificateOptions(await loopbackCertificate(readFileSync(resolve(root,'cert.pem'))));
 // Prefer an installed browser; temporary Playwright downloads may have been cleaned.
