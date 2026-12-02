@@ -371,25 +371,28 @@ final class StudentDashboardQuery
 
     private function notices(AuthenticatedActor $actor): array
     {
+        // Grade notices point at the student's own submission; its activity names the task and course.
         $rows = $this->db->table('academic_notifications as n')
+            ->leftJoin('submission_references as sr', 'sr.id', '=', 'n.submission_id')
             ->where('n.recipient_id', $actor->identityId)
             ->orderByDesc('n.id')
             ->limit(5)
-            ->get(['n.id', 'n.event', 'n.created_at', 'n.activity_id'])
+            ->get(['n.id', 'n.event', 'n.created_at', 'n.activity_id', 'sr.activity_id as submission_activity_id'])
             ->all();
 
         $items = [];
         foreach ($rows as $row) {
+            $activityId = $row->activity_id ?? $row->submission_activity_id;            $title = $activityId !== null ? $this->activityTitle((string) $activityId) : null;
             $message = match ($row->event) {
-                'activity_published' => 'Hay una nueva actividad disponible.',
+                'activity_published' => $title !== null ? 'Nueva tarea: ' . $title . '.' : 'Hay una nueva actividad disponible.',
                 'delivery_accepted' => 'Has recibido una nueva entrega.',
                 'delivery_updated' => 'Una entrega recibida fue actualizada.',
-                'delivery_assessed' => 'Hay una calificación disponible.',
-                'assessment_corrected' => 'Una calificación fue actualizada.',
+                'delivery_assessed' => $title !== null ? 'Ya está la calificación de ' . $title . '.' : 'Hay una calificación disponible.',
+                'assessment_corrected' => $title !== null ? 'Se actualizó la calificación de ' . $title . '.' : 'Una calificación fue actualizada.',
             };
             $course = null;
-            if ($row->activity_id !== null) {
-                $course = $this->courseForActivity((string) $row->activity_id);
+            if ($activityId !== null) {
+                $course = $this->courseForActivity((string) $activityId);
             }
             $items[] = [
                 'id' => (string) $row->id,
@@ -400,6 +403,12 @@ final class StudentDashboardQuery
             ];
         }
         return $items;
+    }
+
+    private function activityTitle(string $activityId): ?string
+    {
+        $title = $this->db->table('activity_contents')->where('activity_id', $activityId)->value('title');
+        return is_string($title) && trim($title) !== '' ? trim($title) : null;
     }
 
     private function courseForActivity(string $activityId): ?string

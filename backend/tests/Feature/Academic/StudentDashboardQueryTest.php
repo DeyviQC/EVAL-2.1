@@ -274,6 +274,28 @@ final class StudentDashboardQueryTest extends SubmissionReferenceTestCase
         $this->assertSame('Hoy', $dashboard['agenda']['slots'][0]['badge']);
     }
 
+    public function testActivityNoticeNamesThePublishedTask(): void
+    {
+        $activityId = $this->publishActivity('Informe de laboratorio', '2026-10-25');
+        $exists = $this->migration->table('academic_notifications')
+            ->where('recipient_id', $this->studentActor->identityId)
+            ->where('activity_id', $activityId)
+            ->exists();
+        if (!$exists) {
+            $this->migration->table('academic_notifications')->insert([
+                'recipient_id' => $this->studentActor->identityId,
+                'event' => 'activity_published',
+                'activity_id' => $activityId,
+                'submission_id' => null,
+                'operation_key' => 2,
+                'created_at' => '2026-10-19 10:00:00.000000',
+            ]);
+        }
+
+        $messages = array_column($this->query->get($this->studentActor)['notices'], 'message');
+        $this->assertContains('Nueva tarea: Informe de laboratorio.', $messages);
+    }
+
     private function publishActivity(string $title, string $dueOn): string
     {
         $result = (new ActivityDelivery($this->migration, $this->storage))->write(
