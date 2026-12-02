@@ -1,8 +1,16 @@
-import {type CourseClassroom,type CourseClassroomSelection} from './course-classrooms.js';
+import { type CourseClassroom, type CourseClassroomSelection } from './course-classrooms.js';
 
 export function isCleanSecondaryGrade(name: string): boolean {
-  const clean = name.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  if (/verificaci|test|prueba|synthetic|nota|actividad|file|report|maintenance|observation|library|notification/i.test(clean)) {
+  const clean = name
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+  if (
+    /verificaci|test|prueba|synthetic|nota|actividad|file|report|maintenance|observation|library|notification/i.test(
+      clean,
+    )
+  ) {
     return false;
   }
   const isNumbered = /^[1-5](\.?[°º]|ero|do|ro|to)?(\s*(de\s+)?secundaria)?$/i.test(clean);
@@ -11,31 +19,70 @@ export function isCleanSecondaryGrade(name: string): boolean {
 }
 
 const secondaryRank: Record<string, number> = {
-  '1': 1, '1.º': 1, '1.°': 1, '1°': 1, 'primero': 1, '1ero': 1,
-  '2': 2, '2.º': 2, '2.°': 2, '2°': 2, 'segundo': 2, '2do': 2,
-  '3': 3, '3.º': 3, '3.°': 3, '3°': 3, 'tercero': 3, '3ro': 3,
-  '4': 4, '4.º': 4, '4.°': 4, '4°': 4, 'cuarto': 4, '4to': 4,
-  '5': 5, '5.º': 5, '5.°': 5, '5°': 5, 'quinto': 5, '5to': 5,
+  '1': 1,
+  '1.º': 1,
+  '1.°': 1,
+  '1°': 1,
+  primero: 1,
+  '1ero': 1,
+  '2': 2,
+  '2.º': 2,
+  '2.°': 2,
+  '2°': 2,
+  segundo: 2,
+  '2do': 2,
+  '3': 3,
+  '3.º': 3,
+  '3.°': 3,
+  '3°': 3,
+  tercero: 3,
+  '3ro': 3,
+  '4': 4,
+  '4.º': 4,
+  '4.°': 4,
+  '4°': 4,
+  cuarto: 4,
+  '4to': 4,
+  '5': 5,
+  '5.º': 5,
+  '5.°': 5,
+  '5°': 5,
+  quinto: 5,
+  '5to': 5,
 };
 
 function getGradeRank(name: string): number {
-  const clean = name.trim().toLowerCase().replace(/\s+de\s+secundaria/g, '');
+  const clean = name
+    .trim()
+    .toLowerCase()
+    .replace(/\s+de\s+secundaria/g, '');
   return secondaryRank[clean] ?? 99;
 }
 
-export function CourseClassroomButtons({rows,value,onChange,disabled=false}:{rows:CourseClassroom[];value:CourseClassroomSelection;onChange:(value:CourseClassroomSelection)=>void;disabled?:boolean}){
-  const cleanRows = rows.filter(r => isCleanSecondaryGrade(r.grade));
+export function CourseClassroomButtons({
+  rows,
+  value,
+  onChange,
+  disabled = false,
+}: {
+  rows: CourseClassroom[];
+  value: CourseClassroomSelection;
+  onChange: (value: CourseClassroomSelection) => void;
+  disabled?: boolean;
+}) {
+  const cleanRows = rows.filter((r) => isCleanSecondaryGrade(r.grade));
   const effectiveRows = cleanRows.length > 0 ? cleanRows : rows;
 
-  const grades = [...new Map(effectiveRows.map(row => [row.grade_id, { id: row.grade_id, name: row.grade }])).values()]
-    .sort((a, b) => {
-      const rankDiff = getGradeRank(a.name) - getGradeRank(b.name);
-      if (rankDiff !== 0) return rankDiff;
-      return a.name.localeCompare(b.name, 'es', { numeric: true });
-    });
+  const grades = [
+    ...new Map(effectiveRows.map((row) => [row.grade_id, { id: row.grade_id, name: row.grade }])).values(),
+  ].sort((a, b) => {
+    const rankDiff = getGradeRank(a.name) - getGradeRank(b.name);
+    if (rankDiff !== 0) return rankDiff;
+    return a.name.localeCompare(b.name, 'es', { numeric: true });
+  });
 
   const sections = effectiveRows
-    .filter(row => row.grade_id === value.gradeId)
+    .filter((row) => row.grade_id === value.gradeId)
     .sort((a, b) => a.section.localeCompare(b.section, 'es', { numeric: true }));
 
   return (
@@ -47,9 +94,9 @@ export function CourseClassroomButtons({rows,value,onChange,disabled=false}:{row
         </span>
       </div>
       <fieldset className="mt-2">
-        <legend className="text-xs font-semibold uppercase tracking-wider text-text-muted mb-2">Grado</legend>
+        <legend className="text-sm font-semibold text-text-muted mb-2">Grado</legend>
         <div className="eval-classroom-buttons flex flex-wrap gap-2">
-          {grades.map(grade => (
+          {grades.map((grade) => (
             <button
               type="button"
               key={grade.id}
@@ -69,9 +116,9 @@ export function CourseClassroomButtons({rows,value,onChange,disabled=false}:{row
       </fieldset>
       {value.gradeId && (
         <fieldset className="mt-3 pt-3 border-t border-border/60">
-          <legend className="text-xs font-semibold uppercase tracking-wider text-text-muted mb-2">Sección</legend>
+          <legend className="text-sm font-semibold text-text-muted mb-2">Sección</legend>
           <div className="eval-classroom-buttons flex flex-wrap gap-2">
-            {sections.map(section => (
+            {sections.map((section) => (
               <button
                 type="button"
                 key={section.section_id}
@@ -93,7 +140,11 @@ export function CourseClassroomButtons({rows,value,onChange,disabled=false}:{row
       {!value.sectionId && (
         <p className="mt-3 text-xs text-text-muted flex items-center gap-1.5">
           <span>ℹ️</span>
-          <span>{value.gradeId ? 'Selecciona una sección para mostrar sus cursos.' : 'Selecciona primero un grado y luego una sección.'}</span>
+          <span>
+            {value.gradeId
+              ? 'Selecciona una sección para mostrar sus cursos.'
+              : 'Selecciona primero un grado y luego una sección.'}
+          </span>
         </p>
       )}
     </section>

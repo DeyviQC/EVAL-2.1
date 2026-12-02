@@ -1,0 +1,3173 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratorio de estados de la materia</title>
+<style>
+/* Layout: stage-first lab bench; active mission beside stage on landscape tablets, below stage on narrow screens. */
+:root {
+  --bg: #f1f5f7;
+  --panel: #ffffff;
+  --ink: #13252e;
+  --muted: #4b6470;
+  --line: #cfdbe2;
+  --stage-bg: #f7fafc;
+  --glass: #d9eef7;
+  --glass-edge: #6b9cb3;
+  --ice: #38bdf8;
+  --ice-fill: #bae6fd;
+  --water: #2563eb;
+  --water-fill: #60a5fa;
+  --vapor: #0d9488;
+  --steam: #475569;
+  --air: #94a3b8;
+  --flame: #ea580c;
+  --flame-core: #fbbf24;
+  --frost: #0891b2;
+  --heat: #d97706;
+  --temp: #dc2626;
+  --accent: #0e7490;
+  --accent-ink: #ffffff;
+  --star: #e3a008;
+  --good: #15803d;
+  --bad: #b45309;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-body: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-data: ui-monospace, "Cascadia Mono", Consolas, "Roboto Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e161b;
+    --panel: #162128;
+    --ink: #e8f1f5;
+    --muted: #94aab5;
+    --line: #293b45;
+    --stage-bg: #111b21;
+    --glass: #1a3342;
+    --glass-edge: #5d94ad;
+    --ice: #7dd3fc;
+    --ice-fill: #1e4d68;
+    --water: #60a5fa;
+    --water-fill: #2563eb;
+    --vapor: #2dd4bf;
+    --steam: #cbd5e1;
+    --air: #64748b;
+    --flame: #fb923c;
+    --flame-core: #fde047;
+    --frost: #22d3ee;
+    --heat: #fbbf24;
+    --temp: #f87171;
+    --accent: #38bdf8;
+    --accent-ink: #062130;
+    --star: #fbbf24;
+    --good: #4ade80;
+    --bad: #fbbf24;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0e161b;
+  --panel: #162128;
+  --ink: #e8f1f5;
+  --muted: #94aab5;
+  --line: #293b45;
+  --stage-bg: #111b21;
+  --glass: #1a3342;
+  --glass-edge: #5d94ad;
+  --ice: #7dd3fc;
+  --ice-fill: #1e4d68;
+  --water: #60a5fa;
+  --water-fill: #2563eb;
+  --vapor: #2dd4bf;
+  --steam: #cbd5e1;
+  --air: #64748b;
+  --flame: #fb923c;
+  --flame-core: #fde047;
+  --frost: #22d3ee;
+  --heat: #fbbf24;
+  --temp: #f87171;
+  --accent: #38bdf8;
+  --accent-ink: #062130;
+  --star: #fbbf24;
+  --good: #4ade80;
+  --bad: #fbbf24;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: hidden; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.45 var(--font-body);
+  padding-left: max(14px, env(safe-area-inset-left, 0px));
+  padding-right: max(14px, env(safe-area-inset-right, 0px));
+  padding-block: 10px 26px;
+}
+
+.wrap {
+  max-width: 1220px;
+  margin: 0 auto;
+  display: grid;
+  gap: 12px;
+}
+
+header.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+.grade {
+  font: 650 .72rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--accent);
+}
+h1 {
+  font: 750 clamp(1.2rem, 2.7vw, 1.7rem)/1.15 var(--font-display);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+.top-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.score {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 4px 2px 12px;
+  font: 700 .95rem var(--font-data);
+  font-variant-numeric: tabular-nums;
+  min-height: 44px;
+}
+.score svg { width: 19px; height: 19px; fill: var(--star); flex: none; }
+.score button {
+  font: 600 .76rem var(--font-body);
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 6px 10px;
+  min-height: 44px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 390px;
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 1080px) and (min-width: 901px) {
+  .layout { grid-template-columns: minmax(0, 1fr) 356px; }
+}
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+.stage {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  min-width: 0;
+}
+.stage-visuals {
+  display: grid;
+  grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
+  background: var(--stage-bg);
+  align-items: stretch;
+}
+.stage-visuals.single-view {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 580px) {
+  .stage-visuals {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.stage-visuals canvas {
+  display: block;
+  width: 100%;
+  touch-action: manipulation;
+}
+#graph {
+  border-left: 1px solid var(--line);
+}
+@media (max-width: 580px) {
+  #graph {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+#graph[hidden] {
+  display: none;
+}
+
+.stagebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+}
+.stage-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-right: auto;
+  min-width: 0;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 650 .78rem var(--font-data);
+  font-variant-numeric: tabular-nums;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+.badge.heat-badge {
+  background: color-mix(in srgb, var(--flame) 14%, transparent);
+  color: var(--flame);
+}
+.badge.cool-badge {
+  background: color-mix(in srgb, var(--frost) 14%, transparent);
+  color: var(--frost);
+}
+.badge[hidden] { display: none; }
+.clock {
+  font: 700 .88rem var(--font-data);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.stage-note {
+  margin: 0;
+  padding: 6px 12px 9px;
+  border-top: 1px solid var(--line);
+  font-size: .8rem;
+  color: var(--muted);
+  background: var(--panel);
+}
+
+.panel {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.card h2 {
+  font: 700 .76rem var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+  margin: 0;
+}
+
+button.btn {
+  font: 650 .86rem var(--font-body);
+  padding: 8px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+button.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+button.btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+button:disabled {
+  opacity: .52;
+  cursor: not-allowed;
+}
+button:focus-visible, input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.mission-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+@media (max-width: 420px) {
+  .mission-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.tab {
+  min-height: 44px;
+  padding: 6px 4px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: 650 .76rem var(--font-body);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.tab.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+.tab.done-tab::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--good);
+  flex: none;
+}
+
+.mission-card {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.mission-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.mission-kicker {
+  font: 650 .7rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--muted);
+}
+.mission-head h3 {
+  margin: 1px 0 0;
+  font: 750 1rem/1.22 var(--font-display);
+}
+.stars {
+  display: flex;
+  gap: 2px;
+  flex: none;
+  padding-top: 2px;
+}
+.stars svg { width: 18px; height: 18px; fill: var(--line); }
+.stars svg.on { fill: var(--star); }
+
+.mission-q {
+  margin: 0;
+  font-size: .89rem;
+}
+.opts {
+  display: grid;
+  gap: 5px;
+}
+.opt {
+  text-align: left;
+  font: 550 .86rem var(--font-body);
+  padding: 8px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+}
+.opt.picked {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  font-weight: 700;
+}
+.opt.right { border-color: var(--good); }
+.opt.wrong { border-color: var(--bad); }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.gate-reason {
+  font-size: .8rem;
+  color: var(--muted);
+  margin: 0;
+}
+.goal {
+  font: 650 .83rem var(--font-data);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.reveal {
+  border-top: 1px dashed var(--line);
+  padding-top: 9px;
+  display: grid;
+  gap: 7px;
+}
+.verdict { font-weight: 700; font-size: .9rem; }
+.verdict.good { color: var(--good); }
+.verdict.bad { color: var(--bad); }
+.why {
+  margin: 0;
+  font-size: .86rem;
+  color: var(--muted);
+}
+
+.row { display: grid; gap: 4px; }
+.row label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: .87rem;
+  font-weight: 650;
+}
+.row output {
+  font: 700 .86rem var(--font-data);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+input[type="range"] {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.seg-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.seg-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.note {
+  font-size: .78rem;
+  color: var(--muted);
+  margin: 0;
+}
+
+.missions-overview {
+  display: grid;
+  gap: 10px;
+}
+.missions-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.missions-head h2 { font: 750 1.12rem var(--font-display); margin: 0; }
+.missions-head p { margin: 0; color: var(--muted); font-size: .86rem; }
+.mission-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 10px;
+}
+.mini-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+  align-content: space-between;
+}
+.mini-card.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.mini-card.done {
+  border-color: color-mix(in srgb, var(--good) 50%, var(--line));
+}
+.mini-card h4 { margin: 0; font: 700 .94rem var(--font-display); }
+.mini-card p { margin: 0; font-size: .82rem; color: var(--muted); }
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 20px);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-weight: 650;
+  font-size: .9rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s, transform .22s;
+  max-width: calc(100% - 28px);
+  text-align: center;
+  z-index: 30;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="grade">Ciencia y Tecnología · 1.º secundaria · Materia y su estructura</div>
+      <h1>Laboratorio de estados de la materia</h1>
+    </div>
+    <div class="top-tools">
+      <button class="btn" id="theme-toggle" type="button" aria-pressed="false">Tema oscuro</button>
+      <div class="score" aria-live="polite">
+        <svg aria-hidden="true"><use href="#star"/></svg>
+        <span id="score">0 / 12</span>
+        <button id="reset-progress" type="button">Borrar progreso</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="stage" aria-label="Escenario de simulación">
+      <div class="stage-visuals" id="stage-visuals">
+        <canvas id="sim" aria-label="Recipiente con partículas de agua"></canvas>
+        <canvas id="graph" aria-label="Gráfica en vivo de temperatura frente al calor en kilojoules"></canvas>
+      </div>
+      <div class="stagebar">
+        <div class="stage-status">
+          <span class="badge" id="count-badge">Partículas: 36</span>
+          <span class="badge heat-badge" id="burner-badge">Mechero: medio</span>
+          <span class="clock" id="readout-main">-20,0 °C · 0,0 kJ</span>
+        </div>
+        <button class="btn primary" id="run-stage" type="button">Calentar</button>
+        <button class="btn" id="pause" type="button" disabled title="Disponible durante el experimento">Pausar</button>
+        <button class="btn" id="reset" type="button">Reiniciar</button>
+      </div>
+      <p class="stage-note">Las partículas son un dibujo agrandado millones de veces: su tamaño real es diminuto.</p>
+    </section>
+
+    <aside class="panel">
+      <section class="card mission-card" aria-label="Misión activa">
+        <div class="mission-tabs" id="mission-tabs" role="tablist" aria-label="Elegir misión"></div>
+        <div id="active-mission"></div>
+      </section>
+
+      <section class="card" aria-label="Laboratorio libre">
+        <h2>Laboratorio libre (personalizar)</h2>
+        <div class="row">
+          <label>Potencia del mechero</label>
+          <div class="seg-3" role="group" aria-label="Potencia del mechero">
+            <button class="btn" id="pow-low" type="button" data-power="low" aria-pressed="false">Bajo</button>
+            <button class="btn" id="pow-mid" type="button" data-power="mid" aria-pressed="true">Medio</button>
+            <button class="btn" id="pow-high" type="button" data-power="high" aria-pressed="false">Alto</button>
+          </div>
+        </div>
+        <div class="row">
+          <label for="start-temp">Temperatura inicial <output id="start-temp-out">-20 °C</output></label>
+          <input id="start-temp" type="range" min="-20" max="120" step="5" value="-20">
+        </div>
+        <div class="seg-2">
+          <button class="btn primary" id="custom-heat" type="button">Calentar</button>
+          <button class="btn" id="custom-cool" type="button">Enfriar</button>
+        </div>
+        <p class="note">Modelo simplificado: 100 g de agua a nivel del mar, sin pérdidas de calor.</p>
+      </section>
+    </aside>
+  </div>
+
+  <section class="missions-overview" aria-labelledby="missions-title">
+    <div class="missions-head">
+      <h2 id="missions-title">Todas las misiones</h2>
+      <p>Predice primero, experimenta después y al final compara tus ideas con el modelo.</p>
+    </div>
+    <div class="mission-grid" id="mission-grid"></div>
+  </section>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------- Pure Thermodynamics Model (independent from rendering) ----------
+  const MASS_G = 100;
+  const C_ICE = 2.1;          // J / (g · °C)
+  const C_WATER = 4.18;       // J / (g · °C)
+  const C_STEAM = 2.0;        // J / (g · °C)
+  const L_FUSION = 334;       // J / g
+  const L_VAPORIZATION = 2260; // J / g
+
+  const Q_WARM_ICE = (MASS_G * C_ICE * 20) / 1000;        // 4.2 kJ  (-20 -> 0 °C)
+  const Q_MELT = (MASS_G * L_FUSION) / 1000;              // 33.4 kJ (0 °C plateau)
+  const Q_WARM_WATER = (MASS_G * C_WATER * 100) / 1000;   // 41.8 kJ (0 -> 100 °C)
+  const Q_BOIL = (MASS_G * L_VAPORIZATION) / 1000;        // 226.0 kJ (100 °C plateau)
+  const Q_WARM_STEAM = (MASS_G * C_STEAM * 20) / 1000;    // 4.0 kJ  (100 -> 120 °C)
+
+  const Q_MELT_START = Q_WARM_ICE;                        // 4.2 kJ
+  const Q_MELT_END = Q_MELT_START + Q_MELT;               // 37.6 kJ
+  const Q_BOIL_START = Q_MELT_END + Q_WARM_WATER;         // 79.4 kJ
+  const Q_BOIL_END = Q_BOIL_START + Q_BOIL;               // 305.4 kJ
+  const Q_MAX = Q_BOIL_END + Q_WARM_STEAM;                // 309.4 kJ
+
+  const STAGES = [
+    { id: 'solid',   label: 'Sólido',     q0: 0,            q1: Q_MELT_START, t0: -20, t1: 0,   heatKJ: Q_WARM_ICE },
+    { id: 'melting', label: 'Fusión',     q0: Q_MELT_START, q1: Q_MELT_END,   t0: 0,   t1: 0,   heatKJ: Q_MELT },
+    { id: 'liquid',  label: 'Líquido',    q0: Q_MELT_END,   q1: Q_BOIL_START, t0: 0,   t1: 100, heatKJ: Q_WARM_WATER },
+    { id: 'boiling', label: 'Ebullición', q0: Q_BOIL_START, q1: Q_BOIL_END,   t0: 100, t1: 100, heatKJ: Q_BOIL },
+    { id: 'gas',     label: 'Gas',        q0: Q_BOIL_END,   q1: Q_MAX,        t0: 100, t1: 120, heatKJ: Q_WARM_STEAM }
+  ];
+
+  function clamp(v, lo, hi) {
+    return Math.min(hi, Math.max(lo, v));
+  }
+
+  function temperatureAfter(heatKJ) {
+    const q = clamp(heatKJ, 0, Q_MAX);
+    if (q < Q_MELT_START) {
+      return -20 + (q * 1000) / (MASS_G * C_ICE);
+    }
+    if (q < Q_MELT_END) {
+      return 0;
+    }
+    if (q < Q_BOIL_START) {
+      return ((q - Q_MELT_END) * 1000) / (MASS_G * C_WATER);
+    }
+    if (q < Q_BOIL_END) {
+      return 100;
+    }
+    return 100 + ((q - Q_BOIL_END) * 1000) / (MASS_G * C_STEAM);
+  }
+
+  function phaseAt(heatKJ) {
+    const q = clamp(heatKJ, 0, Q_MAX);
+    const tempC = temperatureAfter(q);
+
+    if (q < Q_MELT_START) {
+      return { phase: 'solid', label: 'Sólido', tempC, meltedFraction: 0, boiledFraction: 0, stageIndex: 0 };
+    }
+    if (q < Q_MELT_END) {
+      const meltedFraction = (q - Q_MELT_START) / Q_MELT;
+      return { phase: 'melting', label: 'Fusión', tempC: 0, meltedFraction, boiledFraction: 0, stageIndex: 1 };
+    }
+    if (q < Q_BOIL_START) {
+      return { phase: 'liquid', label: 'Líquido', tempC, meltedFraction: 1, boiledFraction: 0, stageIndex: 2 };
+    }
+    if (q < Q_BOIL_END) {
+      const boiledFraction = (q - Q_BOIL_START) / Q_BOIL;
+      return { phase: 'boiling', label: 'Ebullición', tempC: 100, meltedFraction: 1, boiledFraction, stageIndex: 3 };
+    }
+    return { phase: 'gas', label: 'Gas', tempC, meltedFraction: 1, boiledFraction: 1, stageIndex: 4 };
+  }
+
+  function heatForTemperature(tempC, direction = 'heat') {
+    const t = clamp(tempC, -20, 120);
+    if (t < 0) {
+      return ((t + 20) * MASS_G * C_ICE) / 1000;
+    }
+    if (t === 0) {
+      return direction === 'cool' ? Q_MELT_END : Q_MELT_START;
+    }
+    if (t < 100) {
+      return Q_MELT_END + (t * MASS_G * C_WATER) / 1000;
+    }
+    if (t === 100) {
+      return direction === 'cool' ? Q_BOIL_END : Q_BOIL_START;
+    }
+    return Q_BOIL_END + ((t - 100) * MASS_G * C_STEAM) / 1000;
+  }
+
+  function heatingCurve(maxHeatKJ = Q_MAX, stepKJ = 2) {
+    const limit = clamp(maxHeatKJ, 0, Q_MAX);
+    const step = Math.max(0.1, stepKJ);
+    const pts = [];
+    const corners = [0, Q_MELT_START, Q_MELT_END, Q_BOIL_START, Q_BOIL_END, Q_MAX];
+    const qSet = new Set();
+    for (let q = 0; q < limit; q += step) {
+      qSet.add(Number(q.toFixed(6)));
+    }
+    for (const c of corners) {
+      if (c <= limit) qSet.add(c);
+    }
+    qSet.add(limit);
+    const sorted = Array.from(qSet).sort((a, b) => a - b);
+    for (const q of sorted) {
+      const info = phaseAt(q);
+      pts.push({
+        heatKJ: q,
+        tempC: info.tempC,
+        phase: info.phase,
+        label: info.label,
+        meltedFraction: info.meltedFraction,
+        boiledFraction: info.boiledFraction
+      });
+    }
+    return pts;
+  }
+
+  window.StatesLab = {
+    CONSTANTS: {
+      MASS_G, C_ICE, C_WATER, C_STEAM, L_FUSION, L_VAPORIZATION,
+      Q_WARM_ICE, Q_MELT, Q_WARM_WATER, Q_BOIL, Q_WARM_STEAM,
+      Q_MELT_START, Q_MELT_END, Q_BOIL_START, Q_BOIL_END, Q_MAX
+    },
+    STAGES,
+    temperatureAfter,
+    phaseAt,
+    heatForTemperature,
+    heatingCurve
+  };
+
+  // ---------- Formatting ----------
+  function fmtNum(n, dec) {
+    const fixed = (Math.abs(n) < 0.05 && dec === 1 ? 0 : n).toFixed(dec);
+    return fixed.replace('.', ',');
+  }
+
+  // ---------- Canvas Geometry, Constants & Loop State (declared BEFORE any init call) ----------
+  const STEP = 1 / 60;
+  const PARTICLE_COUNT = 36;
+  const SYRINGE_COUNT = 18;
+  const CONDENSE_GOAL = 5;
+
+  const W_BEAKER = 460;
+  const H_BEAKER = 500;
+  const W_GRAPH = 360;
+  const H_GRAPH = 500;
+  const W_WIDE = 820;
+  const H_WIDE = 480;
+
+  const BEAKER_BOX = { l: 68, r: 444, t: 60, b: 418 }; // 376 x 358
+  const PARTICLE_R = 25; // >= 44 CSS px at 768 px viewport width
+
+  const M1_TARGET_Q = Q_MELT_END; // 37.6 kJ (fully melted -> Líquido)
+  const M1_RATE = 6.8;            // 37.6 / 6.8 = 5.53 s
+  const M2_TARGET_Q = Q_MELT_END + (MASS_G * C_WATER * 10) / 1000; // 41.78 kJ (10 °C)
+  const M2_RATE = 7.0;            // 41.78 / 7.0 = 5.97 s
+  const M3_DURATION = 5.0;        // 5.0 s compression event
+  const M4_MIN_END = 5.6;         // ~5.6 s for 5 droplets
+
+  const POWER_RATES = { low: 39, mid: 52, high: 75 };
+  const POWER_NAMES = { low: 'bajo', mid: 'medio', high: 'alto' };
+
+  const STAR = '<svg aria-hidden="true"><use href="#star"/></svg>';
+  const sim = document.getElementById('sim');
+  const ctx = sim.getContext('2d');
+  const graph = document.getElementById('graph');
+  const gctx = graph.getContext('2d');
+  const stageVisuals = document.getElementById('stage-visuals');
+  const $ = (id) => document.getElementById(id);
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // All loop/animation variables declared BEFORE readColors() or resize()
+  let rafId = 0;
+  let lastTime = 0;
+  let simAcc = 0;
+  let idleTick = 0;
+  let scaleSim = 1;
+  let scaleGraph = 1;
+  let toastTimer = 0;
+
+  const state = {
+    mode: 'mission',      // 'mission' | 'custom'
+    activeMission: 'm1',
+    view: 'beaker',       // 'beaker' | 'syringes' | 'condensation'
+    phase: 'ready',       // 'ready' | 'running' | 'paused' | 'done'
+    direction: 'heat',    // 'heat' | 'cool'
+    power: 'mid',         // 'low' | 'mid' | 'high'
+    heatRate: M1_RATE,
+    q: 0,
+    qStart: 0,
+    qTarget: M1_TARGET_Q,
+    qMinVisited: 0,
+    qMaxVisited: 0,
+    graphMaxQ: 45,
+    startTemp: -20,
+    elapsed: 0,
+    particles: [],
+    steamWisps: [],
+    syringes: { gasPos: 0, liqPos: 0, gasTarget: 0.30, liqTarget: 0.02, particlesGas: [], particlesLiq: [], done: false },
+    condense: { air: [], vapor: [], glassWater: [], droplets: [], hits: 0, pops: [], nextGuaranteedAt: 0.95, lastHitAt: -1 },
+    confetti: [],
+    dirty: true
+  };
+
+  const colors = {};
+  const fontFamily = getComputedStyle(document.body).fontFamily;
+  const dataFont = getComputedStyle(document.documentElement).getPropertyValue('--font-data').trim() || 'monospace';
+
+  function readColors() {
+    const cs = getComputedStyle(document.documentElement);
+    const keys = [
+      'panel', 'ink', 'muted', 'line', 'stage-bg', 'glass', 'glass-edge',
+      'ice', 'ice-fill', 'water', 'water-fill', 'vapor', 'steam', 'air',
+      'flame', 'flame-core', 'frost', 'heat', 'temp', 'accent', 'accent-ink',
+      'star', 'good', 'bad'
+    ];
+    for (const k of keys) colors[k] = cs.getPropertyValue('--' + k).trim();
+    state.dirty = true;
+    ensureLoop();
+  }
+  readColors();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColors);
+  new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // ---------- Storage (safe when blocked) ----------
+  const STORAGE_KEY = 'eval-estados-progress';
+  let progress = {};
+  try {
+    progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+  } catch {
+    progress = {};
+  }
+  function saveProgress() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    } catch { /* storage blocked: progress lives in memory */ }
+  }
+  function prog(id) {
+    if (!progress[id]) {
+      progress[id] = { pred: null, done: false, fol: null, runs: 0 };
+    }
+    return progress[id];
+  }
+
+  // ---------- Missions Definition ----------
+  const MISSIONS = [
+    {
+      id: 'm1',
+      tab: 'M1 · Partículas',
+      kicker: 'Misión 1 · Fusión',
+      title: '¿Qué les pasa a las partículas del hielo cuando se derrite?',
+      ask: 'Empezamos con 100 g de hielo a −20 °C y 36 partículas. ¿Qué cambiará al derretirse?',
+      options: [
+        'Las partículas se hacen más grandes',
+        'Se mueven más y se separan de su lugar',
+        'Aparecen partículas nuevas'
+      ],
+      correct: 1,
+      setup() {
+        setupBeakerScenario({ qStart: 0, qTarget: M1_TARGET_Q, direction: 'heat', power: 'mid', rate: M1_RATE, graphMaxQ: 45 });
+      },
+      goalText(p) {
+        if (p.done) return 'Meta: 100 % derretido (Líquido) · ¡completada!';
+        const info = phaseAt(state.q);
+        const pct = Math.round(info.meltedFraction * 100);
+        return `Meta: calienta hasta «Líquido» (derretido: ${pct} %)`;
+      },
+      explain: 'Al calentar, las partículas se mueven más rápido. En la fusión dejan sus lugares fijos para deslizarse unas sobre otras, pero su tamaño no cambia y no aparecen partículas nuevas: siguen siendo 36.',
+      follow: {
+        ask: 'Cuando el agua hierve, ¿qué hay dentro de las burbujas?',
+        options: [
+          'Aire',
+          'Vapor de agua (partículas de agua separadas)',
+          'Nada, están vacías'
+        ],
+        correct: 1,
+        feedback: '¡Exacto! Las burbujas están llenas de vapor de agua: las mismas partículas de agua, pero separadas en estado gaseoso.'
+      }
+    },
+    {
+      id: 'm2',
+      tab: 'M2 · Temperatura',
+      kicker: 'Misión 2 · Gráfica',
+      title: 'Mientras el hielo se derrite, ¿qué pasa con la temperatura?',
+      ask: 'Calentamos el hielo desde −20 °C hasta tener agua líquida a 10 °C. Observa el termómetro y la gráfica.',
+      options: [
+        'Sigue subiendo',
+        'Se mantiene en 0 °C',
+        'Baja'
+      ],
+      correct: 1,
+      setup() {
+        setupBeakerScenario({ qStart: 0, qTarget: M2_TARGET_Q, direction: 'heat', power: 'mid', rate: M2_RATE, graphMaxQ: 45 });
+      },
+      goalText(p) {
+        if (p.done) return 'Meta: llegó a 10,0 °C · ¡revisa el tramo plano a 0 °C!';
+        const t = temperatureAfter(state.q);
+        return `Meta: calienta hasta 10,0 °C y lee la gráfica (actual: ${fmtNum(t, 1)} °C)`;
+      },
+      explain: 'Durante un cambio de estado, el calor se usa para separar las partículas (33,4 kJ en la fusión), no para subir la temperatura. Por eso la gráfica dibuja una línea plana en 0 °C antes de volver a subir.',
+      follow: {
+        ask: 'Si calientas el agua que ya hierve con un mechero más fuerte, ¿sube su temperatura?',
+        options: [
+          'Sí, sube por encima de 100 °C',
+          'No, se mantiene en 100 °C; solo hierve más rápido',
+          'Baja porque escapa vapor'
+        ],
+        correct: 1,
+        feedback: 'Correcto: mientras hierve a nivel del mar, el agua sigue en 100 °C; más fuego solo entrega calor más rápido para que hierva antes.'
+      }
+    },
+    {
+      id: 'm3',
+      tab: 'M3 · Compresión',
+      kicker: 'Misión 3 · Gas vs líquido',
+      title: '¿Cuál se puede comprimir?',
+      ask: 'Dos jeringas cerradas con 18 partículas cada una: una tiene gas y la otra líquido. Empujamos ambos émbolos con la misma fuerza.',
+      options: [
+        'El gas',
+        'El líquido',
+        'Los dos igual'
+      ],
+      correct: 0,
+      setup() {
+        setupSyringeScenario();
+      },
+      goalText(p) {
+        return p.done ? 'Meta: 1 / 1 empuje · compara cuánto entró cada émbolo' : 'Meta: 0 / 1 empuje · toca «Empujar émbolos»';
+      },
+      explain: 'En un gas hay mucho espacio vacío entre partículas, por eso al empujar se acercan bastante y el émbolo entra mucho. En un líquido las partículas ya se están tocando y casi no se puede comprimir.',
+      follow: {
+        ask: 'Al comprimir el gas en la jeringa cerrada, ¿qué cambió en las partículas?',
+        options: [
+          'Se encogieron de tamaño',
+          'Quedaron más juntas; su tamaño no cambió',
+          'Desaparecieron algunas partículas'
+        ],
+        correct: 1,
+        feedback: '¡Muy bien! Las partículas conservan su tamaño y su cantidad; solo disminuyó el espacio vacío entre ellas.'
+      }
+    },
+    {
+      id: 'm4',
+      tab: 'M4 · Condensación',
+      kicker: 'Misión 4 · Aire húmedo',
+      title: '¿De dónde salen las gotas por fuera de un vaso con hielo?',
+      ask: 'Un vaso con agua fría y hielo está rodeado de aire húmedo (con partículas de vapor de agua). ¿De dónde salen las gotas externas?',
+      options: [
+        'Se filtran a través del vidrio',
+        'Del vapor de agua del aire que se enfría',
+        'Del hielo que se derrite adentro'
+      ],
+      correct: 1,
+      setup() {
+        setupCondensationScenario();
+      },
+      goalText(p) {
+        const n = Math.min(CONDENSE_GOAL, state.condense.hits);
+        return `Meta: ${n} / ${CONDENSE_GOAL} gotas formadas por fuera del vaso`;
+      },
+      explain: 'El agua no atraviesa el vidrio. El vapor de agua del aire choca contra el vaso frío, se enfría y se condensa pasando de gas a agua líquida (condensación).',
+      follow: {
+        ask: '¿Qué otro fenómeno es un ejemplo de condensación?',
+        options: [
+          'El espejo del baño empañado después de ducharte',
+          'La ropa mojada que se seca al sol',
+          'El agua que se vuelve hielo en el congelador'
+        ],
+        correct: 0,
+        feedback: '¡Exacto! El vapor de agua se enfría al tocar el espejo y pasa a gotitas líquidas. Al sol ocurre evaporación y en el congelador, solidificación.'
+      }
+    }
+  ];
+  const TOTAL_STARS = MISSIONS.reduce((sum, m) => sum + 2 + (m.follow ? 1 : 0), 0);
+
+  function starsFor(m) {
+    const p = prog(m.id);
+    return [
+      p.done,
+      p.done && p.pred === m.correct,
+      m.follow ? p.fol === m.follow.correct : null
+    ].filter((v) => v !== null);
+  }
+
+  // ---------- Particle Builders & Layout Helpers ----------
+  const FULL_WATER_H = 306;
+  const SYR_W = 320;
+  const SYR_GAS_L = 55;
+  const SYR_LIQ_L = 445;
+  const SYR_BARREL_TOP = 120;
+  const SYR_BOTTOM = 414;
+  const SYR_GAS_BASE = 128;
+  const SYR_GAS_TRAVEL = SYR_BOTTOM - SYR_GAS_BASE;
+  const SYR_LIQ_BASE = 252;
+  const SYR_LIQ_TRAVEL = SYR_BOTTOM - SYR_LIQ_BASE;
+  const SYR_GAS_MIN_DIST = PARTICLE_R * 2.38;
+  const DROPLET_R = 20;
+  const CONDENSE_GLASS = { l: 270, r: 550, t: 120, b: 420 };
+
+  function neededLiqHeight(count) {
+    if (count <= 0) return 0;
+    const rows = Math.ceil(count / 7);
+    return 50 + (rows - 1) * 45 + 14;
+  }
+
+  function beakerWaterHeight(info) {
+    if (info.phase === 'solid' || info.phase === 'gas') return 0;
+    if (info.phase === 'melting') {
+      const meltedCount = Math.round(info.meltedFraction * PARTICLE_COUNT);
+      if (meltedCount <= 0) return 0;
+      return 64 + info.meltedFraction * (FULL_WATER_H - 64);
+    }
+    if (info.phase === 'liquid') return FULL_WATER_H;
+    const boiledCut = Math.round(info.boiledFraction * PARTICLE_COUNT);
+    const liqCount = PARTICLE_COUNT - boiledCut;
+    if (liqCount <= 0) return 0;
+    return Math.max(neededLiqHeight(liqCount) + 6, FULL_WATER_H * (1 - info.boiledFraction * 0.8));
+  }
+
+  function beakerIceShiftY(particles, info) {
+    if (info.phase !== 'melting') return 0;
+    const solidList = particles.filter((p) => p.mode === 'solid');
+    const liqList = particles.filter((p) => p.mode === 'liquid');
+    if (!solidList.length || !liqList.length) return 0;
+    let minHomeY = Infinity;
+    let maxHomeY = -Infinity;
+    for (const p of solidList) {
+      if (p.homeY < minHomeY) minHomeY = p.homeY;
+      if (p.homeY > maxHomeY) maxHomeY = p.homeY;
+    }
+    const iceSpan = (maxHomeY - minHomeY) + 2 * PARTICLE_R;
+    const surfaceY = BEAKER_BOX.b - beakerWaterHeight(info);
+    const liqStackTop = BEAKER_BOX.b - neededLiqHeight(liqList.length);
+    const iceTop = clamp(surfaceY, BEAKER_BOX.t + 6, Math.max(BEAKER_BOX.t + 6, liqStackTop - iceSpan));
+    return (iceTop + PARTICLE_R) - minHomeY;
+  }
+
+  function modeForParticle(rank, info) {
+    if (info.phase === 'solid') return 'solid';
+    if (info.phase === 'melting') {
+      return rank < Math.round(info.meltedFraction * PARTICLE_COUNT) ? 'liquid' : 'solid';
+    }
+    if (info.phase === 'liquid') return 'liquid';
+    if (info.phase === 'boiling') {
+      return rank < Math.round(info.boiledFraction * PARTICLE_COUNT) ? 'gas' : 'liquid';
+    }
+    return 'gas';
+  }
+
+  function buildBeakerParticles(q) {
+    const info = phaseAt(q);
+    const list = [];
+    const cols = 6;
+    const rows = 6;
+    const gapX = 52;
+    const gapY = 51;
+    const gridW = (cols - 1) * gapX;
+    const startX = (BEAKER_BOX.l + BEAKER_BOX.r) / 2 - gridW / 2;
+    const startY = BEAKER_BOX.b - PARTICLE_R - (rows - 1) * gapY - 2;
+
+    // Melt from bottom/outer edges upward so remaining ice lattice floats at the top of the liquid
+    const order = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const distCenter = Math.abs(c - 2.5);
+        order.push({ r, c, score: (rows - 1 - r) * 10 - distCenter });
+      }
+    }
+    order.sort((a, b) => a.score - b.score);
+    const rankMap = new Map();
+    order.forEach((item, idx) => rankMap.set(`${item.r},${item.c}`, idx));
+
+    const waterH = beakerWaterHeight(info);
+    const surfaceY = waterH > 0 ? BEAKER_BOX.b - waterH : BEAKER_BOX.b;
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const homeX = startX + c * gapX;
+        const homeY = startY + r * gapY;
+        const rank = rankMap.get(`${r},${c}`);
+        const pMode = modeForParticle(rank, info);
+        const angle = ((r * 7 + c * 13) % 12) * (Math.PI / 6);
+        let x = homeX;
+        let y = homeY;
+        if (pMode === 'gas') {
+          const gc = rank % 6;
+          const gr = Math.floor(rank / 6);
+          x = BEAKER_BOX.l + PARTICLE_R + 12 + gc * 58 + (gr % 2) * 14;
+          y = BEAKER_BOX.t + PARTICLE_R + 10 + gr * 54;
+        } else if (pMode === 'liquid') {
+          const lc = rank % 7;
+          const lr = Math.floor(rank / 7);
+          x = BEAKER_BOX.l + PARTICLE_R + 6 + lc * 52 + (lr % 2) * 10;
+          y = BEAKER_BOX.b - PARTICLE_R - lr * 45;
+          y = clamp(y, surfaceY + PARTICLE_R, BEAKER_BOX.b - PARTICLE_R);
+        }
+        list.push({
+          id: r * cols + c,
+          rank,
+          mode: pMode,
+          homeX,
+          homeY,
+          x: clamp(x, BEAKER_BOX.l + PARTICLE_R, BEAKER_BOX.r - PARTICLE_R),
+          y: clamp(y, BEAKER_BOX.t + PARTICLE_R, BEAKER_BOX.b - PARTICLE_R),
+          vx: Math.cos(angle),
+          vy: Math.sin(angle),
+          phaseOffset: (r * 0.9 + c * 1.3)
+        });
+      }
+    }
+
+    const iceShiftY = beakerIceShiftY(list, info);
+    if (iceShiftY !== 0) {
+      for (const p of list) {
+        if (p.mode === 'solid') p.y = p.homeY + iceShiftY;
+      }
+    }
+    enforceBeakerSeparation(list, info);
+    return list;
+  }
+
+  function setupBeakerScenario({ qStart, qTarget, direction, power, rate, graphMaxQ }) {
+    state.view = 'beaker';
+    state.phase = 'ready';
+    state.direction = direction;
+    state.power = power;
+    state.heatRate = rate;
+    state.q = qStart;
+    state.qStart = qStart;
+    state.qTarget = qTarget;
+    state.qMinVisited = qStart;
+    state.qMaxVisited = qStart;
+    state.graphMaxQ = graphMaxQ;
+    state.elapsed = 0;
+    state.steamWisps = [];
+    state.particles = buildBeakerParticles(qStart);
+    updateStageLayout();
+    updateStageBar();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function buildSyringeParticles(kind) {
+    const list = [];
+    if (kind === 'gas') {
+      // 5 + 4 + 5 + 4 staggered rows across full gas chamber with clear empty gaps
+      const rowCounts = [5, 4, 5, 4];
+      const dx = (SYR_W - PARTICLE_R * 2 - 8) / 4;
+      const dy = (SYR_GAS_TRAVEL - PARTICLE_R * 2 - 22) / 3;
+      let idx = 0;
+      for (let r = 0; r < rowCounts.length; r++) {
+        const count = rowCounts[r];
+        const xOffset = count === 4 ? dx * 0.5 : 0;
+        for (let c = 0; c < count; c++) {
+          const a = (idx * 2.1 + 0.35) % (Math.PI * 2);
+          const px = SYR_GAS_L + PARTICLE_R + 4 + xOffset + c * dx;
+          const py = SYR_GAS_BASE + PARTICLE_R + 11 + r * dy;
+          list.push({
+            x: clamp(px, SYR_GAS_L + PARTICLE_R + 2, SYR_GAS_L + SYR_W - PARTICLE_R - 2),
+            y: clamp(py, SYR_GAS_BASE + PARTICLE_R + 2, SYR_BOTTOM - PARTICLE_R - 2),
+            vx: Math.cos(a),
+            vy: Math.sin(a)
+          });
+          idx++;
+        }
+      }
+      resolveCollisions(list, SYR_GAS_MIN_DIST, SYR_GAS_L, SYR_GAS_L + SYR_W, SYR_GAS_BASE, SYR_BOTTOM, 8);
+      return list;
+    }
+
+    // Liquid: 6 x 3 touching particles filling the liquid chamber
+    const cols = 6;
+    const rows = 3;
+    const dx = (SYR_W - PARTICLE_R * 2 - 12) / (cols - 1);
+    const dy = (SYR_LIQ_TRAVEL - PARTICLE_R * 2 - 8) / (rows - 1);
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const idx = r * cols + c;
+        const a = (idx * 2.1) % (Math.PI * 2);
+        const px = SYR_LIQ_L + PARTICLE_R + 6 + c * dx;
+        const py = SYR_LIQ_BASE + PARTICLE_R + 4 + r * dy;
+        list.push({
+          x: clamp(px, SYR_LIQ_L + PARTICLE_R + 2, SYR_LIQ_L + SYR_W - PARTICLE_R - 2),
+          y: clamp(py, SYR_LIQ_BASE + PARTICLE_R + 2, SYR_BOTTOM - PARTICLE_R - 2),
+          vx: Math.cos(a),
+          vy: Math.sin(a)
+        });
+      }
+    }
+    resolveCollisions(list, PARTICLE_R * 2.0, SYR_LIQ_L, SYR_LIQ_L + SYR_W, SYR_LIQ_BASE, SYR_BOTTOM, 8);
+    return list;
+  }
+
+  function setupSyringeScenario() {
+    state.view = 'syringes';
+    state.phase = 'ready';
+    state.elapsed = 0;
+    state.syringes = {
+      gasPos: 0,
+      liqPos: 0,
+      gasTarget: 0.30,
+      liqTarget: 0.02,
+      particlesGas: buildSyringeParticles('gas'),
+      particlesLiq: buildSyringeParticles('liq'),
+      done: false
+    };
+    updateStageLayout();
+    updateStageBar();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function setupCondensationScenario() {
+    state.view = 'condensation';
+    state.phase = 'ready';
+    state.elapsed = 0;
+    const glass = CONDENSE_GLASS;
+    const air = [];
+    const vapor = [];
+    const glassWater = [];
+
+    // Air particles in humid room outside glass
+    const airSpots = [
+      [85, 130], [160, 195], [95, 285], [165, 370], [95, 400],
+      [735, 135], [645, 200], [725, 295], [625, 365], [735, 400]
+    ];
+    airSpots.forEach(([x, y], i) => {
+      const a = i * 1.1 + 0.4;
+      air.push({ x, y, vx: Math.cos(a), vy: Math.sin(a) });
+    });
+
+    // Teal water vapor particles in air outside glass
+    const vaporSpots = [
+      [155, 118], [215, 235], [135, 325], [220, 395], [225, 155],
+      [605, 140], [685, 240], [595, 315], [670, 395], [585, 215],
+      [330, 82], [490, 82]
+    ];
+    vaporSpots.forEach(([x, y], i) => {
+      const targetSide = x < 410 ? glass.l - PARTICLE_R - 4 : glass.r + PARTICLE_R + 4;
+      const dx = targetSide - x;
+      const dy = (200 + (i % 4) * 48) - y;
+      const len = Math.hypot(dx, dy) || 1;
+      vapor.push({
+        x, y,
+        vx: (dx / len) * (i % 2 === 0 ? 0.9 : 0.65),
+        vy: (dy / len) * (i % 2 === 0 ? 0.9 : 0.65) + ((i % 3) - 1) * 0.25,
+        stuck: false,
+        steering: false,
+        targetSlotY: null
+      });
+    });
+
+    // Cold liquid particles inside glass (stay inside)
+    for (let i = 0; i < 12; i++) {
+      const c = i % 4;
+      const r = Math.floor(i / 4);
+      const a = i * 1.7;
+      glassWater.push({
+        x: glass.l + 40 + c * 62,
+        y: 235 + r * 58,
+        vx: Math.cos(a),
+        vy: Math.sin(a)
+      });
+    }
+
+    resolveCollisions(glassWater, PARTICLE_R * 2.02, glass.l + 4, glass.r - 4, 212, glass.b - 4, 6);
+    separateOuterParticles(air, vapor, [], glass, 6);
+
+    state.condense = {
+      air,
+      vapor,
+      glassWater,
+      droplets: [],
+      hits: 0,
+      pops: [],
+      nextGuaranteedAt: 0.75,
+      lastHitAt: -1
+    };
+    updateStageLayout();
+    updateStageBar();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  // ---------- Stage UI Sync ----------
+  function updateStageLayout() {
+    const isBeaker = state.view === 'beaker';
+    graph.hidden = !isBeaker;
+    stageVisuals.classList.toggle('single-view', !isBeaker);
+    resize();
+  }
+
+  function updateStageBar() {
+    const countBadge = $('count-badge');
+    const burnerBadge = $('burner-badge');
+    const readout = $('readout-main');
+    const runBtn = $('run-stage');
+    const pauseBtn = $('pause');
+
+    if (state.view === 'beaker') {
+      countBadge.textContent = `Partículas: ${PARTICLE_COUNT}`;
+      burnerBadge.hidden = false;
+      if (state.direction === 'cool') {
+        burnerBadge.className = 'badge cool-badge';
+        burnerBadge.textContent = `Enfriando: ${POWER_NAMES[state.power]}`;
+      } else {
+        burnerBadge.className = 'badge heat-badge';
+        burnerBadge.textContent = `Mechero: ${POWER_NAMES[state.power]}`;
+      }
+      const t = temperatureAfter(state.q);
+      readout.textContent = `${fmtNum(t, 1)} °C · ${fmtNum(state.q, 1)} kJ`;
+
+      if (state.phase === 'running') {
+        runBtn.textContent = state.direction === 'cool' ? 'Enfriando…' : 'Calentando…';
+        runBtn.disabled = true;
+        pauseBtn.disabled = false;
+        pauseBtn.textContent = 'Pausar';
+      } else if (state.phase === 'paused') {
+        runBtn.textContent = state.direction === 'cool' ? 'Seguir enfriando' : 'Seguir calentando';
+        runBtn.disabled = false;
+        pauseBtn.disabled = false;
+        pauseBtn.textContent = 'Continuar';
+      } else if (state.phase === 'done') {
+        runBtn.textContent = state.direction === 'cool' ? 'Enfriar otra vez' : 'Calentar otra vez';
+        runBtn.disabled = false;
+        pauseBtn.disabled = true;
+        pauseBtn.textContent = 'Pausar';
+      } else {
+        runBtn.textContent = state.direction === 'cool' ? 'Enfriar' : 'Calentar';
+        runBtn.disabled = false;
+        pauseBtn.disabled = true;
+        pauseBtn.textContent = 'Pausar';
+      }
+    } else if (state.view === 'syringes') {
+      countBadge.textContent = `Partículas: ${SYRINGE_COUNT} en cada jeringa`;
+      burnerBadge.hidden = true;
+      const gPct = Math.round((1 - state.syringes.gasPos) * 100);
+      const lPct = Math.round((1 - state.syringes.liqPos) * 100);
+      readout.textContent = `Gas: ${gPct} % vol. · Líquido: ${lPct} % vol.`;
+
+      if (state.phase === 'running') {
+        runBtn.textContent = 'Empujando…';
+        runBtn.disabled = true;
+        pauseBtn.disabled = false;
+        pauseBtn.textContent = 'Pausar';
+      } else if (state.phase === 'paused') {
+        runBtn.textContent = 'Empujar de nuevo';
+        runBtn.disabled = false;
+        pauseBtn.disabled = false;
+        pauseBtn.textContent = 'Continuar';
+      } else {
+        runBtn.textContent = state.phase === 'done' ? 'Empujar otra vez' : 'Empujar émbolos';
+        runBtn.disabled = false;
+        pauseBtn.disabled = true;
+        pauseBtn.textContent = 'Pausar';
+      }
+    } else {
+      countBadge.textContent = 'Aire húmedo + vaso frío';
+      burnerBadge.hidden = true;
+      readout.textContent = `Gotas formadas: ${state.condense.hits} / ${CONDENSE_GOAL}`;
+
+      if (state.phase === 'running') {
+        runBtn.textContent = 'Observando…';
+        runBtn.disabled = true;
+        pauseBtn.disabled = false;
+        pauseBtn.textContent = 'Pausar';
+      } else if (state.phase === 'paused') {
+        runBtn.textContent = 'Reiniciar vaso';
+        runBtn.disabled = false;
+        pauseBtn.disabled = false;
+        pauseBtn.textContent = 'Continuar';
+      } else {
+        runBtn.textContent = state.phase === 'done' ? 'Observar otra vez' : 'Observar vaso';
+        runBtn.disabled = false;
+        pauseBtn.disabled = true;
+        pauseBtn.textContent = 'Pausar';
+      }
+    }
+  }
+
+  function syncCustomControls() {
+    $('pow-low').setAttribute('aria-pressed', String(state.power === 'low'));
+    $('pow-mid').setAttribute('aria-pressed', String(state.power === 'mid'));
+    $('pow-high').setAttribute('aria-pressed', String(state.power === 'high'));
+    $('start-temp').value = String(state.startTemp);
+    $('start-temp-out').textContent = state.startTemp + ' °C';
+  }
+
+  // ---------- Experiment Lifecycle ----------
+  function startExperiment(source) {
+    if (state.phase === 'done') {
+      resetCurrentScenario();
+    }
+    if (state.phase === 'paused') {
+      state.phase = 'running';
+      updateStageBar();
+      ensureLoop();
+      return;
+    }
+    if (state.view === 'beaker' && Math.abs(state.q - state.qTarget) < 1e-6) {
+      resetCurrentScenario();
+    }
+    state.phase = 'running';
+    updateStageBar();
+    state.dirty = true;
+    ensureLoop();
+    if (source === 'mission') scrollToSimIfNeeded();
+  }
+
+  function resetCurrentScenario() {
+    if (state.mode === 'custom') {
+      const q0 = heatForTemperature(state.startTemp, state.direction);
+      const qT = state.direction === 'cool' ? 0 : Q_MAX;
+      setupBeakerScenario({
+        qStart: q0,
+        qTarget: qT,
+        direction: state.direction,
+        power: state.power,
+        rate: POWER_RATES[state.power],
+        graphMaxQ: 310
+      });
+    } else {
+      const m = MISSIONS.find((x) => x.id === state.activeMission);
+      if (m) m.setup();
+    }
+  }
+
+  function finishRun() {
+    state.phase = 'done';
+    updateStageBar();
+
+    if (state.mode !== 'mission') {
+      renderMissionUI();
+      toast(state.direction === 'cool' ? 'Enfriamiento completado' : 'Calentamiento completado');
+      return;
+    }
+
+    const m = MISSIONS.find((x) => x.id === state.activeMission);
+    if (!m) return;
+    const p = prog(m.id);
+
+    if (p.pred === null) {
+      renderMissionUI();
+      toast('Ensayo libre listo. Elige tu predicción en la misión para completarla.');
+      return;
+    }
+
+    p.runs = (p.runs || 0) + 1;
+    if (!p.done) {
+      p.done = true;
+      saveProgress();
+      toast(`¡Misión cumplida: ${m.title}!`);
+      celebrate();
+    } else {
+      saveProgress();
+    }
+    renderMissionUI();
+  }
+
+  // ---------- Simulation Stepping (fixed step) ----------
+  function resolveCollisions(list, minDist, l, r, t, b, iterations = 6) {
+    const n = list.length;
+    for (let iter = 0; iter < iterations; iter++) {
+      for (let i = 0; i < n; i++) {
+        const a = list[i];
+        for (let j = i + 1; j < n; j++) {
+          const c = list[j];
+          const dx = c.x - a.x;
+          const dy = c.y - a.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < minDist) {
+            let nx, ny, push;
+            if (dist < 0.01) {
+              const ang = (i * 1.7 + j * 2.3);
+              nx = Math.cos(ang);
+              ny = Math.sin(ang);
+              push = minDist * 0.5;
+            } else {
+              nx = dx / dist;
+              ny = dy / dist;
+              push = (minDist - dist) * 0.5;
+            }
+            a.x -= nx * push;
+            a.y -= ny * push;
+            c.x += nx * push;
+            c.y += ny * push;
+            if (iter === 0 && dist >= 0.01) {
+              // Elastic exchange along normal
+              const dvx = a.vx - c.vx;
+              const dvy = a.vy - c.vy;
+              const vn = dvx * nx + dvy * ny;
+              if (vn > 0) {
+                a.vx -= vn * nx;
+                a.vy -= vn * ny;
+                c.vx += vn * nx;
+                c.vy += vn * ny;
+              }
+            }
+          }
+        }
+      }
+      for (let i = 0; i < n; i++) {
+        const a = list[i];
+        if (a.x < l + PARTICLE_R) { a.x = l + PARTICLE_R; a.vx = Math.abs(a.vx); }
+        if (a.x > r - PARTICLE_R) { a.x = r - PARTICLE_R; a.vx = -Math.abs(a.vx); }
+        if (a.y < t + PARTICLE_R) { a.y = t + PARTICLE_R; a.vy = Math.abs(a.vy); }
+        if (a.y > b - PARTICLE_R) { a.y = b - PARTICLE_R; a.vy = -Math.abs(a.vy); }
+      }
+    }
+  }
+
+  function pushGroupOutOfFixed(movers, fixed, minDist, l, r, t, b) {
+    for (const m of movers) {
+      for (const f of fixed) {
+        const dx = m.x - f.x;
+        const dy = m.y - f.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < minDist) {
+          const nx = dist < 0.01 ? 0 : dx / dist;
+          const ny = dist < 0.01 ? 1 : dy / dist;
+          const push = minDist - dist;
+          m.x += nx * push;
+          m.y += ny * push;
+          const vn = m.vx * nx + m.vy * ny;
+          if (vn < 0) {
+            m.vx -= 1.8 * vn * nx;
+            m.vy -= 1.8 * vn * ny;
+          }
+        }
+      }
+      if (m.x < l + PARTICLE_R) { m.x = l + PARTICLE_R; m.vx = Math.abs(m.vx); }
+      if (m.x > r - PARTICLE_R) { m.x = r - PARTICLE_R; m.vx = -Math.abs(m.vx); }
+      if (m.y < t + PARTICLE_R) { m.y = t + PARTICLE_R; m.vy = Math.abs(m.vy); }
+      if (m.y > b - PARTICLE_R) { m.y = b - PARTICLE_R; m.vy = -Math.abs(m.vy); }
+    }
+  }
+
+  function enforceBeakerSeparation(particles, info) {
+    const waterH = beakerWaterHeight(info);
+    const surfaceY = waterH > 0 ? BEAKER_BOX.b - waterH : BEAKER_BOX.b;
+    const solidList = particles.filter((p) => p.mode === 'solid');
+    const liqList = particles.filter((p) => p.mode === 'liquid');
+    const gasList = particles.filter((p) => p.mode === 'gas');
+
+    if (solidList.length) {
+      resolveCollisions(solidList, PARTICLE_R * 2.02, BEAKER_BOX.l, BEAKER_BOX.r, BEAKER_BOX.t, BEAKER_BOX.b, 4);
+    }
+    if (liqList.length) {
+      const liqTop = Math.min(surfaceY, BEAKER_BOX.b - PARTICLE_R * 2);
+      for (let pass = 0; pass < 4; pass++) {
+        if (solidList.length) {
+          pushGroupOutOfFixed(liqList, solidList, PARTICLE_R * 2.02, BEAKER_BOX.l, BEAKER_BOX.r, liqTop, BEAKER_BOX.b);
+        }
+        resolveCollisions(liqList, PARTICLE_R * 2.01, BEAKER_BOX.l, BEAKER_BOX.r, liqTop, BEAKER_BOX.b, 4);
+      }
+    }
+    if (gasList.length) {
+      for (let pass = 0; pass < 4; pass++) {
+        if (liqList.length) {
+          pushGroupOutOfFixed(gasList, liqList, PARTICLE_R * 2.05, BEAKER_BOX.l, BEAKER_BOX.r, BEAKER_BOX.t, BEAKER_BOX.b);
+        }
+        resolveCollisions(gasList, PARTICLE_R * 2.15, BEAKER_BOX.l, BEAKER_BOX.r, BEAKER_BOX.t, BEAKER_BOX.b, 4);
+      }
+    }
+  }
+
+  function separateOuterParticles(air, vapor, droplets, glass, iterations = 6) {
+    const active = air.concat(vapor.filter((v) => !v.stuck));
+    const n = active.length;
+    const minDist = PARTICLE_R * 2.02;
+    const wallLeft = glass.l - 3;
+    const wallRight = glass.r + 3;
+    const wallTop = glass.t - 3;
+    const wallBottom = glass.b + 3;
+
+    for (let iter = 0; iter < iterations; iter++) {
+      for (let i = 0; i < n; i++) {
+        const a = active[i];
+        for (let j = i + 1; j < n; j++) {
+          const c = active[j];
+          const dx = c.x - a.x;
+          const dy = c.y - a.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < minDist) {
+            const ang = i * 1.7 + j * 2.3;
+            const nx = dist < 0.01 ? Math.cos(ang) : dx / dist;
+            const ny = dist < 0.01 ? Math.sin(ang) : dy / dist;
+            const push = (dist < 0.01 ? minDist : minDist - dist) * 0.5;
+            a.x -= nx * push;
+            a.y -= ny * push;
+            c.x += nx * push;
+            c.y += ny * push;
+            if (iter === 0 && dist >= 0.01) {
+              const dvx = a.vx - c.vx;
+              const dvy = a.vy - c.vy;
+              const vn = dvx * nx + dvy * ny;
+              if (vn > 0) {
+                if (a.steering && !c.steering) {
+                  c.vx += 2 * vn * nx;
+                  c.vy += 2 * vn * ny;
+                } else if (c.steering && !a.steering) {
+                  a.vx -= 2 * vn * nx;
+                  a.vy -= 2 * vn * ny;
+                } else {
+                  a.vx -= vn * nx;
+                  a.vy -= vn * ny;
+                  c.vx += vn * nx;
+                  c.vy += vn * ny;
+                }
+              }
+            }
+          }
+        }
+      }
+
+      for (let i = 0; i < n; i++) {
+        const p = active[i];
+        // Keep clear of already-condensed droplets on outer wall
+        for (const d of droplets) {
+          const dx = p.x - d.x;
+          const dy = p.y - d.y;
+          const dist = Math.hypot(dx, dy);
+          const minD = PARTICLE_R + d.r + 2;
+          if (dist < minD) {
+            const nx = dist < 0.01 ? (p.x < 410 ? -1 : 1) : dx / dist;
+            const ny = dist < 0.01 ? 0 : dy / dist;
+            p.x += nx * (minD - dist);
+            p.y += ny * (minD - dist);
+            const vn = p.vx * nx + p.vy * ny;
+            if (vn < 0) {
+              p.vx -= 2 * vn * nx;
+              p.vy -= 2 * vn * ny;
+            }
+          }
+        }
+        // Keep inside outer room bounds
+        if (p.x < 30 + PARTICLE_R) { p.x = 30 + PARTICLE_R; p.vx = Math.abs(p.vx); }
+        if (p.x > W_WIDE - 30 - PARTICLE_R) { p.x = W_WIDE - 30 - PARTICLE_R; p.vx = -Math.abs(p.vx); }
+        if (p.y < 58 + PARTICLE_R) { p.y = 58 + PARTICLE_R; p.vy = Math.abs(p.vy); }
+        if (p.y > 425 - PARTICLE_R) { p.y = 425 - PARTICLE_R; p.vy = -Math.abs(p.vy); }
+
+        // Keep strictly outside glass walls
+        if (p.y > wallTop - PARTICLE_R && p.y < wallBottom + PARTICLE_R &&
+            p.x > wallLeft - PARTICLE_R && p.x < wallRight + PARTICLE_R) {
+          const distTop = p.y - (wallTop - PARTICLE_R);
+          const distLeft = p.x - (wallLeft - PARTICLE_R);
+          const distRight = (wallRight + PARTICLE_R) - p.x;
+          if (distTop < distLeft && distTop < distRight && p.y < glass.t + 16) {
+            p.y = wallTop - PARTICLE_R;
+            p.vy = -Math.abs(p.vy);
+          } else if (p.x < 410) {
+            p.x = wallLeft - PARTICLE_R;
+            p.vx = -Math.abs(p.vx);
+          } else {
+            p.x = wallRight + PARTICLE_R;
+            p.vx = Math.abs(p.vx);
+          }
+        }
+      }
+    }
+  }
+
+  function pickFreeDropletY(droplets, side, preferredY) {
+    const slots = [165, 220, 275, 330, 385];
+    const minSep = DROPLET_R * 2 + 8;
+    const sameSide = droplets.filter((d) => d.side === side);
+    let bestY = null;
+    let bestDist = Infinity;
+    for (const s of slots) {
+      if (sameSide.every((d) => Math.abs(d.y - s) >= minSep)) {
+        const dist = Math.abs(s - preferredY);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestY = s;
+        }
+      }
+    }
+    if (bestY !== null) return bestY;
+    return clamp(preferredY, CONDENSE_GLASS.t + 36, CONDENSE_GLASS.b - 28);
+  }
+
+  function stepBeakerParticles(dt, isIdle) {
+    const info = phaseAt(state.q);
+    const tempNorm = clamp((info.tempC + 20) / 140, 0, 1);
+
+    const vibAmp = 1.4 + clamp((info.tempC + 20) / 20, 0, 1) * 3.4;
+    const liqSpeed = 42 + clamp(info.tempC / 100, 0, 1) * 95;
+    const gasSpeed = 190 + tempNorm * 140;
+    const stepDt = isIdle ? dt * 0.65 : dt;
+
+    for (const p of state.particles) {
+      p.mode = modeForParticle(p.rank, info);
+    }
+    const iceShiftY = beakerIceShiftY(state.particles, info);
+
+    for (const p of state.particles) {
+      if (p.mode === 'solid') {
+        const w = 10 + clamp((info.tempC + 20) / 20, 0, 1) * 14;
+        const tx = p.homeX + Math.sin(state.elapsed * w + p.phaseOffset) * vibAmp;
+        const ty = p.homeY + iceShiftY + Math.cos(state.elapsed * (w * 1.13) + p.phaseOffset * 1.7) * vibAmp;
+        p.vx = Math.cos(state.elapsed * w + p.phaseOffset);
+        p.vy = Math.sin(state.elapsed * w + p.phaseOffset);
+        p.x += (tx - p.x) * Math.min(1, stepDt * 18);
+        p.y += (ty - p.y) * Math.min(1, stepDt * 18);
+      } else if (p.mode === 'liquid') {
+        const mag = Math.hypot(p.vx, p.vy) || 1;
+        p.vx = (p.vx / mag) * 0.99 + Math.sin(state.elapsed * 3 + p.phaseOffset) * 0.05;
+        p.vy = (p.vy / mag) * 0.99 + 0.08; // gentle gravity keeping liquid pooled below surface
+        p.x += p.vx * liqSpeed * stepDt;
+        p.y += p.vy * liqSpeed * stepDt;
+      } else {
+        const mag = Math.hypot(p.vx, p.vy) || 1;
+        p.vx /= mag;
+        p.vy /= mag;
+        p.x += p.vx * gasSpeed * stepDt;
+        p.y += p.vy * gasSpeed * stepDt;
+      }
+    }
+
+    enforceBeakerSeparation(state.particles, info);
+
+    // Steam wisps when boiling or gas
+    if (!isIdle && !reduceMotion.matches && (info.phase === 'boiling' || info.phase === 'gas') && Math.random() < 0.25 && state.steamWisps.length < 18) {
+      state.steamWisps.push({
+        x: BEAKER_BOX.l + 55 + Math.random() * (BEAKER_BOX.r - BEAKER_BOX.l - 110),
+        y: BEAKER_BOX.t - 4,
+        vx: (Math.random() - 0.5) * 18,
+        vy: -26 - Math.random() * 18,
+        r: 7 + Math.random() * 6,
+        life: 1.0
+      });
+    }
+    for (const w of state.steamWisps) {
+      w.x += w.vx * dt;
+      w.y += w.vy * dt;
+      w.r += 4 * dt;
+      w.life -= dt * 0.75;
+    }
+    state.steamWisps = state.steamWisps.filter((w) => w.life > 0 && w.y > 18);
+  }
+
+  function stepBeakerSim(dt) {
+    state.elapsed += dt;
+    if (state.direction === 'heat') {
+      state.q = Math.min(state.qTarget, state.q + state.heatRate * dt);
+    } else {
+      state.q = Math.max(state.qTarget, state.q - state.heatRate * dt);
+    }
+    state.qMinVisited = Math.min(state.qMinVisited, state.q);
+    state.qMaxVisited = Math.max(state.qMaxVisited, state.q);
+
+    stepBeakerParticles(dt, false);
+
+    const t = temperatureAfter(state.q);
+    $('readout-main').textContent = `${fmtNum(t, 1)} °C · ${fmtNum(state.q, 1)} kJ`;
+
+    if (state.mode === 'mission') {
+      const m = MISSIONS.find((x) => x.id === state.activeMission);
+      const goalEl = $('goal-' + state.activeMission);
+      if (m && goalEl) goalEl.textContent = m.goalText(prog(m.id));
+    }
+
+    if ((state.direction === 'heat' && state.q >= state.qTarget - 1e-6) ||
+        (state.direction === 'cool' && state.q <= state.qTarget + 1e-6)) {
+      state.q = state.qTarget;
+      finishRun();
+    }
+  }
+
+  function stepSyringeSim(dt) {
+    state.elapsed += dt;
+    const progressFrac = clamp(state.elapsed / 3.6, 0, 1);
+    const ease = 1 - Math.pow(1 - progressFrac, 3);
+    state.syringes.gasPos = state.syringes.gasTarget * ease;
+    state.syringes.liqPos = state.syringes.liqTarget * ease;
+
+    const gasTop = SYR_GAS_BASE + state.syringes.gasPos * SYR_GAS_TRAVEL;
+    const liqTop = SYR_LIQ_BASE + state.syringes.liqPos * SYR_LIQ_TRAVEL;
+
+    for (const p of state.syringes.particlesGas) {
+      const mag = Math.hypot(p.vx, p.vy) || 1;
+      p.vx /= mag; p.vy /= mag;
+      p.x += p.vx * 165 * dt;
+      p.y += p.vy * 165 * dt;
+    }
+    resolveCollisions(state.syringes.particlesGas, SYR_GAS_MIN_DIST, SYR_GAS_L, SYR_GAS_L + SYR_W, gasTop, SYR_BOTTOM, 8);
+
+    for (const p of state.syringes.particlesLiq) {
+      const mag = Math.hypot(p.vx, p.vy) || 1;
+      p.vx /= mag; p.vy /= mag;
+      p.x += p.vx * 42 * dt;
+      p.y += p.vy * 42 * dt;
+    }
+    resolveCollisions(state.syringes.particlesLiq, PARTICLE_R * 2.0, SYR_LIQ_L, SYR_LIQ_L + SYR_W, liqTop, SYR_BOTTOM, 8);
+
+    const gPct = Math.round((1 - state.syringes.gasPos) * 100);
+    const lPct = Math.round((1 - state.syringes.liqPos) * 100);
+    $('readout-main').textContent = `Gas: ${gPct} % vol. · Líquido: ${lPct} % vol.`;
+
+    if (state.elapsed >= M3_DURATION) {
+      finishRun();
+    }
+  }
+
+  function stepCondensationSim(dt) {
+    state.elapsed += dt;
+    const glass = CONDENSE_GLASS;
+    const c = state.condense;
+
+    // Gentle internal water motion (proves water stays inside glass)
+    for (const p of c.glassWater) {
+      p.x += p.vx * 36 * dt;
+      p.y += p.vy * 36 * dt;
+    }
+    resolveCollisions(c.glassWater, PARTICLE_R * 2.02, glass.l + 4, glass.r - 4, 212, glass.b - 4, 6);
+
+    // Move dry air outside glass (keep constant normal speed, never slow down)
+    for (let i = 0; i < c.air.length; i++) {
+      const p = c.air[i];
+      const mag = Math.hypot(p.vx, p.vy);
+      if (mag > 1e-4) {
+        p.vx /= mag;
+        p.vy /= mag;
+      } else {
+        const a = i * 1.1 + 0.4;
+        p.vx = Math.cos(a);
+        p.vy = Math.sin(a);
+      }
+      p.x += p.vx * 125 * dt;
+      p.y += p.vy * 125 * dt;
+    }
+
+    // Gently steer one vapor particle toward an open outer-wall slot so 5 hits reliably finish in ~5.5 s
+    if (c.hits < CONDENSE_GOAL && state.elapsed >= c.nextGuaranteedAt) {
+      c.nextGuaranteedAt += 0.90;
+      const free = c.vapor.filter((v) => !v.stuck);
+      if (free.length) {
+        const chosen = free[c.hits % free.length];
+        const side = chosen.x < 410 ? 'left' : 'right';
+        const targetX = side === 'left' ? glass.l - 3 - PARTICLE_R + 2 : glass.r + 3 + PARTICLE_R - 2;
+        const targetY = pickFreeDropletY(c.droplets, side, chosen.y);
+        const dx = targetX - chosen.x;
+        const dy = targetY - chosen.y;
+        const len = Math.hypot(dx, dy) || 1;
+        chosen.vx = (dx / len) * 1.15;
+        chosen.vy = (dy / len) * 1.15;
+        chosen.steering = true;
+        chosen.targetSlotY = targetY;
+      }
+    }
+
+    const outerLeft = glass.l - 3;
+    const outerRight = glass.r + 3;
+    for (const v of c.vapor) {
+      if (v.stuck) continue;
+      if (v.steering && c.hits < CONDENSE_GOAL) {
+        const tx = v.x < 410 ? outerLeft - PARTICLE_R + 2 : outerRight + PARTICLE_R - 2;
+        const ty = v.targetSlotY ?? v.y;
+        const dx = tx - v.x;
+        const dy = ty - v.y;
+        const len = Math.hypot(dx, dy) || 1;
+        v.vx = (dx / len) * 1.15;
+        v.vy = (dy / len) * 1.15;
+      }
+      // Slow down visibly as vapor approaches the cold outer glass face
+      const wallDist = v.x < 410 ? outerLeft - PARTICLE_R - v.x : v.x - (outerRight + PARTICLE_R);
+      const approachScale = (v.y > glass.t && v.y < glass.b && wallDist < 65)
+        ? clamp(0.45 + Math.max(0, wallDist) / 65 * 0.55, 0.45, 1)
+        : 1;
+      v.x += v.vx * 135 * approachScale * dt;
+      v.y += v.vy * 135 * approachScale * dt;
+
+      // Hit cold outer glass wall -> cool, slow down, and morph into an outer droplet
+      const inGlassY = v.y > glass.t + 20 && v.y < glass.b - 18;
+      const hitLeft = inGlassY && v.x >= outerLeft - PARTICLE_R - 4 && v.x < 410;
+      const hitRight = inGlassY && v.x <= outerRight + PARTICLE_R + 4 && v.x >= 410;
+      if ((hitLeft || hitRight) && c.hits < CONDENSE_GOAL && state.elapsed >= c.lastHitAt + 0.78) {
+        v.stuck = true;
+        c.lastHitAt = state.elapsed;
+        const side = hitLeft ? 'left' : 'right';
+        const gx = hitLeft ? outerLeft - DROPLET_R - 1 : outerRight + DROPLET_R + 1;
+        const gy = pickFreeDropletY(c.droplets, side, v.targetSlotY || v.y);
+        const startX = hitLeft ? Math.min(v.x, outerLeft - PARTICLE_R) : Math.max(v.x, outerRight + PARTICLE_R);
+        c.hits += 1;
+        c.droplets.push({
+          startX,
+          startY: clamp(v.y, glass.t + 32, glass.b - 24),
+          x: gx,
+          y: gy,
+          side,
+          r: DROPLET_R,
+          morph: 0
+        });
+        c.pops.push({
+          x: hitLeft ? gx - DROPLET_R - 10 : gx + DROPLET_R + 10,
+          y: gy - 4,
+          side,
+          life: 1.0
+        });
+        $('readout-main').textContent = `Gotas formadas: ${c.hits} / ${CONDENSE_GOAL}`;
+        const goalEl = $('goal-m4');
+        if (goalEl) goalEl.textContent = MISSIONS[3].goalText(prog('m4'));
+      }
+    }
+
+    separateOuterParticles(c.air, c.vapor, c.droplets, glass, 5);
+
+    for (const d of c.droplets) {
+      if (d.morph < 1) {
+        d.morph = Math.min(1, d.morph + dt / 0.55);
+      }
+    }
+
+    for (const pop of c.pops) {
+      pop.y -= 22 * dt;
+      pop.life -= dt * 1.1;
+    }
+    c.pops = c.pops.filter((p) => p.life > 0);
+
+    const allSettled = c.droplets.every((d) => d.morph >= 1);
+    if (c.hits >= CONDENSE_GOAL && allSettled && state.elapsed >= M4_MIN_END) {
+      finishRun();
+    }
+  }
+
+  function updateConfetti(realDt) {
+    for (const c of state.confetti) {
+      c.vy += 850 * realDt;
+      c.x += c.vx * realDt;
+      c.y += c.vy * realDt;
+      c.a += c.va * realDt;
+      c.life -= realDt * 0.85;
+    }
+    const maxH = state.view === 'beaker' ? H_BEAKER : H_WIDE;
+    state.confetti = state.confetti.filter((c) => c.life > 0 && c.y < maxH + 30);
+  }
+
+  // ---------- Canvas Drawing Helpers ----------
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const sw = sim.clientWidth;
+    if (sw) {
+      const logW = state.view === 'beaker' ? W_BEAKER : W_WIDE;
+      const logH = state.view === 'beaker' ? H_BEAKER : H_WIDE;
+      const sh = Math.round((sw * logH) / logW);
+      sim.style.height = sh + 'px';
+      sim.width = Math.round(sw * dpr);
+      sim.height = Math.round(sh * dpr);
+      scaleSim = sim.width / logW;
+    }
+    if (state.view === 'beaker' && !graph.hidden) {
+      const gw = graph.clientWidth;
+      if (gw) {
+        const gh = sim.clientHeight || Math.round((gw * H_GRAPH) / W_GRAPH);
+        graph.style.height = gh + 'px';
+        graph.width = Math.round(gw * dpr);
+        graph.height = Math.round(gh * dpr);
+        scaleGraph = graph.width / W_GRAPH;
+      }
+    }
+    state.dirty = true;
+    draw();
+  }
+
+  function roundRect(c, x, y, w, h, r) {
+    const rad = Math.max(0, Math.min(r, w / 2, h / 2));
+    c.beginPath();
+    c.moveTo(x + rad, y);
+    c.arcTo(x + w, y, x + w, y + h, rad);
+    c.arcTo(x + w, y + h, x, y + h, rad);
+    c.arcTo(x, y + h, x, y, rad);
+    c.arcTo(x, y, x + w, y, rad);
+    c.closePath();
+    c.fill();
+  }
+
+  function drawParticle(c, p, fill, stroke) {
+    c.fillStyle = fill;
+    c.strokeStyle = stroke;
+    c.lineWidth = 2.2;
+    c.beginPath();
+    c.arc(p.x, p.y, PARTICLE_R - 1, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+
+    // Eyes look in direction of motion (signature family detail)
+    const len = Math.hypot(p.vx, p.vy) || 1;
+    const lx = (p.vx / len) * 2.2;
+    const ly = (p.vy / len) * 2.2;
+    for (const ex of [-6.5, 6.5]) {
+      c.fillStyle = '#ffffff';
+      c.beginPath();
+      c.arc(p.x + ex, p.y - 3, 5.0, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#0e1a21';
+      c.beginPath();
+      c.arc(p.x + ex + lx, p.y - 3 + ly, 2.5, 0, Math.PI * 2);
+      c.fill();
+    }
+  }
+
+  function isDarkActive() {
+    return document.documentElement.dataset.theme === 'dark' ||
+      (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+  }
+
+  function pillTextInk(phase) {
+    if (phase === 'solid') return '#08202c';
+    return isDarkActive() ? '#08202c' : '#ffffff';
+  }
+
+  function drawBeakerView() {
+    ctx.setTransform(scaleSim, 0, 0, scaleSim, 0, 0);
+    ctx.fillStyle = colors['stage-bg'];
+    ctx.fillRect(0, 0, W_BEAKER, H_BEAKER);
+
+    const info = phaseAt(state.q);
+    const phaseColorMap = {
+      solid: colors.ice,
+      melting: colors.frost,
+      liquid: colors.water,
+      boiling: colors.vapor,
+      gas: colors.steam
+    };
+    const pillColor = phaseColorMap[info.phase] || colors.accent;
+
+    // Top state badge above beaker
+    const pillTxt = `Estado: ${info.label}`;
+    ctx.font = '750 14px ' + fontFamily;
+    const pw = ctx.measureText(pillTxt).width + 26;
+    const px = (BEAKER_BOX.l + BEAKER_BOX.r) / 2 - pw / 2;
+    ctx.fillStyle = pillColor;
+    roundRect(ctx, px, 10, pw, 28, 14);
+    ctx.fillStyle = pillTextInk(info.phase);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(pillTxt, (BEAKER_BOX.l + BEAKER_BOX.r) / 2, 24);
+
+    // Thermometer on left (x = 16..54, cleanly clear of beaker x >= 68)
+    const tx = 34;
+    const tyTop = 76;
+    const tyBot = 398;
+    const tFrac = clamp((info.tempC + 20) / 140, 0, 1);
+    ctx.fillStyle = colors.panel;
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 2;
+    roundRect(ctx, tx - 8, tyTop - 8, 16, tyBot - tyTop + 16, 8);
+    ctx.stroke();
+
+    // Mercury/alcohol fill
+    const fillTop = tyBot - tFrac * (tyBot - tyTop);
+    ctx.fillStyle = colors.temp;
+    roundRect(ctx, tx - 4, fillTop, 8, tyBot - fillTop + 4, 4);
+    ctx.beginPath();
+    ctx.arc(tx, tyBot + 14, 13, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Thermometer ticks
+    ctx.font = '700 10.5px ' + dataFont;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (const mark of [120, 100, 50, 0, -20]) {
+      const my = tyBot - ((mark + 20) / 140) * (tyBot - tyTop);
+      ctx.strokeStyle = colors.muted;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(tx + 9, my);
+      ctx.lineTo(tx + 14, my);
+      ctx.stroke();
+      ctx.fillStyle = colors.muted;
+      ctx.fillText(String(mark), tx - 11, my);
+    }
+
+    // Thermometer readout pill cleanly below bulb (y = 438..462)
+    const tStr = `${fmtNum(info.tempC, 1)} °C`;
+    ctx.font = '750 12px ' + dataFont;
+    const tw = Math.max(60, ctx.measureText(tStr).width + 12);
+    const pillLeft = Math.max(4, tx - tw / 2 + 4);
+    ctx.fillStyle = colors.panel;
+    ctx.strokeStyle = colors.temp;
+    ctx.lineWidth = 1.6;
+    roundRect(ctx, pillLeft, 438, tw, 24, 8);
+    ctx.stroke();
+    ctx.fillStyle = colors.temp;
+    ctx.textAlign = 'center';
+    ctx.fillText(tStr, pillLeft + tw / 2, 450);
+
+    // Beaker background water tint + crisp surface line when liquid/melting/boiling
+    const waterH = beakerWaterHeight(info);
+    if (waterH > 0) {
+      const surfaceY = BEAKER_BOX.b - waterH;
+      ctx.save();
+      ctx.globalAlpha = 0.22;
+      ctx.fillStyle = colors.water;
+      roundRect(ctx, BEAKER_BOX.l + 2, surfaceY, BEAKER_BOX.r - BEAKER_BOX.l - 4, waterH, 6);
+      ctx.globalAlpha = 0.72;
+      ctx.strokeStyle = colors.water;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(BEAKER_BOX.l + 3, surfaceY);
+      ctx.lineTo(BEAKER_BOX.r - 3, surfaceY);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Crystal lattice bond lines for solid particles
+    const solidList = state.particles.filter((p) => p.mode === 'solid');
+    if (solidList.length > 1) {
+      ctx.strokeStyle = colors.ice;
+      ctx.globalAlpha = 0.35;
+      ctx.lineWidth = 2;
+      for (let i = 0; i < solidList.length; i++) {
+        for (let j = i + 1; j < solidList.length; j++) {
+          const d = Math.hypot(solidList[i].x - solidList[j].x, solidList[i].y - solidList[j].y);
+          if (d < 62) {
+            ctx.beginPath();
+            ctx.moveTo(solidList[i].x, solidList[i].y);
+            ctx.lineTo(solidList[j].x, solidList[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // Draw 36 particles (size NEVER changes with temperature or state!)
+    for (const p of state.particles) {
+      let fill = colors['ice-fill'];
+      let stroke = colors.ice;
+      if (p.mode === 'liquid') {
+        fill = colors['water-fill'];
+        stroke = colors.water;
+      } else if (p.mode === 'gas') {
+        fill = colors.vapor;
+        stroke = colors.steam;
+      }
+      drawParticle(ctx, p, fill, stroke);
+    }
+
+    // Beaker glass outline (open top lip with faint cap line during gas so bounce wall is clear)
+    ctx.strokeStyle = colors['glass-edge'];
+    ctx.lineWidth = 4;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(BEAKER_BOX.l - 8, BEAKER_BOX.t);
+    ctx.lineTo(BEAKER_BOX.l, BEAKER_BOX.t + 8);
+    ctx.lineTo(BEAKER_BOX.l, BEAKER_BOX.b);
+    ctx.lineTo(BEAKER_BOX.r, BEAKER_BOX.b);
+    ctx.lineTo(BEAKER_BOX.r, BEAKER_BOX.t + 8);
+    ctx.lineTo(BEAKER_BOX.r + 8, BEAKER_BOX.t);
+    ctx.stroke();
+
+    if (info.phase === 'boiling' || info.phase === 'gas') {
+      ctx.save();
+      ctx.strokeStyle = colors['glass-edge'];
+      ctx.globalAlpha = 0.4;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.moveTo(BEAKER_BOX.l + 4, BEAKER_BOX.t);
+      ctx.lineTo(BEAKER_BOX.r - 4, BEAKER_BOX.t);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Steam wisps above beaker during boiling / gas
+    for (const w of state.steamWisps) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, w.life * 0.45);
+      ctx.fillStyle = colors.steam;
+      ctx.beginPath();
+      ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Burner stand & flame/cooler below beaker
+    const bx = (BEAKER_BOX.l + BEAKER_BOX.r) / 2;
+    ctx.strokeStyle = colors.muted;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(BEAKER_BOX.l + 14, 422);
+    ctx.lineTo(BEAKER_BOX.r - 14, 422);
+    ctx.moveTo(BEAKER_BOX.l + 30, 422);
+    ctx.lineTo(BEAKER_BOX.l + 22, 488);
+    ctx.moveTo(BEAKER_BOX.r - 30, 422);
+    ctx.lineTo(BEAKER_BOX.r - 22, 488);
+    ctx.stroke();
+
+    // Burner body (sized to fit label cleanly)
+    const bTxt = state.direction === 'cool' ? `Enfriador (${POWER_NAMES[state.power]})` : `Mechero: ${POWER_NAMES[state.power]}`;
+    ctx.font = '700 11.5px ' + dataFont;
+    const bw = Math.max(84, ctx.measureText(bTxt).width + 20);
+    ctx.fillStyle = colors.line;
+    roundRect(ctx, bx - bw / 2, 464, bw, 22, 6);
+    ctx.fillStyle = colors.ink;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(bTxt, bx, 475);
+
+    // Flame or cold glow when running
+    if (state.phase === 'running') {
+      const scalePow = state.power === 'low' ? 0.72 : state.power === 'high' ? 1.25 : 1.0;
+      const flicker = 1 + Math.sin(state.elapsed * 22) * 0.08;
+      if (state.direction === 'heat') {
+        const fh = 32 * scalePow * flicker;
+        const fw = 22 * scalePow;
+        ctx.fillStyle = colors.flame;
+        ctx.beginPath();
+        ctx.moveTo(bx - fw, 464);
+        ctx.quadraticCurveTo(bx - fw * 0.4, 464 - fh * 0.9, bx, 464 - fh);
+        ctx.quadraticCurveTo(bx + fw * 0.4, 464 - fh * 0.9, bx + fw, 464);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = colors['flame-core'];
+        ctx.beginPath();
+        ctx.moveTo(bx - fw * 0.5, 464);
+        ctx.quadraticCurveTo(bx, 464 - fh * 0.6, bx + fw * 0.5, 464);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.fillStyle = colors.frost;
+        ctx.globalAlpha = 0.55 + 0.15 * flicker;
+        roundRect(ctx, bx - 44 * scalePow, 434, 88 * scalePow, 24, 10);
+        ctx.globalAlpha = 1;
+      }
+    }
+  }
+
+  function drawGraphView() {
+    if (graph.hidden) return;
+    gctx.setTransform(scaleGraph, 0, 0, scaleGraph, 0, 0);
+    gctx.fillStyle = colors.panel;
+    gctx.fillRect(0, 0, W_GRAPH, H_GRAPH);
+
+    // Header
+    gctx.fillStyle = colors.ink;
+    gctx.font = '750 14.5px ' + fontFamily;
+    gctx.textAlign = 'left';
+    gctx.textBaseline = 'middle';
+    gctx.fillText('Temperatura vs Calor (kJ)', 18, 24);
+
+    const pad = { l: 50, r: 22, t: 54, b: 64 };
+    const pw = W_GRAPH - pad.l - pad.r;
+    const ph = H_GRAPH - pad.t - pad.b;
+    const maxQ = state.graphMaxQ;
+
+    const xOf = (q) => pad.l + (clamp(q, 0, maxQ) / maxQ) * pw;
+    const yOf = (t) => pad.t + ph - ((clamp(t, -20, 120) + 20) / 140) * ph;
+
+    // Horizontal grid & temperature ticks (-20 to 120 °C)
+    gctx.font = '700 11px ' + dataFont;
+    gctx.textAlign = 'right';
+    gctx.textBaseline = 'middle';
+    for (const tempMark of [-20, 0, 20, 40, 60, 80, 100, 120]) {
+      const yy = yOf(tempMark);
+      const isChange = tempMark === 0 || tempMark === 100;
+      gctx.save();
+      gctx.strokeStyle = isChange ? colors.muted : colors.line;
+      gctx.lineWidth = isChange ? 1.3 : 1;
+      if (isChange) gctx.setLineDash([4, 4]);
+      gctx.beginPath();
+      gctx.moveTo(pad.l, yy);
+      gctx.lineTo(pad.l + pw, yy);
+      gctx.stroke();
+      gctx.restore();
+
+      gctx.fillStyle = isChange ? colors.ink : colors.muted;
+      gctx.fillText(`${tempMark}°`, pad.l - 7, yy);
+    }
+
+    // X-axis ticks
+    const xTicks = maxQ <= 60 ? [0, 15, 30, 45] : [0, 100, 200, 310];
+    gctx.textAlign = 'center';
+    gctx.textBaseline = 'top';
+    for (const qt of xTicks) {
+      const xx = xOf(qt);
+      gctx.strokeStyle = colors.line;
+      gctx.lineWidth = 1;
+      gctx.beginPath();
+      gctx.moveTo(xx, pad.t);
+      gctx.lineTo(xx, pad.t + ph);
+      gctx.stroke();
+      gctx.fillStyle = colors.muted;
+      gctx.fillText(String(qt), xx, pad.t + ph + 8);
+    }
+
+    // Axis border & X label
+    gctx.strokeStyle = colors.muted;
+    gctx.lineWidth = 1.5;
+    gctx.beginPath();
+    gctx.moveTo(pad.l, pad.t);
+    gctx.lineTo(pad.l, pad.t + ph);
+    gctx.lineTo(pad.l + pw, pad.t + ph);
+    gctx.stroke();
+
+    gctx.fillStyle = colors.muted;
+    gctx.font = '650 11.5px ' + fontFamily;
+    gctx.textAlign = 'center';
+    gctx.fillText('Calor (kJ)', pad.l + pw / 2, H_GRAPH - 24);
+
+    // Draw visited portion of heating/cooling curve ONLY (never spoil plateaus before they happen)
+    const qLo = state.qMinVisited;
+    const qHi = state.qMaxVisited;
+    if (qHi - qLo > 0.05) {
+      const segColors = {
+        solid: colors.ice,
+        melting: colors.frost,
+        liquid: colors.water,
+        boiling: colors.vapor,
+        gas: colors.steam
+      };
+      for (const st of STAGES) {
+        const s0 = Math.max(qLo, st.q0);
+        const s1 = Math.min(qHi, st.q1);
+        if (s1 <= s0) continue;
+        gctx.strokeStyle = segColors[st.id];
+        gctx.lineWidth = 4;
+        gctx.lineCap = 'round';
+        gctx.beginPath();
+        gctx.moveTo(xOf(s0), yOf(temperatureAfter(s0)));
+        gctx.lineTo(xOf(s1), yOf(temperatureAfter(s1)));
+        gctx.stroke();
+      }
+    }
+
+    // Plateau labels ONLY AFTER they happen
+    const meltHappened = (state.direction === 'heat' && qHi >= Q_MELT_END - 0.05 && qLo <= Q_MELT_START + 0.5) ||
+      (state.direction === 'cool' && qLo <= Q_MELT_START + 0.05 && qHi >= Q_MELT_END - 0.5);
+    if (meltHappened) {
+      const lbl = state.direction === 'cool' ? '0 °C: se congela' : '0 °C: se derrite';
+      gctx.font = '700 11px ' + dataFont;
+      const bw = gctx.measureText(lbl).width + 12;
+      const lx = maxQ > 60
+        ? clamp(xOf(Q_MELT_END) + bw / 2 + 6, pad.l + bw / 2 + 12, pad.l + pw - bw / 2 - 4)
+        : clamp((xOf(Q_MELT_START) + xOf(Q_MELT_END)) / 2, pad.l + bw / 2 + 4, pad.l + pw - bw / 2 - 4);
+      const ly = maxQ > 60 ? yOf(0) + 18 : yOf(0) - 18;
+      gctx.fillStyle = colors.panel;
+      gctx.strokeStyle = colors.frost;
+      gctx.lineWidth = 1.4;
+      roundRect(gctx, lx - bw / 2, ly - 10, bw, 20, 8);
+      gctx.stroke();
+      gctx.fillStyle = colors.frost;
+      gctx.textAlign = 'center';
+      gctx.textBaseline = 'middle';
+      gctx.fillText(lbl, lx, ly);
+    }
+
+    const boilHappened = (state.direction === 'heat' && qHi >= Q_BOIL_END - 0.05 && qLo <= Q_BOIL_START + 0.5) ||
+      (state.direction === 'cool' && qLo <= Q_BOIL_START + 0.05 && qHi >= Q_BOIL_END - 0.5);
+    if (boilHappened) {
+      const lbl = state.direction === 'cool' ? '100 °C: se condensa' : '100 °C: hierve';
+      const lx = clamp((xOf(Q_BOIL_START) + xOf(Q_BOIL_END)) / 2, pad.l + 68, pad.l + pw - 68);
+      const ly = yOf(100) + 20;
+      gctx.font = '700 11px ' + dataFont;
+      const bw = gctx.measureText(lbl).width + 12;
+      gctx.fillStyle = colors.panel;
+      gctx.strokeStyle = colors.vapor;
+      gctx.lineWidth = 1.4;
+      roundRect(gctx, lx - bw / 2, ly - 10, bw, 20, 8);
+      gctx.stroke();
+      gctx.fillStyle = colors.vapor;
+      gctx.textAlign = 'center';
+      gctx.textBaseline = 'middle';
+      gctx.fillText(lbl, lx, ly);
+    }
+
+    // Current point marker
+    const curX = xOf(state.q);
+    const curY = yOf(temperatureAfter(state.q));
+    gctx.fillStyle = colors.temp;
+    gctx.beginPath();
+    gctx.arc(curX, curY, 6.5, 0, Math.PI * 2);
+    gctx.fill();
+    gctx.strokeStyle = colors.panel;
+    gctx.lineWidth = 2;
+    gctx.stroke();
+
+    // Current readout badge cleanly clamped inside chart bounds
+    const curTxt = `${fmtNum(temperatureAfter(state.q), 1)} °C`;
+    gctx.font = '750 11.5px ' + dataFont;
+    const cw = gctx.measureText(curTxt).width + 12;
+    const rx = clamp(curX + 12, pad.l + 4, pad.l + pw - cw - 4);
+    const ry = clamp(curY - 22, pad.t + 4, pad.t + ph - 24);
+    gctx.fillStyle = colors.temp;
+    roundRect(gctx, rx, ry, cw, 20, 6);
+    gctx.fillStyle = isDarkActive() ? '#08202c' : '#ffffff';
+    gctx.textAlign = 'center';
+    gctx.textBaseline = 'middle';
+    gctx.fillText(curTxt, rx + cw / 2, ry + 10);
+  }
+
+  function drawSyringeView() {
+    ctx.setTransform(scaleSim, 0, 0, scaleSim, 0, 0);
+    ctx.fillStyle = colors['stage-bg'];
+    ctx.fillRect(0, 0, W_WIDE, H_WIDE);
+
+    const s = state.syringes;
+    const barrelH = SYR_BOTTOM - SYR_BARREL_TOP;
+    const defs = [
+      { title: 'GAS · 18 partículas', l: SYR_GAS_L, w: SYR_W, pos: s.gasPos, maxTravel: SYR_GAS_TRAVEL, baseTop: SYR_GAS_BASE, particles: s.particlesGas, fill: colors.vapor, stroke: colors.steam, badgeBg: colors.vapor },
+      { title: 'LÍQUIDO · 18 partículas', l: SYR_LIQ_L, w: SYR_W, pos: s.liqPos, maxTravel: SYR_LIQ_TRAVEL, baseTop: SYR_LIQ_BASE, particles: s.particlesLiq, fill: colors['water-fill'], stroke: colors.water, badgeBg: colors.water }
+    ];
+
+    for (const d of defs) {
+      const cx = d.l + d.w / 2;
+      const plungerY = d.baseTop + d.pos * d.maxTravel;
+      const chamberH = SYR_BOTTOM - plungerY;
+
+      // Title pill cleanly above plunger shaft
+      ctx.font = '750 13.5px ' + fontFamily;
+      const tw = ctx.measureText(d.title).width + 22;
+      ctx.fillStyle = d.badgeBg;
+      roundRect(ctx, cx - tw / 2, 16, tw, 26, 13);
+      ctx.fillStyle = isDarkActive() ? '#08202c' : '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(d.title, cx, 29);
+
+      // Syringe barrel background
+      ctx.fillStyle = colors.panel;
+      roundRect(ctx, d.l, SYR_BARREL_TOP, d.w, barrelH, 8);
+
+      // Active chamber tint
+      ctx.save();
+      ctx.globalAlpha = 0.14;
+      ctx.fillStyle = d.fill;
+      ctx.fillRect(d.l + 2, plungerY, d.w - 4, chamberH);
+      ctx.restore();
+
+      // Particles inside chamber
+      for (const p of d.particles) {
+        drawParticle(ctx, p, d.fill, d.stroke);
+      }
+
+      // Plunger handle + shaft + rubber seal
+      ctx.fillStyle = colors.muted;
+      roundRect(ctx, cx - 44, plungerY - 50, 88, 12, 6); // thumb pad
+      ctx.fillRect(cx - 8, plungerY - 38, 16, 30);       // shaft
+      ctx.fillStyle = colors.ink;
+      roundRect(ctx, d.l + 2, plungerY - 10, d.w - 4, 12, 4);
+
+      // Equal force arrow above thumb pad
+      const arrowCol = colors.flame;
+      ctx.fillStyle = arrowCol;
+      ctx.strokeStyle = arrowCol;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(cx, plungerY - 76);
+      ctx.lineTo(cx, plungerY - 58);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx - 9, plungerY - 62);
+      ctx.lineTo(cx + 9, plungerY - 62);
+      ctx.lineTo(cx, plungerY - 53);
+      ctx.closePath();
+      ctx.fill();
+
+      // Glass walls & sealed tip
+      ctx.strokeStyle = colors['glass-edge'];
+      ctx.lineWidth = 4;
+      ctx.strokeRect(d.l, SYR_BARREL_TOP, d.w, barrelH);
+      ctx.fillStyle = colors['glass-edge'];
+      roundRect(ctx, cx - 18, SYR_BOTTOM, 36, 14, 4);
+      ctx.fillStyle = colors.ink;
+      roundRect(ctx, cx - 22, SYR_BOTTOM + 12, 44, 7, 3); // sealed cap
+
+      // Starting plunger level dashed line labeled "Inicio"
+      ctx.save();
+      ctx.strokeStyle = colors.accent;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(d.l - 5, d.baseTop);
+      ctx.lineTo(d.l + d.w + 4, d.baseTop);
+      ctx.stroke();
+      ctx.restore();
+
+      const initTxt = 'Inicio';
+      ctx.font = '700 11px ' + fontFamily;
+      const initW = ctx.measureText(initTxt).width + 10;
+      const initX = Math.max(4, d.l - 5 - initW);
+      ctx.fillStyle = colors.panel;
+      ctx.strokeStyle = colors.accent;
+      ctx.lineWidth = 1.4;
+      roundRect(ctx, initX, d.baseTop - 9, initW, 18, 6);
+      ctx.stroke();
+      ctx.fillStyle = colors.accent;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(initTxt, initX + initW / 2, d.baseTop);
+
+      // Volume readout & travel computation from actual start and current volumes
+      const startH = SYR_BOTTOM - d.baseTop;
+      const volPct = Math.round((chamberH / startH) * 100);
+      const travelPct = Math.max(0, 100 - volPct);
+
+      // Vertical double arrow from "Inicio" line to current plunger during and after push
+      if (d.pos > 0) {
+        const arrowX = cx + 62;
+        const y1 = d.baseTop;
+        const y2 = plungerY;
+        const span = y2 - y1;
+
+        ctx.save();
+        ctx.strokeStyle = colors.accent;
+        ctx.fillStyle = colors.accent;
+        ctx.lineWidth = 2.2;
+        if (span >= 14) {
+          ctx.beginPath();
+          ctx.moveTo(arrowX, y1 + 3);
+          ctx.lineTo(arrowX, y2 - 3);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(arrowX - 5, y1 + 6);
+          ctx.lineTo(arrowX + 5, y1 + 6);
+          ctx.lineTo(arrowX, y1);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(arrowX - 5, y2 - 6);
+          ctx.lineTo(arrowX + 5, y2 - 6);
+          ctx.lineTo(arrowX, y2);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(arrowX, y1 - 12);
+          ctx.lineTo(arrowX, y2 + 12);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(arrowX - 4.5, y1 - 6);
+          ctx.lineTo(arrowX + 4.5, y1 - 6);
+          ctx.lineTo(arrowX, y1);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(arrowX - 4.5, y2 + 6);
+          ctx.lineTo(arrowX + 4.5, y2 + 6);
+          ctx.lineTo(arrowX, y2);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        const travelTxt = `Bajó ${travelPct} %`;
+        ctx.font = '750 12px ' + dataFont;
+        const lblW = ctx.measureText(travelTxt).width + 12;
+        const lblX = Math.min(d.l + d.w - 8 - lblW, arrowX + 10);
+        const lblY = span >= 26 ? (y1 + y2) / 2 : y1 - 22;
+        ctx.fillStyle = colors.panel;
+        ctx.strokeStyle = colors.accent;
+        ctx.lineWidth = 1.5;
+        roundRect(ctx, lblX, lblY - 11, lblW, 22, 6);
+        ctx.stroke();
+        ctx.fillStyle = colors.accent;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(travelTxt, lblX + lblW / 2, lblY);
+      }
+
+      // Volume readout cleanly below sealed tip
+      ctx.fillStyle = colors.ink;
+      ctx.font = '700 13px ' + dataFont;
+      ctx.textAlign = 'center';
+      ctx.fillText(`Volumen ocupado: ${volPct} %`, cx, 456);
+    }
+  }
+
+  function lerpHexColor(hexA, hexB, t) {
+    const u = clamp(t, 0, 1);
+    const parse = (h) => {
+      const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec((h || '').trim());
+      if (!m) return null;
+      let s = m[1];
+      if (s.length === 3) s = s[0] + s[0] + s[1] + s[1] + s[2] + s[2];
+      return [parseInt(s.slice(0, 2), 16), parseInt(s.slice(2, 4), 16), parseInt(s.slice(4, 6), 16)];
+    };
+    const a = parse(hexA);
+    const b = parse(hexB);
+    if (!a || !b) return u < 0.5 ? hexA : hexB;
+    const r = Math.round(a[0] + (b[0] - a[0]) * u);
+    const g = Math.round(a[1] + (b[1] - a[1]) * u);
+    const bl = Math.round(a[2] + (b[2] - a[2]) * u);
+    return `rgb(${r}, ${g}, ${bl})`;
+  }
+
+  function drawCondensationView() {
+    ctx.setTransform(scaleSim, 0, 0, scaleSim, 0, 0);
+    ctx.fillStyle = colors['stage-bg'];
+    ctx.fillRect(0, 0, W_WIDE, H_WIDE);
+
+    // Legend bar cleanly at top (y = 14..42)
+    ctx.font = '650 12.5px ' + fontFamily;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+
+    const items = [
+      { x: 36, col: colors.vapor, label: 'Vapor de agua en el aire' },
+      { x: 256, col: colors.air, label: 'Aire seco' },
+      { x: 378, col: colors.water, label: 'Agua fría con hielo (2 °C)' }
+    ];
+    for (const it of items) {
+      ctx.fillStyle = it.col;
+      ctx.beginPath();
+      ctx.arc(it.x, 26, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = colors.ink;
+      ctx.fillText(it.label, it.x + 14, 26);
+    }
+
+    const glass = CONDENSE_GLASS;
+
+    // Water fill inside cold glass
+    ctx.save();
+    ctx.globalAlpha = 0.25;
+    ctx.fillStyle = colors.water;
+    roundRect(ctx, glass.l + 3, 182, glass.r - glass.l - 6, glass.b - 184, 6);
+    ctx.restore();
+
+    // Floating ice cubes inside glass
+    for (const ix of [295, 360, 425, 485]) {
+      ctx.fillStyle = colors['ice-fill'];
+      ctx.strokeStyle = colors.ice;
+      ctx.lineWidth = 2;
+      roundRect(ctx, ix, 174, 42, 34, 6);
+      ctx.stroke();
+    }
+
+    // Internal cold water particles (stay inside the glass!)
+    for (const p of state.condense.glassWater) {
+      drawParticle(ctx, p, colors['water-fill'], colors.water);
+    }
+
+    // Dry air particles
+    for (const p of state.condense.air) {
+      drawParticle(ctx, p, colors.panel, colors.air);
+    }
+
+    // Water vapor particles in air (distinct teal)
+    for (const v of state.condense.vapor) {
+      if (!v.stuck) {
+        drawParticle(ctx, v, colors.vapor, colors.steam);
+      }
+    }
+
+    // Solid glass walls
+    ctx.strokeStyle = colors['glass-edge'];
+    ctx.lineWidth = 6;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(glass.l - 6, glass.t);
+    ctx.lineTo(glass.l, glass.t + 10);
+    ctx.lineTo(glass.l, glass.b);
+    ctx.lineTo(glass.r, glass.b);
+    ctx.lineTo(glass.r, glass.t + 10);
+    ctx.lineTo(glass.r + 6, glass.t);
+    ctx.stroke();
+
+    // Condensed water droplets beading strictly on the OUTER face of the cold glass
+    for (const d of state.condense.droplets) {
+      const m = clamp(d.morph ?? 1, 0, 1);
+      const ease = 1 - Math.pow(1 - m, 2);
+      const dx = (d.startX ?? d.x) + (d.x - (d.startX ?? d.x)) * ease;
+      const dy = (d.startY ?? d.y) + (d.y - (d.startY ?? d.y)) * ease;
+      const dr = (PARTICLE_R - 1) + (d.r - (PARTICLE_R - 1)) * ease;
+
+      ctx.fillStyle = lerpHexColor(colors.vapor, colors['water-fill'], m);
+      ctx.strokeStyle = lerpHexColor(colors.steam, colors.water, m);
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(dx, dy, dr, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Fade out vapor eyes during condensation transition
+      if (m < 0.6) {
+        ctx.save();
+        ctx.globalAlpha = 1 - m / 0.6;
+        for (const ex of [-6.0, 6.0]) {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(dx + ex, dy - 2.5, 4.4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#0e1a21';
+          ctx.beginPath();
+          ctx.arc(dx + ex + (d.side === 'left' ? 1.5 : -1.5), dy - 2.5, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Liquid droplet specular shine once condensed
+      if (m > 0.35) {
+        ctx.save();
+        ctx.globalAlpha = ((m - 0.35) / 0.65) * 0.7;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(dx, dy, dr - 5, -Math.PI * 0.8, -Math.PI * 0.45);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // "+1 gota" condensation pops strictly outside the glass, next to each droplet
+    for (const pop of state.condense.pops) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, pop.life);
+      ctx.fillStyle = colors.vapor;
+      ctx.font = '750 13px ' + dataFont;
+      ctx.textAlign = pop.side === 'left' ? 'right' : 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('+1 gota', pop.x, pop.y);
+      ctx.restore();
+    }
+
+    // Bottom droplet counter strip (never overlaps moving particles)
+    ctx.fillStyle = colors.ink;
+    ctx.font = '750 14px ' + dataFont;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`Gotas formadas por fuera: ${state.condense.hits} / ${CONDENSE_GOAL}`, W_WIDE / 2, 454);
+  }
+
+  function drawPausedOverlay() {
+    if (state.phase !== 'paused') return;
+    const w = state.view === 'beaker' ? W_BEAKER : W_WIDE;
+    const h = state.view === 'beaker' ? H_BEAKER : H_WIDE;
+    ctx.save();
+    ctx.fillStyle = colors.ink;
+    ctx.globalAlpha = 0.65;
+    ctx.font = '750 28px ' + fontFamily;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('EN PAUSA', w / 2, h / 2);
+    ctx.restore();
+  }
+
+  function drawConfetti() {
+    const palette = [colors.star, colors.accent, colors.good, colors.flame, colors.vapor];
+    for (let i = 0; i < state.confetti.length; i++) {
+      const c = state.confetti[i];
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.a);
+      ctx.fillStyle = palette[c.colorIdx % palette.length];
+      ctx.globalAlpha = Math.max(0, c.life);
+      ctx.fillRect(-6, -3, 12, 6);
+      ctx.restore();
+    }
+  }
+
+  function draw() {
+    if (!scaleSim) return;
+    if (state.view === 'beaker') {
+      drawBeakerView();
+      drawGraphView();
+    } else if (state.view === 'syringes') {
+      drawSyringeView();
+    } else {
+      drawCondensationView();
+    }
+    drawPausedOverlay();
+    drawConfetti();
+  }
+
+  // ---------- Toast & Celebration ----------
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2700);
+  }
+
+  function celebrate() {
+    if (reduceMotion.matches) return;
+    const w = state.view === 'beaker' ? W_BEAKER : W_WIDE;
+    const h = state.view === 'beaker' ? H_BEAKER : H_WIDE;
+    for (let i = 0; i < 80; i++) {
+      state.confetti.push({
+        x: w / 2 + (Math.random() - 0.5) * 240,
+        y: h * 0.35,
+        vx: (Math.random() - 0.5) * 600,
+        vy: -180 - Math.random() * 400,
+        a: Math.random() * 6,
+        va: (Math.random() - 0.5) * 11,
+        life: 1.5,
+        colorIdx: i
+      });
+    }
+    ensureLoop();
+  }
+
+  // ---------- Main Loop (fixed step; stops while idle or paused) ----------
+  function needsAnimation() {
+    if (state.phase === 'running' || state.confetti.length > 0 || state.dirty) return true;
+    if (state.phase === 'paused') return false;
+    // Gentle cheap idle vibration in beaker view unless reduced motion is active
+    return state.view === 'beaker' && !reduceMotion.matches && !document.hidden;
+  }
+
+  function ensureLoop() {
+    if (rafId) return;
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function loop(now) {
+    rafId = 0;
+    const realDt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+    lastTime = now;
+
+    if (state.phase === 'running') {
+      simAcc += realDt;
+      let steps = 0;
+      while (simAcc >= STEP && steps < 12 && state.phase === 'running') {
+        if (state.view === 'beaker') stepBeakerSim(STEP);
+        else if (state.view === 'syringes') stepSyringeSim(STEP);
+        else stepCondensationSim(STEP);
+        simAcc -= STEP;
+        steps++;
+      }
+      if (steps >= 12 || state.phase !== 'running') simAcc = 0;
+      state.dirty = true;
+    } else {
+      simAcc = 0;
+      // Keep idle thermal vibration cheap (~20 fps)
+      if (state.view === 'beaker' && state.phase !== 'paused' && !reduceMotion.matches) {
+        idleTick += realDt;
+        if (idleTick >= 0.05) {
+          state.elapsed += idleTick;
+          stepBeakerParticles(idleTick, true);
+          idleTick = 0;
+          state.dirty = true;
+        }
+      }
+    }
+
+    if (state.confetti.length > 0) {
+      updateConfetti(realDt);
+      state.dirty = true;
+    }
+
+    if (state.dirty) {
+      draw();
+      state.dirty = false;
+    }
+
+    if (needsAnimation()) {
+      rafId = requestAnimationFrame(loop);
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) ensureLoop();
+  });
+
+  // ---------- Mission UI Rendering ----------
+  function renderMissionUI() {
+    let totalStars = 0;
+    for (const m of MISSIONS) {
+      totalStars += starsFor(m).filter(Boolean).length;
+    }
+    $('score').textContent = `${totalStars} / ${TOTAL_STARS}`;
+
+    $('mission-tabs').innerHTML = MISSIONS.map((m) => {
+      const p = prog(m.id);
+      const active = state.activeMission === m.id;
+      return `<button class="tab ${active ? 'active' : ''} ${p.done ? 'done-tab' : ''}" type="button" role="tab" aria-selected="${active}" data-tab="${m.id}">${m.tab}</button>`;
+    }).join('');
+
+    const m = MISSIONS.find((x) => x.id === state.activeMission) || MISSIONS[0];
+    const p = prog(m.id);
+    const stars = starsFor(m);
+
+    const optHtml = (list, picked, correct, action, reveal) => list.map((o, i) => {
+      let cls = 'opt';
+      if (picked === i) cls += ' picked';
+      if (reveal && picked === i) cls += i === correct ? ' right' : ' wrong';
+      return `<button class="${cls}" type="button" data-action="${action}" data-id="${m.id}" data-i="${i}" ${picked !== null ? 'disabled' : ''}>${o}</button>`;
+    }).join('');
+
+    const startLabel = m.id === 'm3' ? 'Empujar émbolos' : m.id === 'm4' ? 'Observar vaso' : 'Calentar';
+
+    let body = `<div class="mission-head">
+      <div><div class="mission-kicker">${m.kicker}</div><h3>${m.title}</h3></div>
+      <div class="stars" aria-label="${stars.filter(Boolean).length} de ${stars.length} estrellas">${stars.map((s) => STAR.replace('<svg', `<svg class="${s ? 'on' : ''}"`)).join('')}</div>
+    </div>`;
+
+    body += `<p class="mission-q">${m.ask}</p>`;
+    body += `<div class="opts">${optHtml(m.options, p.pred, m.correct, 'pred', p.done)}</div>`;
+
+    if (!p.done) {
+      const canStart = p.pred !== null;
+      body += `<div class="actions">
+        <button class="btn" type="button" data-action="setup" data-id="${m.id}">Preparar experimento</button>
+        <button class="btn primary" type="button" data-action="start" data-id="${m.id}" ${canStart ? '' : 'disabled'}>${startLabel}</button>
+      </div>`;
+      if (!canStart) {
+        body += `<p class="gate-reason">Elige una predicción arriba para activar «${startLabel}».</p>`;
+      }
+      body += `<div class="goal" id="goal-${m.id}">${m.goalText(p)}</div>`;
+    } else {
+      const ok = p.pred === m.correct;
+      body += `<div class="reveal">
+        <div class="verdict ${ok ? 'good' : 'bad'}">${ok ? '¡Tu predicción coincidió con el modelo!' : 'El modelo mostró otra cosa: así se aprende.'}</div>
+        <p class="why"><strong>Compara con el modelo:</strong> ${m.explain}</p>`;
+      if (m.follow) {
+        body += `<p class="mission-q"><strong>Pregunta extra:</strong> ${m.follow.ask}</p>
+          <div class="opts">${optHtml(m.follow.options, p.fol, m.follow.correct, 'fol', true)}</div>`;
+        if (p.fol !== null) body += `<p class="why">${m.follow.feedback}</p>`;
+      }
+      const nextIdx = MISSIONS.findIndex((x) => x.id === m.id) + 1;
+      const nextM = MISSIONS[nextIdx];
+      body += `<div class="actions">
+        ${nextM ? `<button class="btn primary" type="button" data-action="goto" data-id="${nextM.id}">Siguiente: ${nextM.tab}</button>` : ''}
+        <button class="btn" type="button" data-action="replay" data-id="${m.id}">Repetir misión</button>
+      </div></div>`;
+    }
+
+    $('active-mission').innerHTML = body;
+
+    $('mission-grid').innerHTML = MISSIONS.map((item) => {
+      const ip = prog(item.id);
+      const istars = starsFor(item);
+      const isAct = state.activeMission === item.id;
+      return `<article class="mini-card ${isAct ? 'active' : ''} ${ip.done ? 'done' : ''}">
+        <div>
+          <div class="mission-head">
+            <div><div class="mission-kicker">${item.kicker}</div><h4>${item.title}</h4></div>
+            <div class="stars" aria-label="${istars.filter(Boolean).length} de ${istars.length} estrellas">${istars.map((s) => STAR.replace('<svg', `<svg class="${s ? 'on' : ''}"`)).join('')}</div>
+          </div>
+          <p style="margin-top:6px">${ip.done ? 'Completada' : item.goalText(ip)}</p>
+        </div>
+        <button class="btn ${isAct ? 'primary' : ''}" type="button" data-goto="${item.id}">${isAct ? 'Misión abierta' : 'Abrir misión'}</button>
+      </article>`;
+    }).join('');
+  }
+
+  function selectMission(id, shouldSetup = true) {
+    state.mode = 'mission';
+    state.activeMission = id;
+    const m = MISSIONS.find((x) => x.id === id);
+    if (m && shouldSetup) m.setup();
+    renderMissionUI();
+    toast(`Misión seleccionada: ${m.title}`);
+  }
+
+  function scrollToSimIfNeeded() {
+    const r = sim.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > window.innerHeight) {
+      sim.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'center' });
+    }
+  }
+
+  // ---------- Event Listeners ----------
+  $('mission-tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-tab]');
+    if (!b) return;
+    selectMission(b.dataset.tab, true);
+  });
+
+  $('mission-grid').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-goto]');
+    if (!b) return;
+    selectMission(b.dataset.goto, true);
+    scrollToSimIfNeeded();
+  });
+
+  $('active-mission').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-action]');
+    if (!b) return;
+    const id = b.dataset.id;
+    const m = MISSIONS.find((x) => x.id === id);
+    if (!m) return;
+    const p = prog(id);
+
+    switch (b.dataset.action) {
+      case 'pred':
+        p.pred = +b.dataset.i;
+        saveProgress();
+        state.mode = 'mission';
+        m.setup();
+        renderMissionUI();
+        toast('Predicción guardada. ¡Toca el botón principal para probar!');
+        break;
+      case 'setup':
+        state.mode = 'mission';
+        m.setup();
+        renderMissionUI();
+        toast('Experimento preparado');
+        break;
+      case 'start':
+        state.mode = 'mission';
+        m.setup();
+        startExperiment('mission');
+        break;
+      case 'fol':
+        p.fol = +b.dataset.i;
+        saveProgress();
+        if (p.fol === m.follow.correct) {
+          toast('¡Estrella extra!');
+          celebrate();
+        } else {
+          toast('Lee la explicación abajo para ver por qué.');
+        }
+        renderMissionUI();
+        break;
+      case 'goto':
+        selectMission(id, true);
+        break;
+      case 'replay':
+        progress[id] = { pred: null, done: false, fol: null, runs: 0 };
+        saveProgress();
+        selectMission(id, true);
+        break;
+    }
+  });
+
+  $('run-stage').addEventListener('click', () => {
+    if (state.phase === 'running') return;
+    startExperiment('stage');
+  });
+
+  $('pause').addEventListener('click', () => {
+    if (state.phase === 'running') {
+      state.phase = 'paused';
+      state.dirty = true;
+      updateStageBar();
+      draw();
+    } else if (state.phase === 'paused') {
+      state.phase = 'running';
+      updateStageBar();
+      ensureLoop();
+    }
+  });
+
+  $('reset').addEventListener('click', () => {
+    resetCurrentScenario();
+    toast('Escenario reiniciado');
+  });
+
+  // Custom Mode ("Laboratorio libre")
+  function setupCustom(direction) {
+    state.mode = 'custom';
+    state.direction = direction || state.direction;
+    state.startTemp = Number($('start-temp').value);
+    const q0 = heatForTemperature(state.startTemp, state.direction);
+    const qT = state.direction === 'cool' ? 0 : Q_MAX;
+    setupBeakerScenario({
+      qStart: q0,
+      qTarget: qT,
+      direction: state.direction,
+      power: state.power,
+      rate: POWER_RATES[state.power],
+      graphMaxQ: 310
+    });
+    syncCustomControls();
+  }
+
+  for (const btn of [$('pow-low'), $('pow-mid'), $('pow-high')]) {
+    btn.addEventListener('click', () => {
+      state.power = btn.dataset.power;
+      state.heatRate = POWER_RATES[state.power];
+      syncCustomControls();
+      if (state.mode === 'custom') {
+        updateStageBar();
+        state.dirty = true;
+        ensureLoop();
+      } else {
+        setupCustom('heat');
+      }
+      toast(`Mechero: ${POWER_NAMES[state.power]}`);
+    });
+  }
+
+  $('start-temp').addEventListener('input', () => {
+    setupCustom(state.direction);
+  });
+
+  $('custom-heat').addEventListener('click', () => {
+    setupCustom('heat');
+    startExperiment('custom');
+  });
+
+  $('custom-cool').addEventListener('click', () => {
+    setupCustom('cool');
+    startExperiment('custom');
+  });
+
+  // Theme toggle
+  function syncThemeButton() {
+    const isDark = document.documentElement.dataset.theme === 'dark' ||
+      (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+    const b = $('theme-toggle');
+    b.setAttribute('aria-pressed', String(isDark));
+    b.textContent = isDark ? 'Tema claro' : 'Tema oscuro';
+  }
+  $('theme-toggle').addEventListener('click', () => {
+    const currentlyDark = document.documentElement.dataset.theme === 'dark' ||
+      (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.dataset.theme = currentlyDark ? 'light' : 'dark';
+    syncThemeButton();
+    readColors();
+  });
+  syncThemeButton();
+
+  $('reset-progress').addEventListener('click', (e) => {
+    const b = e.currentTarget;
+    if (b.dataset.confirm !== '1') {
+      b.dataset.confirm = '1';
+      b.textContent = '¿Seguro? Toca otra vez';
+      setTimeout(() => {
+        b.dataset.confirm = '';
+        b.textContent = 'Borrar progreso';
+      }, 3000);
+      return;
+    }
+    progress = {};
+    saveProgress();
+    b.dataset.confirm = '';
+    b.textContent = 'Borrar progreso';
+    selectMission('m1', true);
+    toast('Progreso borrado');
+  });
+
+  // ---------- Init ----------
+  MISSIONS[0].setup();
+  syncCustomControls();
+  renderMissionUI();
+  new ResizeObserver(resize).observe(stageVisuals);
+  resize();
+})();
+</script>
+</body>
+</html>

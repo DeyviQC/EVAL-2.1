@@ -1,22 +1,22 @@
-import type { DashboardRole } from "./role-dashboards.js";
+import type { DashboardRole } from './role-dashboards.js';
 import {
   useCallback,
   useEffect,
   useState,
   type FormEvent,
   type ReactNode,
-} from "react";
-import { QrScanner } from "./QrScanner.js";
-import type { SessionView } from "./session.js";
-import type { OwnAccount } from "./accounts.js";
-import { Spinner } from "./InstitutionalUI.js";
-import { PrivacyNoticeDialog } from "../privacy/PrivacyNoticeDialog.js";
-import { AppSidebar } from "./layout/AppSidebar.js";
-import { AppHeader } from "./layout/AppHeader.js";
-import { MobileNavBar } from "./layout/MobileNavBar.js";
-import { CommandPalette } from "./layout/CommandPalette.js";
-import type { StudentDashboard } from "./student-dashboard.js";
-import { Eye, EyeOff, KeyRound, Lock, QrCode, User } from "lucide-react";
+} from 'react';
+import { QrScanner } from './QrScanner.js';
+import type { SessionView } from './session.js';
+import type { OwnAccount } from './accounts.js';
+import { Spinner } from './InstitutionalUI.js';
+import { PrivacyNoticeDialog } from '../privacy/PrivacyNoticeDialog.js';
+import { AppSidebar } from './layout/AppSidebar.js';
+import { AppHeader } from './layout/AppHeader.js';
+import { MobileNavBar } from './layout/MobileNavBar.js';
+import { CommandPalette } from './layout/CommandPalette.js';
+import type { StudentDashboard } from './student-dashboard.js';
+import { Eye, EyeOff, KeyRound, Lock, QrCode, User } from 'lucide-react';
 
 type Props = {
   role?: DashboardRole | undefined;
@@ -41,23 +41,25 @@ type Props = {
   studentSnapshot?: StudentDashboard | null;
   onCourseSearch?: (id: string) => void;
   onActivitySearch?: (id: string) => void;
+  /** Shows «Laboratorios» in the navigation when the user's courses have simulators. */
+  showLabs?: boolean;
 };
 
 export function resolveInitialDarkMode(
-  storage: Pick<Storage, "getItem">,
+  storage: Pick<Storage, 'getItem'>,
   media: { matches: boolean } | null,
 ): boolean {
-  const stored = storage.getItem("eval-theme");
-  if (stored === "dark") return true;
-  if (stored === "light") return false;
+  const stored = storage.getItem('eval-theme');
+  if (stored === 'dark') return true;
+  if (stored === 'light') return false;
   return media?.matches ?? false;
 }
 
 export function persistThemeChoice(
   dark: boolean,
-  storage: Pick<Storage, "setItem">,
+  storage: Pick<Storage, 'setItem'>,
 ): void {
-  storage.setItem("eval-theme", dark ? "dark" : "light");
+  storage.setItem('eval-theme', dark ? 'dark' : 'light');
 }
 
 export function SessionPanel({
@@ -69,7 +71,7 @@ export function SessionPanel({
   onLogout,
   onRefresh,
   children,
-  activeLabel = "Inicio",
+  activeLabel = 'Inicio',
   account,
   profileLabel,
   onNotifications,
@@ -80,9 +82,10 @@ export function SessionPanel({
   studentSnapshot,
   onCourseSearch,
   onActivitySearch,
+  showLabs = false,
 }: Props) {
   // On the teacher subdomain only password sign-in works: the QR and PIN routes answer 404 there.
-  const external = view.channel === "external";
+  const external = view.channel === 'external';
   const onQrLogin = external ? undefined : offeredQrLogin;
   const onPinLogin = external ? undefined : offeredPinLogin;
   const [privacyOpen, setPrivacyOpen] = useState(false);
@@ -91,13 +94,13 @@ export function SessionPanel({
   ) : null;
   const [collapsed, setCollapsed] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
-  const [login, setLogin] = useState("");
-  const [password, setPassword] = useState("");
+  const [login, setLogin] = useState('');
+  const [password, setPassword] = useState('');
   const [passwordVisible, setPasswordVisible] = useState(false);
-  const [mode, setMode] = useState<"password" | "qr" | "pin">("password");
+  const [mode, setMode] = useState<'password' | 'qr' | 'pin'>('password');
   const [scanning, setScanning] = useState(false);
-  const [dni, setDni] = useState("");
-  const [pin, setPin] = useState("");
+  const [dni, setDni] = useState('');
+  const [pin, setPin] = useState('');
   const scanned = useCallback(
     (code: string) => {
       setScanning(false);
@@ -107,37 +110,37 @@ export function SessionPanel({
   );
 
   const [isDark, setIsDark] = useState(() => {
-    if (typeof window !== "undefined") {
+    if (typeof window !== 'undefined') {
       return resolveInitialDarkMode(
         window.localStorage,
-        window.matchMedia("(prefers-color-scheme: dark)"),
+        window.matchMedia('(prefers-color-scheme: dark)'),
       );
     }
     return false;
   });
 
   useEffect(() => {
-    if (typeof document !== "undefined") {
-      document.documentElement.classList.toggle("dark", isDark);
+    if (typeof document !== 'undefined') {
+      document.documentElement.classList.toggle('dark', isDark);
     }
   }, [isDark]);
 
   const toggleTheme = () => {
     setIsDark((prev) => {
       const next = !prev;
-      if (typeof window !== "undefined") {
+      if (typeof window !== 'undefined') {
         persistThemeChoice(next, window.localStorage);
       }
       return next;
     });
   };
 
-  const pending = view.phase === "busy" || view.phase === "checking";
+  const pending = view.phase === 'busy' || view.phase === 'checking';
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const input = { login, password };
-    setPassword("");
+    setPassword('');
     setPasswordVisible(false);
     await onLogin(input);
   }
@@ -145,20 +148,20 @@ export function SessionPanel({
   async function submitPin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const input = { dni, pin };
-    setPin("");
+    setPin('');
     await onPinLogin?.(input);
   }
 
   // Checking, expired, or unavailable recovery state
   if (
-    view.phase === "checking" ||
-    view.phase === "expired" ||
-    view.phase === "unavailable"
+    view.phase === 'checking' ||
+    view.phase === 'expired' ||
+    view.phase === 'unavailable'
   ) {
     return (
       <main
         className="eval-session-loading min-h-screen bg-navy-950 flex flex-col items-center justify-center text-white p-6 relative overflow-hidden"
-        aria-busy={view.phase === "checking"}
+        aria-busy={view.phase === 'checking'}
       >
         <div className="relative z-10 flex flex-col items-center text-center max-w-sm">
           <div className="p-3 bg-white/10 rounded-2xl border border-white/15 backdrop-blur-md shadow-xl mb-4">
@@ -176,7 +179,7 @@ export function SessionPanel({
           <p className="text-[11px] font-bold uppercase tracking-widest text-accent mb-6">
             I.E. NUESTRA SEÑORA DE LAS MERCEDES · AYACUCHO
           </p>
-          {view.phase === "checking" ? (
+          {view.phase === 'checking' ? (
             <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-xs text-slate-200 shadow-lg">
               <Spinner />
               <span role="status">{view.message}</span>
@@ -198,7 +201,7 @@ export function SessionPanel({
               </button>
             </div>
           )}
-          {view.phase === "checking" && (
+          {view.phase === 'checking' && (
             <p className="text-xs text-slate-400 mt-4">
               Un momento, estamos preparando tu espacio.
             </p>
@@ -209,13 +212,13 @@ export function SessionPanel({
   }
 
   // Authenticated layout
-  if (view.phase === "authenticated") {
+  if (view.phase === 'authenticated') {
     return (
       <div
         className="eval-layout min-h-screen bg-bg text-text transition-colors duration-200"
         data-role={role}
         data-collapsed={collapsed}
-        data-theme={isDark ? "dark" : "light"}
+        data-theme={isDark ? 'dark' : 'light'}
       >
         <a className="eval-skip-link" href="#eval-main">
           Ir al contenido
@@ -236,6 +239,7 @@ export function SessionPanel({
           collapsed={collapsed}
           onToggleCollapsed={() => setCollapsed((v) => !v)}
           onPrivacy={() => setPrivacyOpen(true)}
+          showLabs={showLabs}
         />
 
         {/* Content area with floating header */}
@@ -249,9 +253,9 @@ export function SessionPanel({
             onOpenCommand={() => setCommandOpen(true)}
             isDark={isDark}
             onToggleTheme={toggleTheme}
-            onOpenProfile={() => onSelect("account")}
+            onOpenProfile={() => onSelect('account')}
             onPrivacy={() => setPrivacyOpen(true)}
-            onStudentLogout={role === "student" ? onLogout : undefined}
+            onStudentLogout={role === 'student' ? onLogout : undefined}
           />
 
           <main
@@ -273,7 +277,8 @@ export function SessionPanel({
             role={role}
             selected={selected}
             onSelect={onSelect}
-            pendingCount={role === "student" ? (pendingTasks ?? null) : unread}
+            pendingCount={role === 'student' ? (pendingTasks ?? null) : unread}
+            showLabs={showLabs}
           />
         </div>
 
@@ -288,9 +293,9 @@ export function SessionPanel({
           onLogout={() => void onLogout()}
           isDark={isDark}
           onToggleTheme={toggleTheme}
-          studentSnapshot={role === "student" ? studentSnapshot : null}
-          onCourse={role === "student" ? onCourseSearch : undefined}
-          onActivity={role === "student" ? onActivitySearch : undefined}
+          studentSnapshot={role === 'student' ? studentSnapshot : null}
+          onCourse={role === 'student' ? onCourseSearch : undefined}
+          onActivity={role === 'student' ? onActivitySearch : undefined}
         />
         {privacy}
       </div>
@@ -331,9 +336,9 @@ export function SessionPanel({
             >
               {(
                 [
-                  ["password", "Contraseña", Lock],
-                  ...(onQrLogin ? [["qr", "Tarjeta QR", QrCode]] : []),
-                  ...(onPinLogin ? [["pin", "DNI y PIN", KeyRound]] : []),
+                  ['password', 'Contraseña', Lock],
+                  ...(onQrLogin ? [['qr', 'Tarjeta QR', QrCode]] : []),
+                  ...(onPinLogin ? [['pin', 'DNI y PIN', KeyRound]] : []),
                 ] as Array<[typeof mode, string, typeof Lock]>
               ).map(([id, label, ModeIcon]) => (
                 <button
@@ -355,7 +360,7 @@ export function SessionPanel({
             </div>
           )}
 
-          {mode === "qr" && onQrLogin && (
+          {mode === 'qr' && onQrLogin && (
             <div className="relative">
               {scanning ? (
                 <QrScanner
@@ -379,7 +384,7 @@ export function SessionPanel({
                       <QrCode className="w-4 h-4" aria-hidden="true" />
                     )}
                     <span>
-                      {pending ? "Iniciando sesión…" : "Escanear mi tarjeta"}
+                      {pending ? 'Iniciando sesión…' : 'Escanear mi tarjeta'}
                     </span>
                   </button>
                 </div>
@@ -387,7 +392,7 @@ export function SessionPanel({
             </div>
           )}
 
-          {mode === "pin" && onPinLogin && (
+          {mode === 'pin' && onPinLogin && (
             <form
               onSubmit={(event) => void submitPin(event)}
               className="eval-access-form"
@@ -407,7 +412,7 @@ export function SessionPanel({
                   disabled={pending}
                   value={dni}
                   onChange={(event) =>
-                    setDni(event.target.value.replace(/\D/g, ""))
+                    setDni(event.target.value.replace(/\D/g, ''))
                   }
                   placeholder="8 dígitos"
                   className="eval-access-field"
@@ -429,7 +434,7 @@ export function SessionPanel({
                   disabled={pending}
                   value={pin}
                   onChange={(event) =>
-                    setPin(event.target.value.replace(/\D/g, ""))
+                    setPin(event.target.value.replace(/\D/g, ''))
                   }
                   placeholder="4 dígitos"
                   className="eval-access-field"
@@ -441,12 +446,12 @@ export function SessionPanel({
                 className="eval-access-submit"
               >
                 {pending && <Spinner />}
-                <span>{pending ? "Iniciando sesión…" : "Ingresar"}</span>
+                <span>{pending ? 'Iniciando sesión…' : 'Ingresar'}</span>
               </button>
             </form>
           )}
 
-          {mode === "password" && (
+          {mode === 'password' && (
             <form
               onSubmit={(event) => void submit(event)}
               className="eval-access-form"
@@ -484,7 +489,7 @@ export function SessionPanel({
                   <input
                     id="eval-password"
                     name="password"
-                    type={passwordVisible ? "text" : "password"}
+                    type={passwordVisible ? 'text' : 'password'}
                     autoComplete="current-password"
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
@@ -498,8 +503,8 @@ export function SessionPanel({
                     className="eval-access-reveal"
                     aria-label={
                       passwordVisible
-                        ? "Ocultar contraseña"
-                        : "Mostrar contraseña"
+                        ? 'Ocultar contraseña'
+                        : 'Mostrar contraseña'
                     }
                     aria-controls="eval-password"
                     disabled={pending}
@@ -520,7 +525,7 @@ export function SessionPanel({
                 className="eval-access-submit"
               >
                 {pending && <Spinner />}
-                <span>{pending ? "Iniciando sesión…" : "Ingresar"}</span>
+                <span>{pending ? 'Iniciando sesión…' : 'Ingresar'}</span>
               </button>
             </form>
           )}

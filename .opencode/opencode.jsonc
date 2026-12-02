@@ -1,0 +1,32 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "eval-playwright": {
+        "type": "local",
+        "cwd": ".local/tooling/playwright-mcp",
+        "command": [
+          "node",
+          "node_modules/@playwright/mcp/cli.js",
+          "--browser",
+          "chrome",
+          "--headless",
+          "--isolated",
+          "--sandbox",
+          "--no-webmcp",
+          "--block-service-workers",
+          "--allowed-origins",
+          "http://127.0.0.1:32187"
+        ],
+        "protocol": "legacy"
+      }
+    }
+  },
+  "permissions": [
+    {
+      "action": "eval-playwright_browser_run_code_unsafe",
+      "resource": "*",
+      "effect": "deny"
+    }
+  ]
+}

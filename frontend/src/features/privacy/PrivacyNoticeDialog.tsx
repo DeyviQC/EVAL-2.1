@@ -38,7 +38,7 @@ export function PrivacyNoticeContent() {
 
 export function PrivacyNoticeDialog({ onClose }: { onClose: () => void }) {
   return (
-    <AcademicDialog label="Aviso de privacidad" onClose={onClose}>
+    <AcademicDialog label="Aviso de privacidad" closeLabel="Cerrar aviso de privacidad" onClose={onClose}>
       <PrivacyNoticeContent />
     </AcademicDialog>
   );

@@ -13,12 +13,12 @@ never use them.
 
 ## Managing cards
 
-Teachers (sections with an active assignment) and the vice principal (all sections) use **Tarjetas QR**:
+Only the vice principal (all sections) can use **Tarjetas QR**:
 print cards for a whole section or only the missing ones, reprint one, or revoke a lost card (QR and PIN stop
 working immediately). Codes and PINs are shown once, at print time.
 
 API: `GET /student-access/sections`, `GET /student-access/sections/{id}`,
-`POST /student-access/sections/{id}/issue [{"student_ids":[...]}]`, `POST /student-access/students/{id}/revoke`.
+`POST /student-access/sections/{id}/issue`, `POST /student-access/students/{id}/revoke`. The issue request accepts an optional `{"student_ids":[...]}` object.
 
 ## Closing the DNI = password hole
 

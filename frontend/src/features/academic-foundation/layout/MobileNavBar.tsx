@@ -16,6 +16,7 @@ import {
   MoreHorizontal,
   QrCode,
   X,
+  FlaskConical,
 } from 'lucide-react';
 import type { DashboardRole } from '../role-dashboards.js';
 
@@ -26,9 +27,22 @@ type Props = {
   pendingCount?: number | null | undefined;
   /** Opens the vice-principal "Más" panel on first render; used by tests. */
   initialMoreOpen?: boolean | undefined;
+  /** Students and teachers see the labs entry only when their courses have simulators. */
+  showLabs?: boolean | undefined;
 };
 
-export function MobileNavBar({ role = 'student', selected, onSelect, pendingCount, initialMoreOpen = false }: Props) {
+export function MobileNavBar({
+  role = 'student',
+  selected,
+  onSelect,
+  pendingCount,
+  initialMoreOpen = false,
+  showLabs = false,
+}: Props) {
+  // «Laboratorios» does not fit a 375 px bar: show a short label and keep the full name for screen readers.
+  const labs: { id: string; label: string; name: string; icon: typeof FlaskConical; badge?: undefined }[] = showLabs
+    ? [{ id: 'labs', label: 'Labs', name: 'Laboratorios', icon: FlaskConical }]
+    : [];
   const [moreOpen, setMoreOpen] = useState(initialMoreOpen);
   const morePanelId = useId();
   const morePanel = useRef<HTMLDivElement>(null);
@@ -63,6 +77,7 @@ export function MobileNavBar({ role = 'student', selected, onSelect, pendingCoun
           { id: 'my_enrollments', label: 'Cursos', icon: BookOpen },
           { id: 'activities', label: 'Tareas', icon: ClipboardList, badge: pendingCount },
           { id: 'library', label: 'Biblioteca', icon: Library },
+          ...labs,
           { id: 'history', label: 'Mi historial', icon: TrendingUp },
         ]
       : role === 'teacher'
@@ -71,6 +86,7 @@ export function MobileNavBar({ role = 'student', selected, onSelect, pendingCoun
             { id: 'my_assignments', label: 'Cursos', icon: BookOpen },
             { id: 'activities', label: 'Tareas', icon: ClipboardList, badge: pendingCount },
             { id: 'library', label: 'Biblioteca', icon: Library },
+            ...labs,
             { id: 'history', label: 'Historial', icon: TrendingUp },
           ]
         : role === 'director_admin'
@@ -161,6 +177,7 @@ export function MobileNavBar({ role = 'student', selected, onSelect, pendingCoun
             <button
               key={item.id ?? 'home'}
               type="button"
+              {...('name' in item ? { 'aria-label': item.name } : {})}
               onClick={() => {
                 setMoreOpen(false);
                 onSelect(item.id);
@@ -183,7 +200,7 @@ export function MobileNavBar({ role = 'student', selected, onSelect, pendingCoun
                     aria-hidden="true"
                     className="absolute -top-1 -right-2 flex items-center justify-center min-w-[14px] h-3.5 px-0.5 text-[9px] font-bold text-navy-950 bg-accent rounded-full"
                   >
-                    {item.badge}
+                    {item.badge > 99 ? '99+' : item.badge}
                   </span>
                 )}
               </div>

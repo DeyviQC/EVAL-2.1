@@ -12,7 +12,7 @@ use Illuminate\Database\Connection;
 
 /**
  * Printable student access cards (QR + 4-digit PIN) per section.
- * Vice principals manage every section; teachers only sections where they have an active assignment.
+ * Only vice principals manage student credentials.
  */
 final class StudentAccessService
 {
@@ -23,29 +23,17 @@ final class StudentAccessService
     /** Sections the actor may print cards for. */
     public function sections(AuthenticatedActor $actor): array
     {
-        Checks::credentials($this->db, $actor);
-        if ($this->db->table('retained_identities')->where('id', $actor->identityId)->value('credential_status') !== 'active') {
-            throw new AcademicCommandFailure('actor_inactive');
-        }
-        $roles = $this->db->table('local_role_grants')->where('identity_id', $actor->identityId)->pluck('role')->all();
+        $this->requireVicePrincipal($actor);
         $query = $this->db->table('sections as s')->join('grades as g', 'g.id', '=', 's.grade_id')->where('s.is_active', 1)
-            // Each section joins exactly one grade and the teacher filter is an EXISTS, so rows never
-            // repeat: no DISTINCT (MySQL rejects DISTINCT ordered by a column outside the select list).
             ->select(['s.id', 's.name', 'g.name as grade_name'])->orderBy('g.id')->orderBy('s.name');
-        if (! in_array('vice_principal', $roles, true)) {
-            if (! in_array('teacher', $roles, true)) {
-                throw new AcademicCommandFailure('forbidden');
-            }
-            $query->whereExists(fn ($q) => $q->selectRaw('1')->from('teaching_assignments as a')->whereColumn('a.section_id', 's.id')
-                ->where('a.teacher_id', $actor->identityId)->where('a.state', 'active'));
-        }
 
         return ['items' => array_map(fn ($s) => $this->sectionView($s), $query->get()->all())];
     }
 
     public function classroom(AuthenticatedActor $actor, string $sectionId): array
     {
-        $section = $this->authorizedSection($actor, $sectionId);
+        $this->requireVicePrincipal($actor);
+        $section = $this->section($sectionId);
         $students = $this->students($section->id);
         $ids = array_map(fn ($s) => $s->id, $students);
         $cards = $ids === [] ? [] : $this->db->table('student_access_cards')->whereIn('identity_id', $ids)->whereNull('revoked_at')->pluck('issued_at', 'identity_id')->all();
@@ -61,21 +49,10 @@ final class StudentAccessService
     /** Issues new cards (and PINs) and returns the secrets once, for printing. Previous cards stop working. */
     public function issue(AuthenticatedActor $actor, string $sectionId, array $input): array
     {
-        Checks::fields($input, ['student_ids']);
-        $only = null;
-        if (array_key_exists('student_ids', $input)) {
-            if (! is_array($input['student_ids']) || ! array_is_list($input['student_ids']) || $input['student_ids'] === [] || count($input['student_ids']) > 200) {
-                throw new AcademicCommandFailure('invalid_input');
-            }
-            try {
-                $only = array_values(array_unique(array_map(fn ($id) => AcademicLockSet::id($id), $input['student_ids'])));
-            } catch (\InvalidArgumentException) {
-                throw new AcademicCommandFailure('invalid_input');
-            }
-        }
-
-        return $this->db->transaction(function () use ($actor, $sectionId, $only) {
-            $section = $this->authorizedSection($actor, $sectionId);
+        return $this->db->transaction(function () use ($actor, $sectionId, $input) {
+            $this->requireVicePrincipal($actor);
+            $only = $this->requestedStudents($input);
+            $section = $this->section($sectionId);
             $students = $this->students($section->id, true);
             if ($only !== null) {
                 $byId = [];
@@ -111,18 +88,18 @@ final class StudentAccessService
     /** Lost card: the QR and the PIN stop working immediately; print a new one with issue(). */
     public function revoke(AuthenticatedActor $actor, string $studentId): array
     {
-        try {
-            $studentId = AcademicLockSet::id($studentId);
-        } catch (\InvalidArgumentException) {
-            throw new AcademicCommandFailure('invalid_input');
-        }
-
         return $this->db->transaction(function () use ($actor, $studentId) {
+            $this->requireVicePrincipal($actor);
+            try {
+                $studentId = AcademicLockSet::id($studentId);
+            } catch (\InvalidArgumentException) {
+                throw new AcademicCommandFailure('invalid_input');
+            }
             $sectionId = $this->currentSectionOf($studentId);
             if ($sectionId === null) {
                 throw new AcademicCommandFailure('not_found');
             }
-            $this->authorizedSection($actor, $sectionId);
+            $this->section($sectionId);
             $this->db->table('retained_identities')->where('id', $studentId)->lockForUpdate()->value('id');
             $now = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('Y-m-d H:i:s.u');
             $revoked = $this->db->table('student_access_cards')->where('identity_id', $studentId)->whereNull('revoked_at')->update(['revoked_at' => $now]);
@@ -142,12 +119,38 @@ final class StudentAccessService
         return $pin;
     }
 
-    private function authorizedSection(AuthenticatedActor $actor, string $sectionId): object
+    /** @return list<string>|null */
+    private function requestedStudents(array $input): ?array
+    {
+        Checks::fields($input, ['student_ids']);
+        $only = null;
+        if (array_key_exists('student_ids', $input)) {
+            if (! is_array($input['student_ids']) || ! array_is_list($input['student_ids']) || $input['student_ids'] === [] || count($input['student_ids']) > 200) {
+                throw new AcademicCommandFailure('invalid_input');
+            }
+            try {
+                $only = array_values(array_unique(array_map(fn ($id) => AcademicLockSet::id($id), $input['student_ids'])));
+            } catch (\InvalidArgumentException) {
+                throw new AcademicCommandFailure('invalid_input');
+            }
+        }
+
+        return $only;
+    }
+
+    private function requireVicePrincipal(AuthenticatedActor $actor): void
     {
         Checks::credentials($this->db, $actor);
         if ($this->db->table('retained_identities')->where('id', $actor->identityId)->value('credential_status') !== 'active') {
             throw new AcademicCommandFailure('actor_inactive');
         }
+        if (! $this->db->table('local_role_grants')->where('identity_id', $actor->identityId)->where('role', 'vice_principal')->exists()) {
+            throw new AcademicCommandFailure('forbidden');
+        }
+    }
+
+    private function section(string $sectionId): object
+    {
         try {
             $sectionId = AcademicLockSet::id($sectionId);
         } catch (\InvalidArgumentException) {
@@ -158,15 +161,8 @@ final class StudentAccessService
         if (! $section) {
             throw new AcademicCommandFailure('not_found');
         }
-        $roles = $this->db->table('local_role_grants')->where('identity_id', $actor->identityId)->pluck('role')->all();
-        if (in_array('vice_principal', $roles, true)) {
-            return $section;
-        }
-        if (in_array('teacher', $roles, true) && $this->db->table('teaching_assignments')->where('teacher_id', $actor->identityId)
-            ->where('section_id', $section->id)->where('state', 'active')->exists()) {
-            return $section;
-        }
-        throw new AcademicCommandFailure('forbidden');
+
+        return $section;
     }
 
     /** @return list<object{id:int,name:string,login:string}> */
