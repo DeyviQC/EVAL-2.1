@@ -497,6 +497,34 @@ button:active:not(:disabled) {
   box-shadow: none !important;
   font-weight: 600;
 }
+/* Tablets (768–1023 px): a navigation rail with the label under each icon, so no section is icon-only. */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .eval-layout aside.eval-rail {
+    width: 92px;
+    padding-inline: 6px;
+  }
+  .eval-rail .eval-navigation {
+    padding-right: 0;
+  }
+  .eval-rail .eval-navigation button {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-height: 60px;
+    padding: 8px 1px;
+    border-radius: 12px !important;
+    font-size: 10.5px;
+    line-height: 1.15;
+    text-align: center;
+  }
+  .eval-layout .eval-rail .eval-navigation button > .eval-nav-text {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
 .eval-collapse-toggle,
 .eval-menu-toggle {
   display: flex;
@@ -582,7 +610,7 @@ button:active:not(:disabled) {
 .eval-eyebrow {
   font-size: 10px;
   font-weight: 750;
-  letter-spacing: 1.5px;
+  letter-spacing: 0;
   color: #64748b;
   margin-bottom: 6px;
 }
@@ -741,6 +769,23 @@ input[type='file']::file-selector-button {
   border-radius: 10px;
   background: #eff6ff;
   color: #1e40af;
+}
+/* Student notices: rows separated by hairlines instead of nested cards. */
+.eval-notice-list > li + li {
+  border-top: 1px solid var(--border);
+}
+/* Dark theme: status and error messages use theme tints instead of light-mode panels. */
+.dark .eval-workspace-content label {
+  color: var(--text);
+}
+.dark .eval-workspace-content [role='status']:not(:empty) {
+  background: color-mix(in srgb, var(--primary) 16%, transparent);
+  color: var(--text);
+}
+.dark .eval-workspace-content [role='alert'] {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+  color: #fecaca;
 }
 /* Prevent sticky topbar from overlapping the first course card. */
 .eval-layout header.sticky {
@@ -1706,6 +1751,9 @@ body {
   font-size: 0.82rem;
   color: #52627a;
 }
+.dark .eval-week-toolbar p {
+  color: var(--text);
+}
 .eval-week-toolbar button,
 .eval-week-paging button {
   font-size: 0.82rem;
@@ -2065,6 +2113,15 @@ body {
   .eval-bimester-tabs button {
     font-size: 0.78rem;
     padding: 10px 2px;
+  }
+}
+/* Phones show «I · II · III · IV» so the four tabs never wrap; the accessible name keeps «Bimestre». */
+@media (max-width: 480px) {
+  .eval-bimester-word {
+    display: none;
+  }
+  .eval-bimester-tabs button {
+    font-size: 0.95rem;
   }
 }
 .eval-session-loading {

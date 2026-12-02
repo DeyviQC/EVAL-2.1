@@ -200,7 +200,7 @@ export function MobileNavBar({
                     aria-hidden="true"
                     className="absolute -top-1 -right-2 flex items-center justify-center min-w-[14px] h-3.5 px-0.5 text-[9px] font-bold text-navy-950 bg-accent rounded-full"
                   >
-                    {item.badge}
+                    {item.badge > 99 ? '99+' : item.badge}
                   </span>
                 )}
               </div>

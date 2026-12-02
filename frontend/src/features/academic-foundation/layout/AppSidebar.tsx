@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import type { DashboardRole } from '../role-dashboards.js';
 import type { OwnAccount } from '../accounts.js';
+import { formatPersonName, personInitials } from '../display-format.js';
 
 type Props = {
   role?: DashboardRole | undefined;
@@ -87,22 +88,22 @@ export function AppSidebar({
           { id: 'activities', label: 'Tareas', icon: ClipboardList, badge: pendingTasks },
           { id: 'library', label: 'Biblioteca', icon: Library },
           ...(showLabs ? [{ id: 'labs', label: 'Laboratorios', icon: FlaskConical }] : []),
-          { id: 'history', label: 'Mi historial', icon: TrendingUp },
+          { id: 'history', label: 'Mi historial', short: 'Historial', icon: TrendingUp },
         ]
       : role === 'teacher'
         ? [
             { id: null, label: 'Inicio', icon: Home },
-            { id: 'my_assignments', label: 'Cursos y aulas', icon: BookOpen },
-            { id: 'activities', label: 'Tareas y entregas', icon: ClipboardList, badge: unread },
+            { id: 'my_assignments', label: 'Cursos y aulas', short: 'Cursos', icon: BookOpen },
+            { id: 'activities', label: 'Tareas y entregas', short: 'Tareas', icon: ClipboardList, badge: unread },
             { id: 'library', label: 'Biblioteca', icon: Library },
             ...(showLabs ? [{ id: 'labs', label: 'Laboratorios', icon: FlaskConical }] : []),
-            { id: 'history', label: 'Historial docente', icon: TrendingUp },
+            { id: 'history', label: 'Historial docente', short: 'Historial', icon: TrendingUp },
           ]
         : role === 'director_admin'
           ? [
               { id: null, label: 'Inicio', icon: Home },
               { id: 'reports', label: 'Reportes', icon: TrendingUp },
-              { id: 'institution', label: 'Información institucional', icon: BookOpen },
+              { id: 'institution', label: 'Información institucional', short: 'Institución', icon: BookOpen },
               { id: 'history', label: 'Historial', icon: Library },
               { id: 'audit', label: 'Auditoría', icon: ShieldAlert },
               { id: 'account', label: 'Mi perfil', icon: User },
@@ -110,7 +111,7 @@ export function AppSidebar({
           : [
               { id: null, label: 'Inicio', icon: Home },
               { id: 'periods', label: 'Períodos', icon: Calendar },
-              { id: 'calendar', label: 'Calendario institucional', icon: Calendar },
+              { id: 'calendar', label: 'Calendario institucional', short: 'Calendario', icon: Calendar },
               { id: 'catalog', label: 'Catálogo', icon: Layers },
               { id: 'enrollments', label: 'Matrículas', icon: Users },
               { id: 'assignments', label: 'Docentes', icon: BookOpen },
@@ -120,15 +121,7 @@ export function AppSidebar({
               { id: 'audit', label: 'Auditoría', icon: ShieldAlert },
             ];
 
-  const initials = account?.name
-    ? account.name
-        .split(/\s+/)
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((w) => w[0])
-        .join('')
-        .toUpperCase()
-    : 'E';
+  const initials = personInitials(account?.name ?? '');
 
   const roleNavLabel =
     role === 'director_admin'
@@ -152,7 +145,7 @@ export function AppSidebar({
 
   return (
     <aside
-      className="hidden md:flex flex-col h-screen sticky top-0 bg-navy-950 text-white p-3 lg:p-4 border-r border-navy-900/50 select-none z-30 md:w-[72px] lg:w-64 transition-[width] duration-200"
+      className={`hidden md:flex flex-col h-screen sticky top-0 bg-navy-950 text-white p-3 lg:p-4 border-r border-navy-900/50 select-none z-30 md:w-[92px] lg:w-64 transition-[width] duration-200 ${isDesktop ? '' : 'eval-rail'}`}
       aria-label="Barra lateral de navegación"
     >
       {/* Brand */}
@@ -199,7 +192,7 @@ export function AppSidebar({
               type="button"
               onClick={() => onSelect(item.id)}
               aria-pressed={isActive}
-              aria-label={effectiveCollapsed ? item.label : undefined}
+              aria-label={(collapsed && isDesktop) || (!isDesktop && 'short' in item) ? item.label : undefined}
               aria-current={role === 'student' && isActive ? 'page' : undefined}
               className={`relative w-full flex items-center gap-3 min-h-[48px] lg:min-h-[44px] pr-3 text-sm rounded-r-xl transition-all duration-150 ${
                 isActive
@@ -210,12 +203,15 @@ export function AppSidebar({
               <IconComponent
                 className={`w-5 h-5 lg:w-4 lg:h-4 shrink-0 ${isActive ? 'text-accent' : 'text-slate-400'}`}
               />
-              <span className={`truncate ${effectiveCollapsed ? 'hidden' : ''}`}>{item.label}</span>
+              {/* Tablets show the label under the icon; only a desktop the user collapsed hides it. */}
+              <span className={`eval-nav-text truncate ${collapsed && isDesktop ? 'hidden' : ''}`}>
+                {isDesktop || !('short' in item) ? item.label : item.short}
+              </span>
               {typeof item.badge === 'number' && item.badge > 0 && (
                 <span
                   className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-[11px] font-bold text-navy-950 bg-accent rounded-full ${effectiveCollapsed ? 'absolute top-1 right-1' : 'ml-auto'}`}
                 >
-                  {item.badge}
+                  {item.badge > 99 ? '99+' : item.badge}
                 </span>
               )}
             </button>
@@ -235,7 +231,7 @@ export function AppSidebar({
                 onSelect('account');
                 setProfileMenuOpen(false);
               }}
-              className="w-full flex items-center gap-3 px-3 py-2 text-xs rounded-xl text-slate-200 hover:text-white hover:bg-white/[0.08] transition-colors"
+              className="w-full flex items-center gap-3 px-3 min-h-11 text-xs rounded-xl text-slate-200 hover:text-white hover:bg-white/[0.08] transition-colors"
             >
               <User className="w-4 h-4 text-accent" />
               <span>Mi cuenta</span>
@@ -248,7 +244,7 @@ export function AppSidebar({
                   onSelect('notifications');
                   setProfileMenuOpen(false);
                 }}
-                className="w-full flex items-center justify-between px-3 py-2 text-xs rounded-xl text-slate-200 hover:text-white hover:bg-white/[0.08] transition-colors"
+                className="w-full flex items-center justify-between px-3 min-h-11 text-xs rounded-xl text-slate-200 hover:text-white hover:bg-white/[0.08] transition-colors"
               >
                 <span className="flex items-center gap-3">
                   <Bell className="w-4 h-4 text-primary" />
@@ -267,7 +263,7 @@ export function AppSidebar({
               onClick={() => {
                 onToggleTheme();
               }}
-              className="w-full flex items-center gap-3 px-3 py-2 text-xs rounded-xl text-slate-200 hover:text-white hover:bg-white/[0.08] transition-colors"
+              className="w-full flex items-center gap-3 px-3 min-h-11 text-xs rounded-xl text-slate-200 hover:text-white hover:bg-white/[0.08] transition-colors"
             >
               {isDark ? <Sun className="w-4 h-4 text-accent" /> : <Moon className="w-4 h-4 text-slate-300" />}
               <span>{isDark ? 'Tema claro' : 'Tema oscuro'}</span>
@@ -280,7 +276,7 @@ export function AppSidebar({
                   setProfileMenuOpen(false);
                   onPrivacy();
                 }}
-                className="w-full flex items-center gap-3 px-3 py-2 text-xs rounded-xl text-slate-200 hover:text-white hover:bg-white/[0.08] transition-colors"
+                className="w-full flex items-center gap-3 px-3 min-h-11 text-xs rounded-xl text-slate-200 hover:text-white hover:bg-white/[0.08] transition-colors"
               >
                 <ShieldCheck className="w-4 h-4 text-slate-300" aria-hidden="true" />
                 <span>Privacidad</span>
@@ -295,7 +291,7 @@ export function AppSidebar({
                 setProfileMenuOpen(false);
                 void onLogout();
               }}
-              className="w-full flex items-center gap-3 px-3 py-2 text-xs rounded-xl text-danger hover:bg-danger/10 transition-colors"
+              className="w-full flex items-center gap-3 px-3 min-h-11 text-xs rounded-xl text-danger hover:bg-danger/10 transition-colors"
             >
               <LogOut className="w-4 h-4" />
               <span>Cerrar sesión</span>
@@ -316,7 +312,7 @@ export function AppSidebar({
           </div>
           <div className={`min-w-0 flex-1 ${effectiveCollapsed ? 'hidden' : ''}`}>
             <strong className="block text-xs font-semibold text-white truncate">
-              {account?.name ?? 'Cuenta institucional'}
+              {account?.name ? formatPersonName(account.name) : 'Cuenta institucional'}
             </strong>
             <span className="inline-block text-[10px] font-medium text-accent bg-accent/15 px-2 py-0.5 rounded-full mt-0.5 truncate">
               {profileLabel}
@@ -329,7 +325,7 @@ export function AppSidebar({
         <button
           type="button"
           onClick={() => void onLogout()}
-          className={`mt-2 w-full flex items-center justify-center gap-2 px-3 py-1.5 text-xs text-slate-400 hover:text-danger hover:bg-danger/10 rounded-lg transition-colors border border-transparent hover:border-danger/20 cursor-pointer ${effectiveCollapsed ? 'px-1' : ''}`}
+          className={`mt-2 w-full flex items-center justify-center gap-2 px-3 min-h-11 text-xs text-slate-400 hover:text-danger hover:bg-danger/10 rounded-lg transition-colors border border-transparent hover:border-danger/20 cursor-pointer ${effectiveCollapsed ? 'px-1' : ''}`}
           aria-label="Cerrar sesión"
         >
           <LogOut className="w-4 h-4 lg:w-3.5 lg:h-3.5" />

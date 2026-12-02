@@ -7,6 +7,11 @@ import type { DashboardRole } from './role-dashboards.js';
 
 export type LabsState = { phase: 'loading' } | { phase: 'ready'; groups: LabGroup[] } | { phase: 'unavailable' };
 
+/** «Laboratorios» appears when the user's courses have simulators, and stays when loading fails so it can be retried. */
+export function labsMenuVisible(state: LabsState) {
+  return state.phase === 'unavailable' || (state.phase === 'ready' && state.groups.length > 0);
+}
+
 async function allCourses(academic: AcademicClient) {
   const courses: Course[] = [];
   let after: string | null = null;
@@ -56,12 +61,24 @@ export function useLabs(
   return { state, retry };
 }
 
-export function LabCatalogList({ groups, onOpen }: { groups: LabGroup[]; onOpen: (lab: Lab) => void }) {
+export function LabCatalogList({
+  groups,
+  onOpen,
+  teacherMode = false,
+}: {
+  groups: LabGroup[];
+  onOpen: (lab: Lab) => void;
+  teacherMode?: boolean;
+}) {
   return (
     <div className="space-y-6">
       <header>
         <h2 className="text-2xl font-semibold">Laboratorios</h2>
-        <p className="mt-1 text-sm text-text-muted">Práctica libre: nada se envía al docente.</p>
+        <p className="mt-1 text-sm text-text-muted">
+          {teacherMode
+            ? 'Proyéctalos en clase o compártelos con tus estudiantes: nada se guarda ni se califica.'
+            : 'Práctica libre: nada se envía al docente.'}
+        </p>
       </header>
       {groups.length === 0 && <p role="status">Todavía no hay laboratorios para tus cursos.</p>}
       {groups.map((group) => (
@@ -129,7 +146,15 @@ export function LabViewer({ lab, onBack }: { lab: Lab; onBack: () => void }) {
 }
 
 /** «Laboratorios»: the user's labs and, once one is chosen, the simulator inside EVAL. */
-export function LabsWorkspace({ state, onRetry }: { state: LabsState; onRetry: () => void }) {
+export function LabsWorkspace({
+  state,
+  onRetry,
+  teacherMode = false,
+}: {
+  state: LabsState;
+  onRetry: () => void;
+  teacherMode?: boolean;
+}) {
   const [open, setOpen] = useState<{ lab: Lab; scroll: number } | null>(null);
   const restore = useRef<number | null>(null);
   // Returning restores the list exactly where the user left it.
@@ -151,7 +176,11 @@ export function LabsWorkspace({ state, onRetry }: { state: LabsState; onRetry: (
   return (
     <>
       <div hidden={open !== null}>
-        <LabCatalogList groups={state.groups} onOpen={(lab) => setOpen({ lab, scroll: window.scrollY })} />
+        <LabCatalogList
+          groups={state.groups}
+          teacherMode={teacherMode}
+          onOpen={(lab) => setOpen({ lab, scroll: window.scrollY })}
+        />
       </div>
       {open && (
         <LabViewer

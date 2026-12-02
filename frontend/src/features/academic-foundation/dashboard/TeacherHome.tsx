@@ -18,6 +18,7 @@ import type { AcademicClient } from '../api.js';
 import { coursesPage, type Course } from '../courses.js';
 import { dashboardOverview } from '../DashboardSummary.js';
 import { Card, StatCard, CourseCard, Button, EmptyState } from '../ui/index.js';
+import { honorificSurname } from '../display-format.js';
 
 /** Misma paleta curricular institucional que MyCourses y StudentHome. */
 const subjectPalette: Array<[RegExp, string]> = [
@@ -96,13 +97,13 @@ export function TeacherHome({ name, onSelect, client, academic }: Props) {
 
   // Saludo contextual por hora del día
   const hour = new Date().getHours();
-  const firstName = name.split(/\s+/).filter(Boolean)[0] ?? 'Docente';
+  const firstName = honorificSurname(name) || 'Docente';
   const greeting =
     hour >= 5 && hour < 12
       ? `Buenos días, Prof. ${firstName}`
       : hour >= 12 && hour < 19
-      ? `Buenas tardes, Prof. ${firstName}`
-      : `Buenas noches, Prof. ${firstName}`;
+        ? `Buenas tardes, Prof. ${firstName}`
+        : `Buenas noches, Prof. ${firstName}`;
 
   // Fecha actual en formato amigable en español (Perú)
   const todayRaw = new Intl.DateTimeFormat('es-PE', {
@@ -115,7 +116,8 @@ export function TeacherHome({ name, onSelect, client, academic }: Props) {
   // Valores métricos
   const pendingCount = data?.pending ?? 0;
   const gradedCount = data?.graded ?? 0;
-  const classroomsCount = data?.classrooms ?? (courses.length > 0 ? new Set(courses.map(c => c.grade + c.section)).size : 0);
+  const classroomsCount =
+    data?.classrooms ?? (courses.length > 0 ? new Set(courses.map((c) => c.grade + c.section)).size : 0);
   const activitiesCount = data?.activities ?? 0;
 
   return (
@@ -123,16 +125,12 @@ export function TeacherHome({ name, onSelect, client, academic }: Props) {
       {/* 1. Encabezado de Bienvenida y Fecha */}
       <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 pb-1 border-b border-border/40">
         <div>
-          <h2 className="font-editorial text-2xl sm:text-3xl font-medium tracking-tight text-text">
-            {greeting}
-          </h2>
+          <h2 className="font-editorial text-2xl sm:text-3xl font-medium tracking-tight text-text">{greeting}</h2>
           <p className="text-xs text-text-muted mt-0.5">
             Tu espacio de trabajo pedagógico y acompañamiento académico en EVAL.
           </p>
         </div>
-        <span className="text-xs font-medium text-text-muted capitalize">
-          {todayFormatted}
-        </span>
+        <span className="text-xs font-medium text-text-muted">{todayFormatted}</span>
         {/* Texto accesible para compatibilidad de suite de pruebas */}
         <span className="sr-only">Tu espacio de trabajo</span>
       </div>
@@ -141,15 +139,17 @@ export function TeacherHome({ name, onSelect, client, academic }: Props) {
       <Card className="relative overflow-hidden bg-gradient-to-r from-navy-950 via-navy-900 to-navy-800 text-white p-5 sm:p-6 border-0 shadow-lg">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-2 max-w-xl">
-            <div className="flex items-center gap-2">
-              <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider border ${
-                pendingCount > 0
-                  ? 'bg-accent/20 text-accent border-accent/30'
-                  : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
-              }`}>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span
+                className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
+                  pendingCount > 0
+                    ? 'bg-accent/20 text-accent border-accent/30'
+                    : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
+                }`}
+              >
                 {pendingCount > 0 ? 'Revisión pedagógica pendiente' : 'Entregas al día'}
               </span>
-              <span className="text-xs text-slate-300">· Evaluación formativa CNEB</span>
+              <span className="text-xs text-slate-300">Evaluación formativa CNEB</span>
             </div>
             <h3 className="text-lg sm:text-xl font-semibold !text-white tracking-tight leading-snug">
               {pendingCount > 0
@@ -226,7 +226,7 @@ export function TeacherHome({ name, onSelect, client, academic }: Props) {
                 onClick={() => onSelect('my_assignments')}
                 className="text-xs font-semibold text-primary hover:text-primary-hover transition-colors cursor-pointer"
               >
-                Ver todos ({coursesState === 'ready' ? courses.length : '—'}) →
+                Ver todos ({coursesState === 'ready' ? courses.length : '—'})
               </button>
             </div>
 
@@ -255,7 +255,6 @@ export function TeacherHome({ name, onSelect, client, academic }: Props) {
                     id={course.id}
                     title={course.subject}
                     gradeAndSection={`${course.grade} · Sección ${course.section}`}
-                    teacherName={`Período: ${course.period}`}
                     subjectColor={subjectColor(course.subject)}
                     progress={null}
                     onOpen={() => onSelect('my_assignments')}
@@ -357,9 +356,7 @@ export function TeacherHome({ name, onSelect, client, academic }: Props) {
           <Card className="space-y-3 p-5 bg-surface-2/40 border-border/80">
             <div className="flex items-center gap-2 border-b border-border/60 pb-3">
               <Award className="w-4 h-4 text-primary" />
-              <h4 className="font-semibold text-xs text-text uppercase tracking-wider">
-                Escala Formativa CNEB
-              </h4>
+              <h4 className="font-semibold text-sm text-text">Escala formativa CNEB</h4>
             </div>
 
             <div className="space-y-2 text-xs">
@@ -390,7 +387,8 @@ export function TeacherHome({ name, onSelect, client, academic }: Props) {
             </div>
 
             <p className="text-[11px] text-text-muted leading-relaxed pt-1">
-              La retroalimentación formativa cualitativa es obligatoria en cada calificación para orientar el aprendizaje de la estudiante.
+              La retroalimentación formativa cualitativa es obligatoria en cada calificación para orientar el
+              aprendizaje de la estudiante.
             </p>
           </Card>
         </div>
