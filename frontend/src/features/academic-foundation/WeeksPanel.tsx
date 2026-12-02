@@ -452,7 +452,10 @@ export function WeeksPanel({
           onSelect={(next) => {
             setTerm('');
             setCreating(false);
-            void load(next, '', true);
+            const request = generation.current + 1;
+            void load(next, '', true).then(() => {
+              if (alive.current && request === generation.current) summary.current?.focus();
+            });
           }}
         />
       )}
