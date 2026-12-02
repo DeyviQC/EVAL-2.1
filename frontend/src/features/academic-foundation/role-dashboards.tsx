@@ -23,6 +23,7 @@ export const roleMenus: Record<DashboardRole, Entry[]> = {
     },
     { id: 'materials', label: 'Materiales', description: 'Recursos compartidos por tus docentes.', icon: 'file' },
     { id: 'library', label: 'Biblioteca', description: 'Encuentra los recursos de tus cursos.', icon: 'grid' },
+    { id: 'labs', label: 'Laboratorios', description: 'Practica con simuladores de tus cursos.', icon: 'grid' },
     { id: 'history', label: 'Mi historial', description: 'Consulta tu recorrido académico.', icon: 'chart' },
     { id: 'notifications', label: 'Notificaciones', description: 'Novedades sobre tus actividades.', icon: 'bell' },
     { id: 'account', label: 'Mi cuenta', description: 'Tus datos y acceso personal.', icon: 'user' },
@@ -42,6 +43,7 @@ export const roleMenus: Record<DashboardRole, Entry[]> = {
       icon: 'file',
     },
     { id: 'library', label: 'Biblioteca', description: 'Consulta tus recursos organizados por aula.', icon: 'grid' },
+    { id: 'labs', label: 'Laboratorios', description: 'Proyecta simuladores de tus cursos en clase.', icon: 'grid' },
     { id: 'history', label: 'Mi historial', description: 'Consulta tus asignaciones anteriores.', icon: 'chart' },
     {
       id: 'student_access',

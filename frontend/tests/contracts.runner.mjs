@@ -90,3 +90,11 @@ test('the app shows the same privacy notice as docs/privacidad, section by secti
  assert.deepEqual([...doc.keys()],privacyNotice.sections.map(s=>s.heading));
  for(const s of privacyNotice.sections)assert.deepEqual(doc.get(s.heading),[...s.paragraphs,...s.items.map(i=>i.label?`${i.label}: ${i.text}`:i.text),...(s.after??[])],s.heading);
 });
+import {labCases} from '../.test-build/features/academic-foundation/labs.test.js';
+for(const [name,run] of labCases)test(name,run);
+import {labCatalog} from '../.test-build/features/academic-foundation/labs.js';
+import {readdirSync} from 'node:fs';
+test('the shipped lab catalog lists every simulator file and nothing else',()=>{
+ const shipped=labCatalog(JSON.parse(readFileSync('public/simuladores/catalog.json','utf8')));
+ assert.deepEqual(shipped.map(lab=>lab.file).sort(),readdirSync('public/simuladores').filter(name=>name.endsWith('.html')).sort());
+});
