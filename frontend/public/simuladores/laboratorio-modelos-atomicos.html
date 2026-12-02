@@ -1,0 +1,2535 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratorio de modelos atómicos</title>
+<style>
+/* Layout: stage-first lab bench; active mission card beside stage on landscape tablets, below stage on narrow screens. */
+:root {
+  --bg: #f4f1ea;
+  --panel: #ffffff;
+  --stage-bg: #f8f6f0;
+  --ink: #1a242b;
+  --muted: #52606a;
+  --line: #d4cfc3;
+  --accent: #0e7490;
+  --accent-ink: #ffffff;
+  --star: #e3a008;
+  --good: #15803d;
+  --bad: #b45309;
+  --gold: #eab308;
+  --gold-edge: #a16207;
+  --lead: #64748b;
+  --lead-dark: #334155;
+  --alpha: #f97316;
+  --screen-ring: #334155;
+  --screen-flash: #16a34a;
+  --nucleus: #dc2626;
+  --electron: #2563eb;
+  --pudding: #f472b6;
+  --photon-red: #dc2626;
+  --photon-violet: #7c3aed;
+  --stadium: #16a34a;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-body: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-data: ui-monospace, "Cascadia Mono", Consolas, "Roboto Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161b;
+    --panel: #192128;
+    --stage-bg: #151c23;
+    --ink: #ecf0f3;
+    --muted: #9aa8b4;
+    --line: #2b3742;
+    --accent: #38bdf8;
+    --accent-ink: #072030;
+    --star: #fbbf24;
+    --good: #4ade80;
+    --bad: #fbbf24;
+    --gold: #facc15;
+    --gold-edge: #ca8a04;
+    --lead: #64748b;
+    --lead-dark: #475569;
+    --alpha: #fb923c;
+    --screen-ring: #475569;
+    --screen-flash: #4ade80;
+    --nucleus: #ef4444;
+    --electron: #60a5fa;
+    --pudding: #f472b6;
+    --photon-red: #f87171;
+    --photon-violet: #a78bfa;
+    --stadium: #22c55e;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #11161b;
+  --panel: #192128;
+  --stage-bg: #151c23;
+  --ink: #ecf0f3;
+  --muted: #9aa8b4;
+  --line: #2b3742;
+  --accent: #38bdf8;
+  --accent-ink: #072030;
+  --star: #fbbf24;
+  --good: #4ade80;
+  --bad: #fbbf24;
+  --gold: #facc15;
+  --gold-edge: #ca8a04;
+  --lead: #64748b;
+  --lead-dark: #475569;
+  --alpha: #fb923c;
+  --screen-ring: #475569;
+  --screen-flash: #4ade80;
+  --nucleus: #ef4444;
+  --electron: #60a5fa;
+  --pudding: #f472b6;
+  --photon-red: #f87171;
+  --photon-violet: #a78bfa;
+  --stadium: #22c55e;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: hidden; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.45 var(--font-body);
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+  padding-right: max(12px, env(safe-area-inset-right, 0px));
+  padding-block: 10px 26px;
+}
+
+.wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: grid;
+  gap: 12px;
+}
+
+header.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+.grade {
+  font: 650 .72rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--accent);
+}
+h1 {
+  font: 750 clamp(1.25rem, 2.7vw, 1.7rem)/1.15 var(--font-display);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+.score {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 4px 2px 12px;
+  font: 700 .95rem var(--font-data);
+  font-variant-numeric: tabular-nums;
+  min-height: 44px;
+}
+.score svg { width: 19px; height: 19px; fill: var(--star); flex: none; }
+.score button {
+  font: 600 .76rem var(--font-body);
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 6px 10px;
+  min-height: 44px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 390px;
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+.stage {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  min-width: 0;
+}
+.stage canvas {
+  display: block;
+  width: 100%;
+  touch-action: manipulation;
+}
+.stage canvas.interactive-stage {
+  cursor: pointer;
+}
+
+.counters-strip {
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 6px;
+}
+.counters-strip[hidden] {
+  display: none;
+}
+.counters-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 520px) {
+  .counters-grid { grid-template-columns: 1fr; }
+}
+.counter-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 55%, var(--panel));
+  min-width: 0;
+}
+.counter-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--ink);
+  min-width: 0;
+}
+.counter-val {
+  font: 750 1rem var(--font-data);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  flex: none;
+}
+.dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+}
+.honest-notes {
+  display: grid;
+  gap: 2px;
+  font-size: .77rem;
+  color: var(--muted);
+}
+.honest-notes p { margin: 0; }
+
+.stagebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+}
+.stage-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-right: auto;
+  min-width: 0;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 650 .79rem var(--font-data);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+.hint-inline {
+  font-size: .82rem;
+  color: var(--muted);
+}
+
+.panel {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.card h2 {
+  font: 700 .76rem var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+  margin: 0;
+}
+
+button.btn {
+  font: 650 .87rem var(--font-body);
+  padding: 8px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+button.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+button.btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+button:disabled {
+  opacity: .52;
+  cursor: not-allowed;
+}
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.mission-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+@media (max-width: 420px) {
+  .mission-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.tab {
+  min-height: 44px;
+  padding: 6px 4px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: 650 .79rem var(--font-body);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.tab.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+.tab.done-tab::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--good);
+  flex: none;
+}
+
+.mission-card {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.mission-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.mission-kicker {
+  font: 650 .7rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--muted);
+}
+.mission-head h3 {
+  margin: 1px 0 0;
+  font: 750 1rem/1.25 var(--font-display);
+}
+.stars {
+  display: flex;
+  gap: 2px;
+  flex: none;
+  padding-top: 2px;
+}
+.stars svg { width: 18px; height: 18px; fill: var(--line); }
+.stars svg.on { fill: var(--star); }
+
+.mission-q {
+  margin: 0;
+  font-size: .89rem;
+}
+.opts {
+  display: grid;
+  gap: 6px;
+}
+.opt {
+  text-align: left;
+  font: 550 .86rem var(--font-body);
+  padding: 8px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+}
+.opt.picked {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  font-weight: 700;
+}
+.opt.right { border-color: var(--good); }
+.opt.wrong { border-color: var(--bad); }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.gate-reason {
+  font-size: .81rem;
+  color: var(--muted);
+  margin: 0;
+}
+.goal {
+  font: 650 .83rem var(--font-data);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.reveal {
+  border-top: 1px dashed var(--line);
+  padding-top: 9px;
+  display: grid;
+  gap: 8px;
+}
+.verdict { font-weight: 700; font-size: .9rem; }
+.verdict.good { color: var(--good); }
+.verdict.bad { color: var(--bad); }
+.why {
+  margin: 0;
+  font-size: .86rem;
+  color: var(--muted);
+}
+
+.row { display: grid; gap: 4px; }
+.row label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: .86rem;
+  font-weight: 650;
+}
+.row output {
+  font: 700 .85rem var(--font-data);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+input[type="range"] {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.model-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.model-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 2px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: 650 .84rem var(--font-body);
+  cursor: pointer;
+  text-align: left;
+}
+.model-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.model-btn small {
+  display: block;
+  font-weight: 400;
+  font-size: .74rem;
+  color: var(--muted);
+}
+
+.section-block {
+  display: grid;
+  gap: 10px;
+}
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.section-head h2 { font: 750 1.1rem var(--font-display); margin: 0; }
+.section-head p { margin: 0; color: var(--muted); font-size: .86rem; }
+
+.timeline {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 10px;
+}
+.tl-item {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 12px;
+  display: grid;
+  gap: 4px;
+}
+.tl-year {
+  font: 700 .75rem var(--font-data);
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.tl-item h3 { margin: 0; font: 700 .95rem var(--font-display); }
+.tl-item p { margin: 0; font-size: .83rem; color: var(--muted); }
+
+.mission-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 10px;
+}
+.mini-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+  align-content: space-between;
+}
+.mini-card.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.mini-card.done {
+  border-color: color-mix(in srgb, var(--good) 50%, var(--line));
+}
+.mini-card h4 { margin: 0; font: 700 .94rem var(--font-display); }
+.mini-card p { margin: 0; font-size: .82rem; color: var(--muted); }
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 20px);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-weight: 650;
+  font-size: .9rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s, transform .22s;
+  max-width: calc(100% - 28px);
+  text-align: center;
+  z-index: 30;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="grade">Ciencia y Tecnología · 1.º secundaria · Materia y su estructura</div>
+      <h1>Laboratorio de modelos atómicos</h1>
+    </div>
+    <div class="score" aria-live="polite">
+      <svg aria-hidden="true"><use href="#star"/></svg>
+      <span id="score">0 / 12</span>
+      <button id="reset-progress" type="button">Borrar progreso</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="stage" aria-label="Escenario del experimento atómico">
+      <canvas id="sim" aria-label="Fuente alfa de plomo, lámina de oro, pantalla fluorescente y lupa atómica"></canvas>
+
+      <div class="counters-strip" id="counters-strip">
+        <div class="counters-grid" aria-live="polite">
+          <div class="counter-box">
+            <span class="counter-label"><span class="dot" style="background:var(--good)"></span>Pasan casi rectas (&lt; 10°)</span>
+            <span class="counter-val" id="cnt-straight">0</span>
+          </div>
+          <div class="counter-box">
+            <span class="counter-label"><span class="dot" style="background:var(--alpha)"></span>Se desvían (10°-90°)</span>
+            <span class="counter-val" id="cnt-deflected">0</span>
+          </div>
+          <div class="counter-box">
+            <span class="counter-label"><span class="dot" style="background:var(--nucleus)"></span>Rebotan (&gt; 90°)</span>
+            <span class="counter-val" id="cnt-bounced">0</span>
+          </div>
+        </div>
+        <div class="honest-notes">
+          <p id="nucleus-note">El núcleo está dibujado mucho más grande de lo real; en el experimento de 1909, solo 1 de cada 8000 partículas rebotaba.</p>
+          <p>El movimiento es un dibujo: lo que importa es hacia dónde va cada partícula.</p>
+        </div>
+      </div>
+
+      <div class="stagebar">
+        <div class="stage-status">
+          <span class="badge" id="stage-badge">Modelo: Thomson</span>
+          <span class="hint-inline" id="stage-hint">Listo para disparar 300 partículas alfa</span>
+        </div>
+        <button class="btn primary" id="stage-action" type="button">Disparar</button>
+        <button class="btn" id="stage-reset" type="button">Reiniciar</button>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <section class="card mission-card" aria-label="Misión activa">
+        <div class="mission-tabs" id="mission-tabs" role="tablist" aria-label="Elegir misión"></div>
+        <div id="active-mission"></div>
+      </section>
+
+      <section class="card" aria-label="Laboratorio libre">
+        <h2>Laboratorio libre</h2>
+        <div class="model-toggle" id="custom-models">
+          <button class="model-btn" type="button" data-model="thomson" aria-pressed="true">
+            <span class="dot" style="background:var(--pudding)"></span>
+            <span>Thomson<small>Budín con pasas</small></span>
+          </button>
+          <button class="model-btn" type="button" data-model="rutherford" aria-pressed="false">
+            <span class="dot" style="background:var(--nucleus)"></span>
+            <span>Rutherford<small>Núcleo denso</small></span>
+          </button>
+        </div>
+        <div class="row">
+          <label for="particle-count">Número de partículas <output id="particle-out">300</output></label>
+          <input id="particle-count" type="range" min="50" max="500" step="50" value="300">
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="custom-fire" type="button">Disparar</button>
+          <span class="hint-inline" id="custom-note">Prueba cualquier modelo y compara los tres contadores.</span>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="section-block" aria-labelledby="timeline-title">
+    <div class="section-head">
+      <h2 id="timeline-title">Cómo cambió la idea del átomo</h2>
+      <p>Cuatro modelos atómicos en orden histórico.</p>
+    </div>
+    <div class="timeline">
+      <article class="tl-item">
+        <span class="tl-year">Dalton · 1808</span>
+        <h3>Esfera maciza</h3>
+        <p>Imaginó el átomo como una bolita sólida e indivisible, igual para cada elemento.</p>
+      </article>
+      <article class="tl-item">
+        <span class="tl-year">Thomson · 1897</span>
+        <h3>Budín con pasas</h3>
+        <p>Descubrió el electrón y propuso una esfera positiva con electrones incrustados.</p>
+      </article>
+      <article class="tl-item">
+        <span class="tl-year">Rutherford · 1911</span>
+        <h3>Núcleo y espacio vacío</h3>
+        <p>Descubrió un núcleo diminuto y denso en el centro, con electrones girando alrededor.</p>
+      </article>
+      <article class="tl-item">
+        <span class="tl-year">Bohr · 1913</span>
+        <h3>Niveles de energía</h3>
+        <p>Explicó que los electrones ocupan niveles definidos y emiten luz de un color al bajar.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section-block" aria-labelledby="missions-title">
+    <div class="section-head">
+      <h2 id="missions-title">Todas las misiones</h2>
+      <p>Predice primero, experimenta y compara tus ideas con el modelo.</p>
+    </div>
+    <div class="mission-grid" id="mission-grid"></div>
+  </section>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------- Pure Atomic Models (independent from rendering) ----------
+  const D0 = 0.036;   // Closest-approach distance (enlarged classroom model: ~1.8% bounce back)
+  const B_MAX = 1.0;  // Normalized half-spacing around nearest gold nucleus
+
+  function mulberry32(seed) {
+    let a = (seed >>> 0) || 1;
+    return function () {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function deflectionAngle(model, impactParameter) {
+    const b = Number(impactParameter) || 0;
+    const absB = Math.abs(b);
+    const sign = b < 0 ? -1 : 1;
+
+    if (model === 'thomson') {
+      // Uniform positive sphere: weak field everywhere, deflection capped at 2 deg.
+      if (absB >= B_MAX) return 0;
+      const norm = absB / B_MAX;
+      const deg = Math.min(2, 2 * (2 * norm * Math.sqrt(Math.max(0, 1 - norm * norm))));
+      return sign * deg;
+    }
+
+    // Rutherford Coulomb scattering: theta = 2 * atan(d0 / (2 * b))
+    if (absB < 1e-9) return sign * 180;
+    const rad = 2 * Math.atan(D0 / (2 * absB));
+    return sign * ((rad * 180) / Math.PI);
+  }
+
+  function classifyAngle(deg) {
+    const a = Math.abs(deg);
+    if (a < 10) return 'straight';
+    if (a <= 90) return 'deflected';
+    return 'bounced';
+  }
+
+  function fireBeam(model, n = 300, seed = 1911) {
+    const count = Math.max(1, Math.round(Number(n) || 300));
+    const rng = mulberry32(seed);
+    const counts = { straight: 0, deflected: 0, bounced: 0 };
+    const particles = new Array(count);
+
+    for (let i = 0; i < count; i++) {
+      const b = (rng() * 2 - 1) * B_MAX;
+      const yOffset = rng() * 2 - 1;
+      const angle = deflectionAngle(model, b);
+      const category = classifyAngle(angle);
+      counts[category]++;
+      particles[i] = { index: i, impactParameter: b, angle, category, yOffset };
+    }
+
+    return { model, n: count, seed, counts, particles };
+  }
+
+  function bohrPhoton(fromLevel, toLevel) {
+    if (fromLevel === 3 && toLevel === 2) {
+      return {
+        from: 3,
+        to: 2,
+        colorKey: 'photon-red',
+        colorName: 'rojo',
+        label: 'Luz roja (salto 3 → 2)'
+      };
+    }
+    return {
+      from: fromLevel,
+      to: toLevel,
+      colorKey: 'photon-violet',
+      colorName: 'azul-violeta',
+      label: `Luz azul-violeta (salto ${fromLevel} → ${toLevel})`
+    };
+  }
+
+  function scaleAtProgress(t) {
+    const clamped = Math.min(1, Math.max(0, t));
+    const magnification = Math.pow(100000, clamped);
+    return { t: clamped, magnification };
+  }
+
+  window.AtomLab = {
+    D0,
+    B_MAX,
+    deflectionAngle,
+    classifyAngle,
+    fireBeam,
+    bohrPhoton,
+    scaleAtProgress
+  };
+
+  // ---------- Stage Constants & Animation State ----------
+  const W = 900;
+  const H = 450;
+  const SCREEN_CX = 365;
+  const SCREEN_CY = 225;
+  const SCREEN_R = 152;
+  const SLIT_X = 136;
+  const FOIL_X = SCREEN_CX;
+  const MAX_ACTIVE_DOTS = 45;
+  const MAX_FLASHES = 90;
+  const MAX_PERSISTENT_MARKS = 160;
+  const ZOOM_DURATION = 6.0;
+  const STEP = 1 / 60;
+
+  const sim = document.getElementById('sim');
+  const ctx = sim.getContext('2d');
+  const $ = (id) => document.getElementById(id);
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Animation loop state must be declared before readColors() or resize() runs.
+  let rafId = 0;
+  let lastTime = 0;
+  let simAcc = 0;
+
+  const state = {
+    view: 'scattering',      // 'scattering' | 'zoom' | 'bohr'
+    mode: 'mission',         // 'mission' | 'custom'
+    activeMission: 'm1',
+    model: 'thomson',        // 'thomson' | 'rutherford'
+    particleCount: 300,
+    seedCounter: 0,
+    beam: {
+      active: false,
+      elapsed: 0,
+      emitDuration: 4.24,
+      flightDuration: 0.59,
+      totalDuration: 4.83,
+      queue: [],
+      nextIndex: 0,
+      pool: [],
+      flashes: [],
+      marks: [],
+      counts: { straight: 0, deflected: 0, bounced: 0 },
+      lastSeed: 1897
+    },
+    zoom: {
+      playing: false,
+      progress: 0,           // 0..1 over ZOOM_DURATION (6 s)
+      completedOnce: false
+    },
+    bohr: {
+      phase: 'idle',         // 'idle' | 'heating' | 'rising' | 'hold' | 'falling'
+      level: 1,
+      visualLevel: 1,
+      targetLevel: 1,
+      phaseTime: 0,
+      phaseDur: 0,
+      orbitAngle: -0.4,
+      lampGlow: 0,
+      cycleCount: 0,
+      jumps: 0,
+      colorsSeen: new Set(),
+      photons: [],
+      pendingCascade: false
+    },
+    confetti: [],
+    dirty: true
+  };
+
+  // ---------- Theme Colors ----------
+  const colors = {};
+  function readColors() {
+    const cs = getComputedStyle(document.documentElement);
+    const keys = [
+      'panel', 'stage-bg', 'ink', 'muted', 'line', 'accent', 'star', 'good', 'bad',
+      'gold', 'gold-edge', 'lead', 'lead-dark', 'alpha', 'screen-ring', 'screen-flash',
+      'nucleus', 'electron', 'pudding', 'photon-red', 'photon-violet', 'stadium'
+    ];
+    for (const k of keys) colors[k] = cs.getPropertyValue('--' + k).trim();
+    state.dirty = true;
+    ensureLoop();
+  }
+  readColors();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColors);
+  new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  const fontFamily = getComputedStyle(document.body).fontFamily;
+  const dataFont = getComputedStyle(document.documentElement).getPropertyValue('--font-data').trim() || 'monospace';
+
+  // ---------- Missions Definition ----------
+  const STAR = '<svg aria-hidden="true"><use href="#star"/></svg>';
+  const MISSIONS = [
+    {
+      id: 'm1',
+      tab: 'M1 · Budín',
+      kicker: 'Misión 1 · Modelo de Thomson',
+      title: '¿Qué pasa con el budín con pasas?',
+      ask: 'Si el átomo fuera un budín con pasas, ¿qué pasaría?',
+      options: [
+        'Todas pasan casi rectas',
+        'Muchas rebotan hacia atrás',
+        'Ninguna atraviesa la lámina'
+      ],
+      correct: 0,
+      actionLabel: 'Disparar',
+      setup() {
+        setupScatteringScenario('thomson', 300, 1897);
+      },
+      goalText(p) {
+        return `Meta: ${p.runs >= 1 ? 1 : 0}/1 disparo de 300 partículas`;
+      },
+      isDone(p) { return p.runs >= 1; },
+      explain: 'En el modelo de Thomson la carga positiva está repartida por todo el átomo. Como no hay un punto concentrado que frene a las partículas alfa rápidas, todas atraviesan la lámina casi rectas (0 rebotan).',
+      follow: {
+        ask: '¿Qué partícula descubrió Thomson?',
+        options: ['El protón', 'El electrón', 'El neutrón'],
+        correct: 1,
+        feedback: '¡Exacto! En 1897 Thomson descubrió el electrón, una partícula con carga negativa mucho más pequeña que el átomo.'
+      }
+    },
+    {
+      id: 'm2',
+      tab: 'M2 · Núcleo',
+      kicker: 'Misión 2 · Experimento de Rutherford',
+      title: 'El experimento con la lámina de oro',
+      ask: '¿Qué vio Rutherford en el experimento real?',
+      options: [
+        'Lo mismo que el budín: todas pasan rectas',
+        'La mayoría pasa, pero algunas rebotan',
+        'Todas rebotan'
+      ],
+      correct: 1,
+      actionLabel: 'Disparar',
+      setup() {
+        setupScatteringScenario('rutherford', 300, 1911);
+      },
+      goalText(p) {
+        return `Meta: ${p.runs >= 1 ? 1 : 0}/1 disparo · lee los 3 contadores`;
+      },
+      isDone(p) { return p.runs >= 1; },
+      explain: 'Unas pocas partículas rebotan porque chocan cerca de un núcleo diminuto donde se concentra la carga positiva y casi toda la masa. Como la mayoría pasa casi recta, el átomo es casi todo espacio vacío.',
+      follow: {
+        ask: 'Si el átomo es casi todo espacio vacío, ¿por qué no atravesamos las paredes?',
+        options: [
+          'Porque el núcleo llena todo el átomo',
+          'Porque las cargas de los electrones de los átomos se repelen',
+          'Porque las paredes no tienen átomos'
+        ],
+        correct: 1,
+        feedback: '¡Correcto! Cuando tus átomos se acercan a los de la pared, los electrones de fuera tienen la misma carga negativa y se repelen con fuerza.'
+      }
+    },
+    {
+      id: 'm3',
+      tab: 'M3 · Tamaño',
+      kicker: 'Misión 3 · Escala del núcleo',
+      title: '¿Qué tan pequeño es el núcleo?',
+      ask: 'Vamos a acercarnos desde el tamaño de un átomo hasta su núcleo.',
+      options: [
+        'Como la cabeza de un alfiler en el centro de un estadio',
+        'Como la mitad del estadio',
+        'Como el estadio entero'
+      ],
+      correct: 0,
+      actionLabel: 'Iniciar zoom (6 s)',
+      setup() {
+        setupZoomScenario();
+      },
+      goalText(p) {
+        const pct = Math.round(state.zoom.progress * 100);
+        return p.zoomDone ? 'Meta: zoom completado (100 %)' : `Meta: lleva el zoom al final (${pct} %)`;
+      },
+      isDone(p) { return !!p.zoomDone; },
+      explain: 'El núcleo es unas 100 000 veces más pequeño que todo el átomo. Si el átomo fuera tan grande como un estadio de fútbol (100 m), el núcleo sería la cabeza de un alfiler (1 mm) en el centro y casi todo lo demás sería espacio vacío.',
+      follow: {
+        ask: 'Aunque el núcleo es diminuto comparado con el átomo, ¿dónde está casi toda la masa?',
+        options: [
+          'En los electrones que giran afuera',
+          'En el espacio vacío',
+          'En el núcleo'
+        ],
+        correct: 2,
+        feedback: '¡Así es! El núcleo ocupa poquísimo espacio, pero concentra casi toda la masa del átomo.'
+      }
+    },
+    {
+      id: 'm4',
+      tab: 'M4 · Bohr',
+      kicker: 'Misión 4 · Modelo de Bohr',
+      title: 'Niveles de energía y luz',
+      ask: '¿Qué pasa cuando un electrón baja de nivel?',
+      options: [
+        'Emite luz de un color',
+        'Absorbe más energía',
+        'Desaparece'
+      ],
+      correct: 0,
+      actionLabel: 'Dar energía',
+      setup() {
+        setupBohrScenario();
+      },
+      goalText() {
+        const j = Math.min(state.bohr.jumps, 3);
+        const c = Math.min(state.bohr.colorsSeen.size, 2);
+        return `Meta: ${j}/3 saltos · ${c}/2 colores distintos`;
+      },
+      isDone() {
+        return state.bohr.jumps >= 3 && state.bohr.colorsSeen.size >= 2;
+      },
+      explain: 'En el modelo de Bohr los electrones ocupan niveles de energía. Para subir absorben energía y, al bajar, devuelven esa energía en forma de luz cuyo color depende del salto. Por eso los fuegos artificiales tienen colores.',
+      follow: {
+        ask: 'Para que un electrón suba de un nivel bajo a otro más alto, ¿qué necesita?',
+        options: ['Absorber energía', 'Emitir luz', 'Quedarse quieto'],
+        correct: 0,
+        feedback: '¡Exacto! Necesita absorber energía para subir, y la libera como luz al bajar de nivel.'
+      }
+    }
+  ];
+  const TOTAL_STARS = MISSIONS.reduce((sum, m) => sum + 2 + (m.follow ? 1 : 0), 0);
+
+  // ---------- Storage (safe when blocked) ----------
+  const STORAGE_KEY = 'eval-modelos-atomicos-progress';
+  let progress = {};
+  try {
+    progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+  } catch {
+    progress = {};
+  }
+  function saveProgress() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    } catch { /* storage blocked: keep progress in memory */ }
+  }
+  function prog(id) {
+    if (!progress[id]) {
+      progress[id] = { pred: null, done: false, fol: null, runs: 0, zoomDone: false };
+    }
+    return progress[id];
+  }
+  function starsFor(m) {
+    const p = prog(m.id);
+    return [
+      p.done,
+      p.done && p.pred === m.correct,
+      m.follow ? p.fol === m.follow.correct : null
+    ].filter((v) => v !== null);
+  }
+
+  // ---------- Scenario Setup & Controls Sync ----------
+  function resetBeamState(model, count, seed) {
+    state.model = model;
+    state.particleCount = count;
+    state.beam.active = false;
+    state.beam.elapsed = 0;
+    state.beam.queue = [];
+    state.beam.nextIndex = 0;
+    state.beam.pool = [];
+    state.beam.flashes = [];
+    state.beam.marks = [];
+    state.beam.counts = { straight: 0, deflected: 0, bounced: 0 };
+    state.beam.lastSeed = seed;
+  }
+
+  function setupScatteringScenario(model, count, seed) {
+    state.view = 'scattering';
+    resetBeamState(model, count, seed);
+    syncCustomControls();
+    updateCountersUI();
+    updateStageBar();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function setupZoomScenario() {
+    state.view = 'zoom';
+    state.beam.active = false;
+    state.zoom.playing = false;
+    state.zoom.progress = 0;
+    state.zoom.completedOnce = false;
+    updateCountersUI();
+    updateStageBar();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function setupBohrScenario() {
+    state.view = 'bohr';
+    state.beam.active = false;
+    state.bohr.phase = 'idle';
+    state.bohr.level = 1;
+    state.bohr.visualLevel = 1;
+    state.bohr.targetLevel = 1;
+    state.bohr.phaseTime = 0;
+    state.bohr.phaseDur = 0;
+    state.bohr.lampGlow = 0;
+    state.bohr.cycleCount = 0;
+    state.bohr.jumps = 0;
+    state.bohr.colorsSeen = new Set();
+    state.bohr.photons = [];
+    state.bohr.pendingCascade = false;
+    updateCountersUI();
+    updateStageBar();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function syncCustomControls() {
+    for (const btn of $('custom-models').querySelectorAll('button[data-model]')) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.model === state.model));
+    }
+    $('particle-count').value = String(state.particleCount);
+    $('particle-out').textContent = String(state.particleCount);
+  }
+
+  function updateCountersUI() {
+    const strip = $('counters-strip');
+    const c = state.beam.counts;
+    const isScat = state.view === 'scattering';
+    strip.hidden = !isScat;
+    if (isScat) {
+      $('cnt-straight').textContent = c.straight;
+      $('cnt-deflected').textContent = c.deflected;
+      $('cnt-bounced').textContent = c.bounced;
+    }
+  }
+
+  function updateLiveMissionGoal() {
+    const activeGoal = document.querySelector('#active-mission .goal');
+    if (activeGoal && state.mode === 'mission') {
+      const m = MISSIONS.find((x) => x.id === state.activeMission);
+      if (m) activeGoal.textContent = m.goalText(prog(m.id));
+    }
+  }
+
+  function updateStageBar() {
+    const badge = $('stage-badge');
+    const hint = $('stage-hint');
+    const actBtn = $('stage-action');
+    sim.classList.toggle('interactive-stage', state.view === 'bohr');
+
+    if (state.view === 'scattering') {
+      const modelLabel = state.model === 'thomson' ? 'Thomson (budín)' : 'Rutherford (núcleo)';
+      badge.textContent = `Modelo: ${modelLabel}`;
+      if (state.beam.active) {
+        const doneN = state.beam.counts.straight + state.beam.counts.deflected + state.beam.counts.bounced;
+        hint.textContent = `Disparando… ${doneN} / ${state.particleCount} partículas`;
+        actBtn.textContent = 'Disparando…';
+        actBtn.disabled = true;
+      } else {
+        hint.textContent = `Listo para disparar ${state.particleCount} partículas alfa`;
+        actBtn.textContent = 'Disparar';
+        actBtn.disabled = false;
+      }
+    } else if (state.view === 'zoom') {
+      const pct = Math.round(state.zoom.progress * 100);
+      badge.textContent = `Zoom: ${pct} %`;
+      if (state.zoom.playing) {
+        hint.textContent = 'Acercando desde el estadio al núcleo…';
+        actBtn.textContent = 'Acercando…';
+        actBtn.disabled = true;
+      } else if (state.zoom.progress >= 1) {
+        hint.textContent = 'Escala final alcanzada: 100 000×';
+        actBtn.textContent = 'Repetir zoom';
+        actBtn.disabled = false;
+      } else {
+        hint.textContent = 'Animación ilustrativa de 6 s';
+        actBtn.textContent = 'Iniciar zoom (6 s)';
+        actBtn.disabled = false;
+      }
+
+      const zSlider = $('zoom-slider');
+      if (zSlider) {
+        zSlider.value = String(pct);
+        const zOut = $('zoom-out');
+        if (zOut) zOut.textContent = pct + ' %';
+      }
+      updateLiveMissionGoal();
+    } else {
+      badge.textContent = `Bohr · Nivel ${state.bohr.level}`;
+      const colorsTxt = state.bohr.colorsSeen.size > 0
+        ? `Colores: ${Array.from(state.bohr.colorsSeen).join(' y ')}`
+        : 'Toca «Dar energía» o la lámpara';
+      hint.textContent = `Saltos: ${state.bohr.jumps} · ${colorsTxt}`;
+      actBtn.textContent = 'Dar energía';
+      actBtn.disabled = false;
+      updateLiveMissionGoal();
+    }
+  }
+
+  // ---------- Actions: Beam, Zoom, Bohr ----------
+  function startBeamRun(source) {
+    if (state.view !== 'scattering') {
+      setupScatteringScenario(state.model, state.particleCount, 1911);
+    }
+    if (state.beam.active) return;
+
+    let seed = 1911;
+    if (state.mode === 'mission') {
+      seed = state.activeMission === 'm1' ? 1897 : 1911;
+    } else {
+      state.seedCounter++;
+      seed = 2000 + state.seedCounter * 37;
+    }
+
+    const res = fireBeam(state.model, state.particleCount, seed);
+    const n = res.n;
+    // Keep total run within 4.5-5.0 s regardless of particle count (50..500),
+    // while keeping simultaneous drawn dots <= MAX_ACTIVE_DOTS.
+    const emitDur = 3.8 + (Math.min(500, Math.max(50, n)) - 50) / 450 * 0.8;
+    const flightDur = clamp(((MAX_ACTIVE_DOTS - 3) * emitDur) / Math.max(1, n), 0.36, 0.68);
+
+    state.beam.active = true;
+    state.beam.elapsed = 0;
+    state.beam.emitDuration = emitDur;
+    state.beam.flightDuration = flightDur;
+    state.beam.totalDuration = emitDur + flightDur;
+    state.beam.queue = res.particles;
+    state.beam.nextIndex = 0;
+    state.beam.pool = [];
+    state.beam.flashes = [];
+    state.beam.marks = [];
+    state.beam.counts = { straight: 0, deflected: 0, bounced: 0 };
+    state.beam.lastSeed = seed;
+
+    updateCountersUI();
+    updateStageBar();
+    state.dirty = true;
+    ensureLoop();
+
+    if (source === 'mission') scrollToSimIfNeeded();
+  }
+
+  function startZoomRun(source) {
+    if (state.view !== 'zoom') setupZoomScenario();
+    if (state.zoom.progress >= 1) {
+      state.zoom.progress = 0;
+      state.zoom.completedOnce = false;
+    }
+    state.zoom.playing = true;
+    updateStageBar();
+    state.dirty = true;
+    ensureLoop();
+    if (source === 'mission') scrollToSimIfNeeded();
+  }
+
+  function triggerBohrEnergy(source) {
+    if (state.view !== 'bohr') setupBohrScenario();
+    const b = state.bohr;
+
+    // Allow boosting from level 2 up to level 3 if tapped mid-cycle
+    if (b.phase === 'idle') {
+      const goHigh = (b.cycleCount % 2) === 1;
+      b.cycleCount++;
+      b.targetLevel = goHigh ? 3 : 2;
+      b.pendingCascade = goHigh;
+      b.phase = 'heating';
+      b.phaseTime = 0;
+      b.phaseDur = 0.35;
+      b.lampGlow = 1;
+    } else if (b.targetLevel < 3 && (b.phase === 'heating' || b.phase === 'rising' || b.phase === 'hold')) {
+      b.targetLevel = 3;
+      b.pendingCascade = true;
+      b.phase = 'rising';
+      b.phaseTime = 0;
+      b.phaseDur = 0.55;
+      b.lampGlow = 1;
+    } else {
+      b.lampGlow = 1;
+      toast('Espera a que el electrón termine su salto actual.');
+    }
+
+    updateStageBar();
+    state.dirty = true;
+    ensureLoop();
+    if (source === 'mission') scrollToSimIfNeeded();
+  }
+
+  function handleMissionPrimaryAction(id) {
+    if (id === 'm1' || id === 'm2') startBeamRun('mission');
+    else if (id === 'm3') startZoomRun('mission');
+    else if (id === 'm4') triggerBohrEnergy('mission');
+  }
+
+  // ---------- Mission Completion ----------
+  function checkMissionCompletion(triggerId) {
+    if (state.mode !== 'mission') return;
+    const m = MISSIONS.find((x) => x.id === (triggerId || state.activeMission));
+    if (!m) return;
+    const p = prog(m.id);
+
+    if (p.pred === null) {
+      if (m.id !== 'm4') {
+        toast('Ensayo listo. Elige una predicción en la misión para completarla.');
+      }
+      return;
+    }
+
+    if (!p.done && m.isDone(p)) {
+      p.done = true;
+      saveProgress();
+      toast(`¡Misión cumplida: ${m.title}!`);
+      celebrate();
+      renderMissionUI();
+    } else {
+      saveProgress();
+      renderMissionUI();
+    }
+  }
+
+  function onBeamFinished() {
+    state.beam.active = false;
+    updateCountersUI();
+    updateStageBar();
+
+    if (state.mode === 'mission' && (state.activeMission === 'm1' || state.activeMission === 'm2')) {
+      const p = prog(state.activeMission);
+      if (p.pred === null) {
+        toast('Disparo listo. Elige tu predicción en la misión para completarla.');
+        return;
+      }
+      p.runs = (p.runs || 0) + 1;
+      checkMissionCompletion(state.activeMission);
+    }
+  }
+
+  function onZoomFinished() {
+    state.zoom.playing = false;
+    state.zoom.progress = 1;
+    state.zoom.completedOnce = true;
+    updateStageBar();
+
+    if (state.mode === 'mission' && state.activeMission === 'm3') {
+      const p = prog('m3');
+      if (p.pred === null) {
+        toast('Zoom completo. Elige tu predicción en la misión para completarla.');
+        return;
+      }
+      p.zoomDone = true;
+      checkMissionCompletion('m3');
+    }
+  }
+
+  // ---------- Fixed-Step Simulation Updates ----------
+  function clamp(v, lo, hi) {
+    return Math.min(hi, Math.max(lo, v));
+  }
+
+  function spawnBeamParticle(spec) {
+    const b = state.beam;
+    const incomingY = SCREEN_CY + spec.yOffset * 6;
+    const rad = (spec.angle * Math.PI) / 180;
+    const hitX = SCREEN_CX + Math.cos(rad) * SCREEN_R;
+    const hitY = SCREEN_CY + Math.sin(rad) * SCREEN_R;
+
+    const item = {
+      spec,
+      age: 0,
+      dur: b.flightDuration,
+      startX: SLIT_X,
+      startY: incomingY,
+      foilY: incomingY,
+      hitX,
+      hitY,
+      x: SLIT_X,
+      y: incomingY,
+      trail: [{ x: SLIT_X, y: incomingY }],
+      hitRecorded: false
+    };
+
+    if (b.pool.length < MAX_ACTIVE_DOTS) {
+      b.pool.push(item);
+    } else {
+      const idx = b.pool.findIndex((p) => p.hitRecorded);
+      if (idx >= 0) {
+        b.pool[idx] = item;
+      } else {
+        recordParticleHit(b.pool[0]);
+        b.pool[0] = item;
+      }
+    }
+  }
+
+  function recordParticleHit(p) {
+    if (p.hitRecorded) return;
+    p.hitRecorded = true;
+    const b = state.beam;
+    b.counts[p.spec.category]++;
+
+    // Snap flash onto the circular ZnS ring (avoiding the tiny slit gap on left if theta ~ 180).
+    let rad = (p.spec.angle * Math.PI) / 180;
+    const degAbs = Math.abs(p.spec.angle);
+    if (degAbs > 173) {
+      rad = ((p.spec.angle >= 0 ? 172 : -172) * Math.PI) / 180;
+    }
+    const fx = SCREEN_CX + Math.cos(rad) * SCREEN_R;
+    const fy = SCREEN_CY + Math.sin(rad) * SCREEN_R;
+
+    b.flashes.push({ x: fx, y: fy, life: 1.0, cat: p.spec.category });
+    if (b.flashes.length > MAX_FLASHES) b.flashes.shift();
+
+    if (b.marks.length < MAX_PERSISTENT_MARKS || p.spec.category !== 'straight') {
+      b.marks.push({ x: fx, y: fy, cat: p.spec.category });
+      if (b.marks.length > MAX_PERSISTENT_MARKS) {
+        const dropIdx = b.marks.findIndex((m) => m.cat === 'straight');
+        if (dropIdx >= 0) b.marks.splice(dropIdx, 1);
+      }
+    }
+  }
+
+  function stepScattering(dt) {
+    const b = state.beam;
+    for (const f of b.flashes) f.life -= dt * 1.15;
+    b.flashes = b.flashes.filter((f) => f.life > 0);
+
+    if (!b.active) return;
+    b.elapsed += dt;
+
+    while (b.nextIndex < b.queue.length) {
+      const releaseAt = (b.nextIndex / Math.max(1, b.queue.length)) * b.emitDuration;
+      if (b.elapsed < releaseAt) break;
+      spawnBeamParticle(b.queue[b.nextIndex]);
+      b.nextIndex++;
+    }
+
+    const foilFrac = 0.42;
+    for (const p of b.pool) {
+      if (p.hitRecorded) continue;
+      p.age += dt;
+      const u = Math.min(1, p.age / p.dur);
+      if (u <= foilFrac) {
+        const k = u / foilFrac;
+        p.x = p.startX + (FOIL_X - p.startX) * k;
+        p.y = p.startY + (p.foilY - p.startY) * k;
+      } else {
+        const k = (u - foilFrac) / (1 - foilFrac);
+        p.x = FOIL_X + (p.hitX - FOIL_X) * k;
+        p.y = p.foilY + (p.hitY - p.foilY) * k;
+      }
+      p.trail.push({ x: p.x, y: p.y });
+      if (p.trail.length > 7) p.trail.shift();
+
+      if (u >= 1) {
+        recordParticleHit(p);
+      }
+    }
+
+    updateCountersUI();
+    updateStageBar();
+
+    if (b.nextIndex >= b.queue.length && b.pool.every((p) => p.hitRecorded)) {
+      onBeamFinished();
+    }
+  }
+
+  function stepZoom(dt) {
+    if (!state.zoom.playing) return;
+    state.zoom.progress = Math.min(1, state.zoom.progress + dt / ZOOM_DURATION);
+    updateStageBar();
+    if (state.zoom.progress >= 1) {
+      onZoomFinished();
+    }
+  }
+
+  function emitPhoton(fromLevel, toLevel) {
+    const b = state.bohr;
+    const info = bohrPhoton(fromLevel, toLevel);
+    b.jumps++;
+    b.colorsSeen.add(info.colorName);
+
+    const rMap = { 1: 60, 2: 108, 3: 156 };
+    const startR = rMap[fromLevel] || 108;
+    const ex = 485 + Math.cos(b.orbitAngle) * startR;
+    const ey = 225 + Math.sin(b.orbitAngle) * startR;
+
+    b.photons.push({
+      x: Math.max(510, ex),
+      y: clamp(ey, 195, 345),
+      vx: 170,
+      phase: 0,
+      life: 1.0,
+      info
+    });
+
+    updateStageBar();
+    if (state.mode === 'mission' && state.activeMission === 'm4') {
+      const p = prog('m4');
+      if (p.pred === null && b.jumps >= 3 && b.colorsSeen.size >= 2) {
+        toast('¡Ya viste los 2 colores! Elige tu predicción arriba para completar la misión.');
+      } else {
+        checkMissionCompletion('m4');
+      }
+    }
+  }
+
+  function stepBohr(dt) {
+    const b = state.bohr;
+    const speed = 1.65 - (b.visualLevel - 1) * 0.25;
+    b.orbitAngle += dt * speed;
+    if (b.lampGlow > 0) b.lampGlow = Math.max(0, b.lampGlow - dt * 1.4);
+
+    for (const ph of b.photons) {
+      ph.x += ph.vx * dt;
+      ph.phase += dt * 18;
+      if (ph.x > 875) ph.life -= dt * 2.5;
+    }
+    b.photons = b.photons.filter((ph) => ph.life > 0 && ph.x < 920);
+
+    if (b.phase === 'idle') return;
+    b.phaseTime += dt;
+    const t = Math.min(1, b.phaseTime / Math.max(0.01, b.phaseDur));
+
+    if (b.phase === 'heating') {
+      b.lampGlow = 1;
+      if (t >= 1) {
+        b.phase = 'rising';
+        b.phaseTime = 0;
+        b.phaseDur = b.targetLevel === 3 ? 0.85 : 0.72;
+      }
+    } else if (b.phase === 'rising') {
+      const startLvl = b.level;
+      b.visualLevel = startLvl + (b.targetLevel - startLvl) * t;
+      if (t >= 1) {
+        b.level = b.targetLevel;
+        b.visualLevel = b.targetLevel;
+        b.phase = 'hold';
+        b.phaseTime = 0;
+        b.phaseDur = 0.7;
+      }
+    } else if (b.phase === 'hold') {
+      if (t >= 1) {
+        const nextDown = b.level - 1;
+        b.targetLevel = nextDown;
+        b.phase = 'falling';
+        b.phaseTime = 0;
+        b.phaseDur = 0.85;
+      }
+    } else if (b.phase === 'falling') {
+      const startLvl = b.level;
+      b.visualLevel = startLvl + (b.targetLevel - startLvl) * t;
+      if (t >= 1) {
+        const fromLvl = b.level;
+        const toLvl = b.targetLevel;
+        b.level = toLvl;
+        b.visualLevel = toLvl;
+        emitPhoton(fromLvl, toLvl);
+        if (b.level > 1 && b.pendingCascade) {
+          b.phase = 'hold';
+          b.phaseTime = 0;
+          b.phaseDur = 0.5;
+        } else {
+          b.pendingCascade = false;
+          b.phase = 'idle';
+          b.phaseTime = 0;
+          updateStageBar();
+        }
+      }
+    }
+  }
+
+  function stepSim(dt) {
+    if (state.view === 'scattering') stepScattering(dt);
+    else if (state.view === 'zoom') stepZoom(dt);
+    else if (state.view === 'bohr') stepBohr(dt);
+  }
+
+  // ---------- Canvas Drawing ----------
+  let scale = 1;
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = sim.clientWidth;
+    if (!w) return;
+    const h = Math.round((w * H) / W);
+    sim.style.height = h + 'px';
+    sim.width = Math.round(w * dpr);
+    sim.height = Math.round(h * dpr);
+    scale = sim.width / W;
+    state.dirty = true;
+    draw();
+  }
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawScattering() {
+    // Title on top-left over stage background (kept well clear of center foil label)
+    ctx.fillStyle = colors.ink;
+    ctx.font = '700 15px ' + fontFamily;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    const title = state.model === 'thomson'
+      ? 'Modelo: Thomson (budín)'
+      : 'Modelo: Rutherford (núcleo)';
+    ctx.fillText(title, 22, 22);
+
+    // Top label for gold foil and 90 deg marks (outside moving particle zone)
+    ctx.textAlign = 'center';
+    ctx.fillStyle = colors.ink;
+    ctx.font = '650 13px ' + fontFamily;
+    ctx.fillText('Lámina de oro', SCREEN_CX, 22);
+
+    ctx.fillStyle = colors.muted;
+    ctx.font = '650 12px ' + dataFont;
+    ctx.fillText('90°', SCREEN_CX, SCREEN_CY - SCREEN_R - 15);
+    ctx.fillText('90°', SCREEN_CX, SCREEN_CY + SCREEN_R + 17);
+
+    // 10 deg zone guide ticks on the right edge of the ring
+    ctx.save();
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 4]);
+    for (const deg of [-10, 10]) {
+      const a = (deg * Math.PI) / 180;
+      ctx.beginPath();
+      ctx.moveTo(SCREEN_CX + Math.cos(a) * 65, SCREEN_CY + Math.sin(a) * 65);
+      ctx.lineTo(SCREEN_CX + Math.cos(a) * (SCREEN_R + 10), SCREEN_CY + Math.sin(a) * (SCREEN_R + 10));
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.fillStyle = colors.muted;
+    ctx.font = '650 12px ' + dataFont;
+    ctx.textAlign = 'left';
+    ctx.fillText('10°', SCREEN_CX + SCREEN_R + 12, SCREEN_CY - 30);
+    ctx.fillText('0°', SCREEN_CX + SCREEN_R + 12, SCREEN_CY);
+    ctx.fillText('10°', SCREEN_CX + SCREEN_R + 12, SCREEN_CY + 30);
+    ctx.restore();
+
+    // Circular zinc-sulfide screen (leaving a +/- 7 deg beam entrance on the left)
+    ctx.save();
+    ctx.strokeStyle = colors['screen-ring'];
+    ctx.lineWidth = 10;
+    ctx.lineCap = 'round';
+    const gapRad = (7 * Math.PI) / 180;
+    ctx.beginPath();
+    ctx.arc(SCREEN_CX, SCREEN_CY, SCREEN_R, -Math.PI + gapRad, Math.PI - gapRad);
+    ctx.stroke();
+    ctx.restore();
+
+    // Persistent impact marks along the ZnS ring
+    for (const m of state.beam.marks) {
+      ctx.fillStyle = colors['screen-flash'];
+      ctx.globalAlpha = m.cat === 'straight' ? 0.4 : 0.85;
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.cat === 'bounced' ? 4.2 : 2.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Lead alpha source box (left)
+    ctx.fillStyle = colors['lead-dark'];
+    roundRect(24, 180, 112, 90, 10);
+    ctx.fillStyle = colors.lead;
+    roundRect(28, 184, 104, 82, 8);
+    // Collimator slit
+    ctx.fillStyle = colors['stage-bg'];
+    ctx.fillRect(122, SCREEN_CY - 8, 16, 16);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 14px ' + fontFamily;
+    ctx.textAlign = 'center';
+    ctx.fillText('Fuente α', 76, SCREEN_CY);
+    ctx.fillStyle = colors.ink;
+    ctx.font = '650 13px ' + fontFamily;
+    ctx.fillText('Caja de plomo', 80, 290);
+
+    // Thin gold foil in the center
+    ctx.fillStyle = colors['gold-edge'];
+    roundRect(FOIL_X - 5, SCREEN_CY - 76, 10, 152, 3);
+    ctx.fillStyle = colors.gold;
+    roundRect(FOIL_X - 3, SCREEN_CY - 74, 6, 148, 2);
+
+    // Small magnifier lens indicator on top of the foil (above beam path)
+    ctx.save();
+    ctx.strokeStyle = colors.accent;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(FOIL_X, SCREEN_CY - 55, 13, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // Active alpha particles & fading traces
+    for (const p of state.beam.pool) {
+      if (p.hitRecorded) continue;
+      if (p.trail.length > 1) {
+        for (let i = 1; i < p.trail.length; i++) {
+          const prev = p.trail[i - 1];
+          const curr = p.trail[i];
+          ctx.strokeStyle = colors.alpha;
+          ctx.globalAlpha = (i / p.trail.length) * 0.6;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(prev.x, prev.y);
+          ctx.lineTo(curr.x, curr.y);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+      ctx.fillStyle = colors.alpha;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Glowing zinc-sulfide flashes on impact
+    for (const f of state.beam.flashes) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, f.life);
+      ctx.fillStyle = colors['screen-flash'];
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, 5 + (1 - f.life) * 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, 4 + (1 - f.life) * 11, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Bottom label for circular screen
+    ctx.fillStyle = colors.ink;
+    ctx.font = '650 13px ' + fontFamily;
+    ctx.textAlign = 'center';
+    ctx.fillText('Pantalla fluorescente (ZnS)', SCREEN_CX, 422);
+
+    drawMagnifierInset();
+  }
+
+  function drawMagnifierInset() {
+    const bx = 588;
+    const by = 40;
+    const bw = 290;
+    const bh = 374;
+
+    ctx.save();
+    ctx.fillStyle = colors.panel;
+    roundRect(bx, by, bw, bh, 14);
+    ctx.strokeStyle = colors.accent;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(bx + 1, by + 1, bw - 2, bh - 2);
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = '700 13px ' + fontFamily;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Lupa · Átomos de la lámina', bx + bw / 2, by + 24);
+
+    const lx = bx + bw / 2;
+    const ly = by + 168;
+    const lr = 112;
+
+    // Circular lens clip
+    ctx.beginPath();
+    ctx.arc(lx, ly, lr, 0, Math.PI * 2);
+    ctx.fillStyle = colors['stage-bg'];
+    ctx.fill();
+    ctx.save();
+    ctx.clip();
+
+    const centers = [
+      [lx - 52, ly - 48],
+      [lx + 52, ly - 48],
+      [lx - 52, ly + 52],
+      [lx + 52, ly + 52]
+    ];
+
+    if (state.model === 'thomson') {
+      const offsets = [[-16, -14], [18, -10], [-4, 4], [-18, 18], [15, 17]];
+      for (const [ax, ay] of centers) {
+        ctx.fillStyle = colors.pudding;
+        ctx.globalAlpha = 0.72;
+        ctx.beginPath();
+        ctx.arc(ax, ay, 42, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = colors.pudding;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Positive background sign
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 14px ' + dataFont;
+        ctx.fillText('+', ax + 24, ay - 22);
+
+        // Embedded electrons
+        for (const [ex, ey] of offsets) {
+          ctx.fillStyle = colors.electron;
+          ctx.beginPath();
+          ctx.arc(ax + ex, ay + ey, 6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    } else {
+      const electronOffsets = [[-32, -16], [28, -22], [18, 30]];
+      for (const [ax, ay] of centers) {
+        ctx.strokeStyle = colors.line;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(ax, ay, 44, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Tiny dense red nucleus
+        ctx.fillStyle = colors.nucleus;
+        ctx.beginPath();
+        ctx.arc(ax, ay, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Electrons in mostly empty space
+        for (const [ex, ey] of electronOffsets) {
+          ctx.fillStyle = colors.electron;
+          ctx.beginPath();
+          ctx.arc(ax + ex, ay + ey, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    ctx.restore();
+
+    // Lens border
+    ctx.strokeStyle = colors.accent;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(lx, ly, lr, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Caption inside magnifier card
+    ctx.fillStyle = colors.ink;
+    ctx.font = '700 13px ' + fontFamily;
+    ctx.fillText(
+      state.model === 'thomson' ? 'Budín con pasas (1897)' : 'Modelo nuclear (1911)',
+      lx,
+      by + 312
+    );
+    ctx.fillStyle = colors.muted;
+    ctx.font = '500 12px ' + fontFamily;
+    ctx.fillText(
+      state.model === 'thomson' ? 'Carga positiva repartida' : 'Núcleo pequeño y espacio vacío',
+      lx,
+      by + 334
+    );
+    ctx.restore();
+  }
+
+  function drawZoom() {
+    const t = state.zoom.progress;
+    const { magnification } = scaleAtProgress(t);
+    const cx = W / 2;
+    const cy = 222;
+    const baseAtomR = 120;
+    const atomR = baseAtomR * magnification;
+    const nucR = (baseAtomR / 100000) * magnification;
+
+    // Header inside stage
+    ctx.fillStyle = colors.ink;
+    ctx.font = '700 15px ' + fontFamily;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Comparación de tamaño: átomo vs. núcleo', 22, 24);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = colors.accent;
+    ctx.font = '700 15px ' + dataFont;
+    const magText = magnification < 100
+      ? `×${magnification.toFixed(1).replace('.', ',')}`
+      : `×${Math.round(magnification).toLocaleString('es-PE')}`;
+    ctx.fillText(`Aumento: ${magText}`, W - 22, 24);
+
+    // Draw concentric reference rings + stadium pitch while visible
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(24, 46, W - 48, 344);
+    ctx.clip();
+
+    if (atomR < 2600) {
+      // Stadium outer stands
+      ctx.fillStyle = colors.line;
+      ctx.globalAlpha = 0.45;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, atomR * 1.42, atomR * 1.15, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Stadium field
+      ctx.fillStyle = colors.stadium;
+      ctx.globalAlpha = 0.25;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, atomR * 1.15, atomR * 0.94, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // Atom boundary ring
+      ctx.strokeStyle = colors.electron;
+      ctx.lineWidth = 3;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, atomR, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (atomR > 42 && atomR < 220) {
+        ctx.fillStyle = colors.ink;
+        ctx.font = '650 13px ' + fontFamily;
+        ctx.textAlign = 'center';
+        ctx.fillText('Estadio = átomo entero (100 m)', cx, cy - atomR * 1.15 - 16);
+      }
+    }
+
+    // Scale grid rings every factor of 10 so zoom motion stays tangible through empty space
+    for (let p = 1; p <= 4; p++) {
+      const ringR = (baseAtomR / Math.pow(10, p)) * magnification;
+      if (ringR > 12 && ringR < 520) {
+        ctx.strokeStyle = colors.muted;
+        ctx.globalAlpha = 0.25;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    // Central target / nucleus (exact 1/100 000 ratio when >= 2.5 px)
+    const drawNucR = Math.max(2.5, nucR);
+    ctx.fillStyle = colors.nucleus;
+    ctx.beginPath();
+    ctx.arc(cx, cy, drawNucR, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (drawNucR >= 14) {
+      ctx.fillStyle = 'rgba(255,255,255,0.28)';
+      ctx.beginPath();
+      ctx.arc(cx - drawNucR * 0.28, cy - drawNucR * 0.28, drawNucR * 0.28, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Subtle crosshair before zoom reaches the pinhead
+    if (drawNucR < 10) {
+      ctx.strokeStyle = colors.nucleus;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cx - 14, cy); ctx.lineTo(cx - 5, cy);
+      ctx.moveTo(cx + 5, cy); ctx.lineTo(cx + 14, cy);
+      ctx.moveTo(cx, cy - 14); ctx.lineTo(cx, cy - 5);
+      ctx.moveTo(cx, cy + 5); ctx.lineTo(cx, cy + 14);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+
+    // Bottom caption (never overlaps center)
+    ctx.fillStyle = colors.ink;
+    ctx.font = '700 14px ' + fontFamily;
+    ctx.textAlign = 'center';
+    if (t < 0.05) {
+      ctx.fillText('El átomo entero visto desde afuera. Inicia el zoom para buscar el núcleo en el centro.', cx, 418);
+    } else if (t < 0.85) {
+      ctx.fillText('Viajando por el espacio vacío hacia el centro del átomo…', cx, 418);
+    } else {
+      ctx.fillText('¡Núcleo! 100 000 veces más pequeño: como la cabeza de un alfiler (1 mm) en un estadio (100 m).', cx, 418);
+    }
+  }
+
+  function drawBohr() {
+    const b = state.bohr;
+    const cx = 485;
+    const cy = 225;
+    const rMap = { 1: 60, 2: 108, 3: 156 };
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = '700 15px ' + fontFamily;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Modelo de Bohr (1913) · 3 niveles de energía', 22, 24);
+
+    // Lamp / flame energy source on the left (at least 44 CSS px target)
+    const lx = 125;
+    const ly = 240;
+    if (b.lampGlow > 0.05) {
+      ctx.save();
+      ctx.globalAlpha = b.lampGlow * 0.35;
+      ctx.fillStyle = colors.alpha;
+      ctx.beginPath();
+      ctx.arc(lx, ly - 32, 56, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    // Lamp base
+    ctx.fillStyle = colors['lead-dark'];
+    roundRect(lx - 34, ly + 18, 68, 34, 8);
+    ctx.fillStyle = colors.lead;
+    roundRect(lx - 14, ly - 10, 28, 30, 5);
+    // Flame
+    ctx.fillStyle = colors.alpha;
+    ctx.beginPath();
+    ctx.moveTo(lx, ly - 58 - b.lampGlow * 14);
+    ctx.quadraticCurveTo(lx + 24, ly - 24, lx + 12, ly - 10);
+    ctx.lineTo(lx - 12, ly - 10);
+    ctx.quadraticCurveTo(lx - 24, ly - 24, lx, ly - 58 - b.lampGlow * 14);
+    ctx.fill();
+    ctx.fillStyle = colors.gold;
+    ctx.beginPath();
+    ctx.moveTo(lx, ly - 40 - b.lampGlow * 8);
+    ctx.quadraticCurveTo(lx + 11, ly - 20, lx + 5, ly - 10);
+    ctx.lineTo(lx - 5, ly - 10);
+    ctx.quadraticCurveTo(lx - 11, ly - 20, lx, ly - 40 - b.lampGlow * 8);
+    ctx.fill();
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = '650 13px ' + fontFamily;
+    ctx.textAlign = 'center';
+    ctx.fillText('Dar energía (toca aquí)', lx, ly + 74);
+
+    // Energy pulse wave while heating
+    if (b.phase === 'heating') {
+      const k = Math.min(1, b.phaseTime / Math.max(0.01, b.phaseDur));
+      const px = lx + 30 + k * (cx - 100 - lx);
+      ctx.strokeStyle = colors.alpha;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let i = 0; i <= 24; i++) {
+        const dx = px - 24 + i * 2;
+        const dy = cy - 10 + Math.sin(i * 0.9) * 7;
+        i === 0 ? ctx.moveTo(dx, dy) : ctx.lineTo(dx, dy);
+      }
+      ctx.stroke();
+    }
+
+    // Orbit rings
+    for (const lvl of [3, 2, 1]) {
+      const r = rMap[lvl];
+      const active = Math.round(b.visualLevel) === lvl;
+      ctx.strokeStyle = active ? colors.accent : colors.line;
+      ctx.lineWidth = active ? 2.5 : 1.6;
+      ctx.setLineDash(active ? [] : [5, 5]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = active ? colors.accent : colors.muted;
+      ctx.font = '650 12px ' + dataFont;
+      ctx.textAlign = 'center';
+      ctx.fillText(`Nivel ${lvl}`, cx, cy - r - 12);
+    }
+
+    // Nucleus
+    ctx.fillStyle = colors.nucleus;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 16, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 15px ' + dataFont;
+    ctx.textAlign = 'center';
+    ctx.fillText('+', cx, cy + 1);
+
+    // Electron at interpolated visualLevel
+    const eR = 60 + (b.visualLevel - 1) * 48;
+    const ex = cx + Math.cos(b.orbitAngle) * eR;
+    const ey = cy + Math.sin(b.orbitAngle) * eR;
+    ctx.fillStyle = colors.electron;
+    ctx.beginPath();
+    ctx.arc(ex, ey, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 13px ' + dataFont;
+    ctx.fillText('−', ex, ey + 1);
+
+    // Emitted wavy photons leaving to the right (kept below card y <= 154)
+    for (const ph of b.photons) {
+      const col = colors[ph.info.colorKey];
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, ph.life);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      for (let i = 0; i <= 32; i++) {
+        const px = ph.x - 42 + i * 1.4;
+        const py = ph.y + Math.sin(i * 0.7 + ph.phase) * 8;
+        i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      // Arrowhead
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(ph.x + 12, ph.y);
+      ctx.lineTo(ph.x + 2, ph.y - 6);
+      ctx.lineTo(ph.x + 2, ph.y + 6);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.font = '700 12px ' + fontFamily;
+      ctx.textAlign = 'center';
+      ctx.fillText(ph.info.label, clamp(ph.x - 12, 620, 800), ph.y - 18);
+      ctx.restore();
+    }
+
+    // Right-side indicator card of seen photon colors (kept above photon emission corridor y >= 195)
+    const cardX = 682;
+    const cardY = 46;
+    ctx.fillStyle = colors.panel;
+    roundRect(cardX, cardY, 196, 108, 12);
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(cardX + 1, cardY + 1, 194, 106);
+    ctx.fillStyle = colors.ink;
+    ctx.font = '700 13px ' + fontFamily;
+    ctx.textAlign = 'left';
+    ctx.fillText('Luz emitida al bajar', cardX + 14, cardY + 22);
+
+    const seenRed = b.colorsSeen.has('rojo');
+    const seenViolet = b.colorsSeen.has('azul-violeta');
+
+    ctx.fillStyle = seenRed ? colors['photon-red'] : colors.line;
+    ctx.beginPath();
+    ctx.arc(cardX + 22, cardY + 54, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = seenRed ? colors.ink : colors.muted;
+    ctx.font = '600 12px ' + fontFamily;
+    ctx.fillText('Salto 3 → 2: rojo', cardX + 36, cardY + 54);
+
+    ctx.fillStyle = seenViolet ? colors['photon-violet'] : colors.line;
+    ctx.beginPath();
+    ctx.arc(cardX + 22, cardY + 82, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = seenViolet ? colors.ink : colors.muted;
+    ctx.fillText('Salto 2 → 1: azul-violeta', cardX + 36, cardY + 82);
+  }
+
+  function drawConfetti() {
+    const palette = [colors.star, colors.accent, colors.good, colors.alpha, colors.electron];
+    for (const c of state.confetti) {
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.a);
+      ctx.fillStyle = palette[c.colorIdx % palette.length];
+      ctx.globalAlpha = Math.max(0, c.life);
+      ctx.fillRect(-6, -3, 12, 6);
+      ctx.restore();
+    }
+  }
+
+  function draw() {
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.fillStyle = colors['stage-bg'];
+    ctx.fillRect(0, 0, W, H);
+
+    if (state.view === 'scattering') drawScattering();
+    else if (state.view === 'zoom') drawZoom();
+    else if (state.view === 'bohr') drawBohr();
+
+    drawConfetti();
+  }
+
+  // ---------- Celebration & Toast ----------
+  let toastTimer = 0;
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  function celebrate() {
+    if (reduceMotion.matches) return;
+    for (let i = 0; i < 80; i++) {
+      state.confetti.push({
+        x: W / 2 + (Math.random() - 0.5) * 260,
+        y: H * 0.35,
+        vx: (Math.random() - 0.5) * 650,
+        vy: -180 - Math.random() * 420,
+        a: Math.random() * 6,
+        va: (Math.random() - 0.5) * 11,
+        life: 1.5,
+        colorIdx: i
+      });
+    }
+    ensureLoop();
+  }
+
+  function updateConfetti(realDt) {
+    for (const c of state.confetti) {
+      c.vy += 850 * realDt;
+      c.x += c.vx * realDt;
+      c.y += c.vy * realDt;
+      c.a += c.va * realDt;
+      c.life -= realDt * 0.85;
+    }
+    state.confetti = state.confetti.filter((c) => c.life > 0 && c.y < H + 30);
+  }
+
+  // ---------- Animation Loop (stops when idle) ----------
+  function isSimAnimating() {
+    if (state.view === 'scattering') {
+      return state.beam.active || state.beam.flashes.length > 0;
+    }
+    if (state.view === 'zoom') {
+      return state.zoom.playing;
+    }
+    if (state.view === 'bohr') {
+      return !reduceMotion.matches || state.bohr.phase !== 'idle' || state.bohr.photons.length > 0;
+    }
+    return false;
+  }
+
+  function needsAnimation() {
+    return isSimAnimating() || state.confetti.length > 0 || state.dirty;
+  }
+
+  function ensureLoop() {
+    if (rafId) return;
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function loop(now) {
+    rafId = 0;
+    const realDt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+    lastTime = now;
+
+    if (isSimAnimating()) {
+      simAcc += realDt;
+      let steps = 0;
+      while (simAcc >= STEP && steps < 12) {
+        stepSim(STEP);
+        simAcc -= STEP;
+        steps++;
+      }
+      if (steps >= 12) simAcc = 0;
+      state.dirty = true;
+    } else {
+      simAcc = 0;
+    }
+
+    if (state.confetti.length > 0) {
+      updateConfetti(realDt);
+      state.dirty = true;
+    }
+
+    if (state.dirty) {
+      draw();
+      state.dirty = false;
+    }
+
+    if (needsAnimation()) {
+      rafId = requestAnimationFrame(loop);
+    }
+  }
+
+  // ---------- Mission UI Rendering ----------
+  function renderMissionUI() {
+    let totalStars = 0;
+    for (const m of MISSIONS) {
+      totalStars += starsFor(m).filter(Boolean).length;
+    }
+    $('score').textContent = `${totalStars} / ${TOTAL_STARS}`;
+
+    $('mission-tabs').innerHTML = MISSIONS.map((m) => {
+      const p = prog(m.id);
+      const active = state.activeMission === m.id;
+      return `<button class="tab ${active ? 'active' : ''} ${p.done ? 'done-tab' : ''}" type="button" role="tab" aria-selected="${active}" data-tab="${m.id}">${m.tab}</button>`;
+    }).join('');
+
+    const m = MISSIONS.find((x) => x.id === state.activeMission) || MISSIONS[0];
+    const p = prog(m.id);
+    const stars = starsFor(m);
+
+    const optHtml = (list, picked, correct, action, reveal) => list.map((o, i) => {
+      let cls = 'opt';
+      if (picked === i) cls += ' picked';
+      if (reveal && picked === i) cls += i === correct ? ' right' : ' wrong';
+      return `<button class="${cls}" type="button" data-action="${action}" data-id="${m.id}" data-i="${i}" ${picked !== null ? 'disabled' : ''}>${o}</button>`;
+    }).join('');
+
+    let body = `<div class="mission-head">
+      <div><div class="mission-kicker">${m.kicker}</div><h3>${m.title}</h3></div>
+      <div class="stars" aria-label="${stars.filter(Boolean).length} de ${stars.length} estrellas">${stars.map((s) => STAR.replace('<svg', `<svg class="${s ? 'on' : ''}"`)).join('')}</div>
+    </div>`;
+
+    body += `<p class="mission-q">${m.ask}</p>`;
+    body += `<div class="opts">${optHtml(m.options, p.pred, m.correct, 'pred', p.done)}</div>`;
+
+    if (!p.done) {
+      const canAct = p.pred !== null;
+      body += `<div class="actions">
+        <button class="btn" type="button" data-action="setup" data-id="${m.id}">Preparar experimento</button>
+        <button class="btn primary" type="button" data-action="fire" data-id="${m.id}" ${canAct ? '' : 'disabled'}>${m.actionLabel}</button>
+      </div>`;
+      if (!canAct) {
+        body += `<p class="gate-reason">Elige una predicción arriba para activar «${m.actionLabel}».</p>`;
+      }
+      if (m.id === 'm3') {
+        const pct = Math.round(state.zoom.progress * 100);
+        body += `<div class="row">
+          <label for="zoom-slider">Explorar zoom manual <output id="zoom-out">${pct} %</output></label>
+          <input id="zoom-slider" type="range" min="0" max="100" step="1" value="${pct}">
+        </div>`;
+      }
+      body += `<div class="goal">${m.goalText(p)}</div>`;
+    } else {
+      const ok = p.pred === m.correct;
+      body += `<div class="reveal">
+        <div class="verdict ${ok ? 'good' : 'bad'}">${ok ? '¡Tu predicción coincidió con el modelo!' : 'El modelo mostró otra cosa: así se aprende.'}</div>
+        <p class="why"><strong>Compara con el modelo:</strong> ${m.explain}</p>`;
+      if (m.follow) {
+        body += `<p class="mission-q"><strong>Pregunta extra:</strong> ${m.follow.ask}</p>
+          <div class="opts">${optHtml(m.follow.options, p.fol, m.follow.correct, 'fol', true)}</div>`;
+        if (p.fol !== null) body += `<p class="why">${m.follow.feedback}</p>`;
+      }
+      const nextIdx = MISSIONS.findIndex((x) => x.id === m.id) + 1;
+      const nextM = MISSIONS[nextIdx];
+      body += `<div class="actions">
+        ${nextM ? `<button class="btn primary" type="button" data-action="goto" data-id="${nextM.id}">Siguiente: ${nextM.tab}</button>` : ''}
+        <button class="btn" type="button" data-action="replay" data-id="${m.id}">Repetir misión</button>
+      </div></div>`;
+    }
+
+    $('active-mission').innerHTML = body;
+
+    // Bind Mission 3 manual zoom slider if present
+    const zSlider = $('zoom-slider');
+    if (zSlider) {
+      zSlider.addEventListener('input', () => {
+        state.zoom.playing = false;
+        state.zoom.progress = Number(zSlider.value) / 100;
+        $('zoom-out').textContent = zSlider.value + ' %';
+        updateStageBar();
+        state.dirty = true;
+        ensureLoop();
+        if (state.zoom.progress >= 1 && !state.zoom.completedOnce) {
+          state.zoom.completedOnce = true;
+          onZoomFinished();
+        }
+      });
+    }
+
+    // Overview grid
+    $('mission-grid').innerHTML = MISSIONS.map((item) => {
+      const ip = prog(item.id);
+      const istars = starsFor(item);
+      const isAct = state.activeMission === item.id;
+      return `<article class="mini-card ${isAct ? 'active' : ''} ${ip.done ? 'done' : ''}">
+        <div>
+          <div class="mission-head">
+            <div><div class="mission-kicker">${item.kicker}</div><h4>${item.title}</h4></div>
+            <div class="stars" aria-label="${istars.filter(Boolean).length} de ${istars.length} estrellas">${istars.map((s) => STAR.replace('<svg', `<svg class="${s ? 'on' : ''}"`)).join('')}</div>
+          </div>
+          <p style="margin-top:6px">${ip.done ? 'Completada' : item.goalText(ip)}</p>
+        </div>
+        <button class="btn ${isAct ? 'primary' : ''}" type="button" data-goto="${item.id}">${isAct ? 'Misión abierta' : 'Abrir misión'}</button>
+      </article>`;
+    }).join('');
+  }
+
+  function selectMission(id, shouldSetup = true) {
+    state.mode = 'mission';
+    state.activeMission = id;
+    const m = MISSIONS.find((x) => x.id === id);
+    if (m && shouldSetup) m.setup();
+    renderMissionUI();
+    toast(`Misión abierta: ${m.title}`);
+  }
+
+  function scrollToSimIfNeeded() {
+    const r = sim.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > window.innerHeight) {
+      sim.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'center' });
+    }
+  }
+
+  // ---------- Event Listeners ----------
+  $('mission-tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-tab]');
+    if (!b) return;
+    selectMission(b.dataset.tab, true);
+  });
+
+  $('mission-grid').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-goto]');
+    if (!b) return;
+    selectMission(b.dataset.goto, true);
+    scrollToSimIfNeeded();
+  });
+
+  $('active-mission').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-action]');
+    if (!b) return;
+    const id = b.dataset.id;
+    const m = MISSIONS.find((x) => x.id === id);
+    if (!m) return;
+    const p = prog(id);
+
+    switch (b.dataset.action) {
+      case 'pred':
+        p.pred = +b.dataset.i;
+        saveProgress();
+        state.mode = 'mission';
+        if (state.view !== (id === 'm3' ? 'zoom' : id === 'm4' ? 'bohr' : 'scattering')) {
+          m.setup();
+        }
+        renderMissionUI();
+        toast(`Predicción guardada. ¡Toca «${m.actionLabel}» para comprobarlo!`);
+        break;
+      case 'setup':
+        state.mode = 'mission';
+        m.setup();
+        renderMissionUI();
+        toast('Experimento preparado');
+        break;
+      case 'fire':
+        state.mode = 'mission';
+        if ((id === 'm1' && state.model !== 'thomson') || (id === 'm2' && state.model !== 'rutherford')) {
+          m.setup();
+        }
+        handleMissionPrimaryAction(id);
+        break;
+      case 'fol':
+        p.fol = +b.dataset.i;
+        saveProgress();
+        if (p.fol === m.follow.correct) {
+          toast('¡Estrella extra!');
+          celebrate();
+        } else {
+          toast('Lee la explicación abajo para ver por qué.');
+        }
+        renderMissionUI();
+        break;
+      case 'goto':
+        selectMission(id, true);
+        break;
+      case 'replay':
+        progress[id] = { pred: null, done: false, fol: null, runs: 0, zoomDone: false };
+        saveProgress();
+        selectMission(id, true);
+        break;
+    }
+  });
+
+  $('stage-action').addEventListener('click', () => {
+    if (state.view === 'scattering') startBeamRun('stage');
+    else if (state.view === 'zoom') startZoomRun('stage');
+    else if (state.view === 'bohr') triggerBohrEnergy('stage');
+  });
+
+  $('stage-reset').addEventListener('click', () => {
+    if (state.mode === 'mission') {
+      const m = MISSIONS.find((x) => x.id === state.activeMission);
+      if (m) m.setup();
+      renderMissionUI();
+    } else {
+      setupScatteringScenario(state.model, state.particleCount, 1911);
+    }
+    toast('Escenario reiniciado');
+  });
+
+  sim.addEventListener('pointerdown', (e) => {
+    if (state.view !== 'bohr') return;
+    const rect = sim.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) * W) / rect.width;
+    const y = ((e.clientY - rect.top) * H) / rect.height;
+    // Lamp tap target on left side
+    if (x >= 45 && x <= 205 && y >= 150 && y <= 330) {
+      triggerBohrEnergy('stage');
+    }
+  });
+
+  // Custom controls ("Laboratorio libre")
+  $('custom-models').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-model]');
+    if (!b) return;
+    state.mode = 'custom';
+    setupScatteringScenario(b.dataset.model, Number($('particle-count').value), 1911);
+    toast(`Laboratorio libre: modelo de ${b.dataset.model === 'thomson' ? 'Thomson' : 'Rutherford'}`);
+  });
+
+  $('particle-count').addEventListener('input', () => {
+    const count = Number($('particle-count').value);
+    $('particle-out').textContent = String(count);
+    state.mode = 'custom';
+    setupScatteringScenario(state.model, count, 1911);
+  });
+
+  $('custom-fire').addEventListener('click', () => {
+    state.mode = 'custom';
+    setupScatteringScenario(state.model, Number($('particle-count').value), 1911);
+    startBeamRun('custom');
+    scrollToSimIfNeeded();
+  });
+
+  $('reset-progress').addEventListener('click', (e) => {
+    const b = e.currentTarget;
+    if (b.dataset.confirm !== '1') {
+      b.dataset.confirm = '1';
+      b.textContent = '¿Seguro? Toca otra vez';
+      setTimeout(() => {
+        b.dataset.confirm = '';
+        b.textContent = 'Borrar progreso';
+      }, 3000);
+      return;
+    }
+    progress = {};
+    saveProgress();
+    b.dataset.confirm = '';
+    b.textContent = 'Borrar progreso';
+    selectMission('m1', true);
+    toast('Progreso borrado');
+  });
+
+  // ---------- Init ----------
+  MISSIONS[0].setup();
+  renderMissionUI();
+  new ResizeObserver(resize).observe(sim);
+  resize();
+})();
+</script>
+</body>
+</html>
