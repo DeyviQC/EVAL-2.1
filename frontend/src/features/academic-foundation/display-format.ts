@@ -1,3 +1,4 @@
+import { recordedInstant } from './RecordedTime.js';
 // Display helpers shared by the role screens. They only change how stored values look, never the values.
 
 const lowercaseParticles = new Set(['de', 'del', 'la', 'las', 'los', 'y', 'e', 'da', 'van', 'von']);
@@ -45,7 +46,10 @@ const shortDate = new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'sho
 
 function parse(value: string): Date | null {
   // A bare calendar date is read at noon UTC so it is the same day in Lima.
-  const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T12:00:00Z` : value);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return new Date(`${value}T12:00:00Z`);
+  // Database timestamps («2026-12-02 01:21:43.236290») are UTC, the same reading as RecordedTime.
+  const recorded = recordedInstant(value);
+  const date = new Date(recorded ?? value);
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
@@ -85,4 +89,20 @@ export function honorificSurname(raw: string): string {
     if (!particle) break;
   }
   return particles.join(' ');
+}
+
+const dateTime = new Intl.DateTimeFormat('es-PE', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+  timeZone: 'America/Lima',
+});
+
+/** «20 nov. 2026, 16:57» in Lima time. Empty when the value is not a date. */
+export function formatDateTime(value: string): string {
+  const date = parse(value);
+  return date ? dateTime.format(date) : '';
 }

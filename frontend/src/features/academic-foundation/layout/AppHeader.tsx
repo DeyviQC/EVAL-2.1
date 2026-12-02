@@ -40,10 +40,10 @@ export function AppHeader({
           <span className="inline-flex items-center px-2.5 md:px-3 py-1 rounded-full text-xs font-semibold bg-primary-soft text-primary shrink-0">
             {activeLabel}
           </span>
-          <span className="text-border text-xs hidden sm:inline" aria-hidden="true">
+          <span className="text-border text-xs hidden lg:inline" aria-hidden="true">
             /
           </span>
-          <h2 className="text-xs font-medium text-text-muted truncate hidden sm:block">Tu espacio académico</h2>
+          <h2 className="text-xs font-medium text-text-muted truncate hidden lg:block">Tu espacio académico</h2>
         </div>
 
         {/* Center: Global Search trigger with Ctrl+K */}

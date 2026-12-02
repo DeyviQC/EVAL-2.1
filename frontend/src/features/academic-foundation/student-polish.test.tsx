@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import {
   formatDate,
   formatDateRange,
+  formatDateTime,
   formatPersonName,
   formatShortDate,
   givenName,
@@ -12,6 +13,7 @@ import { createViewHistory, type HistoryPort } from './view-history.js';
 import { StudentHome } from './dashboard/StudentHome.js';
 import { TeacherHome } from './dashboard/TeacherHome.js';
 import { LabCatalogList } from './LabsWorkspace.js';
+import { auditEventLabel, auditStateLabel } from './AuditWorkspace.js';
 import { PrivacyNoticeDialog } from '../privacy/PrivacyNoticeDialog.js';
 
 type Case = readonly [string, () => void];
@@ -60,6 +62,9 @@ export const studentPolishCases: readonly Case[] = [
       assert(formatShortDate('2026-12-02') === '2 dic.', formatShortDate('2026-12-02'));
       assert(formatShortDate('2026-11-27T15:00:00Z') === '27 nov.', formatShortDate('2026-11-27T15:00:00Z'));
       assert(formatShortDate('no es fecha') === '');
+      // Database timestamps are UTC: 01:21 UTC on 2 December is the evening of 1 December in Lima.
+      assert(formatShortDate('2026-12-02 01:21:43.236290') === '1 dic.', formatShortDate('2026-12-02 01:21:43.236290'));
+      assert(formatDateTime('2026-11-20 21:57:58') === '20 nov. 2026, 16:57', formatDateTime('2026-11-20 21:57:58'));
       assert(formatDate('2026-11-23') === '23 nov. 2026', formatDate('2026-11-23'));
       assert(
         formatDateRange('2026-10-12', '2026-12-18') === '12 oct. – 18 dic.',
@@ -116,6 +121,17 @@ export const studentPolishCases: readonly Case[] = [
       assert(!teacher.includes('nada se envía al docente'), 'teacher intro');
       assert(teacher.includes('Proyéctalos en clase'), 'teacher intro names the classroom use');
       assert(student.includes('Práctica libre: nada se envía al docente.'), 'student intro unchanged');
+    },
+  ],
+  [
+    'the audit log shows events and states in Spanish, not internal codes',
+    () => {
+      assert(auditEventLabel('created') === 'Creación');
+      assert(auditEventLabel('transferred') === 'Traslado');
+      assert(auditEventLabel('future_kind') === 'future_kind', 'unknown codes stay visible');
+      assert(auditStateLabel('active') === 'activo');
+      assert(auditStateLabel('planned') === 'planificado');
+      assert(auditStateLabel(null) === 'sin estado');
     },
   ],
   [
