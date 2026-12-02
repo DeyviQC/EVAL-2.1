@@ -1,3 +1,4 @@
+import { formatDate, formatPersonName } from './display-format.js';
 import { consultationMatch } from './consultation-search.js';
 import { useVicePrincipalTask } from './VicePrincipalWorkspace.js';
 import { useEffect, useRef, useState } from 'react';
@@ -78,11 +79,6 @@ export function HistoryWorkspace({
   return (
     <section aria-label={studentView ? 'Mi historial' : 'Historial académico'} aria-busy={busy} className="space-y-6">
       <header className="border-b border-border/80 pb-5">
-        <div className="flex items-center gap-2 mb-1.5">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-accent bg-accent-soft/60 px-2.5 py-0.5 rounded-full">
-            TRAYECTORIA ESCOLAR
-          </span>
-        </div>
         <h2 className="font-serif text-2xl sm:text-3xl font-normal text-text tracking-tight">
           {studentView ? 'Mi historial' : 'Historial académico'}
         </h2>
@@ -97,10 +93,7 @@ export function HistoryWorkspace({
         <div className="bg-surface border border-border rounded-xl p-4 shadow-xs flex flex-wrap items-end gap-3 max-w-lg">
           {task === null && (
             <div className="flex-1 min-w-[200px]">
-              <label
-                className="block text-xs font-semibold text-text uppercase tracking-wider mb-1"
-                htmlFor="history-kind"
-              >
+              <label className="block text-xs font-semibold text-text mb-1" htmlFor="history-kind">
                 Tipo de historial
               </label>
               <select
@@ -208,12 +201,14 @@ export function HistoryWorkspace({
           const isStateActive = r.state === 'active';
           return (
             <article
-              aria-label={'Registro ' + r.id}
+              aria-label={studentView ? r.period_name : 'Registro ' + r.id}
               key={r.id}
               className="rounded-2xl border border-border bg-surface p-5 shadow-xs hover:border-primary/40 transition-all flex flex-col gap-2"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-bold text-base text-text">{'student_name' in r ? r.student_name : r.entry_name}</h3>
+                <h3 className="font-bold text-base text-text">
+                  {studentView ? r.period_name : 'student_name' in r ? formatPersonName(r.student_name) : r.entry_name}
+                </h3>
                 <span
                   className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${isStateActive ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20' : 'bg-surface-2 text-text-muted border-border'}`}
                 >
@@ -221,20 +216,25 @@ export function HistoryWorkspace({
                 </span>
               </div>
               <p className="text-xs text-text font-medium">
-                {r.period_name} · {r.grade_name} · {r.section_name}
+                {studentView
+                  ? `${r.grade_name} · ${r.section_name}`
+                  : `${r.period_name} · ${r.grade_name} · ${r.section_name}`}
               </p>
-              {'teacher_name' in r && <p className="text-xs text-text-muted">Docente original: {r.teacher_name}</p>}
+              {'teacher_name' in r && (
+                <p className="text-xs text-text-muted">Docente original: {formatPersonName(r.teacher_name)}</p>
+              )}
               <p className="hidden">Estado: {labels[r.state]}</p>
               {'period_state' in r && <p className="text-xs text-text-muted">Período: {labels[r.period_state]}</p>}
               <p className="text-xs text-text-muted">
-                Desde: {r.effective_from} · Hasta: {r.effective_until ?? 'Sin cierre registrado'}
+                Desde: {formatDate(r.effective_from) || r.effective_from} · Hasta:{' '}
+                {r.effective_until ? formatDate(r.effective_until) || r.effective_until : 'Sin cierre registrado'}
               </p>
               {'replaces_assignment_id' in r && r.replaces_assignment_id && (
                 <p className="text-xs text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 px-3 py-1.5 rounded-lg inline-block">
                   Reemplaza la asignación {r.replaces_assignment_id}. El contexto anterior se conserva.
                 </p>
               )}
-              <p className="text-[11px] text-text-muted font-mono pt-1">Registro {r.id}</p>
+              {!studentView && <p className="text-[11px] text-text-muted font-mono pt-1">Registro {r.id}</p>}
             </article>
           );
         })}

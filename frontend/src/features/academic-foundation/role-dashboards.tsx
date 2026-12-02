@@ -142,6 +142,15 @@ export function dashboardRole(wire: unknown): DashboardRole {
 export function allowedSection(role: DashboardRole, id: string | null) {
   return id === null || roleMenus[role].some((e) => e.id === id);
 }
+/** Resolves a shortcut id to the section that actually opens it for this role. */
+export function sectionFor(role: DashboardRole, id: string | null): string | null {
+  // The weekly calendar lives inside each course, so «Calendario» opens the role's course list.
+  if (id === 'weeks' && !allowedSection(role, 'weeks')) {
+    const courses = roleMenus[role].find((e) => e.id === 'my_enrollments' || e.id === 'my_assignments');
+    return courses?.id ?? id;
+  }
+  return id;
+}
 function DirectorHome({
   name,
   onSelect,

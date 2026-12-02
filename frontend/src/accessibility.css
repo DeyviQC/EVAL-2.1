@@ -33,17 +33,17 @@ html:not(.dark):not([data-theme='dark']) .text-emerald-600.bg-emerald-50 {
 }
 
 /*
- * Vice principal, narrow screens: the search button is icon-only. Its "Buscar..." text is hidden
+ * Narrow screens (every role): the search button is icon-only. Its "Buscar..." text is hidden
  * visually but kept as the accessible name (the button no longer carries a separate aria-label).
  */
 @media (max-width: 520px) {
-  .eval-layout[data-role='vice_principal'] header.sticky button[aria-keyshortcuts='Control+K'] {
+  .eval-layout header.sticky button[aria-keyshortcuts='Control+K'] {
     flex: 0 0 44px;
     width: 44px;
     max-width: 44px;
     padding: 0.65rem;
   }
-  .eval-layout[data-role='vice_principal'] header.sticky button[aria-keyshortcuts='Control+K'] > span > span {
+  .eval-layout header.sticky button[aria-keyshortcuts='Control+K'] > span > span {
     position: absolute;
     width: 1px;
     height: 1px;

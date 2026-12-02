@@ -1,5 +1,6 @@
 import { Search, Bell, Sun, Moon, LogOut } from 'lucide-react';
 import type { OwnAccount } from '../accounts.js';
+import { formatPersonName, givenName, personInitials } from '../display-format.js';
 
 type Props = {
   activeLabel?: string | undefined;
@@ -29,15 +30,7 @@ export function AppHeader({
   onStudentLogout,
 }: Props) {
   const studentMenu = !!onStudentLogout;
-  const initials = account?.name
-    ? account.name
-        .split(/\s+/)
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((w) => w[0])
-        .join('')
-        .toUpperCase()
-    : 'E';
+  const initials = personInitials(account?.name ?? '');
 
   return (
     <header className="sticky top-0 z-20 mx-auto mb-4 md:mb-6 w-full max-w-6xl bg-bg/95 px-3 py-2 md:px-4 md:py-3 backdrop-blur-xl lg:px-6">
@@ -57,13 +50,13 @@ export function AppHeader({
         <button
           type="button"
           onClick={onOpenCommand}
-          className="flex items-center justify-between gap-2 md:gap-3 px-3 md:px-3.5 py-1.5 md:py-2 text-xs text-text-muted bg-surface-2/80 hover:bg-surface-2 border border-border/70 rounded-full flex-1 max-w-[200px] sm:max-w-[260px] lg:w-64 transition-colors text-left"
+          className="flex items-center justify-between gap-2 md:gap-3 px-3 md:px-3.5 min-h-11 text-xs text-text-muted bg-surface-2/80 hover:bg-surface-2 border border-border/70 rounded-full flex-1 max-w-[200px] sm:max-w-[260px] lg:w-64 transition-colors text-left"
           aria-keyshortcuts="Control+K"
           title="Buscar o abrir comandos (Ctrl+K)"
         >
           <span className="flex items-center gap-2 truncate">
             <Search className="w-4 h-4 md:w-3.5 md:h-3.5 text-text-muted shrink-0" />
-            <span className="truncate">Buscar...</span>
+            <span className="truncate">Buscar…</span>
           </span>
           <kbd className="hidden md:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-text-muted bg-surface rounded border border-border shrink-0">
             Ctrl K
@@ -76,7 +69,7 @@ export function AppHeader({
           <button
             type="button"
             onClick={onToggleTheme}
-            className="p-2.5 md:p-2 rounded-full text-text-muted hover:text-text hover:bg-surface-2 transition-colors"
+            className="grid h-11 w-11 place-items-center rounded-full text-text-muted hover:text-text hover:bg-surface-2 transition-colors focus-visible:outline-2 focus-visible:outline-primary"
             title={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
             aria-label={isDark ? 'Modo claro' : 'Modo oscuro'}
           >
@@ -92,7 +85,7 @@ export function AppHeader({
             <button
               type="button"
               onClick={onNotifications}
-              className="relative p-2.5 md:p-2 rounded-full text-text-muted hover:text-text hover:bg-surface-2 transition-colors"
+              className="relative grid h-11 w-11 place-items-center rounded-full text-text-muted hover:text-text hover:bg-surface-2 transition-colors focus-visible:outline-2 focus-visible:outline-primary"
               title="Notificaciones"
               aria-label={unread ? `Notificaciones, ${unread} sin leer` : 'Notificaciones'}
             >
@@ -160,8 +153,8 @@ export function AppHeader({
           <button
             type="button"
             onClick={onOpenProfile}
-            className={`items-center gap-2 pl-1 pr-2 py-1 rounded-full hover:bg-surface-2 border border-transparent hover:border-border transition-colors ${studentMenu ? 'hidden md:flex' : 'flex'}`}
-            title={account?.name ? `${account.name} (${profileLabel})` : 'Mi perfil'}
+            className={`items-center gap-2 min-h-11 pl-1.5 pr-2 rounded-full hover:bg-surface-2 border border-transparent hover:border-border transition-colors ${studentMenu ? 'hidden md:flex' : 'flex'}`}
+            title={account?.name ? `${formatPersonName(account.name)} (${profileLabel})` : 'Mi perfil'}
           >
             <span className="sr-only">Abrir mi cuenta</span>
             <span
@@ -171,7 +164,7 @@ export function AppHeader({
               {initials}
             </span>
             <span className="hidden lg:inline text-xs font-medium text-text max-w-[120px] truncate text-left">
-              {account?.name?.split(' ')[0] ?? 'Usuario'}
+              {(account?.name && givenName(account.name)) || 'Usuario'}
             </span>
           </button>
         </div>

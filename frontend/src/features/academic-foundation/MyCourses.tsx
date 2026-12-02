@@ -11,6 +11,7 @@ import type { StudentDashboard } from './student-dashboard.js';
 import type { WeeksClient } from './weeks.js';
 import type { ActivityClient } from './activities.js';
 import { CourseClassroomButtons } from './CourseClassroomButtons.js';
+import { formatPersonName } from './display-format.js';
 import {
   courseClassrooms,
   emptyClassroom,
@@ -51,6 +52,21 @@ function getSubjectAccent(subject: string) {
       chip: 'bg-teal-50 text-teal-700 dark:bg-teal-950/40 dark:text-teal-300 border-teal-200 dark:border-teal-800',
     };
   return { bar: 'bg-primary', chip: 'bg-primary-soft text-primary border-primary/20' };
+}
+
+export function CoursesLoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <div className="flex flex-wrap items-center gap-3 p-4 rounded-xl bg-danger/10 border border-danger/20 text-danger text-sm">
+      <p role="alert">{message}</p>
+      <button
+        type="button"
+        className="min-h-11 rounded-lg px-4 font-semibold text-primary focus-visible:outline-2 focus-visible:outline-primary"
+        onClick={onRetry}
+      >
+        Reintentar
+      </button>
+    </div>
+  );
 }
 
 export function MyCourses({
@@ -210,7 +226,9 @@ export function MyCourses({
       ? 'Biblioteca'
       : materialsOnly
         ? 'Materiales'
-        : 'Mis cursos';
+        : teacherMode
+          ? 'Cursos y aulas'
+          : 'Mis cursos';
 
   return (
     <section
@@ -220,18 +238,15 @@ export function MyCourses({
     >
       {!selected && !studentCatalog && (
         <header className="border-b border-border/80 pb-5">
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-accent bg-accent-soft/60 px-2.5 py-0.5 rounded-full">
-              {libraryOnly ? 'RECURSOS Y BIBLIOTECA' : materialsOnly ? 'MATERIALES DE APRENDIZAJE' : 'AULAS VIRTUALES'}
-            </span>
-          </div>
           <h3 className="font-serif text-2xl sm:text-3xl font-normal text-text tracking-tight">{sectionTitle}</h3>
           <p className="text-xs sm:text-sm text-text-muted mt-1">
             {libraryOnly
               ? 'Consulta y descarga libros, guías y recursos de consulta para tus áreas.'
               : materialsOnly
                 ? 'Revisa los materiales y documentos de clase compartidos por tus docentes.'
-                : 'Espacio de aprendizaje de tus áreas curriculares, tareas y seguimiento.'}
+                : teacherMode
+                  ? 'Elige el grado y la sección para abrir el aula de la semana.'
+                  : 'Espacio de aprendizaje de tus áreas curriculares, tareas y seguimiento.'}
           </p>
         </header>
       )}
@@ -286,11 +301,7 @@ export function MyCourses({
         </div>
       )}
 
-      {phase === 'error' && (
-        <div className="p-4 rounded-xl bg-danger/10 border border-danger/20 text-danger text-sm">
-          <p role="alert">{message}</p>
-        </div>
-      )}
+      {phase === 'error' && <CoursesLoadError message={message} onRetry={() => void load()} />}
 
       <button
         hidden={!!selected}
@@ -394,7 +405,9 @@ export function MyCourses({
                           Aula {row.grade} · {row.section}
                         </p>
                         <div className="mt-4 pt-3 border-t border-border/60">
-                          <p className="text-xs font-medium text-text truncate whitespace-pre-wrap">👤 {row.teacher}</p>
+                          <p className="text-xs font-medium text-text truncate whitespace-pre-wrap">
+                            👤 {formatPersonName(row.teacher)}
+                          </p>
                           <p className="text-[11px] text-text-muted truncate mt-0.5">
                             📅 {row.period} ·{' '}
                             {row.state === 'planned'

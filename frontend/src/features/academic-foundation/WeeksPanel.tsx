@@ -26,6 +26,7 @@ import {
 } from './ActivityAttachments.js';
 import { type Course } from './courses.js';
 import { initialWeek } from './weekly-navigation.js';
+import { formatDateRange, formatShortDate } from './display-format.js';
 import {
   type CourseCalendar,
   type WeeksClient,
@@ -33,6 +34,19 @@ import {
   type WeekSelection,
   type WeekAssociation,
 } from './weeks.js';
+
+/** «Proyectar semana» is a teacher's classroom tool for the week's view. */
+export function showsWeekProjection({
+  teacherMode,
+  bucket,
+  hasCalendar,
+}: {
+  teacherMode: boolean;
+  bucket: WeekSelection['bucket'];
+  hasCalendar: boolean;
+}) {
+  return teacherMode && bucket === 'week' && hasCalendar;
+}
 
 export function WeeksPanel({
   course,
@@ -444,7 +458,7 @@ export function WeeksPanel({
       )}
 
       {/* Classroom Projection Button */}
-      {selection.bucket === 'week' && calendar && (
+      {showsWeekProjection({ teacherMode, bucket: selection.bucket, hasCalendar: !!calendar }) && (
         <div className="flex justify-end pt-1">
           <button
             className="eval-primary-action inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-950 dark:bg-navy-800 text-white text-xs font-semibold shadow-xs transition-all cursor-pointer border border-white/10"
@@ -490,7 +504,7 @@ export function WeeksPanel({
           </h4>
           {selection.bucket === 'week' && (
             <p className="text-xs text-text-muted mt-0.5">
-              {currentWeek?.start_on} a {currentWeek?.end_on}
+              {currentWeek ? formatDateRange(currentWeek.start_on, currentWeek.end_on) : null}
             </p>
           )}
         </div>
@@ -866,7 +880,7 @@ export function WeeksPanel({
               <option value="">Sin semana</option>
               {currentWeeks.map((week) => (
                 <option key={week.id} value={week.id}>
-                  Semana {week.number} · {week.start_on}
+                  Semana {week.number} · {formatShortDate(week.start_on)}
                 </option>
               ))}
             </select>

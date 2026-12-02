@@ -98,3 +98,7 @@ test('the shipped lab catalog lists every simulator file and nothing else',()=>{
  const shipped=labCatalog(JSON.parse(readFileSync('public/simuladores/catalog.json','utf8')));
  assert.deepEqual(shipped.map(lab=>lab.file).sort(),readdirSync('public/simuladores').filter(name=>name.endsWith('.html')).sort());
 });
+import {studentRegressionCases} from '../.test-build/features/academic-foundation/student-regressions.test.js';
+for(const [name,run] of studentRegressionCases)test(name,run);
+import {studentPolishCases} from '../.test-build/features/academic-foundation/student-polish.test.js';
+for(const [name,run] of studentPolishCases)test(name,run);
