@@ -195,17 +195,24 @@ final class StudentQuickLoginTest extends TestCase
         (new StudentAccessService($this->db))->issue($this->actor($this->teacher), $this->section, []);
     }
 
-    public function test_teacher_with_active_assignment_can_see_the_section(): void
+    public function test_teacher_with_active_assignment_cannot_manage_cards(): void
     {
         $section = $this->db->table('sections')->where('id', $this->section)->first();
         $period = $this->db->table('academic_periods')->where('state', 'active')->value('id');
         $entry = $this->migration->table('instructional_entries')->insertGetId(['name' => 'Mat', 'name_key' => 'e'.bin2hex(random_bytes(6)), 'is_active' => 1, 'kind' => 'subject']);
         $this->migration->table('teaching_assignments')->insert(['teacher_id' => $this->teacher, 'academic_period_id' => $period, 'instructional_entry_id' => $entry,
             'grade_id' => $section->grade_id, 'section_id' => $this->section, 'state' => 'active', 'effective_from' => '2026-01-01', 'operational_start_key' => random_int(1, PHP_INT_MAX)]);
-        $view = (new StudentAccessService($this->db))->classroom($this->actor($this->teacher), $this->section);
-        $this->assertSame([$this->student], array_column($view['students'], 'id'));
-        $this->assertNull($view['students'][0]['card_issued_at']);
-        $this->assertSame([$this->section], array_column((new StudentAccessService($this->db))->sections($this->actor($this->teacher))['items'], 'id'));
+        $service = new StudentAccessService($this->db);
+        $actor = $this->actor($this->teacher);
+        foreach ([fn () => $service->sections($actor), fn () => $service->classroom($actor, $this->section),
+            fn () => $service->issue($actor, $this->section, []), fn () => $service->revoke($actor, $this->student)] as $command) {
+            try {
+                $command();
+                $this->fail('Teacher must not manage student credentials');
+            } catch (AcademicCommandFailure $failure) {
+                $this->assertSame('forbidden', $failure->category);
+            }
+        }
     }
 
     public function test_vice_principal_lists_every_active_section_ordered_by_grade(): void
