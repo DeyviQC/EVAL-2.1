@@ -1,4 +1,5 @@
 CREATE DATABASE IF NOT EXISTS eval_u11_test CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_cs;
+GRANT SELECT, INSERT, UPDATE ON eval_u11_test.student_import_drafts TO 'eval_u1_runtime'@'127.0.0.1';
 GRANT ALL PRIVILEGES ON eval_u11_test.* TO 'eval_u1_migration'@'127.0.0.1';
 GRANT SELECT ON eval_u11_test.* TO 'eval_u1_runtime'@'127.0.0.1';
 GRANT UPDATE(last_ordinal) ON eval_u11_test.academic_write_guard TO 'eval_u1_runtime'@'127.0.0.1';
@@ -13,7 +14,7 @@ GRANT INSERT, UPDATE ON eval_u11_test.local_login_limits TO 'eval_u1_runtime'@'1
 
 GRANT INSERT(student_id,academic_period_id,grade_id,section_id,state,effective_from,effective_until,operational_start_key), UPDATE(state,effective_until,operational_end_key) ON eval_u11_test.student_enrollments TO 'eval_u1_runtime'@'127.0.0.1';
 
-GRANT INSERT(teacher_id,academic_period_id,instructional_entry_id,grade_id,section_id,state,effective_from,effective_until,operational_start_key,replaces_assignment_id), UPDATE(state,effective_until,operational_start_key,operational_end_key) ON eval_u11_test.teaching_assignments TO 'eval_u1_runtime'@'127.0.0.1';
+GRANT INSERT(teacher_id,academic_period_id,instructional_entry_id,grade_id,section_id,state,effective_from,effective_until,operational_start_key,replaces_assignment_id), UPDATE(teacher_id,instructional_entry_id,grade_id,section_id,effective_from,state,effective_until,operational_start_key,operational_end_key) ON eval_u11_test.teaching_assignments TO 'eval_u1_runtime'@'127.0.0.1';
 
 GRANT INSERT(teaching_assignment_id) ON eval_u11_test.activity_references TO 'eval_u1_runtime'@'127.0.0.1';
 

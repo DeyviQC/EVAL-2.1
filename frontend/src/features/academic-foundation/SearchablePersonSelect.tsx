@@ -2,8 +2,8 @@ import { useEffect, useId, useRef, useState } from 'react';
 
 type Person = { id: string; name: string };
 
-export function SearchablePersonSelect({ label, name, people, excludedId, defaultValue = '', className }: {
-  label: string; name: string; people: Person[]; excludedId?: string; defaultValue?: string; className?: string;
+export function SearchablePersonSelect({ label, name, people, excludedId, defaultValue = '', className,compact=false }: {
+  label: string; name: string; people: Person[]; excludedId?: string; defaultValue?: string; className?: string;compact?:boolean;
 }) {
   const inputId = useId(), listId = useId();
   const root = useRef<HTMLDivElement>(null);
@@ -28,7 +28,7 @@ export function SearchablePersonSelect({ label, name, people, excludedId, defaul
     root.current?.querySelector<HTMLInputElement>('input[type="search"]')?.focus();
   }
 
-  return <div className="vp-person-search" ref={root}>
+  return <div className={'vp-person-search'+(compact?' is-compact':'')} ref={root}>
     <label htmlFor={inputId}>{label}</label>
     <input id={inputId} type="search" role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls={listId}
       aria-activedescendant={open && matches[active] ? `${listId}-${matches[active].id}` : undefined}
@@ -48,6 +48,6 @@ export function SearchablePersonSelect({ label, name, people, excludedId, defaul
         key={person.id} onMouseDown={event => event.preventDefault()} onClick={() => choose(person)}>{person.name}</button>)}
       {!matches.length && <p>No hay coincidencias entre las personas cargadas.</p>}
     </div>}
-    <small role="status">{selectedPerson ? `Seleccionado: ${selectedPerson.name}` : query ? `${matches.length} coincidencias entre las personas cargadas` : 'Escribe para buscar y elige una persona de la lista.'}</small>
+    {!compact&&<small role="status">{selectedPerson ? `Seleccionado: ${selectedPerson.name}` : query ? `${matches.length} coincidencias entre las personas cargadas` : 'Escribe para buscar y elige una persona de la lista.'}</small>}
   </div>;
 }

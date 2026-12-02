@@ -22,6 +22,7 @@ try {
     $files[]=dirname(__DIR__).'/database/migrations/2026_10_08_000017_create_material_file_versions.php';
     $files[]=dirname(__DIR__).'/database/migrations/2026_11_20_000021_expand_material_size_for_videos.php';
     $files[]=dirname(__DIR__).'/database/migrations/2026_11_20_000022_create_activity_attachments.php';
+    $files[]=dirname(__DIR__).'/database/migrations/2026_12_01_000024_create_student_import_drafts.php';
     $migrator->run($files);
     $stage='runtime_grants';
     $sql=file_get_contents(dirname(__DIR__).'/scripts/u11-runtime-grants.sql');

@@ -13,4 +13,4 @@ GRANT INSERT, UPDATE ON eval_u7_test.local_login_limits TO 'eval_u1_runtime'@'12
 
 GRANT INSERT(student_id,academic_period_id,grade_id,section_id,state,effective_from,effective_until,operational_start_key), UPDATE(state,effective_until,operational_end_key) ON eval_u7_test.student_enrollments TO 'eval_u1_runtime'@'127.0.0.1';
 
-GRANT INSERT(teacher_id,academic_period_id,instructional_entry_id,grade_id,section_id,state,effective_from,effective_until), UPDATE(state,effective_until,operational_start_key,operational_end_key) ON eval_u7_test.teaching_assignments TO 'eval_u1_runtime'@'127.0.0.1';
+GRANT INSERT(teacher_id,academic_period_id,instructional_entry_id,grade_id,section_id,state,effective_from,effective_until), UPDATE(teacher_id,instructional_entry_id,grade_id,section_id,effective_from,state,effective_until,operational_start_key,operational_end_key) ON eval_u7_test.teaching_assignments TO 'eval_u1_runtime'@'127.0.0.1';

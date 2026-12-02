@@ -26,6 +26,16 @@ final class LocalAccountController
     public function handle(Request $request, ?AuthenticatedActor $actor): JsonResponse
     {
         try {
+            if($request->getPathInfo()==='/users/import-preview'){
+                if(!$actor)throw new AcademicCommandFailure('unauthenticated');
+                $own=(new LocalAccountService($this->db))->own($actor);
+                if(!$own['can_manage'])throw new AcademicCommandFailure('forbidden');
+                if(!$request->isMethod('POST')||$request->query->all()||$request->request->all()||array_keys($request->files->all())!==['file'])throw new AcademicCommandFailure('invalid_input');
+                $file=$request->files->get('file');
+                if(!$file instanceof \Symfony\Component\HttpFoundation\File\UploadedFile||!$file->isValid()||strtolower($file->getClientOriginalExtension())!=='xlsx'||$file->getSize()>10*1024*1024)throw new AcademicCommandFailure('invalid_xlsx');
+                $data=(new \App\Application\Accounts\XlsxPreview())->read($file->getPathname());
+                $response=new JsonResponse(['data'=>$data]);$response->headers->set('Cache-Control','no-store, private');return $response;
+            }
             if (! $actor) {
                 throw new AcademicCommandFailure('unauthenticated');
             }$service = new LocalAccountService($this->db);
@@ -41,7 +51,9 @@ final class LocalAccountController
                     throw new AcademicCommandFailure('invalid_input');
                 }
             }
-            if ($request->isMethod('GET') && $input === []) {
+            if(preg_match('#^/users/import-drafts(?:/([a-f0-9]{32}))?$#D',$path,$draftMatch)&&$request->query->all()===[]){
+                $data=(new \App\Application\Accounts\StudentImportDrafts($this->db))->handle($actor,$request->getMethod(),$draftMatch[1]??null,$input);
+            } elseif ($request->isMethod('GET') && $input === []) {
                 if ($path === '/account' && $request->query->all() === []) {
                     $data = $service->own($actor);
                 } elseif ($path === '/account/bootstrap' && $request->query->all() === []) {

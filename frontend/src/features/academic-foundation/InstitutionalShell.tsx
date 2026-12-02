@@ -1,16 +1,22 @@
-import type { DashboardRole } from './role-dashboards.js';
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { QrScanner } from './QrScanner.js';
-import type { SessionView } from './session.js';
-import type { OwnAccount } from './accounts.js';
-import { Spinner } from './InstitutionalUI.js';
-import { PrivacyNoticeDialog } from '../privacy/PrivacyNoticeDialog.js';
-import { AppSidebar } from './layout/AppSidebar.js';
-import { AppHeader } from './layout/AppHeader.js';
-import { MobileNavBar } from './layout/MobileNavBar.js';
-import { CommandPalette } from './layout/CommandPalette.js';
-import type { StudentDashboard } from './student-dashboard.js';
-import { Eye, EyeOff, KeyRound, Lock, QrCode, User } from 'lucide-react';
+import type { DashboardRole } from "./role-dashboards.js";
+import {
+  useCallback,
+  useEffect,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
+import { QrScanner } from "./QrScanner.js";
+import type { SessionView } from "./session.js";
+import type { OwnAccount } from "./accounts.js";
+import { Spinner } from "./InstitutionalUI.js";
+import { PrivacyNoticeDialog } from "../privacy/PrivacyNoticeDialog.js";
+import { AppSidebar } from "./layout/AppSidebar.js";
+import { AppHeader } from "./layout/AppHeader.js";
+import { MobileNavBar } from "./layout/MobileNavBar.js";
+import { CommandPalette } from "./layout/CommandPalette.js";
+import type { StudentDashboard } from "./student-dashboard.js";
+import { Eye, EyeOff, KeyRound, Lock, QrCode, User } from "lucide-react";
 
 type Props = {
   role?: DashboardRole | undefined;
@@ -18,7 +24,8 @@ type Props = {
   onLogin: (input: { login: string; password: string }) => Promise<void>;
   /** Student quick access (school network only). */
   onQrLogin?: ((code: string) => Promise<void>) | undefined;
-  onPinLogin?: ((input: { dni: string; pin: string }) => Promise<void>) | undefined;
+  onPinLogin?:
+    ((input: { dni: string; pin: string }) => Promise<void>) | undefined;
   onLogout: () => Promise<void>;
   onRefresh: () => Promise<void>;
   children?: ReactNode;
@@ -36,15 +43,21 @@ type Props = {
   onActivitySearch?: (id: string) => void;
 };
 
-export function resolveInitialDarkMode(storage: Pick<Storage, 'getItem'>, media: { matches: boolean } | null): boolean {
-  const stored = storage.getItem('eval-theme');
-  if (stored === 'dark') return true;
-  if (stored === 'light') return false;
+export function resolveInitialDarkMode(
+  storage: Pick<Storage, "getItem">,
+  media: { matches: boolean } | null,
+): boolean {
+  const stored = storage.getItem("eval-theme");
+  if (stored === "dark") return true;
+  if (stored === "light") return false;
   return media?.matches ?? false;
 }
 
-export function persistThemeChoice(dark: boolean, storage: Pick<Storage, 'setItem'>): void {
-  storage.setItem('eval-theme', dark ? 'dark' : 'light');
+export function persistThemeChoice(
+  dark: boolean,
+  storage: Pick<Storage, "setItem">,
+): void {
+  storage.setItem("eval-theme", dark ? "dark" : "light");
 }
 
 export function SessionPanel({
@@ -56,7 +69,7 @@ export function SessionPanel({
   onLogout,
   onRefresh,
   children,
-  activeLabel = 'Inicio',
+  activeLabel = "Inicio",
   account,
   profileLabel,
   onNotifications,
@@ -69,20 +82,22 @@ export function SessionPanel({
   onActivitySearch,
 }: Props) {
   // On the teacher subdomain only password sign-in works: the QR and PIN routes answer 404 there.
-  const external = view.channel === 'external';
+  const external = view.channel === "external";
   const onQrLogin = external ? undefined : offeredQrLogin;
   const onPinLogin = external ? undefined : offeredPinLogin;
   const [privacyOpen, setPrivacyOpen] = useState(false);
-  const privacy = privacyOpen ? <PrivacyNoticeDialog onClose={() => setPrivacyOpen(false)} /> : null;
+  const privacy = privacyOpen ? (
+    <PrivacyNoticeDialog onClose={() => setPrivacyOpen(false)} />
+  ) : null;
   const [collapsed, setCollapsed] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
-  const [login, setLogin] = useState('');
-  const [password, setPassword] = useState('');
+  const [login, setLogin] = useState("");
+  const [password, setPassword] = useState("");
   const [passwordVisible, setPasswordVisible] = useState(false);
-  const [mode, setMode] = useState<'password' | 'qr' | 'pin'>('password');
+  const [mode, setMode] = useState<"password" | "qr" | "pin">("password");
   const [scanning, setScanning] = useState(false);
-  const [dni, setDni] = useState('');
-  const [pin, setPin] = useState('');
+  const [dni, setDni] = useState("");
+  const [pin, setPin] = useState("");
   const scanned = useCallback(
     (code: string) => {
       setScanning(false);
@@ -92,34 +107,37 @@ export function SessionPanel({
   );
 
   const [isDark, setIsDark] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return resolveInitialDarkMode(window.localStorage, window.matchMedia('(prefers-color-scheme: dark)'));
+    if (typeof window !== "undefined") {
+      return resolveInitialDarkMode(
+        window.localStorage,
+        window.matchMedia("(prefers-color-scheme: dark)"),
+      );
     }
     return false;
   });
 
   useEffect(() => {
-    if (typeof document !== 'undefined') {
-      document.documentElement.classList.toggle('dark', isDark);
+    if (typeof document !== "undefined") {
+      document.documentElement.classList.toggle("dark", isDark);
     }
   }, [isDark]);
 
   const toggleTheme = () => {
     setIsDark((prev) => {
       const next = !prev;
-      if (typeof window !== 'undefined') {
+      if (typeof window !== "undefined") {
         persistThemeChoice(next, window.localStorage);
       }
       return next;
     });
   };
 
-  const pending = view.phase === 'busy' || view.phase === 'checking';
+  const pending = view.phase === "busy" || view.phase === "checking";
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const input = { login, password };
-    setPassword('');
+    setPassword("");
     setPasswordVisible(false);
     await onLogin(input);
   }
@@ -127,16 +145,20 @@ export function SessionPanel({
   async function submitPin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const input = { dni, pin };
-    setPin('');
+    setPin("");
     await onPinLogin?.(input);
   }
 
   // Checking, expired, or unavailable recovery state
-  if (view.phase === 'checking' || view.phase === 'expired' || view.phase === 'unavailable') {
+  if (
+    view.phase === "checking" ||
+    view.phase === "expired" ||
+    view.phase === "unavailable"
+  ) {
     return (
       <main
         className="eval-session-loading min-h-screen bg-navy-950 flex flex-col items-center justify-center text-white p-6 relative overflow-hidden"
-        aria-busy={view.phase === 'checking'}
+        aria-busy={view.phase === "checking"}
       >
         <div className="relative z-10 flex flex-col items-center text-center max-w-sm">
           <div className="p-3 bg-white/10 rounded-2xl border border-white/15 backdrop-blur-md shadow-xl mb-4">
@@ -148,11 +170,13 @@ export function SessionPanel({
               className="w-14 h-20 object-contain drop-shadow"
             />
           </div>
-          <h1 className="font-serif text-3xl font-normal text-white tracking-tight mb-1">EVAL</h1>
+          <h1 className="font-serif text-3xl font-normal text-white tracking-tight mb-1">
+            EVAL
+          </h1>
           <p className="text-[11px] font-bold uppercase tracking-widest text-accent mb-6">
             I.E. NUESTRA SEÑORA DE LAS MERCEDES · AYACUCHO
           </p>
-          {view.phase === 'checking' ? (
+          {view.phase === "checking" ? (
             <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-xs text-slate-200 shadow-lg">
               <Spinner />
               <span role="status">{view.message}</span>
@@ -165,13 +189,19 @@ export function SessionPanel({
               >
                 {view.message}
               </p>
-              <button type="button" onClick={() => void onRefresh()} className="eval-access-submit">
+              <button
+                type="button"
+                onClick={() => void onRefresh()}
+                className="eval-access-submit"
+              >
                 Reintentar conexión
               </button>
             </div>
           )}
-          {view.phase === 'checking' && (
-            <p className="text-xs text-slate-400 mt-4">Un momento, estamos preparando tu espacio.</p>
+          {view.phase === "checking" && (
+            <p className="text-xs text-slate-400 mt-4">
+              Un momento, estamos preparando tu espacio.
+            </p>
           )}
         </div>
       </main>
@@ -179,13 +209,13 @@ export function SessionPanel({
   }
 
   // Authenticated layout
-  if (view.phase === 'authenticated') {
+  if (view.phase === "authenticated") {
     return (
       <div
         className="eval-layout min-h-screen bg-bg text-text transition-colors duration-200"
         data-role={role}
         data-collapsed={collapsed}
-        data-theme={isDark ? 'dark' : 'light'}
+        data-theme={isDark ? "dark" : "light"}
       >
         <a className="eval-skip-link" href="#eval-main">
           Ir al contenido
@@ -219,9 +249,9 @@ export function SessionPanel({
             onOpenCommand={() => setCommandOpen(true)}
             isDark={isDark}
             onToggleTheme={toggleTheme}
-            onOpenProfile={() => onSelect('account')}
+            onOpenProfile={() => onSelect("account")}
             onPrivacy={() => setPrivacyOpen(true)}
-            onStudentLogout={role === 'student' ? onLogout : undefined}
+            onStudentLogout={role === "student" ? onLogout : undefined}
           />
 
           <main
@@ -230,7 +260,11 @@ export function SessionPanel({
             className="eval-workspace flex-1 px-3 sm:px-4 md:px-6 lg:px-8 pt-20 sm:pt-24 max-w-6xl mx-auto w-full outline-none scroll-mt-24"
           >
             <section className="eval-workspace-content">
-              {children ?? <p className="text-text-muted">No hay información para mostrar.</p>}
+              {children ?? (
+                <p className="text-text-muted">
+                  No hay información para mostrar.
+                </p>
+              )}
             </section>
           </main>
 
@@ -239,7 +273,7 @@ export function SessionPanel({
             role={role}
             selected={selected}
             onSelect={onSelect}
-            pendingCount={role === 'student' ? (pendingTasks ?? null) : unread}
+            pendingCount={role === "student" ? (pendingTasks ?? null) : unread}
           />
         </div>
 
@@ -254,9 +288,9 @@ export function SessionPanel({
           onLogout={() => void onLogout()}
           isDark={isDark}
           onToggleTheme={toggleTheme}
-          studentSnapshot={role === 'student' ? studentSnapshot : null}
-          onCourse={role === 'student' ? onCourseSearch : undefined}
-          onActivity={role === 'student' ? onActivitySearch : undefined}
+          studentSnapshot={role === "student" ? studentSnapshot : null}
+          onCourse={role === "student" ? onCourseSearch : undefined}
+          onActivity={role === "student" ? onActivitySearch : undefined}
         />
         {privacy}
       </div>
@@ -278,7 +312,10 @@ export function SessionPanel({
           <p className="font-serif">Tu comunidad escolar, en un solo lugar</p>
         </div>
 
-        <section className="eval-access-panel" aria-labelledby="eval-access-title">
+        <section
+          className="eval-access-panel"
+          aria-labelledby="eval-access-title"
+        >
           <header>
             <h1 id="eval-access-title">Acceso a EVAL</h1>
             <p className="eval-access-status" role="status" aria-live="polite">
@@ -287,12 +324,16 @@ export function SessionPanel({
           </header>
 
           {(onQrLogin || onPinLogin) && (
-            <div className="eval-access-modes" role="group" aria-label="Forma de ingreso">
+            <div
+              className="eval-access-modes"
+              role="group"
+              aria-label="Forma de ingreso"
+            >
               {(
                 [
-                  ['password', 'Contraseña', Lock],
-                  ...(onQrLogin ? [['qr', 'Tarjeta QR', QrCode]] : []),
-                  ...(onPinLogin ? [['pin', 'DNI y PIN', KeyRound]] : []),
+                  ["password", "Contraseña", Lock],
+                  ...(onQrLogin ? [["qr", "Tarjeta QR", QrCode]] : []),
+                  ...(onPinLogin ? [["pin", "DNI y PIN", KeyRound]] : []),
                 ] as Array<[typeof mode, string, typeof Lock]>
               ).map(([id, label, ModeIcon]) => (
                 <button
@@ -314,29 +355,43 @@ export function SessionPanel({
             </div>
           )}
 
-          {mode === 'qr' && onQrLogin && (
+          {mode === "qr" && onQrLogin && (
             <div className="relative">
               {scanning ? (
-                <QrScanner onCode={scanned} onCancel={() => setScanning(false)} />
+                <QrScanner
+                  onCode={scanned}
+                  onCancel={() => setScanning(false)}
+                />
               ) : (
                 <div className="space-y-3 text-center">
-                  <p className="eval-access-help">Usa la tarjeta QR que te entregó tu docente.</p>
+                  <p className="eval-access-help">
+                    Usa la tarjeta QR que te entregó tu docente.
+                  </p>
                   <button
                     type="button"
                     disabled={pending}
                     onClick={() => setScanning(true)}
                     className="eval-access-submit"
                   >
-                    {pending ? <Spinner /> : <QrCode className="w-4 h-4" aria-hidden="true" />}
-                    <span>{pending ? 'Iniciando sesión…' : 'Escanear mi tarjeta'}</span>
+                    {pending ? (
+                      <Spinner />
+                    ) : (
+                      <QrCode className="w-4 h-4" aria-hidden="true" />
+                    )}
+                    <span>
+                      {pending ? "Iniciando sesión…" : "Escanear mi tarjeta"}
+                    </span>
                   </button>
                 </div>
               )}
             </div>
           )}
 
-          {mode === 'pin' && onPinLogin && (
-            <form onSubmit={(event) => void submitPin(event)} className="eval-access-form">
+          {mode === "pin" && onPinLogin && (
+            <form
+              onSubmit={(event) => void submitPin(event)}
+              className="eval-access-form"
+            >
               <div>
                 <label htmlFor="eval-dni" className="eval-access-label">
                   DNI
@@ -351,7 +406,9 @@ export function SessionPanel({
                   required
                   disabled={pending}
                   value={dni}
-                  onChange={(event) => setDni(event.target.value.replace(/\D/g, ''))}
+                  onChange={(event) =>
+                    setDni(event.target.value.replace(/\D/g, ""))
+                  }
                   placeholder="8 dígitos"
                   className="eval-access-field"
                 />
@@ -371,20 +428,29 @@ export function SessionPanel({
                   required
                   disabled={pending}
                   value={pin}
-                  onChange={(event) => setPin(event.target.value.replace(/\D/g, ''))}
+                  onChange={(event) =>
+                    setPin(event.target.value.replace(/\D/g, ""))
+                  }
                   placeholder="4 dígitos"
                   className="eval-access-field"
                 />
               </div>
-              <button type="submit" disabled={pending} className="eval-access-submit">
+              <button
+                type="submit"
+                disabled={pending}
+                className="eval-access-submit"
+              >
                 {pending && <Spinner />}
-                <span>{pending ? 'Iniciando sesión…' : 'Ingresar'}</span>
+                <span>{pending ? "Iniciando sesión…" : "Ingresar"}</span>
               </button>
             </form>
           )}
 
-          {mode === 'password' && (
-            <form onSubmit={(event) => void submit(event)} className="eval-access-form">
+          {mode === "password" && (
+            <form
+              onSubmit={(event) => void submit(event)}
+              className="eval-access-form"
+            >
               <div>
                 <label htmlFor="eval-login" className="eval-access-label">
                   Usuario
@@ -418,7 +484,7 @@ export function SessionPanel({
                   <input
                     id="eval-password"
                     name="password"
-                    type={passwordVisible ? 'text' : 'password'}
+                    type={passwordVisible ? "text" : "password"}
                     autoComplete="current-password"
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
@@ -430,30 +496,48 @@ export function SessionPanel({
                   <button
                     type="button"
                     className="eval-access-reveal"
-                    aria-label={passwordVisible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                    aria-label={
+                      passwordVisible
+                        ? "Ocultar contraseña"
+                        : "Mostrar contraseña"
+                    }
                     aria-controls="eval-password"
                     disabled={pending}
                     onClick={() => setPasswordVisible((visible) => !visible)}
                   >
-                    {passwordVisible ? <EyeOff size={19} aria-hidden="true" /> : <Eye size={19} aria-hidden="true" />}
+                    {passwordVisible ? (
+                      <EyeOff size={19} aria-hidden="true" />
+                    ) : (
+                      <Eye size={19} aria-hidden="true" />
+                    )}
                   </button>
                 </div>
               </div>
 
-              <button type="submit" disabled={pending} className="eval-access-submit">
+              <button
+                type="submit"
+                disabled={pending}
+                className="eval-access-submit"
+              >
                 {pending && <Spinner />}
-                <span>{pending ? 'Iniciando sesión…' : 'Ingresar'}</span>
+                <span>{pending ? "Iniciando sesión…" : "Ingresar"}</span>
               </button>
             </form>
           )}
 
-          <p className="eval-access-help">Si necesitas ayuda para ingresar, consulta al personal del colegio.</p>
+          <p className="eval-access-help">
+            Si necesitas ayuda para ingresar, consulta al personal del colegio.
+          </p>
         </section>
       </div>
 
       <footer className="eval-access-footer">
         <span>EVAL · Ayacucho, Perú</span>
-        <button type="button" className="eval-access-privacy" onClick={() => setPrivacyOpen(true)}>
+        <button
+          type="button"
+          className="eval-access-privacy"
+          onClick={() => setPrivacyOpen(true)}
+        >
           Privacidad
         </button>
       </footer>

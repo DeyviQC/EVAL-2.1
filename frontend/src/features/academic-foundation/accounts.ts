@@ -4,6 +4,8 @@ import {navigationSections} from './navigation.js';
 import {studentDashboard} from './student-dashboard.js';
 import {studentTasks} from './student-tasks.js';
 import { exact,text,decimalId } from './contracts.js';
+import type {ImportSheet} from './import-file.js';
+import type {PendingDraft,PendingSummary} from './import-pending.js';
 export type Account={id:string;name:string;username:string;role:'teacher'|'student';active:boolean;classroom:{grade:string;section:string}|null};
 export type AccountDirectoryFilters={search?:string;role?:Account['role']|'';status?:'active'|'inactive'|'';grade_id?:string;section_id?:string};
 export type OwnAccount={id:string;name:string;username:string;can_manage:boolean;must_change_password?:boolean};
@@ -12,6 +14,23 @@ export function accountDirectory(wire:unknown):{items:Account[];next_after:strin
 export class AccountError extends Error{constructor(public category:string,public status:number|null,public uncertain=false){super(category);}}
 export function createAccountClient(csrf:()=>string,transport:typeof fetch=fetch){
  let uncertain=false;
+ async function previewXlsx(file:File):Promise<ImportSheet[]>{
+  const token=csrf();if(!token)throw new AccountError('csrf_missing',419);
+  const form=new FormData();form.append('file',file);const abort=new AbortController();let timer:ReturnType<typeof setTimeout>;
+  const deadline=new Promise<never>((_,reject)=>{timer=setTimeout(()=>{abort.abort();reject(new AccountError('preview_timeout',null));},30000);});
+  try{
+   const response=await Promise.race([transport('/users/import-preview',{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',signal:abort.signal,headers:{Accept:'application/json','X-CSRF-TOKEN':token},body:form}),deadline]);
+   const wire=await Promise.race([response.json(),deadline]);
+   if(!response.ok)throw new AccountError(typeof wire?.error==='string'?wire.error:'invalid_response',response.status);
+   const data=exact(wire,['data']).data;if(!Array.isArray(data)||data.length<1||data.length>20)throw new AccountError('invalid_response',200);
+   let count=0;
+   return data.map(value=>{const sheet=exact(value,['name','table']),table=exact(sheet.table,['headers','rows']);if(!Array.isArray(table.headers)||!Array.isArray(table.rows))throw new AccountError('invalid_response',200);
+    count+=table.rows.length;if(count>20000)throw new AccountError('invalid_response',200);
+    const row=(value:unknown)=>{if(!Array.isArray(value)||value.length>100||value.some(cell=>typeof cell!=='string'||cell.length>4096))throw new AccountError('invalid_response',200);return value as string[];};
+    return {name:text(sheet.name),table:{headers:row(table.headers),rows:table.rows.map(row)}};
+   });
+  }finally{clearTimeout(timer!);}
+ }
  async function request(path:string,input?:Record<string,unknown>){const unsafe=input!==undefined;if(unsafe&&uncertain)throw new AccountError('outcome_unknown',null,true);const token=csrf();if(unsafe&&!token)throw new AccountError('csrf_missing',419);
  const abort=new AbortController();let timer:ReturnType<typeof setTimeout>;const deadline=new Promise<never>((_,reject)=>{timer=setTimeout(()=>{abort.abort();reject(Error('Account request timed out'));},10000);});
  try {
@@ -34,6 +53,6 @@ export function createAccountClient(csrf:()=>string,transport:typeof fetch=fetch
   if(filters.section_id)params.set('section_id',decimalId(filters.section_id));
   return accountDirectory(await request('/users?'+params));
  }
- return {bootstrap,overview:async()=>dashboardOverview(exact(await request('/account/overview'),['data']).data),studentDashboard:async()=>studentDashboard(exact(await request('/account/student-dashboard'),['data']).data),studentTasks:async()=>studentTasks(exact(await request('/account/student-tasks'),['data']).data),dashboardRole:async()=>decodeDashboardRole(await request('/account/role')),own:async()=>ownAccount(await request('/account')),directory,create:(name:string,username:string,role:Account['role'])=>mutation('/users',{name,username,role},true),action:(id:string,action:'reset-password'|'deactivate'|'reactivate')=>mutation('/users/'+decimalId(id)+'/'+action,{},action==='reset-password'),changePassword:(current_password:string,password:string)=>mutation('/account/password',{current_password,password}),acknowledgeReview:()=>{uncertain=false;}};
+ return {pendingDrafts:async()=>exact(await request('/users/import-drafts'),['data']).data as PendingSummary[],pendingDraft:async(id:string)=>exact(await request('/users/import-drafts/'+id),['data']).data as PendingDraft,savePendingDraft:async(draft:PendingDraft)=>{const {id,...input}=draft;const result=exact(exact(await request('/users/import-drafts/'+id,input),['data']).data,['version']);if(typeof result.version!=='number')throw new Error('Invalid draft version');return {...draft,version:result.version};},previewXlsx,bootstrap,overview:async()=>dashboardOverview(exact(await request('/account/overview'),['data']).data),studentDashboard:async()=>studentDashboard(exact(await request('/account/student-dashboard'),['data']).data),studentTasks:async()=>studentTasks(exact(await request('/account/student-tasks'),['data']).data),dashboardRole:async()=>decodeDashboardRole(await request('/account/role')),own:async()=>ownAccount(await request('/account')),directory,create:(name:string,username:string,role:Account['role'])=>mutation('/users',{name,username,role},true),action:(id:string,action:'reset-password'|'deactivate'|'reactivate')=>mutation('/users/'+decimalId(id)+'/'+action,{},action==='reset-password'),changePassword:(current_password:string,password:string)=>mutation('/account/password',{current_password,password}),acknowledgeReview:()=>{uncertain=false;}};
 }
 export type AccountClient=ReturnType<typeof createAccountClient>;

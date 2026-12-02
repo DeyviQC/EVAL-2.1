@@ -5,6 +5,7 @@
          failOnWarning="true" failOnRisky="true">
     <testsuites>
         <testsuite name="Unit">
+            <file>tests/Unit/Academic/XlsxPreviewTest.php</file>
             <file>tests/Unit/Academic/TemporalBoundaryTest.php</file>
             <file>tests/Unit/Academic/WriteGuardPreconditionTest.php</file>
             <file>tests/Unit/Academic/AcademicLockSetTest.php</file>

@@ -5,6 +5,24 @@ use Tests\Support\AssignmentTestCase;
 
 final class TeachingAssignmentCommandsTest extends AssignmentTestCase
 {
+    public function testPlannedRevisionRetainsAuditAndRejectsStaleOrActiveEdits():void
+    {
+        $this->migration->unprepared("GRANT UPDATE(teacher_id,instructional_entry_id,grade_id,section_id,effective_from) ON eval_u7_test.teaching_assignments TO 'eval_u1_runtime'@'127.0.0.1'");
+        $this->migration->table('local_role_grants')->where('identity_id',$this->actor->identityId)->update(['role'=>'vice_principal']);
+        $this->migration->table('local_role_grants')->insert(['identity_id'=>$this->teacher,'role'=>'teacher']);
+        $id=$this->assignment();$expected=array_intersect_key($this->assignmentInput(),array_flip(['teacher_id','instructional_entry_id','grade_id','section_id','effective_from']));
+        $input=array_replace($expected,['effective_from'=>'2026-03-02','expected'=>$expected]);
+        $this->assertSame($id,$this->assignments->revise($this->actor,$id,$input));
+        $this->assertSame('2026-03-02',$this->db->table('teaching_assignments')->where('id',$id)->value('effective_from'));
+        $event=$this->db->table('academic_lifecycle_events')->where('assignment_id',$id)->where('event_type','revised')->first();
+        $this->assertNotNull($event);$metadata=json_decode($event->metadata,true);$this->assertSame('2026-03-01',$metadata['before']['effective_from']);
+        $this->assignmentDenied('stale_assignment',fn()=>$this->assignments->revise($this->actor,$id,$input));
+        $input['expected']['effective_from']='2026-03-02';
+        $input['grade_id']=$this->catalog->create($this->actor,'grade',['name'=>'Other '.$this->suffix]);
+        $this->assignmentDenied('scope_mismatch',fn()=>$this->assignments->revise($this->actor,$id,$input));
+        $this->assignments->activate($this->actor,$id);
+        $this->assignmentDenied('invalid_transition',fn()=>$this->assignments->revise($this->actor,$id,array_replace($expected,['expected'=>$expected])));
+    }
     public function testPlannedCreationHasNoOperationalAuthorityAndManualActivationAllocatesK():void
     {
         $id=$this->assignment();$row=$this->db->table('teaching_assignments')->where('id',$id)->first();

@@ -35,6 +35,37 @@ final class TeachingAssignmentCommands
     }
     public function activate(AuthenticatedActor $actor,int|string $id):string
     {return $this->transition($actor,$this->id($id),null);}
+    public function revise(AuthenticatedActor $actor,int|string $id,array $input):string
+    {
+        $id=$this->id($id);
+        FoundationCommandChecks::fields($input,['teacher_id','instructional_entry_id','grade_id','section_id','effective_from','expected'],['teacher_id','instructional_entry_id','grade_id','section_id','effective_from','expected']);
+        $expected=$input['expected'];unset($input['expected']);
+        if(!is_array($expected))throw new AcademicCommandFailure('invalid_input');
+        FoundationCommandChecks::fields($expected,['teacher_id','instructional_entry_id','grade_id','section_id','effective_from'],['teacher_id','instructional_entry_id','grade_id','section_id','effective_from']);
+        foreach(['teacher_id','instructional_entry_id','grade_id','section_id'] as $field){$input[$field]=$this->id($input[$field]);$expected[$field]=$this->id($expected[$field]);}
+        $this->range($input);$this->range($expected);
+        return (new AcademicWriteTransaction($this->db))->execute($actor->identityId,
+            function($db,$actorId,$context)use($id,$input){
+                $row=$context?$context->row('teaching_assignments',$id):(array)$this->db->table('teaching_assignments')->where('id',$id)->first();
+                if(!$row)return new AcademicLockSet(['teaching_assignments'=>[$id]]);
+                $candidate=array_replace($row,$input);$locks=$this->locks($row)->ordered();
+                foreach($this->locks($candidate)->ordered() as $table=>$ids)$locks[$table]=array_merge($locks[$table]??[],$ids);
+                $locks['teaching_assignments'][]=$id;return new AcademicLockSet($locks);
+            },function($context,$key)use($actor,$id,$input,$expected){
+                $this->manager($actor);$row=$context->row('teaching_assignments',$id);
+                if($row['state']!=='planned'||$row['operational_start_key']!==null)throw new AcademicCommandFailure('invalid_transition');
+                foreach($expected as $field=>$value)if((string)$row[$field]!==$value)throw new AcademicCommandFailure('stale_assignment');
+                $period=$context->row('academic_periods',$row['academic_period_id']);
+                if(!in_array($period['state'],['planned','active'],true))throw new AcademicCommandFailure('period_closed');
+                CatalogReferenceValidation::assertActive($context,$input['grade_id'],$input['section_id'],$input['instructional_entry_id']);
+                if($context->row('retained_identities',$input['teacher_id'])['credential_status']!=='active'||!$this->db->table('local_role_grants')->where('identity_id',$input['teacher_id'])->where('role','teacher')->exists())throw new AcademicCommandFailure('forbidden');
+                $this->conflicts($context,array_replace($row,$input),$period,$key,false,$id);return true;
+            },function($context)use($id,$input){
+                $before=$context->row('teaching_assignments',$id);$previous=[];foreach($input as $field=>$value)$previous[$field]=$before[$field];
+                $this->db->table('teaching_assignments')->where('id',$id)->update($input);
+                return new AcademicMutationResult($id,[new LifecycleEvent('assignment',$id,'revised','planned','planned',['before'=>$previous,'after'=>$input])]);
+            });
+    }
     public function close(AuthenticatedActor $actor,int|string $id,string $end):string
     {$this->range(['effective_from'=>$end]);return $this->transition($actor,$this->id($id),$end);}
     private function transition(AuthenticatedActor $actor,string $id,?string $end):string
@@ -74,7 +105,8 @@ final class TeachingAssignmentCommands
     private function conflicts($context,array $candidate,array $period,int $key,bool $activation,?string $except=null):void
     {
         $range=$this->range($candidate);$parent=new DeclaredDateRange($period['start_on'],$period['end_on']);$this->contained($range,$period);
-        if((new AssignmentOverlapQuery($this->db))->conflicts($context->rows('teaching_assignments'),$range,$parent,$key,$activation,$except)){
+        $rows=array_values(array_filter($context->rows('teaching_assignments'),function($row)use($candidate){foreach(self::SCOPE as $field)if((string)$row[$field]!==$candidate[$field])return false;return true;}));
+        if((new AssignmentOverlapQuery($this->db))->conflicts($rows,$range,$parent,$key,$activation,$except)){
             throw new AcademicCommandFailure('overlapping_assignment');
         }
     }

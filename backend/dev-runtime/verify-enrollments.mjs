@@ -40,8 +40,8 @@ try{
   await page.getByText('Operación confirmada. Matrículas actualizadas.',{exact:true}).waitFor();
   await page.getByRole('article').filter({hasText:fixtureName}).filter({hasText:'Estado: Trasladada'}).last().waitFor();checks++;
   current=page.getByRole('article').filter({hasText:fixtureName}).filter({hasText:'Estado: Activa'});await current.waitFor();
-  await current.getByRole('button',{name:'Cerrar matrícula',exact:true}).click();confirm=page.getByRole('form',{name:'Confirmar cambio de matrícula'});
-  await confirm.getByLabel('Fecha de cierre',{exact:true}).fill(today);await confirm.getByRole('button',{name:'Confirmar cierre',exact:true}).click();
+  await current.getByRole('button',{name:'Cancelar matrícula',exact:true}).click();confirm=page.getByRole('form',{name:'Confirmar cambio de matrícula'});
+  await confirm.getByLabel('Fecha de cierre',{exact:true}).fill(today);await confirm.getByRole('button',{name:'Confirmar cancelación',exact:true}).click();
   await page.getByText('Operación confirmada. Matrículas actualizadas.',{exact:true}).waitFor();await page.getByRole('article').filter({hasText:fixtureName}).filter({hasText:'Estado: Cerrada'}).last().waitFor();checks++;
   const retained=page.getByRole('article').filter({hasText:'Estudiante de desarrollo'}).filter({hasText:'Estado: Activa'});assert.equal(await retained.count(),1);checks++;
   await page.setViewportSize({width:768,height:1024});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);checks++;

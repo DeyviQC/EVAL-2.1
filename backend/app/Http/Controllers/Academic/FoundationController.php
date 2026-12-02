@@ -231,6 +231,7 @@ final class FoundationController
 
                     return $this->ok(['id' => $commands->{$match[2]}($actor, $this->locator($match[1]))]);
                 }
+                if(preg_match('#^/academic/assignments/([0-9]+)/revise$#',$path,$match))return $this->ok(['id'=>(new TeachingAssignmentCommands($this->db))->revise($actor,$this->locator($match[1]),$input)]);
                 if (preg_match('#^/academic/(enrollments|assignments)/([0-9]+)/(activate|close|transfer|replace)$#', $path, $match)) {
                     $id = $this->locator($match[2]);
                     $assignment = $match[1] === 'assignments';

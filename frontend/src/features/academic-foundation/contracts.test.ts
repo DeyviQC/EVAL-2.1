@@ -28,6 +28,15 @@ function harness(wire:unknown,status=200) {
   return {calls,client:createAcademicClient(transport,()=> 'csrf-token')};
 }
 export const cases: Case[] = [
+ ['academic requests time out without replaying writes or hanging on response bodies',async()=>{
+   for(const bodyHang of [false,true]){
+    let calls=0;
+    const transport=(async()=>{calls++;if(bodyHang)return {ok:true,status:200,json:()=>new Promise(()=>{})} as Response;return new Promise<Response>(()=>{});}) as typeof fetch;
+    const client=createAcademicClient(transport,()=> 'token',10);
+    await apiFailure(()=>client.createEnrollment(input),bodyHang?'invalid_response':'transport_unavailable',bodyHang?200:null,true);
+    equal(calls,1);
+   }
+ }],
   ['unsigned BIGINT stays a decimal string',()=>equal(decimalId('18446744073709551615'),'18446744073709551615')],
   ['numeric and noncanonical identities rejected',()=>{for(const value of [1,9007199254740992,'01','0','-1','1e3','18446744073709551616',null])rejects(()=>decimalId(value));}],
   ['signed positive ordinal boundary',()=>{equal(operationKey('9223372036854775807'),'9223372036854775807');rejects(()=>operationKey('9223372036854775808'));}],
@@ -44,7 +53,7 @@ export const cases: Case[] = [
   ['planned assignment has nullable operational boundaries',()=>{equal(assignment(assignmentRow).operational_start_key,null);for(const state of ['planned','active','closed'])equal(assignment({...assignmentRow,state}).state,state);rejects(()=>assignment({...assignmentRow,state:'replaced'}));}],
   ['period states retain active children without cascades',()=>{equal(period({id:'3',name:'  Año Á  ',start_on:'2026-01-01',end_on:'2026-12-31',state:'closed'}).name,'  Año Á  ');equal(enrollment(enrollmentRow).state,'active');}],
   ['enrollment period mandatory and no client containment rule',()=>{equal(relationshipInput(input,'enrollment'),input);rejects(()=>relationshipInput({...input,academic_period_id:undefined},'enrollment'));equal(relationshipInput({...input,effective_until:null},'enrollment').effective_until,null);}],
-  ['read transport stays relative, uncached, session-bound and no authority headers',async()=>{const {client,calls}=harness({data:enrollmentRow});equal(await client.enrollment('1'),enrollmentRow);equal(calls[0]?.path,'/academic/enrollments/1');equal(calls[0]?.init,{method:'GET',credentials:'same-origin',cache:'no-store',redirect:'error',headers:{Accept:'application/json'}});}],
+  ['read transport stays relative, uncached, session-bound and no authority headers',async()=>{const {client,calls}=harness({data:enrollmentRow});equal(await client.enrollment('1'),enrollmentRow);equal(calls[0]?.path,'/academic/enrollments/1');const {signal,...init}=calls[0]!.init!;equal(signal instanceof AbortSignal,true);equal(init,{method:'GET',credentials:'same-origin',cache:'no-store',redirect:'error',headers:{Accept:'application/json'}});}],
   ['locator injection fails before transport',()=>{const {client,calls}=harness({});rejects(()=>client.enrollment('1?role=director'));equal(calls.length,0);}],
   ['transfer confirms only successful server result and preserves ordinal string',async()=>{const {client,calls}=harness({data:confirmation});equal(await client.transfer('1',{grade_id:'4',section_id:'5'}),confirmation);equal(JSON.parse(String(calls[0]?.init.body)),{grade_id:'4',section_id:'5'});equal((calls[0]?.init.headers as Record<string,string>)['X-CSRF-TOKEN'],'csrf-token');}],
   ['scheduled retroactive corrective and client-authority transfer fields rejected',()=>{for(const field of ['effective_on','scheduled_on','correction','actor','role','student_id','academic_period_id','operation_key']){const {client,calls}=harness({});rejects(()=>client.transfer('1',{grade_id:'4',section_id:'5',[field]:'1'}));equal(calls.length,0);}}],
