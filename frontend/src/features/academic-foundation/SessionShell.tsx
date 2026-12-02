@@ -35,6 +35,7 @@ import { createCalendarClient } from './calendars.js';
 import { createStudentAccessClient } from './student-access.js';
 import { createWeeksClient } from './weeks.js';
 import { SessionPanel } from './InstitutionalShell.js';
+import { LabsWorkspace, useLabs } from './LabsWorkspace.js';
 import { NavButton } from './InstitutionalUI.js';
 import { emptyClassroom } from './course-classrooms.js';
 import { VicePrincipalWorkspace } from './VicePrincipalWorkspace.js';
@@ -94,6 +95,9 @@ export function SessionShell() {
   const [courseClassroom, setCourseClassroom] = useState(emptyClassroom);
   const [courseTarget, setCourseTarget] = useState<string | null>(null);
   const [activityTarget, setActivityTarget] = useState<string | null>(null);
+  // «Laboratorios» appears only when the user's own courses have simulators.
+  const labs = useLabs(role, academic, own !== null && !own.must_change_password);
+  const showLabs = labs.state.phase === 'ready' && labs.state.groups.length > 0;
   const view = useSyncExternalStore(controller.subscribe, controller.snapshot, controller.snapshot);
   useEffect(() => {
     void controller.refresh();
@@ -197,7 +201,7 @@ export function SessionShell() {
       } catch {}
     }
   };
-  const menu = role ? roleMenus[role] : [];
+  const menu = role ? roleMenus[role].filter((entry) => entry.id !== 'labs' || showLabs) : [];
   const activeLabel = own?.must_change_password
     ? 'Cambio obligatorio de contraseña'
     : (menu.find((entry) => entry.id === safeSelected)?.label ?? 'Inicio');
@@ -320,6 +324,8 @@ export function SessionShell() {
         ) : (
           <ReportWorkspace client={reports} academic={academic} onExpired={controller.invalidate} />
         );
+      case 'labs':
+        return <LabsWorkspace state={labs.state} onRetry={labs.retry} />;
       case 'history':
         return (
           <HistoryWorkspace
@@ -443,6 +449,7 @@ export function SessionShell() {
         onRefresh={controller.refresh}
         selected={own?.must_change_password ? null : safeSelected}
         onSelect={choose}
+        showLabs={showLabs}
         navigation={
           role && context.phase === 'ready' && !own?.must_change_password ? (
             <nav className="eval-navigation" aria-label="Secciones académicas">

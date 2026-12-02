@@ -19,6 +19,7 @@ import {
   Users,
   Settings,
   ShieldAlert,
+  FlaskConical,
 } from 'lucide-react';
 import type { DashboardRole } from '../role-dashboards.js';
 import type { OwnAccount } from '../accounts.js';
@@ -40,6 +41,8 @@ type Props = {
   onPrivacy?: (() => void) | undefined;
   /** Renders with the profile menu open (static rendering in tests). */
   initialProfileMenuOpen?: boolean | undefined;
+  /** Students and teachers see «Laboratorios» only when their courses have simulators. */
+  showLabs?: boolean | undefined;
 };
 
 const crest = '/assets/nsm.webp';
@@ -59,6 +62,7 @@ export function AppSidebar({
   onToggleCollapsed = () => {},
   onPrivacy,
   initialProfileMenuOpen = false,
+  showLabs = false,
 }: Props) {
   const [profileMenuOpen, setProfileMenuOpen] = useState(initialProfileMenuOpen);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -82,6 +86,7 @@ export function AppSidebar({
           { id: 'my_enrollments', label: 'Cursos', icon: BookOpen },
           { id: 'activities', label: 'Tareas', icon: ClipboardList, badge: pendingTasks },
           { id: 'library', label: 'Biblioteca', icon: Library },
+          ...(showLabs ? [{ id: 'labs', label: 'Laboratorios', icon: FlaskConical }] : []),
           { id: 'history', label: 'Mi historial', icon: TrendingUp },
         ]
       : role === 'teacher'
@@ -90,6 +95,7 @@ export function AppSidebar({
             { id: 'my_assignments', label: 'Cursos y aulas', icon: BookOpen },
             { id: 'activities', label: 'Tareas y entregas', icon: ClipboardList, badge: unread },
             { id: 'library', label: 'Biblioteca', icon: Library },
+            ...(showLabs ? [{ id: 'labs', label: 'Laboratorios', icon: FlaskConical }] : []),
             { id: 'history', label: 'Historial docente', icon: TrendingUp },
           ]
         : role === 'director_admin'

@@ -741,7 +741,7 @@ details.rules ul {
         <svg aria-hidden="true"><use href="#star"/></svg>
         <span id="score">0 / 12</span>
         <span class="sep" aria-hidden="true"></span>
-        <button id="reset-progress" type="button">Reiniciar avance</button>
+        <button id="reset-progress" type="button">Borrar progreso</button>
       </div>
     </div>
   </header>
@@ -3371,16 +3371,16 @@ details.rules ul {
       b.textContent = '¿Seguro? Toca otra vez';
       setTimeout(() => {
         b.dataset.confirm = '';
-        b.textContent = 'Reiniciar avance';
+        b.textContent = 'Borrar progreso';
       }, 3000);
       return;
     }
     progress = defaultProgress();
     saveStorage(STORAGE_KEY, progress);
     b.dataset.confirm = '';
-    b.textContent = 'Reiniciar avance';
+    b.textContent = 'Borrar progreso';
     setupMode(state.mode);
-    toast('Avance borrado');
+    toast('Progreso borrado');
   });
 
   // =========================================================================
