@@ -1,10 +1,10 @@
-# EVAL Lab catalog — approval draft
+# EVAL Lab catalog
 
-Status: draft for approval. The requirements, design, and low-fidelity prototype below need explicit approval before any application change. No backend, migration, or data change is proposed or authorized by this file.
+Status: approved on 2026-12-01 («Sí, implementala»). On the same day, the scope was widened to the static-file serving below («Sí, ampliálo»). No migration and no data change.
 
 ## Problem
 
-Twelve self-contained simulators already ship in `frontend/public/simuladores/`. The EVAL server serves them on the school LAN, and they run without external Internet. Today, no screen in EVAL links to them. A student can reach one only through a URL someone else gives them.
+Twelve self-contained simulators already ship in `frontend/public/simuladores/`, and they run without external Internet. No screen in EVAL links to them. The EVAL servers do not serve them either. The Node proxy and IIS publish only `index.html` and `assets/*`. The PHP router never serves files. So today a student cannot open them at all.
 
 ## Requirements
 
@@ -24,7 +24,11 @@ Add one **«Laboratorios»** section where students and teachers find and open t
 - **Navigation:** add one item, `{ id: 'labs', label: 'Laboratorios' }`, for the student and teacher roles in `layout/AppSidebar.tsx` and `layout/MobileNavBar.tsx`. Render it in the existing shell like the other sections. Do not add it for director or vice-principal roles in this change.
 - **Viewer:** open the simulator in a full-height `iframe` under a slim bar with «Volver a Laboratorios» and the lab title. Use `sandbox="allow-scripts allow-same-origin"` so each simulator's optional localStorage progress keeps working. Do not use popups or new tabs, so tablets keep one app context. Each simulator keeps its own theme and theme button.
 - **Shared tablets:** simulator progress (stars) lives only in that browser's localStorage. On a tablet shared between students, the next student sees the previous stars. The viewer bar shows the reminder from decision 3.
-- **Rollback:** remove the navigation item and the viewer. The simulator files stay reachable by URL, as they are today.
+- **Serving (scope widened on 2026-12-01):** the Node proxy and IIS serve exactly two kinds of file from the build: `simuladores/laboratorio-<name>.html` (lowercase letters, digits and hyphens) and `simuladores/catalog.json`. Neither needs a session, the same as `index.html`. Every other path keeps today's routing.
+  - **Lab pages:** they get their own Content Security Policy: `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'`. They may run their own inline code and appear inside EVAL. They cannot reach the network, load other scripts, or be framed by another site.
+  - **Rest of the app:** its policy is unchanged and keeps `frame-ancestors 'none'`.
+  - **Caching:** these files are not content-hashed, so they are served with `Cache-Control: no-cache` instead of `immutable`.
+- **Rollback:** remove the navigation item, the viewer, and the two serving rules.
 
 ## Low-fidelity prototype for approval
 
