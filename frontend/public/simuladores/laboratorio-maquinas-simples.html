@@ -137,7 +137,7 @@
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; overflow-x: hidden; }
+html, body { margin: 0; }
 body {
   background: var(--bg);
   color: var(--ink);
@@ -156,11 +156,13 @@ body {
 
 header.top {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  min-height: 48px;
   align-items: center;
   justify-content: space-between;
   gap: 8px 14px;
 }
+header.top > :first-child { min-width: 0; }
 .grade {
   font: 650 .72rem var(--font-data);
   text-transform: uppercase;
@@ -176,7 +178,7 @@ h1 {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
+  flex: none;
 }
 .score {
   display: flex;
@@ -185,7 +187,8 @@ h1 {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 999px;
-  padding: 2px 4px 2px 12px;
+  padding: 0 4px 0 12px;
+  white-space: nowrap;
   font: 700 .95rem var(--font-data);
   font-variant-numeric: tabular-nums;
   min-height: 44px;
@@ -199,6 +202,7 @@ h1 {
   cursor: pointer;
   padding: 6px 10px;
   min-height: 44px;
+  white-space: normal;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
@@ -225,6 +229,8 @@ h1 {
 .stage canvas {
   display: block;
   width: 100%;
+  height: auto;
+  aspect-ratio: 900 / 420;
   touch-action: manipulation;
 }
 .stagebar {
@@ -344,6 +350,12 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   flex: none;
 }
 
+.card-scroll, #active-mission {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+}
 .mission-card {
   border-color: var(--accent);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
@@ -628,6 +640,102 @@ input[type="range"] {
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+@media (max-width: 600px), (max-height: 600px) {
+  .grade { display: none; }
+  header.top { gap: 6px; }
+  h1 { font-size: clamp(.95rem, 3.2vw, 1.3rem); }
+  .score { padding-left: 6px; gap: 4px; font-size: .76rem; }
+  .score svg { width: 15px; height: 15px; }
+  .score button { padding-inline: 5px; max-width: 116px; }
+}
+
+/* The stage shortcut can still run an unregistered trial. Only show one
+   run control for the current mode once its dedicated action is available. */
+#active-mission [data-action="run"]:disabled,
+.mission-card:has([data-action="run"]:not(:disabled), .machine-tabs .active) #run-stage {
+  display: none;
+}
+.actions > #stage-actions { display: contents; }
+
+@media (orientation: landscape) and (max-height: 520px),
+       (orientation: portrait) and (max-width: 600px) {
+  body {
+    padding-left: max(8px, env(safe-area-inset-left, 0px));
+    padding-right: max(8px, env(safe-area-inset-right, 0px));
+    padding-block: 4px 16px;
+  }
+  .wrap, .layout { gap: 6px; }
+  .stage { display: flex; flex-direction: column; min-height: 0; }
+  .stage-frame {
+    flex: 1 1 0;
+    min-height: 0;
+    container-type: size;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    background: var(--wall);
+  }
+  .stage canvas { width: min(100%, calc(100cqh * 900 / 420)); }
+  .stagebar { flex: none; padding: 4px 8px; }
+  .stage-note, .stage-model { font-size: .73rem; line-height: 1.22; }
+  .panel { min-height: 0; }
+  .mission-card {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 5px 6px;
+    gap: 4px;
+  }
+  .mission-tabs { flex: none; gap: 4px; }
+  .tab { font-size: .72rem; padding: 3px; overflow-wrap: normal; }
+  .tab.done-tab::after { width: 5px; height: 5px; }
+  .card-scroll {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    padding: 3px;
+    gap: 6px;
+  }
+  .card-scroll > * { flex: 0 0 auto; }
+  #active-mission { gap: 5px; }
+  .mission-kicker { font-size: .65rem; }
+  .mission-head h3 { font-size: .88rem; }
+  .mission-q { font-size: .79rem; line-height: 1.25; }
+  .opts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  #active-mission > .opts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .opt { font-size: .76rem; line-height: 1.2; padding: 4px 6px; }
+  .actions { gap: 5px; }
+  .actions .btn { padding-inline: 8px; }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 43vw, 360px);
+    grid-template-rows: minmax(0, 1fr);
+    height: calc(100dvh - 64px);
+    align-items: stretch;
+  }
+  .panel { grid-template-rows: minmax(0, 1fr); }
+  .mission-tabs { grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr)); }
+}
+
+@media (orientation: portrait) and (max-width: 600px) {
+  .layout { --stage-height: min(42vh, calc(46.67vw + 32px)); }
+  .stage {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    height: var(--stage-height);
+    background: var(--panel);
+  }
+  .mission-card { max-height: calc(100dvh - var(--stage-height) - 12px); }
+  #active-mission { flex: 1 1 auto; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
@@ -656,32 +764,37 @@ input[type="range"] {
 
   <div class="layout">
     <section class="stage" aria-label="Escenario experimental">
-      <canvas id="sim" aria-label="Simulador interactivo de máquinas simples"></canvas>
+      <div class="stage-frame">
+        <canvas id="sim" aria-label="Simulador interactivo de máquinas simples"></canvas>
+      </div>
       <div class="stagebar">
         <div class="stage-status">
           <p class="stage-note" id="stage-note">El movimiento es un dibujo: lo que mide el laboratorio son las fuerzas.</p>
-          <p class="stage-model">Modelo ideal: sin roce y con barra, cuerdas y poleas sin peso. g = 9,8 m/s².</p>
         </div>
-        <button class="btn primary" id="run-stage" type="button">Probar</button>
-        <button class="btn" id="reset-stage" type="button">Reiniciar</button>
       </div>
     </section>
 
     <aside class="panel">
       <section class="card mission-card" aria-label="Misión activa">
         <div class="mission-tabs" id="mission-tabs" role="tablist" aria-label="Elegir misión"></div>
-        <div id="active-mission"></div>
-      </section>
-
-      <section class="card" aria-label="Laboratorio libre">
-        <h2>Laboratorio libre (personalizar)</h2>
-        <div class="machine-tabs" id="machine-tabs" role="tablist" aria-label="Elegir máquina simple"></div>
-        <div class="custom-box" id="custom-controls"></div>
-        <p class="note">Modelo ideal: sin roce y con barra, cuerdas y poleas sin peso.</p>
+        <div class="card-scroll">
+          <div id="active-mission"></div>
+          <div class="actions" id="stage-actions">
+            <button class="btn primary" id="run-stage" type="button">Probar</button>
+            <button class="btn" id="reset-stage" type="button">Reiniciar</button>
+          </div>
+          <section class="card" aria-label="Laboratorio libre">
+            <h2>Laboratorio libre (personalizar)</h2>
+            <div class="machine-tabs" id="machine-tabs" role="tablist" aria-label="Elegir máquina simple"></div>
+            <div class="custom-box" id="custom-controls"></div>
+            <p class="note">Modelo ideal: sin roce y con barra, cuerdas y poleas sin peso.</p>
+          </section>
+        </div>
       </section>
     </aside>
   </div>
 
+  <p class="stage-model">Modelo ideal: sin roce y con barra, cuerdas y poleas sin peso. g = 9,8 m/s².</p>
   <section class="missions-overview" aria-labelledby="missions-title">
     <div class="missions-head">
       <h2 id="missions-title">Todas las misiones</h2>
@@ -835,7 +948,7 @@ input[type="range"] {
   let rafId = 0;
   let lastTime = 0;
   let simAcc = 0;
-  let scale = 1;
+  let cssScale = 1;
   let toastTimer = 0;
 
   const state = {
@@ -1295,16 +1408,22 @@ input[type="range"] {
 
   // ---------- Canvas Geometry & Drawing ----------
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = sim.clientWidth;
-    if (!w) return;
-    const h = Math.round(w * H_CANVAS / W);
-    sim.style.height = h + 'px';
-    sim.width = Math.round(w * dpr);
-    sim.height = Math.round(h * dpr);
-    scale = sim.width / W;
+    const { width, height } = sim.getBoundingClientRect();
+    if (!width || !height) return;
+    const dpr = window.devicePixelRatio || 1;
+    cssScale = Math.min(width / W, height / H_CANVAS);
+    const pixelWidth = Math.round(width * dpr);
+    const pixelHeight = Math.round(height * dpr);
+    if (sim.width !== pixelWidth) sim.width = pixelWidth;
+    if (sim.height !== pixelHeight) sim.height = pixelHeight;
     state.dirty = true;
-    draw();
+    ensureLoop();
+  }
+
+  function canvasFont(weight, size, family = fontFamily) {
+    const logicalSize = Math.max(size, 11 / cssScale);
+    ctx.font = weight + ' ' + logicalSize + 'px ' + family;
+    return logicalSize;
   }
 
   function roundRect(x, y, w, h, r) {
@@ -1320,22 +1439,46 @@ input[type="range"] {
 
   function drawPill(cx, cy, text, bg, fg, align = 'center') {
     ctx.save();
-    ctx.font = '700 12.5px ' + dataFont;
-    const tw = ctx.measureText(text).width + 16;
+    const size = canvasFont(700, 12.5, dataFont);
+    const maxLineWidth = align === 'left' ? Math.max(60, W - cx - 26) : W - 36;
+    const lines = [''];
+    for (const word of text.split(' ')) {
+      const last = lines.length - 1;
+      const line = lines[last] ? lines[last] + ' ' + word : word;
+      if (lines[last] && ctx.measureText(line).width > maxLineWidth) lines.push(word);
+      else lines[last] = line;
+    }
+    // Avoid leaving a very long first line next to the ruler and a short orphan below.
+    if (lines.length === 2 && align === 'center') {
+      const first = lines[0].split(' ');
+      while (first.length > 1) {
+        const shorter = first.slice(0, -1).join(' ');
+        const longer = first[first.length - 1] + ' ' + lines[1];
+        if (ctx.measureText(longer).width >= ctx.measureText(lines[0]).width) break;
+        first.pop();
+        lines[0] = shorter;
+        lines[1] = longer;
+      }
+    }
+    const tw = Math.max(...lines.map((line) => ctx.measureText(line).width)) + 16;
+    const lineHeight = size * 1.2;
+    const pillHeight = Math.max(24, lines.length * lineHeight + 6);
     let xLeft = cx - tw / 2;
     if (align === 'left') xLeft = cx;
     if (align === 'right') xLeft = cx - tw;
     xLeft = clamp(xLeft, 10, W - tw - 10);
-    const yTop = clamp(cy - 12, 8, H_CANVAS - 32);
+    const yTop = clamp(cy - pillHeight / 2, 8, H_CANVAS - pillHeight - 8);
     ctx.fillStyle = bg;
-    roundRect(xLeft, yTop, tw, 24, 12);
+    roundRect(xLeft, yTop, tw, pillHeight, 12);
     ctx.strokeStyle = colors.line;
     ctx.lineWidth = 1;
     ctx.stroke();
     ctx.fillStyle = fg;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(text, xLeft + tw / 2, yTop + 12);
+    for (const [i, line] of lines.entries()) {
+      ctx.fillText(line, xLeft + tw / 2, yTop + (i + 0.5) * lineHeight + (pillHeight - lines.length * lineHeight) / 2);
+    }
     ctx.restore();
   }
 
@@ -1561,7 +1704,8 @@ input[type="range"] {
     // Ground seat ruler every 0.5 m on both sides
     ctx.save();
     for (const side of [-1, 1]) {
-      for (const d of SEATS) {
+      const selected = side === 1 ? d2 : d1;
+      for (const [index, d] of SEATS.entries()) {
         const sx = cx + side * d * pxPerM;
         ctx.strokeStyle = colors.line;
         ctx.lineWidth = 1.5;
@@ -1572,25 +1716,29 @@ input[type="range"] {
         ctx.stroke();
         ctx.setLineDash([]);
 
-        // Highlight clickable right seats (and left seats in custom mode)
-        const isSelected = side === 1 ? Math.abs(d - d2) < 0.01 : Math.abs(d - d1) < 0.01;
-        const canTap = side === 1 || state.mode === 'custom';
+        // Leave all ruler marks in place, but label alternate ticks if needed.
+        const isSelected = Math.abs(d - selected) < 0.01;
+        const rulerSize = canvasFont(700, 11, dataFont);
+        const tickLabel = fmtTrim(d, 1) + ' m';
+        const sparseLabels = ctx.measureText('0,5 m').width + 10 > pxPerM / 2;
+        if (sparseLabels && index % 2 !== SEATS.indexOf(selected) % 2 && !isSelected) continue;
+        const chipHeight = Math.max(26, rulerSize + 4);
+        const chipWidth = Math.max(42, ctx.measureText(tickLabel).width + 8);
         ctx.fillStyle = isSelected ? colors.accent : colors.panel;
         ctx.strokeStyle = isSelected ? colors.accent : colors.line;
         ctx.lineWidth = isSelected ? 2 : 1.2;
-        roundRect(sx - 21, GROUND_Y + 12, 42, 26, 7);
+        roundRect(sx - chipWidth / 2, GROUND_Y + 19 - chipHeight / 2, chipWidth, chipHeight, 7);
         ctx.stroke();
 
         ctx.fillStyle = isSelected ? colors['accent-ink'] : colors.ink;
-        ctx.font = '700 11px ' + dataFont;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(fmtTrim(d, 1) + ' m', sx, GROUND_Y + 25);
+        ctx.fillText(tickLabel, sx, GROUND_Y + 19);
 
-        if (canTap && side === 1 && state.mode === 'mission' && state.phase === 'ready') {
+        if (side === 1 && state.mode === 'mission' && state.phase === 'ready') {
           ctx.fillStyle = colors.muted;
-          ctx.font = '600 10px ' + fontFamily;
-          ctx.fillText(isSelected ? 'elegido' : 'tocar', sx, GROUND_Y + 48);
+          const captionSize = canvasFont(600, 10);
+          ctx.fillText(isSelected ? 'elegido' : 'tocar', sx, GROUND_Y + 22 + (chipHeight + captionSize) / 2);
         }
       }
     }
@@ -1712,7 +1860,7 @@ input[type="range"] {
 
     // Selectable fulcrum markers on ground in M2 (below arm-length labels)
     if (state.mode === 'mission') {
-      const chipY = GROUND_Y + 38;
+      const chipY = GROUND_Y + 49;
       for (const d of FULCRUMS) {
         const fx = barLeftX + d * pxPerM;
         const active = Math.abs(d - dLoad) < 0.01;
@@ -1720,21 +1868,25 @@ input[type="range"] {
         ctx.fillStyle = active ? colors.accent : colors.panel;
         ctx.strokeStyle = active ? colors.accent : colors.line;
         ctx.lineWidth = active ? 2 : 1.2;
-        roundRect(fx - 30, chipY, 60, 24, 7);
+        const text = fmtMeters(d);
+        const size = canvasFont(700, 11.5, dataFont);
+        const chipWidth = Math.max(60, ctx.measureText(text).width + 10);
+        const chipHeight = Math.max(24, size + 4);
+        roundRect(fx - chipWidth / 2, chipY - chipHeight / 2, chipWidth, chipHeight, 7);
         ctx.stroke();
         ctx.fillStyle = active ? colors['accent-ink'] : colors.ink;
-        ctx.font = '700 11.5px ' + dataFont;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(fmtMeters(d), fx, chipY + 12);
+        ctx.fillText(text, fx, chipY);
         ctx.restore();
       }
       ctx.save();
       ctx.fillStyle = colors.muted;
-      ctx.font = '600 11px ' + fontFamily;
+      canvasFont(600, 11);
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText('Apoyo desde la roca:', 18, chipY + 12);
+      const caption = 'Apoyo desde la roca:';
+      ctx.fillText(caption, 18, ctx.measureText(caption).width < 138 ? chipY : 96);
       ctx.restore();
     }
 
@@ -1759,24 +1911,20 @@ input[type="range"] {
     ctx.stroke();
 
     ctx.fillStyle = colors.ink;
-    ctx.font = '700 11px ' + dataFont;
+    const armFontSize = canvasFont(700, 11, dataFont);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    const drawSegmentLabel = (xStart, xEnd, prefix, valueText) => {
-      const segW = xEnd - xStart;
-      const midX = (xStart + xEnd) / 2;
-      const single = prefix ? `${prefix} ${valueText}` : valueText;
-      if (ctx.measureText(single).width <= segW - 4 || !prefix) {
-        ctx.fillText(single, midX, brY + 11);
-      } else {
-        ctx.fillText(prefix, midX, brY + 10);
-        ctx.fillText(valueText, midX, brY + 21);
-      }
-    };
-
-    drawSegmentLabel(barLeftX, rockEnd, '', fmtMeters(dLoad));
-    drawSegmentLabel(handsStart, handsX, 'Tu brazo:', fmtMeters(dHands));
+    const rockLabel = fmtMeters(dLoad);
+    const armLabel = 'Tu brazo: ' + fmtMeters(dHands);
+    const rockLabelX = (barLeftX + rockEnd) / 2;
+    const armHalfWidth = ctx.measureText(armLabel).width / 2;
+    const armLabelX = clamp((handsStart + handsX) / 2,
+      rockLabelX + ctx.measureText(rockLabel).width / 2 + 8 + armHalfWidth,
+      W - 8 - armHalfWidth);
+    const labelY = brY + 5 + armFontSize / 2;
+    ctx.fillText(rockLabel, rockLabelX, labelY);
+    ctx.fillText(armLabel, armLabelX, labelY);
     ctx.restore();
 
     // Fulcrum triangle
@@ -1966,6 +2114,8 @@ input[type="range"] {
     ctx.strokeStyle = colors['tape-ink'];
     ctx.lineWidth = 1.6;
 
+    const tickSize = canvasFont(700, 11.5, dataFont);
+    const labelStep = Math.max(1, Math.ceil((tickSize + 4) / pxPerM));
     for (let m = 0; m <= maxMeters + 1e-6; m += 0.5) {
       const py = dirY > 0 ? topY + m * pxPerM : botY - m * pxPerM;
       const whole = Math.abs(m - Math.round(m)) < 0.01;
@@ -1973,9 +2123,8 @@ input[type="range"] {
       ctx.moveTo(x - 10, py);
       ctx.lineTo(x + (whole ? 5 : 0), py);
       ctx.stroke();
-      if (whole) {
+      if (whole && Math.round(m) % labelStep === 0) {
         ctx.fillStyle = colors.ink;
-        ctx.font = '700 11.5px ' + dataFont;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         ctx.fillText(fmtTrim(m, 0) + ' m', x + 18, py);
@@ -1992,7 +2141,8 @@ input[type="range"] {
     ctx.closePath();
     ctx.fill();
 
-    drawPill(x + 70, markY, `Cuerda: ${fmtMeters(pulledMeters)}`, colors.panel, colors.accent);
+    const tickWidth = ctx.measureText(fmtTrim(maxMeters, 0) + ' m').width;
+    drawPill(x + 18 + tickWidth + 8, markY, `Cuerda: ${fmtMeters(pulledMeters)}`, colors.panel, colors.accent, 'left');
     ctx.restore();
   }
 
@@ -2019,7 +2169,7 @@ input[type="range"] {
     ctx.stroke();
 
     // Left height ruler for the bucket (0 to height), well clear of the bucket weight pill
-    const rulerX = 148;
+    const rulerX = 120;
     const topTargetY = bucketFloorY - height * liftPxPerM;
     ctx.strokeStyle = colors.line;
     ctx.lineWidth = 2;
@@ -2028,7 +2178,7 @@ input[type="range"] {
     ctx.lineTo(rulerX, topTargetY);
     ctx.stroke();
     ctx.fillStyle = colors.ink;
-    ctx.font = '700 11.5px ' + dataFont;
+    canvasFont(700, 11.5, dataFont);
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     ctx.fillText('0 m', rulerX - 6, bucketFloorY);
@@ -2216,7 +2366,7 @@ input[type="range"] {
 
     // Ramp length label along base
     ctx.fillStyle = colors.ink;
-    ctx.font = '700 12px ' + dataFont;
+    canvasFont(700, 12, dataFont);
     ctx.textAlign = 'center';
     ctx.fillText(`Largo de rampa: ${fmtMeters(length)}`, (rampStartX + truckX) / 2, GROUND_Y + 24);
     ctx.restore();
@@ -2299,7 +2449,8 @@ input[type="range"] {
     ctx.restore();
 
     const dynLabelX = dyn.dialX - 24;
-    const dynLabelY = dyn.dialY - 38;
+    const labelSpacing = canvasFont(700, 12.5, dataFont) * 1.2 + 8;
+    const dynLabelY = Math.min(dyn.dialY - 38, labelY - labelSpacing);
     drawPill(dynLabelX, dynLabelY, showReading ? fmtForce(res.effort) : 'Listo', colors.panel, colors['force-arrow']);
 
     if (state.phase === 'finished') {
@@ -2324,7 +2475,7 @@ input[type="range"] {
   }
 
   function draw() {
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.setTransform(sim.width / W, 0, 0, sim.height / H_CANVAS, 0, 0);
     ctx.clearRect(0, 0, W, H_CANVAS);
 
     ctx.fillStyle = colors.wall;
@@ -2459,7 +2610,6 @@ input[type="range"] {
 
     if (!p.done) {
       const canRun = p.pred !== null;
-      body += m.renderControls(m, p);
       body += `<div class="actions">
         <button class="btn" type="button" data-action="setup" data-id="${m.id}">Preparar experimento</button>
         <button class="btn primary" type="button" data-action="run" data-id="${m.id}" ${canRun ? '' : 'disabled'}>Probar</button>
@@ -2467,6 +2617,7 @@ input[type="range"] {
       if (!canRun) {
         body += '<p class="gate-reason">Elige una predicción arriba para activar el botón «Probar» de la misión.</p>';
       }
+      body += m.renderControls(m, p);
       body += `<div class="goal">${m.goalText(p)}</div>`;
     } else {
       const ok = p.pred === m.correct;
@@ -2489,7 +2640,15 @@ input[type="range"] {
       </div></div>`;
     }
 
-    $('active-mission').innerHTML = body;
+    const panel = $('active-mission');
+    const stageActions = $('stage-actions');
+    panel.innerHTML = body;
+    const missionActions = panel.querySelector(':scope > .actions');
+    if (missionActions) {
+      missionActions.append(stageActions);
+    } else {
+      panel.append(stageActions);
+    }
 
     $('mission-grid').innerHTML = MISSIONS.map((item) => {
       const ip = prog(item.id);
@@ -2515,6 +2674,7 @@ input[type="range"] {
     if (m && shouldSetup) m.setup();
     renderCustomUI();
     renderMissionUI();
+    $('active-mission').parentElement.scrollTop = 0;
     toast(`Misión seleccionada: ${m.title}`);
   }
 
@@ -2896,6 +3056,7 @@ input[type="range"] {
   renderMissionUI();
   renderCustomUI();
   new ResizeObserver(resize).observe(sim);
+  window.addEventListener('resize', resize);
   resize();
 })();
 </script>
