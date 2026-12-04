@@ -188,6 +188,15 @@
       "grade": 4,
       "topic": "La evolución de la vida",
       "minutes": 12
+    },
+    {
+      "file": "laboratorio-inmunidad.html",
+      "title": "Inmunidad y vacunas",
+      "question": "¿Qué hace una vacuna dentro de tu cuerpo?",
+      "course": "Ciencia y Tecnología",
+      "grade": 4,
+      "topic": "Salud: mecanismos de defensa del cuerpo",
+      "minutes": 12
     }
   ]
 }
