@@ -7,7 +7,7 @@ import type { DashboardRole } from './role-dashboards.js';
 
 export type LabsState = { phase: 'loading' } | { phase: 'ready'; groups: LabGroup[] } | { phase: 'unavailable' };
 
-/** «Laboratorios» appears when the user's courses have simulators, and stays when loading fails so it can be retried. */
+/** «Laboratorios» appears whenever the catalog has simulators, and stays when loading fails so it can be retried. */
 export function labsMenuVisible(state: LabsState) {
   return state.phase === 'unavailable' || (state.phase === 'ready' && state.groups.length > 0);
 }
@@ -70,6 +70,8 @@ export function LabCatalogList({
   onOpen: (lab: Lab) => void;
   teacherMode?: boolean;
 }) {
+  const own = groups.filter((group) => group.own);
+  const others = groups.filter((group) => !group.own);
   return (
     <div className="space-y-6">
       <header>
@@ -81,37 +83,56 @@ export function LabCatalogList({
         </p>
       </header>
       {groups.length === 0 && <p role="status">Todavía no hay laboratorios para tus cursos.</p>}
-      {groups.map((group) => (
-        <section key={group.course + group.grade} aria-label={`${group.course} · ${group.grade}.º secundaria`}>
-          <h3 className="text-lg font-semibold">
-            {group.course} · {group.grade}.º secundaria
-          </h3>
-          {group.topics.map((topic) => (
-            <div key={topic.topic} className="mt-3">
-              <h4 className="text-sm font-semibold text-text-muted">{topic.topic}</h4>
-              <ul className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {topic.labs.map((lab) => (
-                  <li key={lab.file}>
-                    <button
-                      type="button"
-                      onClick={() => onOpen(lab)}
-                      className="flex h-full min-h-11 w-full flex-col items-start gap-1 rounded-xl border border-border bg-surface p-4 text-left transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                    >
-                      <span className="flex items-center gap-2 font-semibold">
-                        <FlaskConical aria-hidden="true" className="h-4 w-4 text-primary" />
-                        {lab.title}
-                      </span>
-                      <span className="text-sm">{lab.question}</span>
-                      <span className="text-xs text-text-muted">~{lab.minutes} min</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
+      {own.length === 0 && others.length > 0 && (
+        <p role="status">Tu grado todavía no tiene laboratorios. Puedes explorar los de otros grados.</p>
+      )}
+      {own.map((group) => (
+        <LabGroupSection key={group.course + group.grade} group={group} onOpen={onOpen} />
+      ))}
+      {others.length > 0 && (
+        <section aria-labelledby="labs-other-grades" className="space-y-6 border-t border-border pt-6">
+          <h2 id="labs-other-grades" className="text-xl font-semibold">
+            Otros grados
+          </h2>
+          {others.map((group) => (
+            <LabGroupSection key={group.course + group.grade} group={group} onOpen={onOpen} />
           ))}
         </section>
-      ))}
+      )}
     </div>
+  );
+}
+
+function LabGroupSection({ group, onOpen }: { group: LabGroup; onOpen: (lab: Lab) => void }) {
+  return (
+    <section aria-label={`${group.course} · ${group.grade}.º secundaria`}>
+      <h3 className="text-lg font-semibold">
+        {group.course} · {group.grade}.º secundaria
+      </h3>
+      {group.topics.map((topic) => (
+        <div key={topic.topic} className="mt-3">
+          <h4 className="text-sm font-semibold text-text-muted">{topic.topic}</h4>
+          <ul className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {topic.labs.map((lab) => (
+              <li key={lab.file}>
+                <button
+                  type="button"
+                  onClick={() => onOpen(lab)}
+                  className="flex h-full min-h-11 w-full flex-col items-start gap-1 rounded-xl border border-border bg-surface p-4 text-left transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  <span className="flex items-center gap-2 font-semibold">
+                    <FlaskConical aria-hidden="true" className="h-4 w-4 text-primary" />
+                    {lab.title}
+                  </span>
+                  <span className="text-sm">{lab.question}</span>
+                  <span className="text-xs text-text-muted">~{lab.minutes} min</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
   );
 }
 
