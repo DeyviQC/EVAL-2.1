@@ -116,6 +116,15 @@
       "grade": 4,
       "topic": "Composición de los seres vivos",
       "minutes": 10
+    },
+    {
+      "file": "laboratorio-fotosintesis.html",
+      "title": "Fotosíntesis con elodea",
+      "question": "¿Qué pasa con las burbujas si acercas la lámpara?",
+      "course": "Ciencia y Tecnología",
+      "grade": 4,
+      "topic": "La función de nutrición",
+      "minutes": 10
     }
   ]
 }
