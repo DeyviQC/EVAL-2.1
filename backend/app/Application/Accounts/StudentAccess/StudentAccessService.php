@@ -7,6 +7,7 @@ namespace App\Application\Accounts\StudentAccess;
 use App\Application\Academic\AcademicCommandFailure;
 use App\Application\Academic\Commands\FoundationCommandChecks as Checks;
 use App\Infrastructure\Authentication\AuthenticatedActor;
+use App\Infrastructure\Observability\EvalLog;
 use App\Infrastructure\Persistence\Academic\AcademicLockSet;
 use Illuminate\Database\Connection;
 
@@ -83,6 +84,87 @@ final class StudentAccessService
 
             return ['section' => $this->sectionView($section), 'issued_at' => substr($now, 0, 19), 'cards' => $cards];
         });
+    }
+
+    /**
+     * Registers the school's own ID cards (roster number) for the matched students, without a PIN.
+     * Each row is matched by DNI to an active student currently enrolled; rows that do not match are reported, not
+     * written. The student's previous card (EVAL or school) stops working. A dry run checks the same and writes nothing.
+     *
+     * @param  list<array{line:int, number:string, dni:string, name:string}>  $rows  from SchoolRoster::parse()
+     * @return array{issued: list<array{line:int, number:string, student_id:string, name:string}>, rejected: list<array{line:int, reason:string}>}
+     */
+    public function issueSchoolCards(AuthenticatedActor $actor, array $rows, bool $dryRun = false): array
+    {
+        $audit = [];
+        $run = function () use ($actor, $rows, $dryRun, &$audit) {
+            $this->requireVicePrincipal($actor);
+            $now = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('Y-m-d H:i:s.u');
+            $issued = [];
+            $rejected = [];
+            $claimed = [];
+            foreach ($rows as $row) {
+                $number = SchoolCardQrResolver::number((string) $row['number']);
+                $id = preg_match('/^\d{8}$/D', (string) $row['dni']) ? $this->db->table('local_credentials')->where('login', $row['dni'])->value('id') : null;
+                $hash = $number === null ? null : SchoolCardQrResolver::hash($number);
+                if ($id !== null && ! $dryRun) {
+                    // Serializes imports touching the same student before reading the card state.
+                    $this->db->table('retained_identities')->where('id', $id)->lockForUpdate()->value('id');
+                }
+                $holder = $hash === null ? null : $this->db->table('student_access_cards')->where('token_hash', $hash)->lockForUpdate()->first(['identity_id', 'revoked_at']);
+                $class = $id === null ? null : $this->currentClassOf((string) $id);
+                // A revoked card stays revoked: its number is printed on a card that may be in someone else's hands.
+                $reason = match (true) {
+                    $number === null => 'invalid_number',
+                    $id === null => 'student_not_found',
+                    ! $this->isStudentOnly((string) $id) => 'not_a_student',
+                    $class === null => 'not_enrolled',
+                    ! SchoolRoster::sameClass((string) ($row['grade'] ?? ''), (string) ($row['section'] ?? ''), $class->grade_name, $class->section_name) => 'wrong_section',
+                    isset($claimed[$number]) && $claimed[$number] !== (string) $id,
+                    $holder !== null && (string) $holder->identity_id !== (string) $id => 'number_in_use',
+                    $holder !== null && $holder->revoked_at !== null => 'number_revoked',
+                    default => null,
+                };
+                if ($reason !== null) {
+                    $rejected[] = ['line' => (int) $row['line'], 'reason' => $reason];
+
+                    continue;
+                }
+                $claimed[$number] = (string) $id;
+                if (! $dryRun && $holder === null) {
+                    $this->db->table('student_access_cards')->where('identity_id', $id)->whereNull('revoked_at')->update(['revoked_at' => $now]);
+                    $cardId = $this->db->table('student_access_cards')->insertGetId(['identity_id' => $id, 'token_hash' => $hash, 'source' => SchoolCardQrResolver::SOURCE,
+                        'issued_by' => $actor->identityId, 'issued_at' => $now]);
+                    $audit[] = ['actor_id' => (string) $actor->identityId, 'student_id' => (string) $id, 'card_id' => (string) $cardId];
+                }
+                $issued[] = ['line' => (int) $row['line'], 'number' => $number, 'student_id' => (string) $id,
+                    'name' => (string) ($this->db->table('retained_identity_profiles')->where('identity_id', $id)->value('display_name') ?? $row['name'])];
+            }
+
+            return ['issued' => $issued, 'rejected' => $rejected];
+        };
+        $result = $dryRun ? $run() : $this->db->transaction($run);
+        // Logged only after the commit, so a rolled-back import leaves no issue records.
+        foreach ($audit as $event) {
+            EvalLog::audit('school_card_issued', $event);
+        }
+
+        return $result;
+    }
+
+    /** Current grade and section names of an actively enrolled student, or null. */
+    private function currentClassOf(string $studentId): ?object
+    {
+        $sectionId = $this->currentSectionOf($studentId);
+
+        return $sectionId === null ? null : $this->db->table('sections as s')->join('grades as g', 'g.id', '=', 's.grade_id')
+            ->where('s.id', $sectionId)->first(['s.name as section_name', 'g.name as grade_name']);
+    }
+
+    private function isStudentOnly(string $id): bool
+    {
+        return $this->db->table('retained_identities')->where('id', $id)->value('credential_status') === 'active'
+            && $this->db->table('local_role_grants')->where('identity_id', $id)->pluck('role')->all() === ['student'];
     }
 
     /** Lost card: the QR and the PIN stop working immediately; print a new one with issue(). */
