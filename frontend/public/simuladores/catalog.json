@@ -161,6 +161,15 @@
       "grade": 4,
       "topic": "La función de nutrición",
       "minutes": 12
+    },
+    {
+      "file": "laboratorio-adn-proteina.html",
+      "title": "Del ADN a la proteína",
+      "question": "¿Qué proteína sale de una frase del ADN?",
+      "course": "Ciencia y Tecnología",
+      "grade": 4,
+      "topic": "Herencia y genética",
+      "minutes": 12
     }
   ]
 }
