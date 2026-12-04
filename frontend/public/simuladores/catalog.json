@@ -179,6 +179,15 @@
       "grade": 4,
       "topic": "Herencia y genética",
       "minutes": 12
+    },
+    {
+      "file": "laboratorio-seleccion-natural.html",
+      "title": "Selección natural: las polillas",
+      "question": "¿Qué polillas sobreviven en un tronco claro?",
+      "course": "Ciencia y Tecnología",
+      "grade": 4,
+      "topic": "La evolución de la vida",
+      "minutes": 12
     }
   ]
 }
