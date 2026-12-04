@@ -1,0 +1,2889 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratorio del corazón</title>
+<style>
+/* Layout: stage-first lab bench; active mission card beside stage on landscape tablets, below stage on narrow screens. */
+:root {
+  --bg: #f4efef;
+  --panel: #ffffff;
+  --stage-bg: #ebe4e4;
+  --ink: #1e181a;
+  --muted: #615256;
+  --line: #d6caca;
+  --accent: #b91c1c;
+  --accent-ink: #ffffff;
+  --star: #d97706;
+  --good: #15803d;
+  --bad: #b45309;
+  /* Subject palette: blood is always red (bright when oxygen-rich, dark red-violet when oxygen-poor) */
+  --oxy-red: #dc2626;
+  --deoxy-red: #6e1a36;
+  --heart-muscle: #e7969e;
+  --heart-wall: #b95866;
+  --heart-cavity: #f8dfe2;
+  --lungs: #f6ccd3;
+  --lungs-stroke: #c97f8d;
+  --body-fill: #e3deda;
+  --body-stroke: #8a817c;
+  --vessel-stroke: #4c232b;
+  --valve-ok: #0f766e;
+  --valve-warn: #d97706;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-body: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-data: ui-monospace, "Cascadia Mono", Consolas, "Roboto Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #151012;
+    --panel: #1f181b;
+    --stage-bg: #191316;
+    --ink: #f4ecee;
+    --muted: #b5a3a8;
+    --line: #3a2b30;
+    --accent: #f87171;
+    --accent-ink: #2b0909;
+    --star: #fbbf24;
+    --good: #4ade80;
+    --bad: #fbbf24;
+    --oxy-red: #ef4444;
+    --deoxy-red: #882346;
+    --heart-muscle: #7d3640;
+    --heart-wall: #b45967;
+    --heart-cavity: #311a20;
+    --lungs: #4f2a33;
+    --lungs-stroke: #9f5a67;
+    --body-fill: #2b2628;
+    --body-stroke: #857a7e;
+    --vessel-stroke: #c79aa2;
+    --valve-ok: #2dd4bf;
+    --valve-warn: #fbbf24;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #151012;
+  --panel: #1f181b;
+  --stage-bg: #191316;
+  --ink: #f4ecee;
+  --muted: #b5a3a8;
+  --line: #3a2b30;
+  --accent: #f87171;
+  --accent-ink: #2b0909;
+  --star: #fbbf24;
+  --good: #4ade80;
+  --bad: #fbbf24;
+  --oxy-red: #ef4444;
+  --deoxy-red: #882346;
+  --heart-muscle: #7d3640;
+  --heart-wall: #b45967;
+  --heart-cavity: #311a20;
+  --lungs: #4f2a33;
+  --lungs-stroke: #9f5a67;
+  --body-fill: #2b2628;
+  --body-stroke: #857a7e;
+  --vessel-stroke: #c79aa2;
+  --valve-ok: #2dd4bf;
+  --valve-warn: #fbbf24;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.45 var(--font-body);
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+  padding-right: max(12px, env(safe-area-inset-right, 0px));
+  padding-block: 10px 26px;
+}
+
+.wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: grid;
+  gap: 12px;
+}
+
+header.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+}
+header.top > div:first-child { min-width: 0; }
+.grade {
+  font: 650 .72rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--accent);
+}
+h1 {
+  font: 750 clamp(1.22rem, 2.7vw, 1.68rem)/1.15 var(--font-display);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+.header-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+.score {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 4px 2px 12px;
+  font: 700 .95rem var(--font-data);
+  font-variant-numeric: tabular-nums;
+  min-height: 44px;
+}
+.score svg { width: 19px; height: 19px; fill: var(--star); flex: none; }
+.score button {
+  font: 600 .76rem var(--font-body);
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 6px 10px;
+  min-height: 44px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 390px;
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+.stage {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  min-width: 0;
+}
+.stage-frame {
+  display: grid;
+  place-items: center;
+  background: var(--stage-bg);
+}
+.stage canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 9 / 5;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.inspector-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 45%, var(--panel));
+  font-size: .84rem;
+}
+.inspector-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+  border: 1px solid rgba(0,0,0,0.22);
+}
+.inspector-desc {
+  color: var(--muted);
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.stagebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+}
+.stage-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-right: auto;
+  min-width: 0;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 650 .79rem var(--font-data);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+.badge.good {
+  background: color-mix(in srgb, var(--good) 14%, transparent);
+  color: var(--good);
+}
+.badge.bad {
+  background: color-mix(in srgb, var(--bad) 14%, transparent);
+  color: var(--bad);
+}
+.hint-inline {
+  font-size: .82rem;
+  color: var(--muted);
+}
+
+.panel {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+button.btn {
+  font: 650 .86rem var(--font-body);
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+button.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+button.btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+button:disabled {
+  opacity: .52;
+  cursor: not-allowed;
+}
+button:focus-visible, input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.mission-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+@media (max-width: 460px) {
+  .mission-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.tab {
+  min-height: 44px;
+  padding: 4px 5px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: 650 .77rem var(--font-body);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+}
+.tab.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  color: var(--accent);
+}
+.tab.done-tab::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--good);
+  flex: none;
+}
+
+.mission-card {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 42%, transparent);
+}
+#active-panel {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+}
+.mission-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.mission-kicker {
+  font: 650 .7rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--muted);
+}
+.mission-head h3 {
+  margin: 1px 0 0;
+  font: 750 .98rem/1.25 var(--font-display);
+}
+.stars {
+  display: flex;
+  gap: 2px;
+  flex: none;
+  padding-top: 2px;
+}
+.stars svg { width: 18px; height: 18px; fill: var(--line); }
+.stars svg.on { fill: var(--star); }
+
+.mission-q {
+  margin: 0;
+  font-size: .88rem;
+}
+.opts {
+  display: grid;
+  gap: 6px;
+}
+@media (max-width: 900px) and (min-width: 600px) {
+  .opts {
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  }
+}
+.opt {
+  text-align: left;
+  font: 550 .85rem var(--font-body);
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+}
+.opt.picked {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  font-weight: 700;
+}
+.opt.right { border-color: var(--good); }
+.opt.wrong { border-color: var(--bad); }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.gate-reason {
+  font-size: .8rem;
+  color: var(--muted);
+  margin: 0;
+}
+.goal {
+  font: 650 .82rem var(--font-data);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.reveal {
+  border-top: 1px dashed var(--line);
+  padding-top: 8px;
+  display: grid;
+  gap: 7px;
+}
+.verdict { font-weight: 700; font-size: .89rem; }
+.verdict.good { color: var(--good); }
+.verdict.bad { color: var(--bad); }
+.why {
+  margin: 0;
+  font-size: .84rem;
+  color: var(--muted);
+}
+
+.ctrl-box {
+  display: grid;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.slider-row {
+  display: grid;
+  gap: 3px;
+}
+.slider-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: .83rem;
+  font-weight: 650;
+}
+.slider-head output {
+  font: 650 .83rem var(--font-data);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+input[type="range"] {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  margin: 0;
+}
+.switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: .86rem;
+  font-weight: 650;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+  min-height: 44px;
+}
+.switch span small {
+  display: block;
+  font-weight: 450;
+  color: var(--muted);
+  font-size: .75rem;
+}
+.switch input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+  flex: none;
+  cursor: pointer;
+}
+.path-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.path-pill {
+  font: 650 .73rem var(--font-data);
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 55%, var(--panel));
+}
+
+.section-block {
+  display: grid;
+  gap: 10px;
+}
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.section-head h2 { font: 750 1.08rem var(--font-display); margin: 0; }
+.section-head p { margin: 0; color: var(--muted); font-size: .85rem; }
+
+.legend-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .82rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 55%, var(--panel));
+  border: 1px solid var(--line);
+}
+
+.mission-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 10px;
+}
+.mini-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+  align-content: space-between;
+}
+.mini-card.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.mini-card.done {
+  border-color: color-mix(in srgb, var(--good) 50%, var(--line));
+}
+.mini-card h4 { margin: 0; font: 700 .94rem var(--font-display); }
+.mini-card p { margin: 0; font-size: .82rem; color: var(--muted); }
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 20px);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-weight: 650;
+  font-size: .9rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s, transform .22s;
+  max-width: calc(100% - 28px);
+  text-align: center;
+  z-index: 30;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+/* Keep the tablet work area independent of the guide and mission grid. */
+@media (max-width: 600px), (max-height: 600px) {
+  body {
+    padding-inline: 8px;
+    padding-left: max(8px, env(safe-area-inset-left, 0px));
+    padding-right: max(8px, env(safe-area-inset-right, 0px));
+    padding-block: 4px 20px;
+  }
+  .wrap, .layout { gap: 6px; }
+  .grade { display: none; }
+  header.top, .header-tools { gap: 6px; }
+  h1 { font-size: clamp(.88rem, 2.7vw, 1.32rem); line-height: 1.1; }
+  #theme-toggle, .score button { padding: 4px 6px; font-size: .74rem; white-space: nowrap; }
+  .score { padding: 0 2px 0 6px; gap: 4px; font-size: .78rem; white-space: nowrap; }
+  .score svg { width: 15px; height: 15px; }
+}
+
+@media (orientation: landscape) and (max-height: 520px),
+       (orientation: portrait) and (max-width: 600px) {
+  .stage, .mission-card { display: flex; flex-direction: column; }
+  .stage-frame {
+    flex: 1 1 auto;
+    min-height: 0;
+    container-type: size;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  .stage canvas { width: min(100%, 180cqh); }
+  .inspector-strip, .stagebar {
+    flex: none;
+    gap: 3px 6px;
+    padding: 3px 7px;
+  }
+  .inspector-strip { font-size: .72rem; line-height: 1.2; }
+  .inspector-pill { padding: 2px 6px; }
+  .inspector-desc { flex-basis: 165px; }
+  .stagebar { flex-wrap: nowrap; }
+  .stage-status { gap: 3px 4px; }
+  .badge { font-size: .69rem; padding: 2px 6px; }
+  .hint-inline { flex-basis: 100%; font-size: .72rem; line-height: 1.2; }
+  #pause-btn { flex: none; font-size: .75rem; padding: 3px 7px; }
+
+  .panel { min-height: 0; }
+  .mission-card {
+    min-height: 0;
+    overflow: hidden;
+    padding: 6px 8px;
+    gap: 4px;
+  }
+  .mission-tabs {
+    flex: none;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .tab { padding: 2px 1px; font-size: .66rem; line-height: 1.08; }
+  .tab.done-tab { position: relative; }
+  .tab.done-tab::after { position: absolute; right: 3px; top: 3px; width: 5px; height: 5px; }
+  #active-panel {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    gap: 4px;
+    padding: 1px 3px 3px;
+  }
+  .mission-head { gap: 4px; }
+  .mission-kicker { font-size: .65rem; }
+  .mission-head h3 { font-size: .87rem; line-height: 1.14; }
+  .mission-q { font-size: .8rem; line-height: 1.2; }
+  .opts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .opts > .opt:first-child:nth-last-child(3) { grid-column: 1 / -1; }
+  .opt { padding: 4px 7px; font-size: .78rem; line-height: 1.15; }
+  .actions, .two-col, .ctrl-box { gap: 4px; }
+  .actions:has(> .primary) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pulse-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #active-panel button.btn { padding: 3px 5px; font-size: .76rem; line-height: 1.12; }
+  .gate-reason, .goal, .why { font-size: .75rem; line-height: 1.18; }
+  .ctrl-box { padding-top: 3px; }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 42vw, 350px);
+    height: calc(100dvh - 64px);
+    align-items: stretch;
+  }
+  .stage { min-height: 0; }
+  #active-panel { flex: 1 1 0; }
+}
+
+@media (orientation: portrait) and (max-width: 600px) {
+  .stage {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    height: min(42vh, calc((100vw - 18px) * 5 / 9 + 72px));
+    box-shadow: 0 -6px 0 var(--bg), 0 4px 12px color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+  .mission-card { max-height: calc(100dvh - 42vh - 62px); }
+  #active-panel { flex: 1 1 auto; }
+}
+
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="grade">Ciencia y Tecnología · 4.º secundaria · La función de nutrición</div>
+      <h1>Laboratorio del corazón</h1>
+    </div>
+    <div class="header-tools">
+      <button class="btn" id="theme-toggle" type="button">Usar tema oscuro</button>
+      <div class="score" aria-live="polite">
+        <svg aria-hidden="true"><use href="#star"/></svg>
+        <span id="score">0 / 12</span>
+        <button id="reset-progress" type="button">Borrar progreso</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="stage" aria-label="Simulador de circulación y corazón">
+      <div class="stage-frame">
+        <canvas id="sim" aria-label="Diagrama frontal del corazón con cuatro cavidades, válvulas, vasos, pulmones arriba y cuerpo abajo"></canvas>
+      </div>
+
+      <div class="inspector-strip" id="inspector-strip" aria-live="polite">
+        <span class="inspector-pill" id="inspector-pill">
+          <span class="swatch" id="inspector-swatch" style="background:var(--oxy-red)"></span>
+          <span id="inspector-name">Toca una parte del circuito</span>
+        </span>
+        <span class="inspector-desc" id="inspector-desc">Vista frontal: tu izquierda es la derecha del corazón.</span>
+      </div>
+
+      <div class="stagebar">
+        <div class="stage-status">
+          <span class="badge" id="stage-mode">Misión 1 · Recorrido</span>
+          <span class="badge" id="stage-fc">70 lpm</span>
+          <span class="badge good" id="stage-q">Q = 4,9 L/min</span>
+          <span class="hint-inline" id="stage-hint">Pulsa en orden las 10 paradas del circuito.</span>
+        </div>
+        <button class="btn" id="pause-btn" type="button" aria-pressed="false">Pausar</button>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <section class="card mission-card" aria-label="Panel de misión y laboratorio">
+        <div class="mission-tabs" id="mission-tabs" role="tablist" aria-label="Elegir misión o laboratorio libre"></div>
+        <div id="active-panel"></div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="section-block" aria-labelledby="legend-title">
+    <div class="section-head">
+      <h2 id="legend-title">Guía de colores de la sangre y estructuras</h2>
+      <p>En los dibujos la sangre pobre en oxígeno se pinta azul, pero la sangre siempre es roja: solo es más oscura.</p>
+    </div>
+    <div class="legend-grid">
+      <span class="legend-item"><span class="swatch" style="background:var(--oxy-red)"></span>Sangre rica en O₂ (rojo brillante)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--deoxy-red)"></span>Sangre pobre en O₂ (rojo oscuro)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--heart-muscle)"></span>Músculo cardíaco</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--lungs)"></span>Pulmones (gana O₂, deja CO₂)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--body-fill)"></span>Cuerpo (deja O₂)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--valve-ok)"></span>Válvulas (paso en un sentido)</span>
+    </div>
+  </section>
+
+  <section class="section-block" aria-labelledby="missions-title">
+    <div class="section-head">
+      <h2 id="missions-title">Todas las misiones</h2>
+      <p>Primero predice, luego experimenta en el modelo y compara tus ideas. Cada misión da hasta 3 estrellas.</p>
+    </div>
+    <div class="mission-grid" id="mission-grid"></div>
+  </section>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------- Pure Heart & Circulation Model (separate from rendering) ----------
+  const REST_FC = 70;     // beats/min
+  const REST_VS = 70;     // mL/beat
+  const EX_FC = 150;      // beats/min
+  const EX_VS = 110;      // mL/beat
+  const DAMAGED_BACKFLOW_PCT = 30;
+
+  const PATH_STOPS = [
+    { id: 'auricula_derecha', name: 'Aurícula derecha', shortName: 'Aurícula der.', kind: 'chamber', oxygen: 'poor', desc: 'Cámara superior derecha; recibe la sangre pobre en O₂ que llega del cuerpo.' },
+    { id: 'ventriculo_derecho', name: 'Ventrículo derecho', shortName: 'Ventrículo der.', kind: 'chamber', oxygen: 'poor', desc: 'Cámara inferior derecha, de pared más delgada; impulsa la sangre hacia los pulmones.' },
+    { id: 'arteria_pulmonar', name: 'Arteria pulmonar', shortName: 'Art. pulmonar', kind: 'vessel', oxygen: 'poor', desc: 'Sale del ventrículo derecho llevando sangre pobre en O₂ a los pulmones.' },
+    { id: 'pulmones', name: 'Pulmones', shortName: 'Pulmones', kind: 'organ', oxygen: 'gain', desc: 'En los alvéolos la sangre deja CO₂ y gana O₂, volviéndose rojo brillante.' },
+    { id: 'venas_pulmonares', name: 'Venas pulmonares', shortName: 'Ven. pulmonares', kind: 'vessel', oxygen: 'rich', desc: 'Traen al corazón la sangre rica en O₂ desde los pulmones.' },
+    { id: 'auricula_izquierda', name: 'Aurícula izquierda', shortName: 'Aurícula izq.', kind: 'chamber', oxygen: 'rich', desc: 'Cámara superior izquierda; recibe la sangre rica en O₂ de los pulmones.' },
+    { id: 'ventriculo_izquierdo', name: 'Ventrículo izquierdo', shortName: 'Ventrículo izq.', kind: 'chamber', oxygen: 'rich', desc: 'Cámara inferior izquierda, de pared gruesa; bombea sangre con fuerza a todo el cuerpo.' },
+    { id: 'arteria_aorta', name: 'Arteria aorta', shortName: 'Arteria aorta', kind: 'vessel', oxygen: 'rich', desc: 'Arteria principal que distribuye sangre rica en O₂ desde el corazón hacia el cuerpo.' },
+    { id: 'cuerpo', name: 'Cuerpo', shortName: 'Cuerpo', kind: 'organ', oxygen: 'drop', desc: 'Los tejidos y músculos toman O₂ y entregan CO₂; la sangre se oscurece.' },
+    { id: 'venas_cavas', name: 'Venas cavas', shortName: 'Venas cavas', kind: 'vessel', oxygen: 'poor', desc: 'Devuelven la sangre pobre en O₂ desde el cuerpo hacia la aurícula derecha.' }
+  ];
+
+  const VALVES = {
+    tricuspide: { id: 'tricuspide', name: 'Válvula tricúspide', between: 'Aurícula derecha → Ventrículo derecho' },
+    pulmonar: { id: 'pulmonar', name: 'Válvula pulmonar', between: 'Ventrículo derecho → Arteria pulmonar' },
+    mitral: { id: 'mitral', name: 'Válvula mitral', between: 'Aurícula izquierda → Ventrículo izquierdo' },
+    aortica: { id: 'aortica', name: 'Válvula aórtica', between: 'Ventrículo izquierdo → Arteria aorta' }
+  };
+
+  const pressures = Object.freeze({
+    leftVentricle: 120,
+    rightVentricle: 25,
+    unit: 'mmHg'
+  });
+
+  function path() {
+    return PATH_STOPS.map((s) => ({ ...s }));
+  }
+
+  function output(fc, vs) {
+    return Number(((Number(fc) * Number(vs)) / 1000).toFixed(2));
+  }
+
+  function backflowPercent(damagedValve) {
+    return damagedValve ? DAMAGED_BACKFLOW_PCT : 0;
+  }
+
+  function effectiveOutput(fc, vs, damagedValve = false) {
+    const q = output(fc, vs);
+    const loss = damagedValve ? DAMAGED_BACKFLOW_PCT / 100 : 0;
+    return Number((q * (1 - loss)).toFixed(2));
+  }
+
+  window.HeartLab = {
+    REST_FC,
+    REST_VS,
+    EX_FC,
+    EX_VS,
+    VALVES,
+    pressures,
+    path,
+    output,
+    backflowPercent,
+    effectiveOutput
+  };
+
+  // ---------- Stage Constants & Loop Variables (declared before any startup code) ----------
+  const W = 900;
+  const H = 500;
+  const STEP = 1 / 60;
+  const TOUR_DUR = 6.0;         // M1 full 10-stop cell journey (real seconds)
+  const PRESSURE_DUR = 5.0;     // M2 pressure comparison run (real seconds)
+  const PULSE_DUR = 6.0;        // M3 15-second accelerated pulse count (real seconds)
+  const PULSE_SIM_SEC = 15.0;   // 15 simulated seconds -> multiply by 4
+  const VALVE_DUR = 6.0;        // M4 valve healthy/damaged observation (real seconds)
+
+  const sim = document.getElementById('sim');
+  const ctx = sim.getContext('2d');
+  const $ = (id) => document.getElementById(id);
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const darkMedia = matchMedia('(prefers-color-scheme: dark)');
+
+  let rafId = 0;
+  let lastTime = 0;
+  let simAcc = 0;
+  let scaleX = 1;
+  let scaleY = 1;
+  let minCanvasFont = 11;
+  let toastTimer = 0;
+  let hitTargets = [];
+
+  const state = {
+    activeTab: 'm1', // 'm1' | 'm2' | 'm3' | 'm4' | 'libre'
+    running: true,
+    fc: REST_FC,
+    vs: REST_VS,
+    damagedValve: false,
+    beatPhase: 0,
+    flowClock: 0,
+    soundPulse: { phase: 'none', age: 1 },
+    m1Path: [],      // array of stop IDs selected in order
+    m1Tour: { active: false, elapsed: 0, dur: TOUR_DUR, done: false },
+    m2Run: { active: false, elapsed: 0, dur: PRESSURE_DUR, done: false, peakL: 0, peakR: 0 },
+    m3Run: { active: false, kind: 'rest', elapsed: 0, dur: PULSE_DUR, simSec: 0, beatsCounted: 0, lastBeatPhase: 0, restDone: false, exDone: false },
+    m4Run: { active: false, elapsed: 0, dur: VALVE_DUR, runDamaged: false, healthyDone: false, damagedDone: false },
+    selectedStop: null,
+    confetti: [],
+    dirty: true
+  };
+
+  // ---------- Theme Management ----------
+  const colors = {};
+  const COLOR_KEYS = [
+    'bg', 'panel', 'stage-bg', 'ink', 'muted', 'line', 'accent', 'accent-ink',
+    'star', 'good', 'bad', 'oxy-red', 'deoxy-red', 'heart-muscle', 'heart-wall',
+    'heart-cavity', 'lungs', 'lungs-stroke', 'body-fill', 'body-stroke',
+    'vessel-stroke', 'valve-ok', 'valve-warn'
+  ];
+
+  function isDarkEffective() {
+    const attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'dark') return true;
+    if (attr === 'light') return false;
+    return darkMedia.matches;
+  }
+
+  function syncThemeButton() {
+    const btn = $('theme-toggle');
+    if (!btn) return;
+    btn.textContent = isDarkEffective() ? 'Usar tema claro' : 'Usar tema oscuro';
+  }
+
+  function readColors() {
+    const cs = getComputedStyle(document.documentElement);
+    for (const k of COLOR_KEYS) {
+      colors[k] = cs.getPropertyValue('--' + k).trim();
+    }
+    syncThemeButton();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  const THEME_STORAGE_KEY = 'eval-corazon-theme';
+  try {
+    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+    if (savedTheme === 'light' || savedTheme === 'dark') {
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    }
+  } catch { /* storage blocked */ }
+
+  readColors();
+  darkMedia.addEventListener('change', readColors);
+  new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  const fontFamily = getComputedStyle(document.body).fontFamily;
+  const dataFont = getComputedStyle(document.documentElement).getPropertyValue('--font-data').trim() || 'monospace';
+
+  // ---------- Anatomical Geometry (900x500 canvas) ----------
+  // Diagram occupies x: 14..632, Instrument panel occupies x: 644..886
+  const STOP_POS = {
+    auricula_derecha:     { x: 266, y: 222, r: 42 },
+    ventriculo_derecho:   { x: 274, y: 312, r: 44 },
+    arteria_pulmonar:     { x: 256, y: 146, r: 42 },
+    pulmones:             { x: 320, y: 78,  r: 52 },
+    venas_pulmonares:     { x: 384, y: 146, r: 42 },
+    auricula_izquierda:   { x: 374, y: 222, r: 42 },
+    ventriculo_izquierdo: { x: 366, y: 312, r: 44 },
+    arteria_aorta:        { x: 500, y: 280, r: 46 },
+    cuerpo:               { x: 320, y: 444, r: 52 },
+    venas_cavas:          { x: 142, y: 280, r: 46 }
+  };
+
+  // Continuous closed spline waypoints for the red blood cell double-circulation loop
+  const LOOP_PTS = [
+    { x: 266, y: 222, oxy: 0.0, stopIdx: 0 }, // 0: AD
+    { x: 274, y: 304, oxy: 0.0, stopIdx: 1 }, // 1: VD
+    { x: 294, y: 248, oxy: 0.0, stopIdx: 2 }, //    Pulmonary valve
+    { x: 266, y: 152, oxy: 0.0, stopIdx: 2 }, // 2: Arteria pulmonar
+    { x: 248, y: 84,  oxy: 0.1, stopIdx: 3 }, //    Lung entry
+    { x: 320, y: 72,  oxy: 0.55, stopIdx: 3 },// 3: Pulmones (gas exchange!)
+    { x: 392, y: 84,  oxy: 1.0, stopIdx: 3 }, //    Lung exit
+    { x: 384, y: 152, oxy: 1.0, stopIdx: 4 }, // 4: Venas pulmonares
+    { x: 374, y: 222, oxy: 1.0, stopIdx: 5 }, // 5: AI
+    { x: 366, y: 304, oxy: 1.0, stopIdx: 6 }, // 6: VI
+    { x: 346, y: 238, oxy: 1.0, stopIdx: 7 }, //    Aortic valve
+    { x: 426, y: 174, oxy: 1.0, stopIdx: 7 }, //    Aortic arch
+    { x: 500, y: 280, oxy: 1.0, stopIdx: 7 }, // 7: Arteria aorta
+    { x: 486, y: 404, oxy: 1.0, stopIdx: 8 }, //    Entering body
+    { x: 320, y: 444, oxy: 0.45, stopIdx: 8 },// 8: Cuerpo (O2 drop!)
+    { x: 154, y: 404, oxy: 0.0, stopIdx: 8 }, //    Leaving body
+    { x: 142, y: 280, oxy: 0.0, stopIdx: 9 }, // 9: Venas cavas
+    { x: 170, y: 184, oxy: 0.0, stopIdx: 9 }  //    Entering AD
+  ];
+
+  // ---------- Missions Definition ----------
+  const STAR = '<svg aria-hidden="true"><use href="#star"/></svg>';
+  const MISSIONS = [
+    {
+      id: 'm1',
+      tab: 'M1 · Camino',
+      kicker: 'Misión 1 · Circulación doble',
+      title: '¿Qué camino sigue un glóbulo rojo desde el cuerpo hasta volver al cuerpo?',
+      ask: '¿Pasa la sangre dos veces por el corazón en cada vuelta?',
+      options: [
+        'Sí: una vez hacia los pulmones y otra hacia el cuerpo',
+        'No, pasa una sola vez',
+        'Solo va a los pulmones'
+      ],
+      correct: 0,
+      actionLabel: 'Ver viaje completo (6 s)',
+      setup() {
+        state.fc = REST_FC;
+        state.vs = REST_VS;
+        state.damagedValve = false;
+        state.m1Path = [];
+        state.m1Tour = { active: false, elapsed: 0, dur: TOUR_DUR, done: false };
+        state.selectedStop = null;
+        updateInspector(null);
+        updateStageBar();
+        state.dirty = true;
+        ensureLoop();
+      },
+      goalText() {
+        if (state.m1Tour.active) {
+          const curIdx = Math.min(9, Math.floor((state.m1Tour.elapsed / state.m1Tour.dur) * 10));
+          return `Recorriendo parada ${curIdx + 1} / 10: ${PATH_STOPS[curIdx].name} (${state.m1Tour.elapsed.toFixed(1)} / 6,0 s)`;
+        }
+        if (state.m1Tour.done) {
+          return 'Meta cumplida: 10 / 10 paradas recorridas';
+        }
+        return `Meta: toca en orden las 10 paradas (${state.m1Path.length} / 10) · empieza en aurícula derecha`;
+      },
+      isDone() {
+        return state.m1Tour.done;
+      },
+      explain: 'En los seres humanos la circulación es doble (la sangre pasa dos veces por el corazón en cada vuelta: circulación menor o pulmonar hacia los pulmones y circulación mayor o sistémica hacia todo el cuerpo) y completa (el tabique separa ambas mitades y nunca se mezcla la sangre rica en oxígeno con la sangre pobre en oxígeno).',
+      follow: {
+        ask: '¿De qué color es en realidad la sangre pobre en oxígeno que regresa del cuerpo?',
+        options: [
+          'Roja oscura (nunca azul)',
+          'Azul brillante, como en los esquemas'
+        ],
+        correct: 0,
+        feedback: '¡Exacto! La sangre siempre es roja: cuando tiene menos oxígeno se vuelve rojo oscuro. En los libros se suele pintar azul solo para diferenciarla en los dibujos.'
+      }
+    },
+    {
+      id: 'm2',
+      tab: 'M2 · Paredes',
+      kicker: 'Misión 2 · Presión ventricular',
+      title: '¿Por qué la pared del ventrículo izquierdo es más gruesa?',
+      ask: 'Observa las dos cámaras inferiores del corazón. ¿Por qué el ventrículo izquierdo tiene una pared muscular mucho más gruesa?',
+      options: [
+        'Porque empuja la sangre a todo el cuerpo con más presión',
+        'Porque recibe más sangre',
+        'Porque es más viejo'
+      ],
+      correct: 0,
+      actionLabel: 'Medir presión (5 s)',
+      setup() {
+        state.fc = REST_FC;
+        state.vs = REST_VS;
+        state.damagedValve = false;
+        state.m2Run = { active: false, elapsed: 0, dur: PRESSURE_DUR, done: false, peakL: 0, peakR: 0 };
+        state.selectedStop = null;
+        updateInspector(null);
+        updateStageBar();
+        state.dirty = true;
+        ensureLoop();
+      },
+      goalText() {
+        if (state.m2Run.active) {
+          return `Midiendo presión en el latido… (${state.m2Run.elapsed.toFixed(1)} / 5,0 s)`;
+        }
+        if (state.m2Run.done) {
+          return `Comparado: VI ${pressures.leftVentricle} mmHg vs. VD ${pressures.rightVentricle} mmHg`;
+        }
+        return 'Meta: compara la presión de ambos ventrículos en un latido';
+      },
+      isDone() {
+        return state.m2Run.done;
+      },
+      explain: 'El ventrículo izquierdo genera unos 120 mmHg de presión para impulsar la sangre por la arteria aorta hacia todo el cuerpo. El ventrículo derecho solo necesita unos 25 mmHg para enviarla a los pulmones, que están justo al lado.',
+      follow: {
+        ask: '¿Las arterias siempre llevan sangre oxigenada?',
+        options: [
+          'No: la arteria pulmonar lleva sangre pobre en oxígeno',
+          'Sí, todas llevan sangre rica en oxígeno'
+        ],
+        correct: 0,
+        feedback: '¡Correcto! Se llama arteria a todo vaso que sale del corazón: la arteria pulmonar sale del ventrículo derecho llevando sangre pobre en oxígeno hacia los pulmones.'
+      }
+    },
+    {
+      id: 'm3',
+      tab: 'M3 · Ejercicio',
+      kicker: 'Misión 3 · Gasto cardíaco (Q)',
+      title: 'Al correr, ¿cuánta sangre bombea tu corazón por minuto?',
+      ask: 'En reposo tu corazón bombea 4,9 L/min. Cuando sales a correr, ¿cuánta sangre bombea por minuto?',
+      options: [
+        'Más de 3 veces lo que bombea en reposo',
+        'Lo mismo',
+        'Menos'
+      ],
+      correct: 0,
+      actionLabel: 'Medir pulso (6 s)',
+      setup() {
+        state.fc = REST_FC;
+        state.vs = REST_VS;
+        state.damagedValve = false;
+        state.m3Run = {
+          active: false, kind: 'rest', elapsed: 0, dur: PULSE_DUR,
+          simSec: 0, beatsCounted: 0, lastBeatPhase: state.beatPhase,
+          restDone: false, exDone: false
+        };
+        state.selectedStop = null;
+        updateInspector(null);
+        updateStageBar();
+        state.dirty = true;
+        ensureLoop();
+      },
+      goalText() {
+        const r = state.m3Run;
+        if (r.active) {
+          const label = r.kind === 'rest' ? 'reposo' : 'ejercicio';
+          return `Contando pulso (${label}): ${r.simSec.toFixed(1)} / 15,0 s simulados`;
+        }
+        return `Meta: mide en reposo (${r.restDone ? '✓ 4,9 L/min' : '○'}) y al correr (${r.exDone ? '✓ 16,5 L/min' : '○'})`;
+      },
+      isDone() {
+        return state.m3Run.restDone && state.m3Run.exDone;
+      },
+      explain: 'Al correr los músculos necesitan más oxígeno. Por eso sube la frecuencia cardíaca (de 70 a 150 latidos/min) y el volumen expulsado en cada latido (de 70 a 110 mL). Así el gasto cardíaco pasa de 4,9 a 16,5 L/min: más de 3 veces.',
+      follow: {
+        ask: 'Si en reposo tienes 70 latidos/min y cada latido expulsa 70 mL, ¿cuál es el gasto cardíaco?',
+        options: [
+          '4,9 L/min (70 × 70 ÷ 1000)',
+          '140 L/min (70 + 70)'
+        ],
+        correct: 0,
+        feedback: '¡Muy bien! Q = FC × VS ÷ 1000 = 70 × 70 ÷ 1000 = 4,9 litros por minuto.'
+      }
+    },
+    {
+      id: 'm4',
+      tab: 'M4 · Válvulas',
+      kicker: 'Misión 4 · Flujo en un sentido',
+      title: '¿Para qué sirven las válvulas del corazón?',
+      ask: 'Entre las cámaras y los vasos hay cuatro válvulas (tricúspide, mitral, pulmonar y aórtica). ¿Para qué sirven?',
+      options: [
+        'Para que la sangre no se regrese',
+        'Para hacer el sonido del latido y nada más',
+        'Para filtrar la sangre'
+      ],
+      correct: 0,
+      actionLabel: 'Observar válvulas (6 s)',
+      setup() {
+        state.fc = REST_FC;
+        state.vs = REST_VS;
+        state.damagedValve = false;
+        state.m4Run = { active: false, elapsed: 0, dur: VALVE_DUR, runDamaged: false, healthyDone: false, damagedDone: false };
+        state.selectedStop = null;
+        updateInspector(null);
+        updateStageBar();
+        state.dirty = true;
+        ensureLoop();
+      },
+      goalText() {
+        const r = state.m4Run;
+        if (r.active) {
+          const mode = state.damagedValve ? 'válvula dañada' : 'válvula sana';
+          return `Observando ${mode}… (${r.elapsed.toFixed(1)} / 6,0 s)`;
+        }
+        const base = `Meta: observa 6 s con válvula sana (${r.healthyDone ? '✓' : '○'}) y 6 s con válvula dañada (${r.damagedDone ? '✓' : '○'})`;
+        if (r.healthyDone && r.damagedDone) return base;
+        if (r.healthyDone && !r.damagedDone) {
+          return state.damagedValve
+            ? `${base} · toca Observar («Válvula dañada»)`
+            : `${base} · elige «Válvula dañada» y toca Observar`;
+        }
+        if (!r.healthyDone && r.damagedDone) {
+          return !state.damagedValve
+            ? `${base} · toca Observar («Válvula sana»)`
+            : `${base} · elige «Válvula sana» y toca Observar`;
+        }
+        return `${base} · toca Observar («${state.damagedValve ? 'Válvula dañada' : 'Válvula sana'}»)`;
+      },
+      isDone() {
+        return state.m4Run.healthyDone && state.m4Run.damagedDone;
+      },
+      explain: 'Las válvulas cierran el paso hacia atrás para que la sangre avance en un solo sentido; ese cierre brusco es lo que produce los ruidos del corazón ("lub-dub"). Con una válvula dañada, parte de la sangre se regresa (reflujo), baja el gasto efectivo y el corazón debe trabajar más.',
+      follow: {
+        ask: '¿Qué produce el sonido "lub-dub" que escuchamos en el pecho?',
+        options: [
+          'El cierre de las válvulas del corazón',
+          'El golpe del corazón contra los pulmones'
+        ],
+        correct: 0,
+        feedback: '¡Exacto! El primer ruido ("lub") se debe al cierre de las válvulas tricúspide y mitral, y el segundo ("dub") al cierre de las válvulas pulmonar y aórtica.'
+      }
+    }
+  ];
+  const TOTAL_STARS = MISSIONS.length * 3;
+
+  // ---------- Storage (safe when blocked) ----------
+  const STORAGE_KEY = 'eval-corazon-progress';
+  let progress = {};
+  try {
+    progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+  } catch {
+    progress = {};
+  }
+  function saveProgress() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    } catch { /* storage blocked: live only in memory */ }
+  }
+  function prog(id) {
+    if (!progress[id]) {
+      progress[id] = { pred: null, done: false, fol: null };
+    }
+    return progress[id];
+  }
+  function starsFor(m) {
+    const p = prog(m.id);
+    return [
+      p.done,
+      p.done && p.pred === m.correct,
+      p.fol === m.follow.correct
+    ];
+  }
+
+  // ---------- Helpers & Simulation Controls ----------
+  function clamp(v, lo, hi) {
+    return Math.min(hi, Math.max(lo, v));
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  function formatComma(num, decimals = 1) {
+    return Number(num).toFixed(decimals).replace('.', ',');
+  }
+
+  function hexToRgb(hex) {
+    const clean = hex.replace('#', '').trim();
+    if (clean.length === 3) {
+      return [
+        parseInt(clean[0] + clean[0], 16),
+        parseInt(clean[1] + clean[1], 16),
+        parseInt(clean[2] + clean[2], 16)
+      ];
+    }
+    const n = parseInt(clean, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+
+  function mixColor(hexA, hexB, t) {
+    const a = hexToRgb(hexA || '#6e1a36');
+    const b = hexToRgb(hexB || '#dc2626');
+    const k = clamp(t, 0, 1);
+    const r = Math.round(lerp(a[0], b[0], k));
+    const g = Math.round(lerp(a[1], b[1], k));
+    const bl = Math.round(lerp(a[2], b[2], k));
+    return `rgb(${r},${g},${bl})`;
+  }
+
+  function sampleLoopPoint(u) {
+    const n = LOOP_PTS.length;
+    const pos = ((u % 1) + 1) % 1 * n;
+    const i0 = Math.floor(pos) % n;
+    const i1 = (i0 + 1) % n;
+    const frac = pos - Math.floor(pos);
+    const p0 = LOOP_PTS[i0];
+    const p1 = LOOP_PTS[i1];
+    return {
+      x: lerp(p0.x, p1.x, frac),
+      y: lerp(p0.y, p1.y, frac),
+      oxy: lerp(p0.oxy, p1.oxy, frac),
+      stopIdx: p0.stopIdx
+    };
+  }
+
+  function updateInspector(stopId, customTitle, customDesc) {
+    const sw = $('inspector-swatch');
+    const nm = $('inspector-name');
+    const ds = $('inspector-desc');
+    if (!stopId) {
+      sw.style.background = 'var(--oxy-red)';
+      if (state.activeTab === 'm1' && !prog('m1').done) {
+        nm.textContent = 'Circuito del glóbulo rojo';
+        ds.textContent = state.m1Path.length === 0
+          ? 'Vista frontal: tu izquierda es la derecha del corazón. Toca primero la aurícula derecha.'
+          : `Llevas ${state.m1Path.length}/10 paradas. Toca la última parada marcada si deseas deshacerla.`;
+      } else {
+        nm.textContent = 'Toca una parte del circuito';
+        ds.textContent = 'Vista frontal: tu izquierda es la derecha del corazón.';
+      }
+      return;
+    }
+    const stop = PATH_STOPS.find((s) => s.id === stopId);
+    if (!stop) return;
+    if (stop.oxygen === 'poor') sw.style.background = 'var(--deoxy-red)';
+    else if (stop.oxygen === 'rich') sw.style.background = 'var(--oxy-red)';
+    else if (stop.id === 'pulmones') sw.style.background = 'var(--lungs)';
+    else sw.style.background = 'var(--body-fill)';
+    nm.textContent = customTitle || stop.name;
+    ds.textContent = customDesc || stop.desc;
+  }
+
+  function updateStageBar() {
+    const bMode = $('stage-mode');
+    const bFc = $('stage-fc');
+    const bQ = $('stage-q');
+    const hint = $('stage-hint');
+    const pauseBtn = $('pause-btn');
+
+    const tabNames = {
+      m1: 'Misión 1 · Camino',
+      m2: 'Misión 2 · Paredes',
+      m3: 'Misión 3 · Ejercicio',
+      m4: 'Misión 4 · Válvulas',
+      libre: 'Laboratorio libre'
+    };
+    bMode.textContent = tabNames[state.activeTab] || 'Laboratorio';
+    bFc.textContent = `${state.fc} lpm`;
+
+    const qEff = effectiveOutput(state.fc, state.vs, state.damagedValve);
+    if (state.damagedValve) {
+      bQ.textContent = `Q = ${formatComma(qEff)} L/min (reflujo 30 %)`;
+      bQ.className = 'badge bad';
+    } else {
+      bQ.textContent = `Q = ${formatComma(qEff)} L/min`;
+      bQ.className = 'badge good';
+    }
+
+    if (!state.running) {
+      hint.textContent = 'Simulación en pausa.';
+    } else if (state.activeTab === 'm1') {
+      hint.textContent = state.m1Tour.active
+        ? 'Sigue el glóbulo rojo por los dos circuitos.'
+        : 'Toca en orden las 10 paradas del circuito (toca de nuevo para deshacer).';
+    } else if (state.activeTab === 'm2') {
+      hint.textContent = 'Compara el grosor muscular y la presión de ambos ventrículos.';
+    } else if (state.activeTab === 'm3') {
+      hint.textContent = 'El conteo de 15 s corre acelerado en 6 s reales (×4 = latidos/min).';
+    } else if (state.activeTab === 'm4') {
+      hint.textContent = 'Observa el cierre de las válvulas y si ocurre reflujo hacia atrás.';
+    } else {
+      hint.textContent = 'Ajusta frecuencia, volumen, válvula o sigue un glóbulo rojo.';
+    }
+
+    if (pauseBtn) {
+      pauseBtn.textContent = state.running ? 'Pausar' : 'Reanudar';
+      pauseBtn.setAttribute('aria-pressed', String(!state.running));
+    }
+  }
+
+  function startM1Tour() {
+    if (state.activeTab === 'm1' && state.m1Path.length < PATH_STOPS.length) {
+      toast(`Marca las 10 paradas en orden primero (${state.m1Path.length}/10).`);
+      return;
+    }
+    state.running = true;
+    state.m1Tour = { active: true, elapsed: 0, dur: TOUR_DUR, done: false };
+    updateStageBar();
+    renderActivePanel();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function startM2Run() {
+    state.running = true;
+    state.fc = REST_FC;
+    state.vs = REST_VS;
+    state.damagedValve = false;
+    state.m2Run = { active: true, elapsed: 0, dur: PRESSURE_DUR, done: false, peakL: 0, peakR: 0 };
+    updateStageBar();
+    renderActivePanel();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function startM3Run(kind) {
+    state.running = true;
+    state.damagedValve = false;
+    state.fc = kind === 'ex' ? EX_FC : REST_FC;
+    state.vs = kind === 'ex' ? EX_VS : REST_VS;
+    state.m3Run = {
+      ...state.m3Run,
+      active: true,
+      kind,
+      elapsed: 0,
+      dur: PULSE_DUR,
+      simSec: 0,
+      beatsCounted: 0,
+      lastBeatPhase: state.beatPhase
+    };
+    updateStageBar();
+    renderActivePanel();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function startM4Run(damaged) {
+    state.running = true;
+    state.fc = REST_FC;
+    state.vs = REST_VS;
+    state.damagedValve = Boolean(damaged);
+    state.m4Run = {
+      ...state.m4Run,
+      active: true,
+      elapsed: 0,
+      dur: VALVE_DUR,
+      runDamaged: Boolean(damaged)
+    };
+    updateStageBar();
+    renderActivePanel();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function checkMission(id) {
+    if (state.activeTab !== id) return;
+    const m = MISSIONS.find((x) => x.id === id);
+    if (!m) return;
+    const p = prog(id);
+    const goalEl = document.querySelector('#active-panel .goal');
+    if (goalEl) goalEl.textContent = m.goalText();
+
+    if (!p.done && m.isDone()) {
+      if (p.pred === null) {
+        toast('Elige primero tu predicción arriba para completar la misión.');
+        return;
+      }
+      p.done = true;
+      saveProgress();
+      toast(`¡Misión cumplida! ${m.title}`);
+      celebrate();
+      renderMissionUI();
+    } else {
+      saveProgress();
+    }
+  }
+
+  // ---------- Fixed-Step Simulation ----------
+  function stepSim(dt) {
+    const prevPhase = state.beatPhase;
+    const beatsPerSec = state.fc / 60;
+    state.beatPhase = (state.beatPhase + beatsPerSec * dt) % 1;
+
+    // Trigger lub (AV valves close at start of systole ~0.05) and dub (semilunar close ~0.42)
+    if (prevPhase < 0.05 && state.beatPhase >= 0.05) {
+      state.soundPulse = { phase: 'lub', age: 0 };
+    } else if (prevPhase < 0.42 && state.beatPhase >= 0.42) {
+      state.soundPulse = { phase: 'dub', age: 0 };
+    } else {
+      state.soundPulse.age = Math.min(1, state.soundPulse.age + dt * 2.4);
+    }
+
+    // Continuous flow clock proportional to cardiac output Q
+    const qNorm = effectiveOutput(state.fc, state.vs, state.damagedValve) / output(REST_FC, REST_VS);
+    state.flowClock = (state.flowClock + dt * 0.095 * clamp(qNorm, 0.4, 3.6)) % 1;
+
+    // M1 tour (6.0 s)
+    if (state.m1Tour.active) {
+      const tr = state.m1Tour;
+      tr.elapsed += dt;
+      const goalEl = document.querySelector('#active-panel .goal');
+      if (goalEl && state.activeTab === 'm1') goalEl.textContent = MISSIONS[0].goalText();
+      if (tr.elapsed >= tr.dur) {
+        tr.active = false;
+        tr.elapsed = tr.dur;
+        tr.done = true;
+        updateStageBar();
+        checkMission('m1');
+      }
+    }
+
+    // M2 pressure run (5.0 s)
+    if (state.m2Run.active) {
+      const mr = state.m2Run;
+      mr.elapsed += dt;
+      const k = clamp(mr.elapsed / mr.dur, 0, 1);
+      // Systolic pulse waveform synced with beatPhase (peaks around phase 0.22)
+      const systole = Math.max(0, Math.sin(clamp((state.beatPhase - 0.04) / 0.36, 0, 1) * Math.PI));
+      const ramp = Math.min(1, k * 2.5);
+      mr.peakL = Math.max(mr.peakL, Math.round(pressures.leftVentricle * ramp * (0.35 + 0.65 * systole)));
+      mr.peakR = Math.max(mr.peakR, Math.round(pressures.rightVentricle * ramp * (0.35 + 0.65 * systole)));
+      const goalEl = document.querySelector('#active-panel .goal');
+      if (goalEl && state.activeTab === 'm2') goalEl.textContent = MISSIONS[1].goalText();
+      if (mr.elapsed >= mr.dur) {
+        mr.active = false;
+        mr.elapsed = mr.dur;
+        mr.peakL = pressures.leftVentricle;
+        mr.peakR = pressures.rightVentricle;
+        mr.done = true;
+        updateStageBar();
+        checkMission('m2');
+      }
+    }
+
+    // M3 15-s accelerated pulse count (6.0 s real time -> 15.0 s simulated time)
+    if (state.m3Run.active) {
+      const pr = state.m3Run;
+      pr.elapsed += dt;
+      const t = clamp(pr.elapsed / pr.dur, 0, 1);
+      pr.simSec = t * PULSE_SIM_SEC;
+      // Count beats at simulated accelerated rate (2.5x real time)
+      const simBeatsPerRealSec = (state.fc / 60) * (PULSE_SIM_SEC / pr.dur);
+      pr.beatsCounted = Math.floor(pr.elapsed * simBeatsPerRealSec);
+      const goalEl = document.querySelector('#active-panel .goal');
+      if (goalEl && state.activeTab === 'm3') goalEl.textContent = MISSIONS[2].goalText();
+      if (pr.elapsed >= pr.dur) {
+        pr.active = false;
+        pr.elapsed = pr.dur;
+        pr.simSec = PULSE_SIM_SEC;
+        if (pr.kind === 'rest') pr.restDone = true;
+        else pr.exDone = true;
+        updateStageBar();
+        if (state.activeTab === 'm3') {
+          renderActivePanel();
+          checkMission('m3');
+        } else {
+          toast(`Pulso medido: ${state.fc} lpm · Q = ${formatComma(effectiveOutput(state.fc, state.vs, state.damagedValve))} L/min`);
+        }
+      }
+    }
+
+    // M4 valve observation (6.0 s real time)
+    if (state.m4Run.active) {
+      const vr = state.m4Run;
+      vr.elapsed += dt;
+      const goalEl = document.querySelector('#active-panel .goal');
+      if (goalEl && state.activeTab === 'm4') goalEl.textContent = MISSIONS[3].goalText();
+      if (vr.elapsed >= vr.dur) {
+        vr.active = false;
+        vr.elapsed = vr.dur;
+        if (vr.runDamaged) vr.damagedDone = true;
+        else vr.healthyDone = true;
+        updateStageBar();
+        renderActivePanel();
+        checkMission('m4');
+      }
+    }
+  }
+
+  // ---------- Canvas Drawing Helpers ----------
+  function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    const { width, height } = sim.getBoundingClientRect();
+    if (!width || !height) return;
+    sim.width = Math.round(width * dpr);
+    sim.height = Math.round(height * dpr);
+    scaleX = sim.width / W;
+    scaleY = sim.height / H;
+    minCanvasFont = 11 * H / height;
+    state.dirty = true;
+    draw();
+  }
+
+  function canvasFont(weight, size, family) {
+    return `${weight} ${Math.max(size, minCanvasFont)}px ${family}`;
+  }
+
+  function roundRectFill(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function roundRectStroke(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    ctx.stroke();
+  }
+
+  function drawPillLabel(text, cx, cy, strokeColor, textColor, fontSize = 11.5, stopId = null) {
+    ctx.save();
+    ctx.font = canvasFont(700, fontSize, fontFamily);
+    const maxTextWidth = stopId ? (cy === 396 ? 174 : 248) : 380;
+    const tw = Math.min(ctx.measureText(text).width, maxTextWidth) + 14;
+    const bh = Math.max(fontSize, minCanvasFont) + 9;
+    const bx = clamp(cx - tw / 2, 10, 622 - tw);
+    const by = clamp(cy - bh / 2, 8, H - bh - 8);
+    ctx.fillStyle = colors.panel;
+    roundRectFill(bx, by, tw, bh, 7);
+    ctx.strokeStyle = strokeColor || colors.line;
+    ctx.lineWidth = 1.4;
+    roundRectStroke(bx, by, tw, bh, 7);
+    ctx.fillStyle = textColor || colors.ink;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, bx + tw / 2, by + bh / 2 + 0.5, maxTextWidth);
+    ctx.restore();
+    if (stopId) {
+      hitTargets.push({ stopId, box: { x: bx - 4, y: by - 4, w: tw + 8, h: bh + 8 } });
+    }
+  }
+
+  function drawVesselTube(points, width, fillCol, strokeCol) {
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = strokeCol;
+    ctx.lineWidth = width + 4;
+    ctx.beginPath();
+    points.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+    ctx.stroke();
+
+    ctx.strokeStyle = fillCol;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    points.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawCurvedVessel(drawFn, width, fillCol, strokeCol) {
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = strokeCol;
+    ctx.lineWidth = width + 4;
+    ctx.beginPath();
+    drawFn();
+    ctx.stroke();
+
+    ctx.strokeStyle = fillCol;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    drawFn();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawHeartDiagram() {
+    const systole = !reduceMotion.matches
+      ? Math.max(0, Math.sin(clamp((state.beatPhase - 0.04) / 0.38, 0, 1) * Math.PI))
+      : 0;
+    const atrialKick = !reduceMotion.matches
+      ? Math.max(0, Math.sin(clamp((state.beatPhase - 0.78) / 0.22, 0, 1) * Math.PI))
+      : 0;
+
+    // 1) Orientation & view labels (never clipped, stage ink color)
+    ctx.save();
+    ctx.fillStyle = colors.muted;
+    ctx.font = canvasFont(700, 11.5, fontFamily);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Vista frontal', 18, 16, 180);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = colors.ink;
+    ctx.font = canvasFont(700, 12, fontFamily);
+    ctx.fillText('Derecha (tu izq.)', 112, 55, 188);
+    ctx.fillText('Izquierda (tu der.)', 528, 55, 188);
+    ctx.restore();
+
+    // 2) Background Vessels (drawn behind heart muscle where they enter/exit)
+    // Venas cavas: Body (154,404) -> left column (142,280) -> AD (244,218)
+    drawCurvedVessel(() => {
+      ctx.moveTo(190, 424);
+      ctx.quadraticCurveTo(142, 412, 142, 280);
+      ctx.quadraticCurveTo(142, 200, 244, 214);
+    }, 20, colors['deoxy-red'], colors['vessel-stroke']);
+
+    // Arteria aorta: VI (344,244) -> arch (430,174) -> right column (500,280) -> Body (450,424)
+    drawCurvedVessel(() => {
+      ctx.moveTo(346, 250);
+      ctx.quadraticCurveTo(362, 162, 444, 174);
+      ctx.quadraticCurveTo(502, 184, 500, 282);
+      ctx.quadraticCurveTo(498, 404, 446, 424);
+    }, 22, colors['oxy-red'], colors['vessel-stroke']);
+
+    // Arteria pulmonar: VD (294,254) -> up (258,150) -> Lungs (254,96)
+    drawCurvedVessel(() => {
+      ctx.moveTo(294, 256);
+      ctx.quadraticCurveTo(272, 168, 252, 98);
+    }, 18, colors['deoxy-red'], colors['vessel-stroke']);
+
+    // Venas pulmonares: Lungs (386,96) -> down (384,154) -> AI (378,212)
+    drawCurvedVessel(() => {
+      ctx.moveTo(386, 98);
+      ctx.quadraticCurveTo(390, 158, 378, 212);
+    }, 18, colors['oxy-red'], colors['vessel-stroke']);
+
+    // 3) Lungs (above)
+    ctx.save();
+    ctx.fillStyle = colors.lungs;
+    ctx.strokeStyle = colors['lungs-stroke'];
+    ctx.lineWidth = 2.4;
+    // Left lung lobe (patient's right)
+    ctx.beginPath();
+    ctx.ellipse(272, 76, 52, 34, -0.15, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    // Right lung lobe (patient's left)
+    ctx.beginPath();
+    ctx.ellipse(368, 76, 52, 34, 0.15, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    // Gas exchange bridge inside lungs
+    const lungGrad = ctx.createLinearGradient(252, 76, 388, 76);
+    lungGrad.addColorStop(0, colors['deoxy-red']);
+    lungGrad.addColorStop(0.5, mixColor(colors['deoxy-red'], colors['oxy-red'], 0.5));
+    lungGrad.addColorStop(1, colors['oxy-red']);
+    ctx.strokeStyle = lungGrad;
+    ctx.lineWidth = 10;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(256, 80);
+    ctx.quadraticCurveTo(320, 62, 384, 80);
+    ctx.stroke();
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = canvasFont(700, 13, fontFamily);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Pulmones', 320, 23, 150);
+    ctx.fillStyle = colors.muted;
+    ctx.font = canvasFont(600, 10.5, fontFamily);
+    ctx.fillText('Gana O₂ · deja CO₂', 528, 89, 192);
+    ctx.restore();
+
+    // 4) Body silhouette & capillary bed (below)
+    ctx.save();
+    ctx.fillStyle = colors['body-fill'];
+    ctx.strokeStyle = colors['body-stroke'];
+    ctx.lineWidth = 2.2;
+    roundRectFill(192, 412, 256, 86, 28);
+    roundRectStroke(192, 412, 256, 86, 28);
+
+    const bodyGrad = ctx.createLinearGradient(428, 444, 212, 444);
+    bodyGrad.addColorStop(0, colors['oxy-red']);
+    bodyGrad.addColorStop(0.5, mixColor(colors['oxy-red'], colors['deoxy-red'], 0.5));
+    bodyGrad.addColorStop(1, colors['deoxy-red']);
+    ctx.strokeStyle = bodyGrad;
+    ctx.lineWidth = 10;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(426, 434);
+    ctx.quadraticCurveTo(320, 450, 214, 434);
+    ctx.stroke();
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = canvasFont(700, 13, fontFamily);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Cuerpo (órganos y músculos)', 320, 461, 224);
+    ctx.fillStyle = colors.muted;
+    ctx.font = canvasFont(600, 10.5, fontFamily);
+    ctx.fillText('Deja O₂ · recoge CO₂', 320, 484, 194);
+    ctx.restore();
+
+    // 5) Heart Outer Muscle + Distinct Right/Left Ventricular Wall Thickness
+    const sScale = 1 - systole * 0.045;
+    const aScale = 1 - atrialKick * 0.04;
+
+    ctx.save();
+    // Outer heart silhouette (right side thinner wall, left side visibly thicker muscular wall!)
+    // Right half (screen left, thinner wall)
+    ctx.fillStyle = colors['heart-muscle'];
+    ctx.strokeStyle = colors['heart-wall'];
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(320, 184);
+    ctx.bezierCurveTo(256, 178, 224, 210, 228, 258);
+    ctx.bezierCurveTo(232, 316, 260, 366, 322, 384);
+    // Left half (screen right, noticeably thicker bulging myocardium!)
+    ctx.bezierCurveTo(396, 366, 428, 314, 426, 254);
+    ctx.bezierCurveTo(424, 206, 386, 178, 320, 184);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Extra visual highlight on the thicker Left Ventricle muscle wall (screen right)
+    ctx.fillStyle = colors['heart-wall'];
+    ctx.globalAlpha = state.activeTab === 'm2' ? 0.55 : 0.32;
+    ctx.beginPath();
+    ctx.moveTo(392, 268);
+    ctx.bezierCurveTo(418, 274, 422, 324, 382, 358);
+    ctx.bezierCurveTo(362, 374, 338, 380, 322, 382);
+    ctx.bezierCurveTo(346, 366, 376, 350, 392, 312);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // 4 Chambers (with subtle contraction scaling)
+    // Right Atrium (AD, screen left top) - dark red-violet blood
+    ctx.save();
+    ctx.translate(266, 222);
+    ctx.scale(aScale, aScale);
+    ctx.fillStyle = colors['deoxy-red'];
+    ctx.strokeStyle = colors['heart-wall'];
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 28, 25, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // Right Ventricle (VD, screen left bottom, thin outer wall) - dark red-violet blood
+    ctx.save();
+    ctx.translate(278, 310);
+    ctx.scale(sScale, 1 - systole * 0.06);
+    ctx.fillStyle = colors['deoxy-red'];
+    ctx.strokeStyle = colors['heart-wall'];
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(-34, -40);
+    ctx.quadraticCurveTo(-38, 12, 24, 52);
+    ctx.quadraticCurveTo(34, 10, 30, -40);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // Left Atrium (AI, screen right top) - bright red blood
+    ctx.save();
+    ctx.translate(374, 222);
+    ctx.scale(aScale, aScale);
+    ctx.fillStyle = colors['oxy-red'];
+    ctx.strokeStyle = colors['heart-wall'];
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 28, 25, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // Left Ventricle (VI, screen right bottom, thick muscular wall around cavity!) - bright red blood
+    ctx.save();
+    ctx.translate(362, 310);
+    ctx.scale(sScale, 1 - systole * 0.06);
+    ctx.fillStyle = colors['oxy-red'];
+    ctx.strokeStyle = colors['heart-wall'];
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(-26, -40);
+    ctx.quadraticCurveTo(-30, 12, -20, 48);
+    ctx.quadraticCurveTo(32, 18, 26, -40);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // Complete Septum (Tabique) separating right and left heart
+    ctx.fillStyle = colors['heart-muscle'];
+    ctx.strokeStyle = colors['heart-wall'];
+    ctx.lineWidth = 2;
+    roundRectFill(313, 194, 14, 180, 6);
+    roundRectStroke(313, 194, 14, 180, 6);
+
+    // 6) Four Heart Valves (animated opening/closing)
+    const avOpen = systole < 0.25;         // Tricuspid & Mitral open during filling, close during systole
+    const semiOpen = systole >= 0.22;      // Pulmonary & Aortic open during systolic ejection
+    const drawValveLeaflets = (vx, vy, isOpen, damaged) => {
+      ctx.save();
+      ctx.translate(vx, vy);
+      ctx.strokeStyle = damaged ? colors['valve-warn'] : colors['valve-ok'];
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      if (isOpen) {
+        ctx.beginPath();
+        ctx.moveTo(-13, -3); ctx.lineTo(-5, 9);
+        ctx.moveTo(13, -3); ctx.lineTo(5, 9);
+        ctx.stroke();
+      } else if (damaged) {
+        // Damaged valve leaves a clear gap so blood can leak back!
+        ctx.beginPath();
+        ctx.moveTo(-13, 0); ctx.lineTo(-4, 5);
+        ctx.moveTo(13, 0); ctx.lineTo(6, -2);
+        ctx.stroke();
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = colors['valve-warn'];
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(0, 0, 15, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(-13, 1); ctx.lineTo(0, 1);
+        ctx.moveTo(13, 1); ctx.lineTo(0, 1);
+        ctx.stroke();
+      }
+      ctx.restore();
+    };
+
+    drawValveLeaflets(270, 260, avOpen, false);                   // Tricúspide
+    drawValveLeaflets(296, 250, semiOpen, false);                 // Pulmonar
+    drawValveLeaflets(370, 260, avOpen, state.damagedValve);      // Mitral (affected when válvula dañada)
+    drawValveLeaflets(344, 248, semiOpen, false);                 // Aórtica
+
+    // Subtle "lub / dub" sound rings during M4 or Libre when valves snap shut
+    if ((state.activeTab === 'm4' || state.activeTab === 'libre') && state.soundPulse.age < 0.9 && !reduceMotion.matches) {
+      const a = 1 - state.soundPulse.age;
+      const rad = 14 + state.soundPulse.age * 24;
+      ctx.save();
+      ctx.strokeStyle = state.damagedValve && state.soundPulse.phase === 'lub' ? colors['valve-warn'] : colors['valve-ok'];
+      ctx.globalAlpha = a * 0.7;
+      ctx.lineWidth = 2;
+      if (state.soundPulse.phase === 'lub') {
+        ctx.beginPath(); ctx.arc(270, 260, rad, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(370, 260, rad, 0, Math.PI * 2); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.arc(296, 250, rad, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(344, 248, rad, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 7) Blood Flow Cells (avoid M1 double-loop spoiler before M1 prediction/completion!)
+    const showFullCirculationFlow = !(state.activeTab === 'm1' && !state.m1Tour.done && state.m1Tour.active === false);
+    if (showFullCirculationFlow) {
+      const count = 20;
+      for (let i = 0; i < count; i++) {
+        const u = (i / count + state.flowClock) % 1;
+        const pt = sampleLoopPoint(u);
+        const col = mixColor(colors['deoxy-red'], colors['oxy-red'], pt.oxy);
+        ctx.fillStyle = col;
+        ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(pt.x, pt.y, 6, 4.3, (i * 0.6), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Regurgitation / Backflow cells through damaged Mitral Valve during systole!
+      if (state.damagedValve) {
+        const regurgPhase = (state.flowClock * 6) % 1;
+        for (let j = 0; j < 3; j++) {
+          const p = (regurgPhase + j / 3) % 1;
+          const rx = 370 + Math.sin(j * 2.1) * 4;
+          const ry = lerp(278, 224, p);
+          ctx.fillStyle = colors['valve-warn'];
+          ctx.beginPath();
+          ctx.arc(rx, ry, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        drawPillLabel('Reflujo en válvula mitral', 320, 398, colors['valve-warn'], colors.bad, 11);
+      }
+    } else {
+      // M1 pre-tour: cells pulse locally inside chambers & vessels without revealing the full double-loop sequence!
+      const bob = Math.sin(state.beatPhase * Math.PI * 2) * 3;
+      const localCells = [
+        { x: 266, y: 222 + bob, col: colors['deoxy-red'] },
+        { x: 278, y: 312 - bob, col: colors['deoxy-red'] },
+        { x: 374, y: 222 + bob, col: colors['oxy-red'] },
+        { x: 362, y: 312 - bob, col: colors['oxy-red'] },
+        { x: 264, y: 152, col: colors['deoxy-red'] },
+        { x: 384, y: 152, col: colors['oxy-red'] },
+        { x: 500, y: 280, col: colors['oxy-red'] },
+        { x: 142, y: 280, col: colors['deoxy-red'] }
+      ];
+      for (const lc of localCells) {
+        ctx.fillStyle = lc.col;
+        ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(lc.x, lc.y, 5.5, 4, 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+      }
+    }
+
+    // 8) Highlighted Red Blood Cell Tour (M1 or Libre)
+    if (state.m1Tour.active) {
+      const u = clamp(state.m1Tour.elapsed / state.m1Tour.dur, 0, 0.999);
+      const pt = sampleLoopPoint(u);
+      const col = mixColor(colors['deoxy-red'], colors['oxy-red'], pt.oxy);
+      ctx.save();
+      ctx.strokeStyle = colors.star;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 14, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.ellipse(pt.x, pt.y, 10, 7.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.restore();
+
+      const stopObj = PATH_STOPS[pt.stopIdx];
+      drawPillLabel(`${pt.stopIdx + 1}/10 · ${stopObj.name}`, pt.x, pt.y - 24, colors.star, colors.ink, 11.5);
+    }
+
+    // 9) Chamber & Vessel Labels (non-overlapping, crisp pills over vessel edges)
+    ctx.save();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = canvasFont(700, 11, fontFamily);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('AD', 266, 222);
+    ctx.fillText('AI', 374, 222);
+    ctx.fillText('VD', 278, 314);
+    ctx.fillText('VI', 362, 314);
+    ctx.restore();
+
+    drawPillLabel('Arteria pulmonar', 168, 128, colors['deoxy-red'], colors.ink, 11, 'arteria_pulmonar');
+    drawPillLabel('Venas pulmonares', 474, 128, colors['oxy-red'], colors.ink, 11, 'venas_pulmonares');
+    drawPillLabel('Venas cavas', 74, 294, colors['deoxy-red'], colors.ink, 11, 'venas_cavas');
+    drawPillLabel('Arteria aorta', 558, 294, colors['oxy-red'], colors.ink, 11, 'arteria_aorta');
+
+    // M2: Subtle thickness callout on Left Ventricle wall (no pressure spoiler!)
+    if (state.activeTab === 'm2') {
+      drawPillLabel('Pared delgada', 224, 396, colors.line, colors.ink, 11, 'ventriculo_derecho');
+      drawPillLabel('Pared gruesa', 418, 396, colors['heart-wall'], colors.ink, 11, 'ventriculo_izquierdo');
+    }
+
+    // 10) M1 Interactive Path Order Badges (1..10) & Hit Targets
+    if (state.activeTab === 'm1' && !state.m1Tour.active && !state.m1Tour.done) {
+      for (let i = 0; i < state.m1Path.length; i++) {
+        const sid = state.m1Path[i];
+        const pos = STOP_POS[sid];
+        if (!pos) continue;
+        ctx.save();
+        ctx.fillStyle = colors.accent;
+        ctx.beginPath();
+        ctx.arc(pos.x + 18, pos.y - 16, Math.max(11, minCanvasFont * .65), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = colors['accent-ink'];
+        ctx.font = canvasFont(700, 11, dataFont);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(i + 1), pos.x + 18, pos.y - 15.5);
+        ctx.restore();
+      }
+
+      // Mark stop 1 start cue clearly so the cycle has an unambiguous entry point
+      if (state.m1Path.length === 0) {
+        const adPos = STOP_POS.auricula_derecha;
+        ctx.save();
+        ctx.strokeStyle = colors.accent;
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.arc(adPos.x, adPos.y, 26, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // Register clickable anatomical hotspots (≥ 44 CSS px everywhere)
+    for (const stop of PATH_STOPS) {
+      const pos = STOP_POS[stop.id];
+      if (pos) hitTargets.push({ stopId: stop.id, x: pos.x, y: pos.y, r: pos.r });
+    }
+
+    // Selected structure ring (for inspection outside M1 tapping)
+    if (state.selectedStop && state.activeTab !== 'm1') {
+      const pos = STOP_POS[state.selectedStop];
+      if (pos) {
+        ctx.save();
+        ctx.strokeStyle = colors.accent;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, 26, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    ctx.restore();
+  }
+
+  // ---------- Right Instrument Panel on Canvas (context-specific per mission) ----------
+  function drawInstrumentPanel() {
+    const px = 636;
+    const py = 14;
+    const pw = 250;
+    const ph = 472;
+    // Keep readouts inside the monitor column when the CSS-size font floor applies.
+    const monitorText = (text, x, y) => ctx.fillText(text, x, y, px + pw - 15 - x);
+
+    ctx.save();
+    ctx.fillStyle = colors.panel;
+    roundRectFill(px, py, pw, ph, 14);
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1.5;
+    roundRectStroke(px, py, pw, ph, 14);
+
+    // Common Header: Heartbeat indicator
+    const beatFlash = state.beatPhase < 0.2 ? 1 : 0.25;
+    ctx.fillStyle = colors.accent;
+    ctx.globalAlpha = state.running ? beatFlash : 0.3;
+    ctx.beginPath();
+    ctx.arc(px + 22, py + 24, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = canvasFont(700, 13, fontFamily);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    monitorText('Monitor del corazón', px + 36, py + 24);
+
+    const drawSubCard = (y, h, title) => {
+      ctx.fillStyle = colors['stage-bg'];
+      roundRectFill(px + 12, y, pw - 24, h, 10);
+      ctx.strokeStyle = colors.line;
+      ctx.lineWidth = 1;
+      roundRectStroke(px + 12, y, pw - 24, h, 10);
+      ctx.fillStyle = colors.muted;
+      ctx.font = canvasFont(700, 10.5, minCanvasFont > 13 ? fontFamily : dataFont);
+      ctx.textAlign = 'left';
+      monitorText(title, px + 22, y + Math.max(13, Math.min(16, minCanvasFont * .52)));
+    };
+
+    const drawGaugeBar = (x, y, w, h, ratio, fillCol) => {
+      ctx.fillStyle = colors.panel;
+      roundRectFill(x, y, w, h, h / 2);
+      ctx.fillStyle = fillCol;
+      const fw = Math.max(4, w * clamp(ratio, 0, 1));
+      roundRectFill(x, y, fw, h, h / 2);
+    };
+
+    // Context-specific instruments ONLY for the active tab
+    if (state.activeTab === 'm1') {
+      drawSubCard(py + 46, 134, 'PARADAS EN ORDEN');
+      ctx.fillStyle = colors.accent;
+      ctx.font = canvasFont(700, 24, dataFont);
+      monitorText(`${state.m1Tour.done ? 10 : state.m1Path.length} / 10`, px + 22, py + 90);
+      ctx.fillStyle = colors.muted;
+      ctx.font = canvasFont(600, 12, fontFamily);
+      if (state.m1Tour.active) {
+        monitorText('Viaje en curso (6,0 s)…', px + 22, py + 122);
+        drawGaugeBar(px + 22, py + 144, pw - 44, 12, state.m1Tour.elapsed / state.m1Tour.dur, colors.accent);
+      } else if (state.m1Tour.done) {
+        ctx.fillStyle = colors.good;
+        monitorText('¡Circulación doble completa!', px + 22, py + 122);
+      } else {
+        const nextStop = PATH_STOPS[state.m1Path.length];
+        monitorText(state.m1Path.length === 0 ? 'Empieza en la aurícula derecha' : `Última: ${PATH_STOPS[state.m1Path.length - 1].shortName}`, px + 22, py + 122);
+        monitorText(nextStop ? 'Toca la siguiente parada' : 'Listo para viajar', px + 22, py + Math.max(144, 123 + minCanvasFont));
+      }
+
+      // Oxygen legend card (no spoiler)
+      drawSubCard(py + 194, 134, 'COLOR DE LA SANGRE');
+      ctx.fillStyle = colors['oxy-red'];
+      ctx.beginPath(); ctx.arc(px + 30, py + 236, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = colors.ink;
+      ctx.font = canvasFont(600, 12, fontFamily);
+      monitorText('Rojo brillante: rica en O₂', px + 44, py + 236);
+
+      ctx.fillStyle = colors['deoxy-red'];
+      ctx.beginPath(); ctx.arc(px + 30, py + 266, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = colors.ink;
+      monitorText('Rojo oscuro: pobre en O₂', px + 44, py + 266);
+
+      ctx.fillStyle = colors.muted;
+      ctx.font = canvasFont(500, 11, fontFamily);
+      monitorText('Solo cambia su tono de rojo.', px + 22, py + 302);
+
+      // Pulse meter (rest)
+      drawSubCard(py + 342, 114, 'LATIDOS EN REPOSO');
+      ctx.fillStyle = colors.ink;
+      ctx.font = canvasFont(700, 22, dataFont);
+      monitorText(`${state.fc} lpm`, px + 22, py + 388);
+      ctx.fillStyle = colors.muted;
+      ctx.font = canvasFont(600, 11.5, fontFamily);
+      monitorText('Tabique: no mezcla la sangre', px + 22, py + 424);
+    } else if (state.activeTab === 'm2') {
+      // Pressure comparison gauges (numbers hidden until measured!)
+      const mr = state.m2Run;
+      const revealed = mr.active || mr.done;
+      const pL = mr.done ? pressures.leftVentricle : mr.peakL;
+      const pR = mr.done ? pressures.rightVentricle : mr.peakR;
+
+      drawSubCard(py + 46, 174, 'PRESIÓN VENTRICULAR');
+      ctx.fillStyle = colors.ink;
+      ctx.font = canvasFont(700, 12, fontFamily);
+      monitorText('Ventrículo izquierdo (→ cuerpo)', px + 22, py + 84);
+      ctx.fillStyle = colors.accent;
+      ctx.font = canvasFont(700, 20, dataFont);
+      monitorText(revealed ? `${pL} mmHg` : '?? mmHg', px + 22, py + 110);
+      drawGaugeBar(px + 22, py + 126, pw - 44, 12, revealed ? pL / 140 : 0.04, colors.accent);
+
+      ctx.fillStyle = colors.ink;
+      ctx.font = canvasFont(700, 12, fontFamily);
+      monitorText('Ventrículo derecho (→ pulmones)', px + 22, py + 156);
+      ctx.fillStyle = colors.muted;
+      ctx.font = canvasFont(700, 20, dataFont);
+      monitorText(revealed ? `${pR} mmHg` : '?? mmHg', px + 22, py + 182);
+      drawGaugeBar(px + 22, py + 198, pw - 44, 12, revealed ? pR / 140 : 0.04, colors['deoxy-red']);
+
+      drawSubCard(py + 234, 110, 'GROSOR DE PARED');
+      ctx.fillStyle = colors.ink;
+      ctx.font = canvasFont(600, 12, fontFamily);
+      monitorText('VI: pared muscular gruesa', px + 22, py + 272);
+      monitorText('VD: pared muscular delgada', px + 22, py + 298);
+      ctx.fillStyle = colors.muted;
+      ctx.font = canvasFont(500, 11, fontFamily);
+      monitorText(revealed ? 'Mayor distancia → más presión' : 'Pulsa «Medir presión» para ver.', px + 22, py + 324);
+
+      drawSubCard(py + 358, 98, 'FRECUENCIA Y GASTO');
+      ctx.fillStyle = colors.ink;
+      ctx.font = canvasFont(700, 17, dataFont);
+      monitorText(`${state.fc} lpm · ${formatComma(output(state.fc, state.vs))} L/min`, px + 22, py + 402);
+      ctx.fillStyle = colors.muted;
+      ctx.font = canvasFont(500, 11, fontFamily);
+      monitorText('VS = 70 mL por latido', px + 22, py + 430);
+    } else if (state.activeTab === 'm3') {
+      const r = state.m3Run;
+      drawSubCard(py + 46, 134, 'CONTEO DE PULSO (15 s)');
+      ctx.fillStyle = colors.accent;
+      ctx.font = canvasFont(700, 22, dataFont);
+      monitorText(r.active ? `${r.simSec.toFixed(1)} / 15,0 s` : `${state.fc} lpm`, px + 22, py + 86);
+      ctx.fillStyle = colors.ink;
+      ctx.font = canvasFont(600, 12, fontFamily);
+      monitorText(r.active ? `Latidos contados: ${r.beatsCounted} (×4 = ${r.beatsCounted * 4})` : `Volumen sistólico: ${state.vs} mL`, px + 22, py + 116);
+      ctx.fillStyle = colors.muted;
+      ctx.font = canvasFont(500, 11, fontFamily);
+      monitorText('El tiempo va acelerado (15 s en 6 s)', px + 22, py + 142);
+      drawGaugeBar(px + 22, py + 156, pw - 44, 10, r.active ? r.simSec / PULSE_SIM_SEC : (r.exDone ? 1 : 0.4), colors.accent);
+
+      const qNow = output(state.fc, state.vs);
+      const showQ = r.restDone || r.exDone || r.active;
+      drawSubCard(py + 194, 138, 'GASTO CARDÍACO (Q)');
+      ctx.fillStyle = colors.ink;
+      ctx.font = canvasFont(700, 24, dataFont);
+      monitorText(showQ ? `${formatComma(qNow)} L/min` : '4,9 L/min (reposo)', px + 22, py + 236);
+      ctx.fillStyle = colors.muted;
+      ctx.font = canvasFont(600, 11.5, dataFont);
+      monitorText(`Q = ${state.fc} × ${state.vs} ÷ 1000`, px + 22, py + 266);
+      drawGaugeBar(px + 22, py + 290, pw - 44, 14, qNow / 18, colors.good);
+
+      drawSubCard(py + 346, 110, 'COMPARACIÓN');
+      ctx.fillStyle = colors.ink;
+      ctx.font = canvasFont(600, 12, fontFamily);
+      monitorText(`Reposo: ${r.restDone ? '4,9 L/min (70×70)' : 'pendiente'}`, px + 22, py + 388);
+      monitorText(`Al correr: ${r.exDone ? '16,5 L/min (150×110)' : 'pendiente'}`, px + 22, py + 416);
+    } else if (state.activeTab === 'm4') {
+      const bf = backflowPercent(state.damagedValve);
+      const qEff = effectiveOutput(state.fc, state.vs, state.damagedValve);
+      drawSubCard(py + 46, 142, 'ESTADO DE LAS VÁLVULAS');
+      ctx.fillStyle = state.damagedValve ? colors.bad : colors.good;
+      ctx.font = canvasFont(700, 18, fontFamily);
+      monitorText(state.damagedValve ? 'Válvula mitral dañada' : '4 válvulas sanas', px + 22, py + 86);
+      ctx.fillStyle = colors.ink;
+      ctx.font = canvasFont(600, 12, fontFamily);
+      monitorText(state.damagedValve ? 'Parte de la sangre se regresa' : 'Paso en un solo sentido', px + 22, py + 116);
+      ctx.fillStyle = colors.muted;
+      ctx.font = canvasFont(500, 11, fontFamily);
+      monitorText('Su cierre produce el "lub-dub".', px + 22, py + 144);
+      if (state.m4Run.active) {
+        drawGaugeBar(px + 22, py + 162, pw - 44, 10, state.m4Run.elapsed / state.m4Run.dur, state.damagedValve ? colors.bad : colors.good);
+      }
+
+      drawSubCard(py + 202, 124, 'REFLUJO HACIA ATRÁS');
+      ctx.fillStyle = state.damagedValve ? colors.bad : colors.good;
+      ctx.font = canvasFont(700, 24, dataFont);
+      monitorText(`${bf} %`, px + 22, py + 244);
+      drawGaugeBar(px + 22, py + 276, pw - 44, 12, bf / 50, state.damagedValve ? colors.bad : colors.good);
+      ctx.fillStyle = colors.muted;
+      ctx.font = canvasFont(500, 11, fontFamily);
+      monitorText('Sangre que vuelve a la aurícula', px + 22, py + 306);
+
+      drawSubCard(py + 340, 116, 'GASTO EFECTIVO (Q)');
+      ctx.fillStyle = colors.ink;
+      ctx.font = canvasFont(700, 22, dataFont);
+      monitorText(`${formatComma(qEff)} L/min`, px + 22, py + 384);
+      ctx.fillStyle = colors.muted;
+      ctx.font = canvasFont(600, 11.5, fontFamily);
+      monitorText(state.damagedValve ? 'Baja respecto a 4,9 L/min' : 'Flujo completo (70 × 70 ÷ 1000)', px + 22, py + 420);
+    } else {
+      // Laboratorio libre: all instruments together
+      const qEff = effectiveOutput(state.fc, state.vs, state.damagedValve);
+      const bf = backflowPercent(state.damagedValve);
+
+      drawSubCard(py + 46, 108, 'PULSO Y VOLUMEN');
+      ctx.fillStyle = colors.accent;
+      ctx.font = canvasFont(700, 20, dataFont);
+      monitorText(`${state.fc} lpm · ${state.vs} mL`, px + 22, py + 84);
+      if (state.m3Run.active) {
+        ctx.fillStyle = colors.ink;
+        ctx.font = canvasFont(600, 11.5, dataFont);
+        monitorText(`15 s acelerados: ${state.m3Run.simSec.toFixed(1)} s (${state.m3Run.beatsCounted} lat.)`, px + 22, py + 114);
+      } else {
+        ctx.fillStyle = colors.muted;
+        ctx.font = canvasFont(500, 11.5, fontFamily);
+        monitorText('FC × VS ÷ 1000 = Gasto cardíaco', px + 22, py + 114);
+      }
+      drawGaugeBar(px + 22, py + 130, pw - 44, 8, state.fc / 180, colors.accent);
+
+      drawSubCard(py + 166, 100, 'GASTO CARDÍACO (Q)');
+      ctx.fillStyle = state.damagedValve ? colors.bad : colors.good;
+      ctx.font = canvasFont(700, 22, dataFont);
+      monitorText(`${formatComma(qEff)} L/min`, px + 22, py + 204);
+      drawGaugeBar(px + 22, py + 234, pw - 44, 10, qEff / 18, state.damagedValve ? colors.bad : colors.good);
+
+      drawSubCard(py + 278, 92, 'PRESIÓN VENTRICULAR');
+      ctx.fillStyle = colors.ink;
+      ctx.font = canvasFont(700, 14, dataFont);
+      monitorText(`VI: ${pressures.leftVentricle} mmHg · VD: ${pressures.rightVentricle} mmHg`, px + 22, py + 318);
+      ctx.fillStyle = colors.muted;
+      ctx.font = canvasFont(500, 11, fontFamily);
+      monitorText('Cuerpo (120) vs. pulmones (25)', px + 22, py + 346);
+
+      drawSubCard(py + 382, 74, 'VÁLVULAS');
+      ctx.fillStyle = state.damagedValve ? colors.bad : colors.good;
+      ctx.font = canvasFont(700, 14, fontFamily);
+      monitorText(state.damagedValve ? `Válvula dañada · reflujo ${bf} %` : 'Válvulas sanas · reflujo 0 %', px + 22, py + 424);
+    }
+
+    ctx.restore();
+  }
+
+  // ---------- Confetti & Main Draw ----------
+  function drawConfetti() {
+    const palette = [colors.star, colors.accent, colors.good, colors['oxy-red'], colors['valve-ok']];
+    for (const c of state.confetti) {
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.a);
+      ctx.fillStyle = palette[c.colorIdx % palette.length];
+      ctx.globalAlpha = Math.max(0, c.life);
+      ctx.fillRect(-6, -3, 12, 6);
+      ctx.restore();
+    }
+  }
+
+  function draw() {
+    hitTargets = [];
+    ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+    ctx.fillStyle = colors['stage-bg'];
+    ctx.fillRect(0, 0, W, H);
+
+    drawHeartDiagram();
+    drawInstrumentPanel();
+    drawConfetti();
+  }
+
+  // ---------- Celebration & Toast ----------
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  function celebrate() {
+    if (reduceMotion.matches) return;
+    for (let i = 0; i < 80; i++) {
+      state.confetti.push({
+        x: W / 2 + (Math.random() - 0.5) * 260,
+        y: H * 0.35,
+        vx: (Math.random() - 0.5) * 650,
+        vy: -180 - Math.random() * 420,
+        a: Math.random() * 6,
+        va: (Math.random() - 0.5) * 11,
+        life: 1.5,
+        colorIdx: i
+      });
+    }
+    ensureLoop();
+  }
+
+  function updateConfetti(realDt) {
+    for (const c of state.confetti) {
+      c.vy += 850 * realDt;
+      c.x += c.vx * realDt;
+      c.y += c.vy * realDt;
+      c.a += c.va * realDt;
+      c.life -= realDt * 0.85;
+    }
+    state.confetti = state.confetti.filter((c) => c.life > 0 && c.y < H + 30);
+  }
+
+  // ---------- Animation Loop (stops when idle / paused) ----------
+  function isSimAnimating() {
+    if (!state.running) return false;
+    if (state.m1Tour.active || state.m2Run.active || state.m3Run.active || state.m4Run.active) return true;
+    return !reduceMotion.matches;
+  }
+
+  function needsAnimation() {
+    return isSimAnimating() || state.confetti.length > 0 || state.dirty;
+  }
+
+  function ensureLoop() {
+    if (rafId) return;
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function loop(now) {
+    rafId = 0;
+    const realDt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+    lastTime = now;
+
+    if (isSimAnimating()) {
+      simAcc += realDt;
+      let steps = 0;
+      while (simAcc >= STEP && steps < 12) {
+        stepSim(STEP);
+        simAcc -= STEP;
+        steps++;
+      }
+      if (steps >= 12) simAcc = 0;
+      state.dirty = true;
+    } else {
+      simAcc = 0;
+    }
+
+    if (state.confetti.length > 0) {
+      updateConfetti(realDt);
+      state.dirty = true;
+    }
+
+    if (state.dirty) {
+      draw();
+      state.dirty = false;
+    }
+
+    if (needsAnimation()) {
+      rafId = requestAnimationFrame(loop);
+    }
+  }
+
+  // ---------- UI Rendering (context-specific controls per mission) ----------
+  function renderActivePanel() {
+    if (state.activeTab === 'libre') {
+      renderLibrePanel();
+      return;
+    }
+
+    const m = MISSIONS.find((x) => x.id === state.activeTab) || MISSIONS[0];
+    const p = prog(m.id);
+    const stars = starsFor(m);
+
+    const optHtml = (list, picked, correct, action, reveal) => list.map((o, i) => {
+      let cls = 'opt';
+      if (picked === i) cls += ' picked';
+      if (reveal && picked === i) cls += i === correct ? ' right' : ' wrong';
+      return `<button class="${cls}" type="button" data-action="${action}" data-id="${m.id}" data-i="${i}" ${picked !== null ? 'disabled' : ''}>${o}</button>`;
+    }).join('');
+
+    let body = `<div class="mission-head">
+      <div><div class="mission-kicker">${m.kicker}</div><h3>${m.title}</h3></div>
+      <div class="stars" aria-label="${stars.filter(Boolean).length} de ${stars.length} estrellas">${stars.map((s) => STAR.replace('<svg', `<svg class="${s ? 'on' : ''}"`)).join('')}</div>
+    </div>`;
+
+    body += `<p class="mission-q">${m.ask}</p>`;
+    body += `<div class="opts">${optHtml(m.options, p.pred, m.correct, 'pred', p.done)}</div>`;
+
+    if (!p.done) {
+      const canAct = p.pred !== null;
+
+      if (m.id === 'm1') {
+        const readyTour = canAct && state.m1Path.length === PATH_STOPS.length && !state.m1Tour.active;
+        body += `<div class="actions">
+          <button class="btn" type="button" data-action="setup" data-id="m1">Preparar experimento</button>
+          <button class="btn primary" type="button" data-action="run" data-id="m1" ${readyTour ? '' : 'disabled'}>${state.m1Tour.active ? 'Viajando… (6 s)' : m.actionLabel}</button>
+        </div>`;
+        if (!canAct) {
+          body += '<p class="gate-reason">Elige una predicción arriba para empezar a marcar las 10 paradas.</p>';
+        } else if (state.m1Path.length < PATH_STOPS.length) {
+          body += `<p class="gate-reason">Toca las paradas en el corazón (${state.m1Path.length}/10) para activar el recorrido.</p>`;
+        }
+        if (state.m1Path.length > 0) {
+          body += `<div class="path-pills">${state.m1Path.map((sid, idx) => {
+            const st = PATH_STOPS.find((x) => x.id === sid);
+            return `<span class="path-pill">${idx + 1}. ${st ? st.shortName : sid}</span>`;
+          }).join('')}</div>`;
+        }
+      } else if (m.id === 'm2') {
+        body += `<div class="actions">
+          <button class="btn" type="button" data-action="setup" data-id="m2">Preparar experimento</button>
+          <button class="btn primary" type="button" data-action="run" data-id="m2" ${canAct && !state.m2Run.active ? '' : 'disabled'}>${state.m2Run.active ? 'Midiendo… (5 s)' : m.actionLabel}</button>
+        </div>`;
+        if (!canAct) {
+          body += `<p class="gate-reason">Elige una predicción arriba para activar «${m.actionLabel}».</p>`;
+        }
+      } else if (m.id === 'm3') {
+        body += `<div class="ctrl-box">
+          <div class="two-col pulse-actions">
+            <button class="btn" type="button" data-action="setup" data-id="m3">Preparar experimento</button>
+            <button class="btn primary" type="button" data-action="m3-rest" data-id="m3" ${canAct && !state.m3Run.active ? '' : 'disabled'}>${state.m3Run.restDone ? '✓ Reposo (6 s)' : 'Medir reposo (6 s)'}</button>
+            <button class="btn primary" type="button" data-action="m3-ex" data-id="m3" ${canAct && !state.m3Run.active ? '' : 'disabled'}>${state.m3Run.exDone ? '✓ Al correr (6 s)' : 'Medir al correr (6 s)'}</button>
+          </div>
+          ${!canAct ? '<p class="gate-reason">Elige una predicción arriba para activar las mediciones de pulso.</p>' : ''}
+        </div>`;
+      } else if (m.id === 'm4') {
+        body += `<div class="ctrl-box">
+          <div class="two-col" role="radiogroup" aria-label="Estado de la válvula mitral">
+            <button class="btn" type="button" data-action="valve-mode" data-id="m4" data-damaged="false" aria-pressed="${!state.damagedValve}" ${state.m4Run.active ? 'disabled' : ''}>${state.m4Run.healthyDone ? '✓ ' : ''}Válvula sana</button>
+            <button class="btn" type="button" data-action="valve-mode" data-id="m4" data-damaged="true" aria-pressed="${state.damagedValve}" ${state.m4Run.active ? 'disabled' : ''}>${state.m4Run.damagedDone ? '✓ ' : ''}Válvula dañada</button>
+          </div>
+          <div class="actions">
+            <button class="btn" type="button" data-action="setup" data-id="m4">Preparar experimento</button>
+            <button class="btn primary" type="button" data-action="run" data-id="m4" ${canAct && !state.m4Run.active ? '' : 'disabled'}>${state.m4Run.active ? 'Observando… (6 s)' : m.actionLabel}</button>
+          </div>
+          ${!canAct ? `<p class="gate-reason">Elige una predicción arriba para activar «${m.actionLabel}».</p>` : ''}
+        </div>`;
+      }
+
+      body += `<div class="goal">${m.goalText()}</div>`;
+    } else {
+      const ok = p.pred === m.correct;
+      body += `<div class="reveal">
+        <div class="verdict ${ok ? 'good' : 'bad'}">${ok ? '¡Tu predicción coincidió con el modelo!' : 'El modelo mostró otra cosa: así se aprende.'}</div>
+        <p class="why"><strong>Compara con el modelo:</strong> ${m.explain}</p>`;
+      if (m.follow) {
+        body += `<p class="mission-q"><strong>Pregunta extra:</strong> ${m.follow.ask}</p>
+          <div class="opts">${optHtml(m.follow.options, p.fol, m.follow.correct, 'fol', true)}</div>`;
+        if (p.fol !== null) body += `<p class="why">${m.follow.feedback}</p>`;
+      }
+      const nextIdx = MISSIONS.findIndex((x) => x.id === m.id) + 1;
+      const nextM = MISSIONS[nextIdx];
+      body += `<div class="actions">
+        ${nextM ? `<button class="btn primary" type="button" data-action="goto" data-id="${nextM.id}">Siguiente: ${nextM.tab}</button>` : ''}
+        <button class="btn" type="button" data-action="replay" data-id="${m.id}">Repetir misión</button>
+      </div></div>`;
+    }
+
+    $('active-panel').innerHTML = body;
+    bindDynamicControls();
+  }
+
+  function renderLibrePanel() {
+    const body = `<div class="mission-head">
+        <div><div class="mission-kicker">Exploración libre</div><h3>Laboratorio libre</h3></div>
+      </div>
+      <p class="mission-q">Combina los controles de todas las misiones o sigue un glóbulo rojo por las 10 paradas.</p>
+      <div class="two-col">
+        <button class="btn" type="button" data-action="libre-preset" data-id="libre" data-preset="rest" aria-pressed="${state.fc === REST_FC && state.vs === REST_VS}">Reposo (70 lpm)</button>
+        <button class="btn" type="button" data-action="libre-preset" data-id="libre" data-preset="ex" aria-pressed="${state.fc === EX_FC && state.vs === EX_VS}">Ejercicio (150 lpm)</button>
+      </div>
+      <div class="ctrl-box">
+        <div class="slider-row">
+          <div class="slider-head"><label for="fc-slider">Frecuencia cardíaca (FC)</label><output id="fc-out">${state.fc} lpm</output></div>
+          <input id="fc-slider" type="range" min="50" max="180" step="5" value="${state.fc}">
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><label for="vs-slider">Volumen por latido (VS)</label><output id="vs-out">${state.vs} mL</output></div>
+          <input id="vs-slider" type="range" min="50" max="130" step="5" value="${state.vs}">
+        </div>
+        <div class="two-col" role="radiogroup" aria-label="Estado de la válvula mitral">
+          <button class="btn" type="button" data-action="valve-mode" data-id="libre" data-damaged="false" aria-pressed="${!state.damagedValve}">Válvula sana</button>
+          <button class="btn" type="button" data-action="valve-mode" data-id="libre" data-damaged="true" aria-pressed="${state.damagedValve}">Válvula dañada</button>
+        </div>
+        <div class="actions">
+          <button class="btn primary" type="button" data-action="libre-tour" data-id="libre" ${state.m1Tour.active ? 'disabled' : ''}>${state.m1Tour.active ? 'Viajando… (6 s)' : 'Seguir glóbulo rojo (6 s)'}</button>
+          <button class="btn" type="button" data-action="libre-pulse" data-id="libre" ${state.m3Run.active ? 'disabled' : ''}>${state.m3Run.active ? 'Contando… (6 s)' : 'Contar 15 s (6 s)'}</button>
+        </div>
+      </div>`;
+    $('active-panel').innerHTML = body;
+    bindDynamicControls();
+  }
+
+  function bindDynamicControls() {
+    const fcSlider = $('fc-slider');
+    if (fcSlider) {
+      fcSlider.addEventListener('input', () => {
+        state.fc = Number(fcSlider.value);
+        const out = $('fc-out');
+        if (out) out.textContent = `${state.fc} lpm`;
+        updateStageBar();
+        state.dirty = true;
+        ensureLoop();
+      });
+    }
+    const vsSlider = $('vs-slider');
+    if (vsSlider) {
+      vsSlider.addEventListener('input', () => {
+        state.vs = Number(vsSlider.value);
+        const out = $('vs-out');
+        if (out) out.textContent = `${state.vs} mL`;
+        updateStageBar();
+        state.dirty = true;
+        ensureLoop();
+      });
+    }
+  }
+
+  function renderMissionUI() {
+    let totalStars = 0;
+    for (const m of MISSIONS) {
+      totalStars += starsFor(m).filter(Boolean).length;
+    }
+    $('score').textContent = `${totalStars} / ${TOTAL_STARS}`;
+
+    const tabs = MISSIONS.map((m) => {
+      const p = prog(m.id);
+      const active = state.activeTab === m.id;
+      return `<button class="tab ${active ? 'active' : ''} ${p.done ? 'done-tab' : ''}" type="button" role="tab" aria-selected="${active}" data-tab="${m.id}">${m.tab}</button>`;
+    });
+    tabs.push(`<button class="tab ${state.activeTab === 'libre' ? 'active' : ''}" type="button" role="tab" aria-selected="${state.activeTab === 'libre'}" data-tab="libre">Libre</button>`);
+    $('mission-tabs').innerHTML = tabs.join('');
+
+    renderActivePanel();
+
+    $('mission-grid').innerHTML = MISSIONS.map((item) => {
+      const ip = prog(item.id);
+      const istars = starsFor(item);
+      const isAct = state.activeTab === item.id;
+      return `<article class="mini-card ${isAct ? 'active' : ''} ${ip.done ? 'done' : ''}">
+        <div>
+          <div class="mission-head">
+            <div><div class="mission-kicker">${item.kicker}</div><h4>${item.title}</h4></div>
+            <div class="stars" aria-label="${istars.filter(Boolean).length} de ${istars.length} estrellas">${istars.map((s) => STAR.replace('<svg', `<svg class="${s ? 'on' : ''}"`)).join('')}</div>
+          </div>
+          <p style="margin-top:6px">${ip.done ? 'Completada' : item.goalText()}</p>
+        </div>
+        <button class="btn ${isAct ? 'primary' : ''}" type="button" data-goto="${item.id}">${isAct ? 'Misión abierta' : 'Abrir misión'}</button>
+      </article>`;
+    }).join('');
+  }
+
+  function selectTab(id, shouldSetup = true) {
+    state.activeTab = id;
+    if (id === 'libre') {
+      state.m1Tour.active = false;
+      state.m2Run.active = false;
+      state.m3Run.active = false;
+      state.m4Run.active = false;
+      updateInspector(null);
+      updateStageBar();
+      renderMissionUI();
+      state.dirty = true;
+      ensureLoop();
+      toast('Laboratorio libre abierto');
+      return;
+    }
+    const m = MISSIONS.find((x) => x.id === id);
+    if (m && shouldSetup) m.setup();
+    renderMissionUI();
+    if (m) toast(`Misión abierta: ${m.title}`);
+  }
+
+  function scrollToSimIfNeeded() {
+    const r = sim.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > window.innerHeight) {
+      sim.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'center' });
+    }
+  }
+
+  // ---------- Path Hint Helper (M1 wrong tap gives direction without naming the answer) ----------
+  function m1DirectionHint(nextIdx, tappedId) {
+    if (nextIdx === 0) {
+      if (tappedId === 'venas_cavas') {
+        return 'Las venas cavas traen la sangre al corazón al final del circuito; empieza en la cámara superior derecha donde entra.';
+      }
+      return 'Empieza en la cámara superior derecha del corazón (tu izquierda), donde llega la sangre pobre en oxígeno.';
+    }
+    if (nextIdx === 1) return 'Desde la aurícula derecha, la sangre baja a la cámara inferior del mismo lado.';
+    if (nextIdx === 2) return 'Desde el ventrículo derecho, la sangre sale hacia arriba por el vaso que va a los pulmones.';
+    if (nextIdx === 3) return 'Ese vaso lleva la sangre al órgano de arriba donde gana oxígeno y deja CO₂.';
+    if (nextIdx === 4) return 'Ya oxigenada en los pulmones, regresa al corazón por los vasos del lado izquierdo del corazón.';
+    if (nextIdx === 5) return 'Desde los pulmones entra a la cámara superior izquierda del corazón (tu derecha).';
+    if (nextIdx === 6) return 'Desde la aurícula izquierda, la sangre baja a la cámara inferior de pared gruesa.';
+    if (nextIdx === 7) return 'El ventrículo izquierdo impulsa la sangre por la gran arteria que sale hacia todo el cuerpo.';
+    if (nextIdx === 8) return 'La aorta lleva esa sangre rica en oxígeno hasta los tejidos de abajo.';
+    return 'Desde el cuerpo, la sangre pobre en oxígeno sube de regreso al corazón por el gran vaso venoso.';
+  }
+
+  // ---------- Event Listeners ----------
+  $('theme-toggle').addEventListener('click', () => {
+    const next = isDarkEffective() ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch { /* ignore */ }
+    readColors();
+  });
+
+  $('pause-btn').addEventListener('click', () => {
+    state.running = !state.running;
+    updateStageBar();
+    state.dirty = true;
+    ensureLoop();
+  });
+
+  $('mission-tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-tab]');
+    if (!b) return;
+    selectTab(b.dataset.tab, true);
+  });
+
+  $('mission-grid').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-goto]');
+    if (!b) return;
+    selectTab(b.dataset.goto, true);
+    scrollToSimIfNeeded();
+  });
+
+  $('active-panel').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-action]');
+    if (!b) return;
+    const action = b.dataset.action;
+    const id = b.dataset.id;
+
+    switch (action) {
+      case 'pred': {
+        const m = MISSIONS.find((x) => x.id === id);
+        if (!m) return;
+        prog(id).pred = +b.dataset.i;
+        saveProgress();
+        renderMissionUI();
+        if (id === 'm1') {
+          toast('Predicción guardada. Toca en orden las 10 paradas del corazón.');
+        } else {
+          toast(`Predicción guardada. Pulsa «${m.actionLabel}» para probar.`);
+        }
+        break;
+      }
+      case 'setup': {
+        const m = MISSIONS.find((x) => x.id === id);
+        if (m) m.setup();
+        renderMissionUI();
+        toast('Experimento preparado');
+        break;
+      }
+      case 'valve-mode': {
+        if (id === 'm4' && state.m4Run.active) return;
+        state.damagedValve = b.dataset.damaged === 'true';
+        updateStageBar();
+        renderActivePanel();
+        state.dirty = true;
+        ensureLoop();
+        break;
+      }
+      case 'run': {
+        if (id === 'm1') startM1Tour();
+        else if (id === 'm2') startM2Run();
+        else if (id === 'm4') startM4Run(state.damagedValve);
+        break;
+      }
+      case 'm3-rest': {
+        startM3Run('rest');
+        break;
+      }
+      case 'm3-ex': {
+        startM3Run('ex');
+        break;
+      }
+      case 'libre-preset': {
+        const preset = b.dataset.preset;
+        state.fc = preset === 'ex' ? EX_FC : REST_FC;
+        state.vs = preset === 'ex' ? EX_VS : REST_VS;
+        updateStageBar();
+        renderLibrePanel();
+        state.dirty = true;
+        ensureLoop();
+        toast(preset === 'ex' ? 'Modo ejercicio: 150 lpm · 110 mL' : 'Modo reposo: 70 lpm · 70 mL');
+        break;
+      }
+      case 'libre-tour': {
+        state.running = true;
+        state.m1Tour = { active: true, elapsed: 0, dur: TOUR_DUR, done: false };
+        updateStageBar();
+        renderLibrePanel();
+        state.dirty = true;
+        ensureLoop();
+        break;
+      }
+      case 'libre-pulse': {
+        startM3Run(state.fc >= 110 ? 'ex' : 'rest');
+        break;
+      }
+      case 'fol': {
+        const m = MISSIONS.find((x) => x.id === id);
+        if (!m) return;
+        const p = prog(id);
+        p.fol = +b.dataset.i;
+        saveProgress();
+        if (p.fol === m.follow.correct) {
+          toast('¡Estrella extra!');
+          celebrate();
+        } else {
+          toast('Lee la explicación abajo para ver por qué.');
+        }
+        renderMissionUI();
+        break;
+      }
+      case 'goto': {
+        selectTab(id, true);
+        break;
+      }
+      case 'replay': {
+        progress[id] = { pred: null, done: false, fol: null };
+        saveProgress();
+        selectTab(id, true);
+        break;
+      }
+    }
+  });
+
+  // Canvas pointer handling (anatomical taps & M1 10-stop circuit builder)
+  sim.addEventListener('pointerdown', (e) => {
+    const rect = sim.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) * W) / rect.width;
+    const y = ((e.clientY - rect.top) * H) / rect.height;
+
+    let best = null;
+    let bestDist = Infinity;
+    for (const t of hitTargets) {
+      if (!t.stopId) continue;
+      if (t.box) {
+        if (x >= t.box.x && x <= t.box.x + t.box.w && y >= t.box.y && y <= t.box.y + t.box.h) {
+          best = t;
+          bestDist = 0;
+          break;
+        }
+      } else {
+        const d = Math.hypot(x - t.x, y - t.y);
+        if (d <= t.r + 12 && d < bestDist) {
+          best = t;
+          bestDist = d;
+        }
+      }
+    }
+    if (!best) return;
+
+    const stopObj = PATH_STOPS.find((s) => s.id === best.stopId);
+    if (!stopObj) return;
+
+    if (state.activeTab === 'm1' && !prog('m1').done && !state.m1Tour.active) {
+      if (prog('m1').pred === null) {
+        toast('Primero elige una predicción en la tarjeta de la misión.');
+        return;
+      }
+      const existingIdx = state.m1Path.indexOf(best.stopId);
+      if (existingIdx !== -1) {
+        // Tap again to undo (removes back to that stop)
+        state.m1Path = state.m1Path.slice(0, existingIdx);
+        updateInspector(null);
+        updateStageBar();
+        renderActivePanel();
+        state.dirty = true;
+        ensureLoop();
+        toast(`Parada deshecha (${state.m1Path.length}/10).`);
+        return;
+      }
+
+      const expected = PATH_STOPS[state.m1Path.length];
+      if (expected && best.stopId === expected.id) {
+        state.m1Path.push(best.stopId);
+        updateInspector(best.stopId);
+        updateStageBar();
+        renderActivePanel();
+        state.dirty = true;
+        ensureLoop();
+        if (state.m1Path.length === PATH_STOPS.length) {
+          toast('¡Las 10 paradas están listas! Observa el viaje del glóbulo rojo (6 s).');
+          startM1Tour();
+        } else {
+          toast(`Parada ${state.m1Path.length}/10: ${stopObj.name}`);
+        }
+      } else {
+        toast(m1DirectionHint(state.m1Path.length, best.stopId));
+      }
+      return;
+    }
+
+    state.selectedStop = best.stopId;
+    updateInspector(best.stopId);
+    state.dirty = true;
+    ensureLoop();
+  });
+
+  $('reset-progress').addEventListener('click', (e) => {
+    const b = e.currentTarget;
+    if (b.dataset.confirm !== '1') {
+      b.dataset.confirm = '1';
+      b.textContent = '¿Seguro? Toca otra vez';
+      setTimeout(() => {
+        b.dataset.confirm = '';
+        b.textContent = 'Borrar progreso';
+      }, 3000);
+      return;
+    }
+    progress = {};
+    saveProgress();
+    b.dataset.confirm = '';
+    b.textContent = 'Borrar progreso';
+    selectTab('m1', true);
+    toast('Progreso borrado');
+  });
+
+  // ---------- Init (opens alive with Mission 1 visible) ----------
+  MISSIONS[0].setup();
+  renderMissionUI();
+  new ResizeObserver(resize).observe(sim);
+  resize();
+})();
+</script>
+</body>
+</html>

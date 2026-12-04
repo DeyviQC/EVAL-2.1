@@ -107,6 +107,96 @@
       "grade": 1,
       "topic": "Dinámica del ecosistema",
       "minutes": 10
+    },
+    {
+      "file": "laboratorio-biomoleculas.html",
+      "title": "Biomoléculas en los alimentos",
+      "question": "¿Qué alimento tiene almidón?",
+      "course": "Ciencia y Tecnología",
+      "grade": 4,
+      "topic": "Composición de los seres vivos",
+      "minutes": 10
+    },
+    {
+      "file": "laboratorio-fotosintesis.html",
+      "title": "Fotosíntesis con elodea",
+      "question": "¿Qué pasa con las burbujas si acercas la lámpara?",
+      "course": "Ciencia y Tecnología",
+      "grade": 4,
+      "topic": "La función de nutrición",
+      "minutes": 10
+    },
+    {
+      "file": "laboratorio-enzimas.html",
+      "title": "Enzimas digestivas",
+      "question": "¿Qué le pasa al almidón cuando le agregas saliva?",
+      "course": "Ciencia y Tecnología",
+      "grade": 4,
+      "topic": "La función de nutrición",
+      "minutes": 10
+    },
+    {
+      "file": "laboratorio-mendel.html",
+      "title": "Leyes de Mendel",
+      "question": "¿De qué color serán los hijos de una arveja amarilla y una verde?",
+      "course": "Ciencia y Tecnología",
+      "grade": 4,
+      "topic": "Herencia y genética",
+      "minutes": 12
+    },
+    {
+      "file": "laboratorio-sistema-nervioso.html",
+      "title": "Sistema nervioso: reflejos y reacción",
+      "question": "¿Retiras la mano antes de sentir el dolor?",
+      "course": "Ciencia y Tecnología",
+      "grade": 4,
+      "topic": "La función de relación",
+      "minutes": 12
+    },
+    {
+      "file": "laboratorio-corazon.html",
+      "title": "El corazón y la circulación",
+      "question": "¿Qué camino sigue un glóbulo rojo por el cuerpo?",
+      "course": "Ciencia y Tecnología",
+      "grade": 4,
+      "topic": "La función de nutrición",
+      "minutes": 12
+    },
+    {
+      "file": "laboratorio-adn-proteina.html",
+      "title": "Del ADN a la proteína",
+      "question": "¿Qué proteína sale de una frase del ADN?",
+      "course": "Ciencia y Tecnología",
+      "grade": 4,
+      "topic": "Herencia y genética",
+      "minutes": 12
+    },
+    {
+      "file": "laboratorio-herencia-ligada.html",
+      "title": "Herencia ligada al sexo: el daltonismo",
+      "question": "¿Por qué hay más hombres daltónicos que mujeres?",
+      "course": "Ciencia y Tecnología",
+      "grade": 4,
+      "topic": "Herencia y genética",
+      "minutes": 12
+    },
+    {
+      "file": "laboratorio-seleccion-natural.html",
+      "title": "Selección natural: las polillas",
+      "question": "¿Qué polillas sobreviven en un tronco claro?",
+      "course": "Ciencia y Tecnología",
+      "grade": 4,
+      "topic": "La evolución de la vida",
+      "minutes": 12
+    },
+    {
+      "file": "laboratorio-inmunidad.html",
+      "title": "Inmunidad y vacunas",
+      "question": "¿Qué hace una vacuna dentro de tu cuerpo?",
+      "course": "Ciencia y Tecnología",
+      "grade": 4,
+      "topic": "Salud: mecanismos de defensa del cuerpo",
+      "minutes": 12
     }
   ]
 }

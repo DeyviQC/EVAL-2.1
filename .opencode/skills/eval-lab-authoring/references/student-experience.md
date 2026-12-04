@@ -4,11 +4,29 @@ A simulator passes only when a first-year student, alone with a tablet, can make
 
 Study `../assets/exemplar-laboratorio-membrana.html` before building. Copy its structure, not its topic.
 
+## 0. Target device
+
+The school tablet is the target. Design for it first; larger screens must still work.
+
+| Orientation | Viewport (CSS px) | Screen (CSS px) | DPR |
+| --- | --- | --- | --- |
+| Landscape | 808×387 | 809×506 | 2.38 |
+| Portrait | 505×690 | 506×809 | 2.38 |
+
+387 px of height is the tightest constraint. A layout built for 768×1024 or 1280×720 makes the student scroll between the stage and the choices, which breaks rule 1.
+
+**Compact working area.** The stage and the active mission card form one working area that fits the viewport. Guides, the all-missions grid, and notes go below it.
+
+- Header: one row, at most 56 px tall, with the title, the star total, «Borrar progreso», and the theme button. Below 600 px of height or width, hide the course eyebrow or put it in the same row.
+- Landscape (`@media (orientation: landscape) and (max-height: 520px)`): two columns at `height: calc(100dvh - header)`. The stage is on the left. The active mission card is on the right, 300–360 px wide; its tabs sit at the top and its content scrolls inside the card. The canvas fits the stage height and keeps its aspect ratio. Stage readouts (counters, charts, monitors) go inside the stage or into the card, never below the stage.
+- Portrait (`@media (orientation: portrait) and (max-width: 600px)`): the stage is `position: sticky; top: 0`, at most 42 % of the viewport height, so it stays visible while the card below it scrolls. Lay out 2–3 prediction choices so that the question, the choices, and the primary button fit under the stage; use two columns or short labels if needed.
+- Canvas text is at least 11 CSS px at the target size. Size it from the canvas's CSS size, not from a fixed internal width.
+
 ## 1. First tap works
 
 - The page opens in a working state: objects already visible on the stage, ideally already moving or one tap from moving.
-- Never show a disabled primary button that has no explanation next to it. If an action is gated (for example, prediction first), put the gate **inside the same card as the action button**, visible in the same viewport at 768×1024 portrait. Better: the primary button itself opens the prediction step.
-- The student must see the stage at the moment they choose and while objects move. Never scroll the stage out of view to reveal choices. In landscape tablets (1280×720 usable), place the prediction choices beside the stage or overlay them on it, not below it.
+- Never show a disabled primary button that has no explanation next to it. If an action is gated (for example, prediction first), put the gate **inside the same card as the action button**, visible in the same viewport as the stage on the target tablet (section 0). Better: the primary button itself opens the prediction step.
+- The student must see the stage at the moment they choose and while objects move. Never scroll the stage out of view to reveal choices. In landscape, place the prediction choices beside the stage or overlay them on it, not below it.
 - Prefer one-tap prediction choices (A / B / tie, or 2–3 options) over a required free-text field. Ask "why?" in an optional text field, or after the result.
 - Every tap gives visible feedback within 100 ms: motion, a counter, a ring, a toast.
 
@@ -19,7 +37,7 @@ Study `../assets/exemplar-laboratorio-membrana.html` before building. Copy its s
 - When the motion is only illustrative (the model computes an end state, such as flotation equilibrium), do not show a speed factor: it means nothing to a student. Say once, in plain words, that the motion is a drawing and the end position is the result.
 - Make the motion feel physical even when it is illustrative: bobbing before settling, a splash on entry, a slower sink in a denser liquid.
 - Before reporting, list every preset and every extreme of the custom controls with its real-time duration.
-- Moving objects are at least **44 CSS px** on a 768 px wide screen. The stage uses its space for the subject, not empty grid.
+- Moving objects are at least **30 CSS px** on the target tablet (section 0). The stage uses its space for the subject, not empty grid.
 - Animate with `requestAnimationFrame` and a fixed simulation step; never `setInterval`. Stop drawing while paused.
 
 ## 3. Game layer
@@ -36,7 +54,7 @@ Study `../assets/exemplar-laboratorio-membrana.html` before building. Copy its s
 - Light and dark themes from CSS tokens on `:root`, with dark overrides under `prefers-color-scheme` and `[data-theme]`. The body sets an explicit background.
 - A palette taken from the subject (cell: water blue, cytoplasm cream, lipid amber). Not a generic navy dashboard, not purple gradients.
 - Offline: system font stacks only, no web fonts, no CDN, everything inline in one HTML file.
-- Layout: stage first. Controls beside it on wide screens, below it under 900 px. Missions in cards that wrap. No horizontal page scroll at 375 px.
+- Layout: stage first, in the compact working area of section 0. Missions in cards that wrap. No horizontal page scroll at 375 px.
 - Touch targets at least 44 px. Visible focus. Spanish UI copy in plain student language ("Toca un lado de la membrana para soltar moléculas").
 
 ## 5. Science honesty (keeps the existing hard rules)
@@ -70,9 +88,9 @@ Run this in a real browser and report each item as passed, failed or not tested:
 | First tap | Fresh load. Tap the first thing a student would tap. Something must move or respond. |
 | Full mission | Complete mission 1 end to end without editing the DOM or calling functions directly. Report the stars earned. |
 | Event duration | Real seconds at the default speed for every preset and for the extremes of the custom controls. All must fall within 4–8 s. |
-| Tablet portrait | 768×1024: the action button, its gate, and the stage are in the same viewport. Take a screenshot. |
-| Tablet landscape | 1280×720: after the first tap, check with `getBoundingClientRect` that the stage and the prediction choices are both fully inside the viewport. Take a screenshot mid-event. |
-| Small landscape and phone | 1024×768 and 375×812: no horizontal scroll. Take screenshots. |
+| Tablet landscape | 808×387 at DPR 2.38, in each mission: check with `getBoundingClientRect` that the stage, the prediction choices, and the primary button are fully inside the viewport (scrolling only inside the card). Take a screenshot mid-event. |
+| Tablet portrait | 505×690 at DPR 2.38, in each mission: the whole stage stays visible, and the choices and the primary button are reachable without scrolling the stage away. Take a screenshot. |
+| Larger screens and phone | 1280×720, 768×1024, and 375×812: no horizontal scroll and nothing clipped. Take screenshots. |
 | Console | Zero errors during the whole run. |
 | Load | Fill to the particle or object cap and confirm it still responds to touch. Physical-tablet results are reported separately from emulation. |
 

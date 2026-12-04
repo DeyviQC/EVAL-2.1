@@ -1,0 +1,3344 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratorio de fotosíntesis</title>
+<style>
+/* Layout: stage-first lab bench; active mission card beside stage on landscape tablets, below stage on narrow screens. */
+:root {
+  --bg: #eef4f1;
+  --panel: #ffffff;
+  --stage-bg: #e5eee9;
+  --bench: #d8d2c5;
+  --bench-line: #bcb4a4;
+  --ink: #142622;
+  --muted: #4b635d;
+  --line: #cad9d3;
+  --accent: #0f766e;
+  --accent-ink: #ffffff;
+  --chart: #0f766e;
+  --water: #d7eff8;
+  --water-edge: #86c5dc;
+  --elodea: #2c8a56;
+  --elodea-dark: #19633a;
+  --elodea-warm: #7e8a35;
+  --lamp: #f59e0b;
+  --lamp-glow: #fde047;
+  --bubble-fill: #ffffff;
+  --bubble-stroke: #0e7490;
+  --ember: #ef4444;
+  --star: #d97706;
+  --good: #15803d;
+  --bad: #b45309;
+  --glass: #64748b;
+  --ruler: #e7decb;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-body: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-data: ui-monospace, "Cascadia Mono", Consolas, "Roboto Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1615;
+    --panel: #162220;
+    --stage-bg: #111b19;
+    --bench: #202826;
+    --bench-line: #323f3b;
+    --ink: #e8f1ee;
+    --muted: #93aba4;
+    --line: #293c38;
+    --accent: #2dd4bf;
+    --accent-ink: #042f2e;
+    --chart: #2dd4bf;
+    --water: #173746;
+    --water-edge: #3b82a0;
+    --elodea: #38b571;
+    --elodea-dark: #1d7a47;
+    --elodea-warm: #99a642;
+    --lamp: #fbbf24;
+    --lamp-glow: #fef08a;
+    --bubble-fill: #f0f9ff;
+    --bubble-stroke: #38bdf8;
+    --ember: #f87171;
+    --star: #fbbf24;
+    --good: #4ade80;
+    --bad: #fbbf24;
+    --glass: #94a3b8;
+    --ruler: #293431;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0e1615;
+  --panel: #162220;
+  --stage-bg: #111b19;
+  --bench: #202826;
+  --bench-line: #323f3b;
+  --ink: #e8f1ee;
+  --muted: #93aba4;
+  --line: #293c38;
+  --accent: #2dd4bf;
+  --accent-ink: #042f2e;
+  --chart: #2dd4bf;
+  --water: #173746;
+  --water-edge: #3b82a0;
+  --elodea: #38b571;
+  --elodea-dark: #1d7a47;
+  --elodea-warm: #99a642;
+  --lamp: #fbbf24;
+  --lamp-glow: #fef08a;
+  --bubble-fill: #f0f9ff;
+  --bubble-stroke: #38bdf8;
+  --ember: #f87171;
+  --star: #fbbf24;
+  --good: #4ade80;
+  --bad: #fbbf24;
+  --glass: #94a3b8;
+  --ruler: #293431;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.45 var(--font-body);
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+  padding-right: max(12px, env(safe-area-inset-right, 0px));
+  padding-block: 10px 26px;
+}
+
+.wrap {
+  max-width: 1240px;
+  width: 100%;
+  min-width: 0;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  overflow-x: clip;
+}
+
+header.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  min-width: 0;
+}
+.grade {
+  font: 650 .72rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--accent);
+}
+h1 {
+  font: 750 clamp(1.22rem, 2.7vw, 1.68rem)/1.15 var(--font-display);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+.header-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.score {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 4px 2px 12px;
+  font: 700 .95rem var(--font-data);
+  font-variant-numeric: tabular-nums;
+  min-height: 44px;
+}
+.score svg { width: 19px; height: 19px; fill: var(--star); flex: none; }
+.score button {
+  font: 600 .76rem var(--font-body);
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 6px 10px;
+  min-height: 44px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 390px;
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+.stage {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  min-width: 0;
+}
+.stage-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  background: var(--stage-bg);
+  min-width: 0;
+}
+.stage canvas {
+  display: block;
+  max-width: 100%;
+  touch-action: pan-y;
+  cursor: pointer;
+}
+
+.stagebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+}
+.stage-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-right: auto;
+  min-width: 0;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 650 .79rem var(--font-data);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+.badge.good {
+  background: color-mix(in srgb, var(--good) 14%, transparent);
+  color: var(--good);
+}
+.badge.bad {
+  background: color-mix(in srgb, var(--bad) 14%, transparent);
+  color: var(--bad);
+}
+
+.panel {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+  overflow-x: clip;
+}
+
+button.btn {
+  font: 650 .86rem var(--font-body);
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+button.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+button.btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+button:disabled {
+  opacity: .52;
+  cursor: not-allowed;
+}
+button:focus-visible, input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.mission-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+@media (max-width: 460px) {
+  .mission-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.tab {
+  min-height: 44px;
+  min-width: 0;
+  padding: 4px 5px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: 650 .76rem var(--font-body);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+}
+.tab.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  color: var(--accent);
+}
+.tab.done-tab::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--good);
+  flex: none;
+}
+
+.mission-card {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 42%, transparent);
+}
+#active-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  align-content: start;
+  min-width: 0;
+}
+.mission-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.mission-head > div:first-child {
+  min-width: 0;
+}
+.mission-kicker {
+  font: 650 .7rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--muted);
+}
+.mission-head h3 {
+  margin: 1px 0 0;
+  font: 750 .98rem/1.25 var(--font-display);
+}
+.stars {
+  display: flex;
+  gap: 2px;
+  flex: none;
+  padding-top: 2px;
+}
+.stars svg { width: 18px; height: 18px; fill: var(--line); }
+.stars svg.on { fill: var(--star); }
+
+.mission-q {
+  margin: 0;
+  font-size: .88rem;
+}
+.opts {
+  display: grid;
+  gap: 6px;
+}
+@media (max-width: 900px) and (min-width: 600px) {
+  .opts {
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  }
+}
+.opt {
+  text-align: left;
+  font: 550 .85rem var(--font-body);
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+  min-width: 0;
+}
+.opt.picked {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  font-weight: 700;
+}
+.opt.right { border-color: var(--good); }
+.opt.wrong { border-color: var(--bad); }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.gate-reason {
+  font-size: .8rem;
+  color: var(--muted);
+  margin: 0;
+}
+.goal {
+  font: 650 .82rem var(--font-data);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.reveal {
+  border-top: 1px dashed var(--line);
+  padding-top: 8px;
+  display: grid;
+  gap: 7px;
+}
+.verdict { font-weight: 700; font-size: .89rem; }
+.verdict.good { color: var(--good); }
+.verdict.bad { color: var(--bad); }
+.why {
+  margin: 0;
+  font-size: .84rem;
+  color: var(--muted);
+}
+.equation {
+  font: 700 .86rem/1.4 var(--font-body);
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+  color: var(--ink);
+  text-align: center;
+}
+.eq-group {
+  display: inline-block;
+  white-space: nowrap;
+}
+sub {
+  font-size: 0.72em;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+  bottom: -0.22em;
+}
+.chem {
+  font-family: var(--font-body);
+  white-space: nowrap;
+}
+
+.ctrl-box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+.ctrl-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  min-width: 0;
+}
+.ctrl-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: .84rem;
+  font-weight: 650;
+}
+.ctrl-head span.val {
+  font: 700 .82rem var(--font-data);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.step-controls {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  gap: 6px;
+  align-items: center;
+}
+.step-chips {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+.chip-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.chip-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+button.chip {
+  font: 650 .8rem var(--font-data);
+  min-height: 44px;
+  min-width: 0;
+  padding: 4px 6px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+button.chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+
+.section-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+}
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.section-head h2 { font: 750 1.08rem var(--font-display); margin: 0; }
+.section-head p { margin: 0; color: var(--muted); font-size: .85rem; }
+
+.mission-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 10px;
+  min-width: 0;
+}
+.mini-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  align-content: space-between;
+  min-width: 0;
+  overflow-x: clip;
+}
+.mini-card > div:first-child {
+  min-width: 0;
+}
+.mini-card.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.mini-card.done {
+  border-color: color-mix(in srgb, var(--good) 50%, var(--line));
+}
+.mini-card h4 { margin: 0; font: 700 .94rem var(--font-display); }
+.mini-card p { margin: 0; font-size: .82rem; color: var(--muted); }
+
+#toast {
+  position: fixed;
+  left: 14px;
+  right: 14px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  width: fit-content;
+  margin: 0 auto;
+  transform: translateY(20px);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-weight: 650;
+  font-size: .9rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s, transform .22s;
+  max-width: calc(100% - 28px);
+  text-align: center;
+  z-index: 30;
+}
+#toast.show { opacity: 1; transform: translateY(0); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+
+/* ---------- Target tablet & compact viewport layouts ---------- */
+@media (max-width: 600px), (max-height: 600px) {
+  .grade { display: none; }
+  header.top {
+    flex-wrap: nowrap;
+    gap: 6px;
+    min-height: 44px;
+  }
+  header.top > div:first-child { min-width: 0; }
+  h1 {
+    font-size: clamp(.88rem, 2.7vw, 1.32rem);
+    line-height: 1.1;
+  }
+  .header-tools {
+    flex-wrap: nowrap;
+    flex: none;
+    gap: 6px;
+  }
+  #theme-toggle {
+    font-size: .76rem;
+    padding: 4px 10px;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+  .score {
+    padding: 0 3px 0 9px;
+    gap: 5px;
+    font-size: .85rem;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+  .score svg { width: 16px; height: 16px; }
+  .score button {
+    font-size: .74rem;
+    padding: 4px 8px;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+  .score button[data-confirm="1"] {
+    white-space: normal;
+    line-height: 1.08;
+    max-width: 96px;
+    text-align: center;
+    font-size: .68rem;
+  }
+}
+
+@media (max-width: 459px) {
+  header.top { gap: 4px; }
+  h1 { font-size: .86rem; }
+  .header-tools { gap: 4px; }
+  #theme-toggle {
+    font-size: .7rem;
+    padding: 3px 6px;
+    max-width: 78px;
+    white-space: normal;
+    line-height: 1.1;
+    text-align: center;
+  }
+  .score {
+    padding: 0 2px 0 7px;
+    gap: 3px;
+    font-size: .78rem;
+  }
+  .score button {
+    font-size: .7rem;
+    padding: 3px 6px;
+    max-width: 68px;
+    white-space: normal;
+    line-height: 1.1;
+    text-align: center;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  body {
+    padding-left: max(8px, env(safe-area-inset-left, 0px));
+    padding-right: max(8px, env(safe-area-inset-right, 0px));
+    padding-block: 4px 16px;
+  }
+  .wrap { gap: 6px; }
+  .layout {
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 42vw, 350px);
+    gap: 10px;
+    height: calc(100dvh - 58px);
+    align-items: stretch;
+  }
+  .stage {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .stage-frame {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .stagebar {
+    flex: none;
+    padding: 4px 8px;
+    gap: 4px 8px;
+  }
+  .stage-status { gap: 4px 6px; }
+  .badge {
+    font-size: .71rem;
+    padding: 2px 7px;
+  }
+  .panel {
+    height: 100%;
+    min-height: 0;
+  }
+  .mission-card {
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 6px 8px;
+    overflow: hidden;
+  }
+  .mission-tabs {
+    flex: none;
+    gap: 4px;
+  }
+  .tab {
+    font-size: .68rem;
+    padding: 2px 3px;
+    line-height: 1.05;
+  }
+  #active-panel {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    gap: 5px;
+    padding-right: 2px;
+  }
+  .mission-kicker { font-size: .65rem; }
+  .mission-head h3 {
+    font-size: .84rem;
+    line-height: 1.15;
+  }
+  .mission-q {
+    font-size: .78rem;
+    line-height: 1.24;
+  }
+  .opts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .opts > .opt:first-child:nth-last-child(3) {
+    grid-column: 1 / -1;
+  }
+  .opt {
+    font-size: .76rem;
+    padding: 4px 8px;
+    line-height: 1.15;
+    min-height: 44px;
+  }
+  .actions { gap: 5px; }
+  .actions button.btn {
+    font-size: .78rem;
+    padding: 4px 9px;
+    min-height: 44px;
+  }
+  .gate-reason, .goal, .why { font-size: .76rem; }
+}
+
+@media (orientation: portrait) and (max-width: 600px) {
+  body {
+    padding-left: max(8px, env(safe-area-inset-left, 0px));
+    padding-right: max(8px, env(safe-area-inset-right, 0px));
+    padding-block: 4px 20px;
+  }
+  .wrap { gap: 6px; }
+  .layout { gap: 6px; }
+  .stage {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    max-height: 36vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    box-shadow: 0 -10px 0 0 var(--bg), 0 4px 12px color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+  .stage-frame {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .stagebar {
+    flex: none;
+    padding: 4px 8px;
+    gap: 4px 6px;
+    background: var(--panel);
+  }
+  .stage-status { gap: 4px 5px; }
+  .badge {
+    font-size: .71rem;
+    padding: 2px 7px;
+  }
+  .mission-card {
+    padding: 6px 8px;
+    gap: 4px;
+    max-height: calc(100dvh - 36vh - 14px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .mission-tabs {
+    flex: none;
+    gap: 4px;
+  }
+  .tab {
+    font-size: .72rem;
+    padding: 3px 4px;
+    line-height: 1.08;
+  }
+  #active-panel {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    gap: 4px;
+    padding-right: 2px;
+  }
+  .mission-kicker { font-size: .66rem; }
+  .mission-head h3 {
+    font-size: .86rem;
+    line-height: 1.15;
+  }
+  .mission-q {
+    font-size: .79rem;
+    line-height: 1.2;
+  }
+  .opts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .opts > .opt:first-child:nth-last-child(3) {
+    grid-column: 1 / -1;
+  }
+  .opt {
+    font-size: .78rem;
+    padding: 5px 8px;
+    line-height: 1.15;
+    min-height: 44px;
+  }
+  .actions { gap: 5px; }
+  .actions button.btn {
+    font-size: .8rem;
+    padding: 5px 10px;
+    min-height: 44px;
+  }
+  .gate-reason, .goal, .why {
+    font-size: .75rem;
+    line-height: 1.15;
+  }
+  .ctrl-box {
+    padding-top: 4px;
+    gap: 5px;
+  }
+  .ctrl-row { gap: 4px; }
+  .ctrl-head { font-size: .79rem; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="grade">Ciencia y Tecnología · 4.º secundaria · La función de nutrición</div>
+      <h1>Laboratorio de fotosíntesis</h1>
+    </div>
+    <div class="header-tools">
+      <button class="btn" id="theme-toggle" type="button">Usar tema oscuro</button>
+      <div class="score" aria-live="polite">
+        <svg aria-hidden="true"><use href="#star"/></svg>
+        <span id="score">0 / 12</span>
+        <button id="reset-progress" type="button">Borrar progreso</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="stage" aria-label="Mesa de laboratorio de fotosíntesis">
+      <div class="stage-frame" id="stage-frame">
+        <canvas id="sim" aria-label="Vaso con elodea, lámpara sobre regla, termómetro, contador de burbujas y gráfico de resultados"></canvas>
+      </div>
+      <div class="stagebar">
+        <div class="stage-status">
+          <span class="badge" id="stage-light">Luz: 100 % (10 cm)</span>
+          <span class="badge" id="stage-co2"><span><span class="chem">CO<sub>2</sub></span>: 1 pizca</span></span>
+          <span class="badge" id="stage-temp">25 °C</span>
+          <span class="badge good" id="stage-last">Conteo: listo</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <section class="card mission-card" aria-label="Panel de misión y laboratorio">
+        <div class="mission-tabs" id="mission-tabs" role="tablist" aria-label="Elegir misión o laboratorio libre"></div>
+        <div id="active-panel"></div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="section-block" aria-labelledby="missions-title">
+    <div class="section-head">
+      <h2 id="missions-title">Todas las misiones</h2>
+      <p>Primero predice, luego mide 1 minuto acelerado (6 s) y compara tus ideas con el modelo.</p>
+    </div>
+    <div class="mission-grid" id="mission-grid"></div>
+  </section>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------- Pure Photosynthesis Model (separate from rendering) ----------
+  const DISTANCES = [10, 20, 30, 40, 50];
+  const CO2_LEVELS = [0, 1, 2];
+  const TEMPERATURES = [5, 15, 25, 35, 45];
+  const PMAX = 65;
+  const K_LIGHT = 0.15;
+  const CO2_CONC = [0.22, 1.0, 2.2]; // Level 0 retains slight dissolved CO2 in plain water
+  const K_CO2 = 0.85;
+  const T_OPT = 27;
+  const RUN_REAL_SECONDS = 6;
+  const RUN_SIM_SECONDS = 60;
+  const GAS_COLLECT_SECONDS = 5;
+  const SPLINT_TEST_SECONDS = 4;
+
+  function lightIntensityPct(distanceCm, lampOn = true) {
+    if (!lampOn) return 0;
+    const d = Math.max(10, Number(distanceCm) || 10);
+    return Number((100 * (10 / d) * (10 / d)).toFixed(1));
+  }
+
+  function lightFactor(distanceCm, lampOn = true) {
+    if (!lampOn) return 0;
+    const d = Math.max(10, Number(distanceCm) || 10);
+    const rel = (10 / d) * (10 / d);
+    return rel / (rel + K_LIGHT);
+  }
+
+  function co2Factor(co2Level) {
+    const idx = Math.max(0, Math.min(2, Math.round(Number(co2Level) || 0)));
+    const conc = CO2_CONC[idx];
+    return conc / (conc + K_CO2);
+  }
+
+  function tempFactor(tempC) {
+    const t = Number(tempC);
+    const diff = t - T_OPT;
+    const sigma = diff <= 0 ? 16 : 9.5;
+    return Math.exp(-(diff * diff) / (sigma * sigma));
+  }
+
+  function rate(distanceCm, co2Level, tempC, lampOn = true) {
+    if (!lampOn) return 0;
+    const raw = PMAX * lightFactor(distanceCm, true) * co2Factor(co2Level) * tempFactor(tempC);
+    return Math.round(raw);
+  }
+
+  function limitingFactor(distanceCm, co2Level, tempC, lampOn = true) {
+    if (!lampOn) return 'Luz';
+    const fL = lightFactor(distanceCm, true);
+    const fC = co2Factor(co2Level);
+    const fT = tempFactor(tempC);
+    const minF = Math.min(fL, fC, fT);
+    if (minF === fT) return 'Temperatura';
+    if (minF === fC) return 'CO₂';
+    return 'Luz';
+  }
+
+  window.PhotoLab = {
+    DISTANCES,
+    CO2_LEVELS,
+    TEMPERATURES,
+    PMAX,
+    RUN_REAL_SECONDS,
+    RUN_SIM_SECONDS,
+    lightIntensityPct,
+    lightFactor,
+    co2Factor,
+    tempFactor,
+    rate,
+    limitingFactor
+  };
+
+  // ---------- Stage Constants & Loop Variables (declared before startup calls) ----------
+  const W = 900;
+  const H = 480;
+  const STEP = 1 / 60;
+  const RULER_X_50 = 40;
+  const RULER_X_10 = 248;
+  const RULER_STEP_PX = 52; // 52 px per 10 cm step
+  const STEM_X = 392;
+  const STEM_Y = 250;
+  const WATER_TOP_Y = 176;
+  const WATER_BOTTOM_Y = 390;
+
+  const sim = document.getElementById('sim');
+  const stageEl = document.querySelector('.stage');
+  const stageFrame = document.getElementById('stage-frame');
+  const stageBar = document.querySelector('.stagebar');
+  const ctx = sim.getContext('2d');
+  const $ = (id) => document.getElementById(id);
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const darkMedia = matchMedia('(prefers-color-scheme: dark)');
+
+  let rafId = 0;
+  let lastTime = 0;
+  let simAcc = 0;
+  let scale = 1;
+  let canvasCssWidth = W;
+  let lastCssW = 0;
+  let lastCssH = 0;
+  let lastDpr = 0;
+  let toastTimer = 0;
+  let hitTargets = [];
+
+  const state = {
+    activeTab: 'm1', // 'm1' | 'm2' | 'm3' | 'm4' | 'libre'
+    distanceCm: 30,
+    co2Level: 1,
+    tempC: 25,
+    lampOn: true,
+    libreChartAxis: 'distance', // 'distance' | 'co2' | 'temp'
+    draggingLamp: false,
+    dragLampX: null,
+    run: {
+      active: false,
+      mode: 'count', // 'count' | 'collect' | 'splint'
+      elapsed: 0,
+      dur: RUN_REAL_SECONDS,
+      targetRate: 0,
+      emitTimes: [],
+      nextEmitIdx: 0,
+      counted: 0,
+      params: null
+    },
+    bubbles: [],
+    bicarbDrops: [],
+    gasPocket: 0, // 0..1 inside M4 inverted test tube
+    splint: {
+      phase: 'idle', // 'idle' | 'entering' | 'flaring' | 'done'
+      progress: 0
+    },
+    charts: {
+      m1: [],
+      m2: [],
+      m3: [],
+      m4: [],
+      libre: []
+    },
+    m4Steps: {
+      darkTested: false,
+      gasCollected: false,
+      splintTested: false
+    },
+    confetti: [],
+    dirty: true
+  };
+
+  // ---------- Theme Management ----------
+  const colors = {};
+  const COLOR_KEYS = [
+    'bg', 'panel', 'stage-bg', 'bench', 'bench-line', 'ink', 'muted', 'line',
+    'accent', 'accent-ink', 'chart', 'water', 'water-edge', 'elodea', 'elodea-dark',
+    'elodea-warm', 'lamp', 'lamp-glow', 'bubble-fill', 'bubble-stroke', 'ember',
+    'star', 'good', 'bad', 'glass', 'ruler'
+  ];
+  const THEME_STORAGE_KEY = 'eval-fotosintesis-theme';
+  const fontFamily = getComputedStyle(document.body).fontFamily;
+  const dataFont = getComputedStyle(document.documentElement).getPropertyValue('--font-data').trim() || 'monospace';
+
+  function isDarkEffective() {
+    const attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'dark') return true;
+    if (attr === 'light') return false;
+    return darkMedia.matches;
+  }
+
+  function syncThemeButton() {
+    const btn = $('theme-toggle');
+    if (!btn) return;
+    btn.textContent = isDarkEffective() ? 'Usar tema claro' : 'Usar tema oscuro';
+  }
+
+  function readColors() {
+    const cs = getComputedStyle(document.documentElement);
+    for (const k of COLOR_KEYS) {
+      colors[k] = cs.getPropertyValue('--' + k).trim();
+    }
+    syncThemeButton();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  try {
+    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+    if (savedTheme === 'light' || savedTheme === 'dark') {
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    }
+  } catch { /* storage blocked */ }
+
+  readColors();
+  darkMedia.addEventListener('change', readColors);
+  new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // ---------- Missions Definition ----------
+  const STAR = '<svg aria-hidden="true"><use href="#star"/></svg>';
+  const MISSIONS = [
+    {
+      id: 'm1',
+      tab: 'M1 · Luz',
+      kicker: 'Misión 1 · Intensidad luminosa',
+      title: '¿Qué pasa con las burbujas si acercas la lámpara?',
+      ask: 'Observa el vaso con elodea. Si acercas la lámpara hacia los 10 cm, ¿qué ocurrirá con las burbujas por minuto?',
+      options: [
+        'Salen más burbujas',
+        'Salen menos burbujas',
+        'No cambia nada'
+      ],
+      correct: 0,
+      actionLabel: 'Medir 1 min (6 s)',
+      chartVar: 'distance',
+      setup() {
+        resetRunState();
+        state.distanceCm = 40;
+        state.co2Level = 1;
+        state.tempC = 25;
+        state.lampOn = true;
+        state.gasPocket = 0;
+        state.splint = { phase: 'idle', progress: 0 };
+        updateStageBar();
+        state.dirty = true;
+        ensureLoop();
+      },
+      goalText() {
+        const count = distinctCount(state.charts.m1, 'x');
+        return `Meta: mide a 3 distancias distintas y mira el gráfico (${Math.min(3, count)} / 3)`;
+      },
+      isDone() {
+        return distinctCount(state.charts.m1, 'x') >= 3;
+      },
+      explain: 'Más luz entrega más energía para la fase luminosa de la fotosíntesis y la planta produce más oxígeno (<span class="chem">O<sub>2</sub></span>). Como la intensidad de la luz cambia con 1/d², acercar la lámpara aumenta mucho la energía que llega a las hojas.',
+      follow: {
+        ask: '¿Qué gas forma las burbujas que salen del tallo de la elodea?',
+        options: ['Oxígeno', 'Dióxido de carbono', 'Nitrógeno'],
+        correct: 0,
+        feedback: '¡Correcto! En la fase luminosa, la planta rompe moléculas de agua (<span class="chem">H<sub>2</sub>O</span>) usando la luz y libera oxígeno (<span class="chem">O<sub>2</sub></span>) en forma de burbujas.'
+      }
+    },
+    {
+      id: 'm2',
+      tab: 'M2 · <span class="chem">CO<sub>2</sub></span>',
+      kicker: 'Misión 2 · Factor limitante',
+      title: 'Con la lámpara muy cerca, ¿qué aumenta más las burbujas: más luz o más <span class="chem">CO<sub>2</sub></span>?',
+      ask: 'La lámpara ya está pegada al vaso (10 cm, 100 % de luz) y el agua no tiene bicarbonato añadido. ¿Qué hará subir más las burbujas?',
+      options: [
+        'Agregar bicarbonato (más <span class="chem">CO<sub>2</sub></span>)',
+        'Acercar más la lámpara',
+        'Ninguno'
+      ],
+      correct: 0,
+      actionLabel: 'Medir 1 min (6 s)',
+      chartVar: 'co2',
+      setup() {
+        resetRunState();
+        state.distanceCm = 10;
+        state.co2Level = 0;
+        state.tempC = 25;
+        state.lampOn = true;
+        state.gasPocket = 0;
+        state.splint = { phase: 'idle', progress: 0 };
+        updateStageBar();
+        state.dirty = true;
+        ensureLoop();
+      },
+      goalText() {
+        const pts = state.charts.m2;
+        const has0 = pts.some((pt) => pt.x === 0);
+        const hasPlus = pts.some((pt) => pt.x >= 1);
+        return `Meta: 1) Mide con 0 pizcas ${has0 ? '✓' : '○'} · 2) Agrega bicarbonato y mide ${hasPlus ? '✓' : '○'}`;
+      },
+      isDone() {
+        const pts = state.charts.m2;
+        return pts.some((pt) => pt.x === 0) && pts.some((pt) => pt.x >= 1);
+      },
+      explain: 'Es un factor limitante: cuando sobra luz (10 cm), la falta de <span class="chem">CO<sub>2</sub></span> frena la fase oscura (ciclo de Calvin). Al agregar bicarbonato de sodio (<span class="chem">NaHCO<sub>3</sub></span>), el agua recibe más <span class="chem">CO<sub>2</sub></span> y las burbujas suben con fuerza.',
+      follow: {
+        ask: '¿Para qué usa la planta el <span class="chem">CO<sub>2</sub></span> durante la fotosíntesis?',
+        options: [
+          'Para fabricar glucosa en la fase oscura (ciclo de Calvin)',
+          'Para liberar directamente las burbujas de oxígeno'
+        ],
+        correct: 0,
+        feedback: '¡Exacto! El oxígeno de las burbujas proviene del agua (<span class="chem">H<sub>2</sub>O</span>) en la fase luminosa; el <span class="chem">CO<sub>2</sub></span> se fija en la fase oscura para formar azúcares.'
+      }
+    },
+    {
+      id: 'm3',
+      tab: 'M3 · Temp.',
+      kicker: 'Misión 3 · Temperatura del agua',
+      title: '¿Qué temperatura del agua es la mejor para la planta?',
+      ask: 'Con buena luz (10 cm) y <span class="chem">CO<sub>2</sub></span> (1 pizca), prueba distintas temperaturas del agua. ¿En cuál trabajará mejor la planta?',
+      options: [
+        'Una templada (25-30 °C)',
+        'La más caliente (45 °C)',
+        'La más fría (5 °C)'
+      ],
+      correct: 0,
+      actionLabel: 'Medir 1 min (6 s)',
+      chartVar: 'temp',
+      setup() {
+        resetRunState();
+        state.distanceCm = 10;
+        state.co2Level = 1;
+        state.tempC = 15;
+        state.lampOn = true;
+        state.gasPocket = 0;
+        state.splint = { phase: 'idle', progress: 0 };
+        updateStageBar();
+        state.dirty = true;
+        ensureLoop();
+      },
+      goalText() {
+        const count = distinctCount(state.charts.m3, 'x');
+        return `Meta: mide al menos 4 temperaturas distintas (${Math.min(4, count)} / 4)`;
+      },
+      isDone() {
+        return distinctCount(state.charts.m3, 'x') >= 4;
+      },
+      explain: 'Las enzimas de la fotosíntesis trabajan mejor en agua templada (cerca de 25-30 °C). Con frío (5 °C) las reacciones van muy lentas, y con mucho calor (45 °C) las enzimas se dañan y la tasa cae casi a cero.',
+      follow: {
+        ask: '¿Por qué a 45 °C casi no salen burbujas aunque la lámpara siga encendida?',
+        options: [
+          'Porque el calor excesivo daña las enzimas de la planta',
+          'Porque la luz desaparece en el agua tibia'
+        ],
+        correct: 0,
+        feedback: '¡Bien! La luz y el <span class="chem">CO<sub>2</sub></span> siguen presentes, pero las enzimas del cloroplasto pierden su forma con el calor extremo y dejan de funcionar.'
+      }
+    },
+    {
+      id: 'm4',
+      tab: 'M4 · Oscuridad',
+      kicker: 'Misión 4 · Luz y prueba del gas',
+      title: '¿La planta hace fotosíntesis a oscuras?',
+      ask: 'Apaga la lámpara para medir en oscuridad, luego recoge el gas con luz en el tubo invertido y pruébalo con una astilla incandescente.',
+      options: [
+        'No: sin luz no salen burbujas de oxígeno',
+        'Sí, igual que con luz',
+        'Hace más de noche'
+      ],
+      correct: 0,
+      actionLabel: 'Medir 1 min (6 s)',
+      chartVar: 'lamp',
+      setup() {
+        resetRunState();
+        state.distanceCm = 10;
+        state.co2Level = 1;
+        state.tempC = 25;
+        state.lampOn = false;
+        state.gasPocket = 0;
+        state.splint = { phase: 'idle', progress: 0 };
+        state.m4Steps = { darkTested: false, gasCollected: false, splintTested: false };
+        updateStageBar();
+        state.dirty = true;
+        ensureLoop();
+      },
+      goalText() {
+        const s = state.m4Steps;
+        return `Meta: 1) Medir sin luz ${s.darkTested ? '✓' : '○'} · 2) Recoger gas ${s.gasCollected ? '✓' : '○'} · 3) Probar astilla ${s.splintTested ? '✓' : '○'}`;
+      },
+      isDone() {
+        const s = state.m4Steps;
+        return s.darkTested && s.gasCollected && s.splintTested;
+      },
+      explain: 'Sin luz no hay fase luminosa: de noche la planta no produce oxígeno y solo respira (consume <span class="chem">O<sub>2</sub></span> y libera <span class="chem">CO<sub>2</sub></span>). El gas recogido con luz aviva la astilla incandescente porque es oxígeno (<span class="chem">O<sub>2</sub></span>).',
+      equation: '<span class="eq-group">6 <span class="chem">CO<sub>2</sub></span> + 6 <span class="chem">H<sub>2</sub>O</span></span> <span class="eq-group">→ (luz, clorofila) <span class="chem">C<sub>6</sub>H<sub>12</sub>O<sub>6</sub></span> + 6 <span class="chem">O<sub>2</sub></span></span>',
+      follow: {
+        ask: 'Durante la noche, sin luz, ¿qué proceso realiza la planta para mantenerse viva?',
+        options: [
+          'Solo respiración celular (consume oxígeno)',
+          'Fotosíntesis nocturna (libera oxígeno)'
+        ],
+        correct: 0,
+        feedback: '¡Correcto! Las plantas respiran de día y de noche, pero la fotosíntesis necesita energía luminosa para ocurrir.'
+      }
+    }
+  ];
+  const TOTAL_STARS = MISSIONS.length * 3;
+
+  // ---------- Storage (safe when blocked) ----------
+  const STORAGE_KEY = 'eval-fotosintesis-progress';
+  let progress = {};
+  try {
+    progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+  } catch {
+    progress = {};
+  }
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    } catch { /* storage blocked: live only in memory */ }
+  }
+
+  function prog(id) {
+    if (!progress[id]) {
+      progress[id] = { pred: null, done: false, fol: null };
+    }
+    return progress[id];
+  }
+
+  function starsFor(m) {
+    const p = prog(m.id);
+    return [
+      p.done,
+      p.done && p.pred === m.correct,
+      p.fol === m.follow.correct
+    ];
+  }
+
+  function distinctCount(list, key) {
+    return new Set(list.map((item) => item[key])).size;
+  }
+
+  // ---------- Helpers ----------
+  function clamp(v, lo, hi) {
+    return Math.min(hi, Math.max(lo, v));
+  }
+
+  function lampXForDistance(d) {
+    return RULER_X_10 - ((d - 10) / 10) * RULER_STEP_PX;
+  }
+
+  function distanceForLampX(x) {
+    const raw = 10 + ((RULER_X_10 - x) / RULER_STEP_PX) * 10;
+    return clamp(Math.round(raw / 10) * 10, 10, 50);
+  }
+
+  function resetRunState() {
+    state.run.active = false;
+    state.run.mode = 'count';
+    state.run.elapsed = 0;
+    state.run.dur = RUN_REAL_SECONDS;
+    state.run.targetRate = 0;
+    state.run.emitTimes = [];
+    state.run.nextEmitIdx = 0;
+    state.run.counted = 0;
+    state.run.params = null;
+    state.bubbles = [];
+    state.bicarbDrops = [];
+  }
+
+  function buildEmitSchedule(count, totalSec) {
+    if (count <= 0) return [];
+    const start = 0.14;
+    const end = totalSec - 0.55;
+    const span = Math.max(0.5, end - start);
+    const step = span / count;
+    const times = [];
+    for (let i = 0; i < count; i++) {
+      const jitter = (Math.random() - 0.5) * step * 0.45;
+      times.push(clamp(start + (i + 0.5) * step + jitter, start, end));
+    }
+    times.sort((a, b) => a - b);
+    return times;
+  }
+
+  function spawnBubble(inTube) {
+    state.bubbles.push({
+      x: STEM_X + (Math.random() - 0.5) * 6,
+      y: STEM_Y - 2,
+      vy: inTube ? 185 : 155 + Math.random() * 25,
+      phase: Math.random() * Math.PI * 2,
+      inTube
+    });
+  }
+
+  function spawnBicarbPinch() {
+    for (let i = 0; i < 16; i++) {
+      state.bicarbDrops.push({
+        x: 356 + Math.random() * 72,
+        y: 162 + Math.random() * 14,
+        vy: 60 + Math.random() * 55,
+        life: 1.0
+      });
+    }
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  // ---------- Experiment Actions ----------
+  function startCountRun() {
+    if (state.run.active) return;
+    const target = rate(state.distanceCm, state.co2Level, state.tempC, state.lampOn);
+    state.bubbles = [];
+    state.run.active = true;
+    state.run.mode = 'count';
+    state.run.elapsed = 0;
+    state.run.dur = RUN_REAL_SECONDS;
+    state.run.targetRate = target;
+    state.run.emitTimes = buildEmitSchedule(target, RUN_REAL_SECONDS);
+    state.run.nextEmitIdx = 0;
+    state.run.counted = 0;
+    state.run.params = {
+      tab: state.activeTab,
+      distanceCm: state.distanceCm,
+      co2Level: state.co2Level,
+      tempC: state.tempC,
+      lampOn: state.lampOn
+    };
+    updateStageBar();
+    renderActivePanel();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function startGasCollection() {
+    if (state.run.active) return;
+    if (!state.m4Steps.darkTested) {
+      toast('Primero mide 1 minuto con la lámpara apagada.');
+      return;
+    }
+    state.lampOn = true;
+    state.distanceCm = 10;
+    state.co2Level = 1;
+    state.tempC = 25;
+    state.gasPocket = 0;
+    state.splint = { phase: 'idle', progress: 0 };
+    const collectTarget = rate(10, 1, 25, true); // Light-on O2 rate rising into inverted tube over 5 s
+    state.bubbles = [];
+    state.run.active = true;
+    state.run.mode = 'collect';
+    state.run.elapsed = 0;
+    state.run.dur = GAS_COLLECT_SECONDS;
+    state.run.targetRate = collectTarget;
+    state.run.emitTimes = buildEmitSchedule(collectTarget, GAS_COLLECT_SECONDS);
+    state.run.nextEmitIdx = 0;
+    state.run.counted = 0;
+    state.run.params = { tab: 'm4', lampOn: true, distanceCm: 10, co2Level: 1, tempC: 25 };
+    updateStageBar();
+    renderActivePanel();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function startSplintTest() {
+    if (state.run.active) return;
+    if (!state.m4Steps.gasCollected) {
+      toast('Primero enciende la luz y recoge gas en el tubo invertido.');
+      return;
+    }
+    state.bubbles = [];
+    state.run.active = true;
+    state.run.mode = 'splint';
+    state.run.elapsed = 0;
+    state.run.dur = SPLINT_TEST_SECONDS;
+    state.run.params = { tab: 'm4', lampOn: state.lampOn };
+    state.splint = { phase: 'entering', progress: 0 };
+    updateStageBar();
+    renderActivePanel();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function recordChartPoint(tabId, params, measuredRate) {
+    if (!tabId) return;
+    const list = state.charts[tabId];
+    if (!list) return;
+    let xVal;
+    if (tabId === 'm1') xVal = params.distanceCm;
+    else if (tabId === 'm2') xVal = params.co2Level;
+    else if (tabId === 'm3') xVal = params.tempC;
+    else if (tabId === 'm4') xVal = params.lampOn ? 1 : 0;
+    else {
+      const axis = state.libreChartAxis;
+      if (axis === 'co2') xVal = params.co2Level;
+      else if (axis === 'temp') xVal = params.tempC;
+      else xVal = params.distanceCm;
+      const existing = list.find((p) => p.axis === axis && p.x === xVal);
+      if (existing) existing.y = measuredRate;
+      else list.push({ axis, x: xVal, y: measuredRate });
+      return;
+    }
+    const existing = list.find((p) => p.x === xVal);
+    if (existing) existing.y = measuredRate;
+    else list.push({ x: xVal, y: measuredRate });
+  }
+
+  function finishRun() {
+    const mode = state.run.mode;
+    const params = state.run.params || {};
+    state.run.active = false;
+
+    if (mode === 'count') {
+      state.run.counted = state.run.targetRate;
+      recordChartPoint(params.tab, params, state.run.targetRate);
+      if (params.tab === 'm4' && !params.lampOn) {
+        state.m4Steps.darkTested = true;
+        toast('Sin luz: 0 burbujas en 1 minuto.');
+      } else if (params.tab === 'm4' && params.lampOn && !state.m4Steps.darkTested) {
+        toast(`Con luz: ${state.run.targetRate} burbujas/min. Ahora apaga la lámpara para medir a oscuras.`);
+      } else {
+        toast(`Conteo terminado: ${state.run.targetRate} burbujas/min`);
+      }
+    } else if (mode === 'collect') {
+      state.run.counted = state.run.targetRate;
+      state.gasPocket = 1;
+      state.m4Steps.gasCollected = true;
+      recordChartPoint('m4', { lampOn: true }, state.run.targetRate);
+      toast('Gas recogido en el tubo. ¡Ahora pruébalo con la astilla!');
+    } else if (mode === 'splint') {
+      state.splint = { phase: 'done', progress: 1 };
+      state.m4Steps.splintTested = true;
+      toast('¡La astilla se avivó! El gas es oxígeno (<span class="chem">O<sub>2</sub></span>).');
+    }
+
+    updateStageBar();
+    if (state.activeTab !== 'libre') {
+      checkMission(state.activeTab);
+    }
+    renderActivePanel();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function checkMission(id) {
+    if (state.activeTab !== id) return;
+    const m = MISSIONS.find((x) => x.id === id);
+    if (!m) return;
+    const p = prog(id);
+    const goalEl = document.querySelector('#active-panel .goal');
+    if (goalEl) goalEl.textContent = m.goalText();
+
+    if (!p.done && m.isDone()) {
+      if (p.pred === null) {
+        toast('Elige tu predicción arriba para completar la misión.');
+        return;
+      }
+      p.done = true;
+      saveProgress();
+      toast(`¡Misión cumplida! ${m.title}`);
+      celebrate();
+      renderMissionUI();
+    } else {
+      saveProgress();
+    }
+  }
+
+  // ---------- Stagebar ----------
+  function updateStageBar() {
+    const bLight = $('stage-light');
+    const bCo2 = $('stage-co2');
+    const bTemp = $('stage-temp');
+    const bLast = $('stage-last');
+
+    const pct = lightIntensityPct(state.distanceCm, state.lampOn);
+    bLight.textContent = state.lampOn ? `Luz: ${pct} % (${state.distanceCm} cm)` : 'Lámpara apagada (0 %)';
+    bCo2.innerHTML = `<span><span class="chem">CO<sub>2</sub></span>: ${state.co2Level} ${state.co2Level === 1 ? 'pizca' : 'pizcas'}</span>`;
+    bTemp.textContent = `${state.tempC} °C`;
+
+    if (state.run.active) {
+      if (state.run.mode === 'count') {
+        const simSec = Math.round((state.run.elapsed / state.run.dur) * RUN_SIM_SECONDS);
+        bLast.textContent = `Midiendo: ${simSec} s / 60 s`;
+        bLast.className = 'badge';
+      } else if (state.run.mode === 'collect') {
+        bLast.textContent = 'Recogiendo gas en el tubo…';
+        bLast.className = 'badge';
+      } else {
+        bLast.textContent = 'Probando con astilla…';
+        bLast.className = 'badge';
+      }
+    } else if (state.run.params && state.run.mode === 'count') {
+      if (!state.run.params.lampOn && state.lampOn) {
+        bLast.textContent = `Medición a oscuras: ${state.run.counted}`;
+      } else if (state.run.params.lampOn && !state.lampOn) {
+        bLast.textContent = `Medición con luz: ${state.run.counted}`;
+      } else {
+        bLast.textContent = `Resultado: ${state.run.counted} burbujas/min`;
+      }
+      bLast.className = 'badge good';
+    } else if (state.run.params && (state.run.mode === 'collect' || state.run.mode === 'splint')) {
+      bLast.textContent = `Con luz: ${state.run.counted} burbujas/min`;
+      bLast.className = 'badge good';
+    } else {
+      bLast.textContent = 'Conteo: listo';
+      bLast.className = 'badge';
+    }
+  }
+
+  // ---------- Fixed-Step Simulation ----------
+  function stepSim(dt) {
+    // Falling bicarbonate crystals
+    if (state.bicarbDrops.length > 0) {
+      for (const d of state.bicarbDrops) {
+        d.y += d.vy * dt;
+        d.life -= dt * 0.75;
+      }
+      state.bicarbDrops = state.bicarbDrops.filter((d) => d.life > 0 && d.y < WATER_BOTTOM_Y - 8);
+    }
+
+    // Rising oxygen bubbles
+    if (state.bubbles.length > 0) {
+      const topTarget = state.activeTab === 'm4' ? 84 + state.gasPocket * 58 : WATER_TOP_Y + 3;
+      for (const b of state.bubbles) {
+        b.y -= b.vy * dt;
+        b.phase += dt * 7;
+        b.x += Math.sin(b.phase) * 14 * dt;
+      }
+      state.bubbles = state.bubbles.filter((b) => b.y > topTarget);
+    }
+
+    // Active timed experiment
+    if (state.run.active) {
+      const r = state.run;
+      r.elapsed = Math.min(r.dur, r.elapsed + dt);
+
+      if (r.mode === 'count' || r.mode === 'collect') {
+        while (r.nextEmitIdx < r.emitTimes.length && r.elapsed >= r.emitTimes[r.nextEmitIdx]) {
+          spawnBubble(r.mode === 'collect');
+          r.nextEmitIdx++;
+          r.counted = r.nextEmitIdx;
+        }
+        if (r.mode === 'collect') {
+          state.gasPocket = clamp(r.elapsed / r.dur, 0, 1);
+        }
+        updateStageBar();
+      } else if (r.mode === 'splint') {
+        const p = r.elapsed / r.dur;
+        state.splint.progress = p;
+        state.splint.phase = p < 0.42 ? 'entering' : 'flaring';
+      }
+
+      if (r.elapsed >= r.dur) {
+        finishRun();
+      }
+    }
+  }
+
+  // ---------- Canvas Drawing ----------
+  function resize() {
+    if (!stageFrame || !stageEl || !stageBar) return;
+    const frameRect = stageFrame.getBoundingClientRect();
+    const availW = frameRect.width;
+    if (!availW) return;
+
+    const landscapeCompact = matchMedia('(orientation: landscape) and (max-height: 520px)').matches;
+    const portraitCompact = matchMedia('(orientation: portrait) and (max-width: 600px)').matches;
+
+    let cssW = availW;
+    let cssH = (cssW * H) / W;
+
+    if (landscapeCompact) {
+      const maxH = Math.max(80, frameRect.height);
+      if (cssH > maxH) {
+        cssH = maxH;
+        cssW = (cssH * W) / H;
+      }
+    } else if (portraitCompact) {
+      const maxStageH = window.innerHeight * 0.36;
+      const barH = stageBar.getBoundingClientRect().height;
+      const maxH = Math.max(80, maxStageH - barH - 2);
+      if (cssH > maxH) {
+        cssH = maxH;
+        cssW = (cssH * W) / H;
+      }
+    }
+
+    cssW = Math.max(120, Math.floor(Math.min(cssW, availW)));
+    cssH = Math.max(64, Math.floor((cssW * H) / W));
+    const dpr = window.devicePixelRatio || 1;
+
+    if (
+      Math.abs(cssW - lastCssW) < 0.5 &&
+      Math.abs(cssH - lastCssH) < 0.5 &&
+      Math.abs(dpr - lastDpr) < 0.01
+    ) {
+      return;
+    }
+
+    sim.style.width = cssW + 'px';
+    sim.style.height = cssH + 'px';
+
+    const rect = sim.getBoundingClientRect();
+    const measuredW = rect.width || cssW;
+    const measuredH = rect.height || cssH;
+
+    lastCssW = cssW;
+    lastCssH = cssH;
+    lastDpr = dpr;
+    canvasCssWidth = measuredW;
+
+    sim.width = Math.max(1, Math.round(measuredW * dpr));
+    sim.height = Math.max(1, Math.round(measuredH * dpr));
+    scale = sim.width / W;
+    state.dirty = true;
+    draw();
+  }
+
+  function minCssVirtualFont(minCssPx = 11.2) {
+    const rectW = canvasCssWidth || sim.getBoundingClientRect().width || W;
+    const cssScale = rectW / W;
+    return minCssPx / Math.max(0.1, cssScale);
+  }
+
+  function canvasFontPx(baseSize, minCssPx = 11.2) {
+    return Math.max(baseSize, Number(minCssVirtualFont(minCssPx).toFixed(2)));
+  }
+
+  const SUBSCRIPT_DIGITS = '₀₁₂₃₄₅₆₇₈₉';
+
+  function buildFormulaRuns(text, weight, size, baseFont) {
+    const formulaRe = /([A-Za-z][A-Za-z0-9]*[₀₁₂₃₄₅₆₇₈₉][A-Za-z0-9₀₁₂₃₄₅₆₇₈₉]*)/g;
+    const segments = [];
+    let lastIdx = 0;
+    let match;
+    while ((match = formulaRe.exec(text)) !== null) {
+      if (match.index > lastIdx) {
+        segments.push({ text: text.slice(lastIdx, match.index), isFormula: false });
+      }
+      segments.push({ text: match[0], isFormula: true });
+      lastIdx = formulaRe.lastIndex;
+    }
+    if (lastIdx < text.length) {
+      segments.push({ text: text.slice(lastIdx), isFormula: false });
+    }
+
+    const hasSubscript = segments.some((s) => s.isFormula);
+    const min11 = Number(minCssVirtualFont(11.05).toFixed(2));
+    const rawSub = Number((size * 0.72).toFixed(2));
+    const subSize = Math.max(min11, rawSub);
+    const mainSize = hasSubscript && subSize > rawSub
+      ? Math.max(size, Number((subSize * 1.12).toFixed(2)))
+      : size;
+
+    const normalFont = `${weight} ${mainSize}px ${baseFont}`;
+    const formulaFont = `${weight} ${mainSize}px ${fontFamily}`;
+    const subFont = `${weight} ${subSize}px ${fontFamily}`;
+
+    const runs = [];
+    for (const seg of segments) {
+      if (!seg.isFormula) {
+        runs.push({ text: seg.text, font: normalFont, dy: 0 });
+        continue;
+      }
+      let buf = '';
+      for (const ch of seg.text) {
+        const subIdx = SUBSCRIPT_DIGITS.indexOf(ch);
+        if (subIdx >= 0) {
+          if (buf) {
+            runs.push({ text: buf, font: formulaFont, dy: 0 });
+            buf = '';
+          }
+          runs.push({ text: String(subIdx), font: subFont, dy: mainSize * 0.22 });
+        } else {
+          buf += ch;
+        }
+      }
+      if (buf) {
+        runs.push({ text: buf, font: formulaFont, dy: 0 });
+      }
+    }
+
+    let totalW = 0;
+    for (const run of runs) {
+      ctx.font = run.font;
+      run.w = ctx.measureText(run.text).width;
+      totalW += run.w;
+    }
+    return { runs, totalW, mainSize };
+  }
+
+  function measureFormulaText(text, weight, size, baseFont) {
+    return buildFormulaRuns(text, weight, size, baseFont).totalW;
+  }
+
+  function drawTextWithFormulas(text, x, y, weight, size, baseFont) {
+    ctx.save();
+    const { runs, totalW } = buildFormulaRuns(text, weight, size, baseFont);
+    const align = ctx.textAlign;
+    let curX = x;
+    if (align === 'center') curX = x - totalW / 2;
+    else if (align === 'right') curX = x - totalW;
+
+    ctx.textAlign = 'left';
+    for (const run of runs) {
+      ctx.font = run.font;
+      ctx.fillText(run.text, curX, y + run.dy);
+      curX += run.w;
+    }
+    ctx.restore();
+  }
+
+  function wrapLines(text, maxW, measureFn) {
+    const words = String(text).split(/\s+/).filter(Boolean);
+    if (words.length === 0) return [''];
+    const lines = [];
+    let current = words[0];
+    for (let i = 1; i < words.length; i++) {
+      const candidate = current + ' ' + words[i];
+      if (measureFn(candidate) <= maxW) {
+        current = candidate;
+      } else {
+        lines.push(current);
+        current = words[i];
+      }
+    }
+    lines.push(current);
+    return lines;
+  }
+
+  function drawWrappedText(text, x, topY, maxW, weight, size, baseFont, align = 'left', lineMult = 1.14) {
+    ctx.save();
+    ctx.font = `${weight} ${size}px ${baseFont}`;
+    ctx.textAlign = align;
+    ctx.textBaseline = 'top';
+    const lines = wrapLines(text, maxW, (s) => ctx.measureText(s).width);
+    const lineH = size * lineMult;
+    for (let i = 0; i < lines.length; i++) {
+      ctx.fillText(lines[i], x, topY + i * lineH);
+    }
+    ctx.restore();
+    return topY + lines.length * lineH;
+  }
+
+  function drawWrappedFormulas(text, x, topY, maxW, weight, size, baseFont, align = 'left', lineMult = 1.16) {
+    const lines = wrapLines(text, maxW, (s) => measureFormulaText(s, weight, size, baseFont));
+    const lineH = size * lineMult;
+    ctx.save();
+    ctx.textAlign = align;
+    ctx.textBaseline = 'top';
+    for (let i = 0; i < lines.length; i++) {
+      drawTextWithFormulas(lines[i], x, topY + i * lineH, weight, size, baseFont);
+    }
+    ctx.restore();
+    return topY + lines.length * lineH;
+  }
+
+  function roundRectFill(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function roundRectStroke(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    ctx.stroke();
+  }
+
+  function drawRulerAndLamp() {
+    const canMoveLamp = (state.activeTab === 'm1' || state.activeTab === 'libre') && !state.run.active;
+    const tickFont = canvasFontPx(10.5, 10);
+    const labelFont = canvasFontPx(10.5, 10);
+
+    // Bench surface
+    ctx.fillStyle = colors.bench;
+    ctx.fillRect(0, 396, 514, H - 396);
+    ctx.strokeStyle = colors['bench-line'];
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, 396);
+    ctx.lineTo(514, 396);
+    ctx.stroke();
+
+    // Ruler bar (50 cm left -> 10 cm right next to beaker)
+    ctx.fillStyle = colors.ruler;
+    roundRectFill(22, 376, 248, 18, 4);
+    ctx.strokeStyle = colors['bench-line'];
+    ctx.lineWidth = 1.4;
+    roundRectStroke(22, 376, 248, 18, 4);
+
+    for (const d of DISTANCES) {
+      const tx = lampXForDistance(d);
+      const isCur = state.distanceCm === d;
+      ctx.strokeStyle = isCur ? colors.accent : colors.ink;
+      ctx.lineWidth = isCur ? 2.5 : 1.5;
+      ctx.beginPath();
+      ctx.moveTo(tx, 376);
+      ctx.lineTo(tx, 388);
+      ctx.stroke();
+
+      ctx.fillStyle = isCur ? colors.accent : colors.ink;
+      ctx.font = (isCur ? '700 ' : '600 ') + tickFont + 'px ' + dataFont;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText(String(d), tx, 398);
+
+      if (canMoveLamp) {
+        hitTargets.push({ type: 'dist', value: d, box: { x: tx - 24, y: 368, w: 48, h: 62 } });
+      }
+    }
+
+    const rulerCaption = 'Regla en cm (distancia lámpara-planta)';
+    ctx.fillStyle = colors.muted;
+    ctx.textAlign = 'center';
+    const rulerCapLines = wrapLines(rulerCaption, 282, (s) => {
+      ctx.font = '600 ' + labelFont + 'px ' + fontFamily;
+      return ctx.measureText(s).width;
+    });
+    const rulerCapH = rulerCapLines.length * labelFont * 1.06;
+    const rulerCapTop = Math.max(398 + tickFont + 5, Math.min(436, H - rulerCapH - 5));
+    drawWrappedText(rulerCaption, 148, rulerCapTop, 282, '600', labelFont, fontFamily, 'center', 1.06);
+
+    // Lamp body
+    const lx = state.draggingLamp && state.dragLampX !== null ? state.dragLampX : lampXForDistance(state.distanceCm);
+    const bulbX = lx + 30;
+    const bulbY = 246;
+
+    // Warm yellow light cone reaching the elodea when lamp is ON
+    if (state.lampOn) {
+      const effDist = state.draggingLamp && state.dragLampX !== null ? distanceForLampX(lx) : state.distanceCm;
+      const rel = (10 / effDist) * (10 / effDist); // 1.0 at 10 cm .. 0.04 at 50 cm
+      const alpha = 0.09 + rel * 0.34;
+      const grad = ctx.createLinearGradient(bulbX, bulbY, 476, bulbY);
+      grad.addColorStop(0, isDarkEffective() ? `rgba(254, 240, 138, ${alpha})` : `rgba(253, 224, 71, ${alpha})`);
+      grad.addColorStop(1, 'rgba(253, 224, 71, 0.03)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(bulbX, bulbY - 16);
+      ctx.lineTo(476, 178);
+      ctx.lineTo(476, 368);
+      ctx.lineTo(bulbX, bulbY + 18);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Lamp stand & shade
+    ctx.fillStyle = colors.glass;
+    roundRectFill(lx - 22, 360, 44, 16, 4);
+    ctx.strokeStyle = colors.ink;
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(lx, 360);
+    ctx.lineTo(lx, 246);
+    ctx.lineTo(lx + 14, 246);
+    ctx.stroke();
+
+    // Glowing bulb
+    ctx.fillStyle = state.lampOn ? colors['lamp-glow'] : colors.line;
+    ctx.beginPath();
+    ctx.arc(bulbX - 2, bulbY, 12, 0, Math.PI * 2);
+    ctx.fill();
+    if (state.lampOn) {
+      ctx.strokeStyle = colors.lamp;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // Shade hood
+    ctx.fillStyle = colors.lamp;
+    ctx.beginPath();
+    ctx.moveTo(lx + 8, bulbY - 14);
+    ctx.lineTo(bulbX + 2, bulbY - 22);
+    ctx.lineTo(bulbX + 2, bulbY + 22);
+    ctx.lineTo(lx + 8, bulbY + 14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = colors.ink;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Lamp drag hitbox
+    if (canMoveLamp) {
+      hitTargets.push({ type: 'lamp', box: { x: lx - 28, y: 214, w: 66, h: 162 } });
+    }
+
+    // Lamp badge cleanly above lamp shade (never clipped at left edge)
+    const badgeFont = canvasFontPx(11);
+    const pct = lightIntensityPct(state.distanceCm, state.lampOn);
+    const badgeTxt = state.lampOn ? `${state.distanceCm} cm · ${pct}%` : 'Apagada (0%)';
+    ctx.font = '700 ' + badgeFont + 'px ' + dataFont;
+    const badgeW = Math.max(98, Math.ceil(ctx.measureText(badgeTxt).width) + 18);
+    const badgeH = Math.max(24, Math.ceil(badgeFont + 10));
+    const bx = clamp(lx - badgeW / 2 + 8, 8, 294 - badgeW);
+    const by = Math.min(176, 212 - badgeH);
+    ctx.fillStyle = colors.panel;
+    roundRectFill(bx, by, badgeW, badgeH, 7);
+    ctx.strokeStyle = state.lampOn ? colors.lamp : colors.line;
+    ctx.lineWidth = 1.4;
+    roundRectStroke(bx, by, badgeW, badgeH, 7);
+    ctx.fillStyle = colors.ink;
+    ctx.font = '700 ' + badgeFont + 'px ' + dataFont;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(badgeTxt, bx + badgeW / 2, by + badgeH / 2);
+  }
+
+  function drawBeakerAndElodea() {
+    // Subtle dark overlay over beaker surroundings when lamp is off
+    if (!state.lampOn) {
+      ctx.save();
+      ctx.fillStyle = isDarkEffective() ? 'rgba(0,0,0,0.28)' : 'rgba(15, 23, 42, 0.14)';
+      roundRectFill(288, 66, 224, 330, 14);
+      ctx.restore();
+    }
+
+    // Water fill inside beaker
+    ctx.fillStyle = colors.water;
+    roundRectFill(306, WATER_TOP_Y, 174, 214, 8);
+
+    // Subtle dissolved CO2 sparkles when bicarbonato added
+    if (state.co2Level > 0) {
+      ctx.fillStyle = colors.panel;
+      ctx.globalAlpha = 0.6;
+      const dots = state.co2Level === 1 ? 8 : 18;
+      for (let i = 0; i < dots; i++) {
+        const sx = 320 + ((i * 53) % 146);
+        const sy = 200 + ((i * 37) % 176);
+        ctx.beginPath();
+        ctx.arc(sx, sy, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // Water surface meniscus
+    ctx.strokeStyle = colors['water-edge'];
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(306, WATER_TOP_Y);
+    ctx.lineTo(480, WATER_TOP_Y);
+    ctx.stroke();
+
+    // Elodea sprig (chlorophyll green, slightly yellowed at 45 C to reflect enzyme heat stress)
+    const heatStress = state.tempC >= 45;
+    const leafMain = heatStress ? colors['elodea-warm'] : colors.elodea;
+    const leafDark = heatStress ? colors['bad'] : colors['elodea-dark'];
+
+    // Stem (cut cleanly at STEM_X, STEM_Y pointing up)
+    ctx.strokeStyle = leafDark;
+    ctx.lineWidth = 4.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(386, 378);
+    ctx.quadraticCurveTo(382, 316, STEM_X, STEM_Y);
+    ctx.stroke();
+
+    // Whorled elodea leaves with visible chloroplast dots
+    const whorls = [360, 338, 316, 294, 272];
+    for (let wi = 0; wi < whorls.length; wi++) {
+      const wy = whorls[wi];
+      const wx = 385 + wi * 1.4;
+      for (const side of [-1, 1]) {
+        for (const angOff of [-0.25, 0.18]) {
+          ctx.save();
+          ctx.translate(wx, wy);
+          ctx.rotate(side * (0.72 + angOff));
+          ctx.fillStyle = leafMain;
+          ctx.beginPath();
+          ctx.ellipse(side * 16, 0, 15, 5.2, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // Tiny chloroplast specks inside leaf
+          ctx.fillStyle = leafDark;
+          for (const dx of [-6, 0, 6]) {
+            ctx.beginPath();
+            ctx.arc(side * (16 + dx), (dx % 2) * 1.2, 1.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+    }
+
+    // Cut stem face where O2 bubbles emerge
+    ctx.fillStyle = colors['lamp-glow'];
+    ctx.beginPath();
+    ctx.arc(STEM_X, STEM_Y, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Mission 4 apparatus: inverted funnel + test tube over elodea
+    if (state.activeTab === 'm4') {
+      drawM4FunnelAndTube();
+    }
+
+    // Falling bicarbonate crystals
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = colors.muted;
+    ctx.lineWidth = 0.8;
+    for (const d of state.bicarbDrops) {
+      ctx.globalAlpha = Math.max(0, d.life);
+      ctx.fillRect(d.x - 1.5, d.y - 1.5, 3, 3);
+      ctx.strokeRect(d.x - 1.5, d.y - 1.5, 3, 3);
+    }
+    ctx.globalAlpha = 1;
+
+    // Oxygen bubbles (drawn count matches emitted count)
+    for (const b of state.bubbles) {
+      ctx.fillStyle = colors['bubble-fill'];
+      ctx.strokeStyle = colors['bubble-stroke'];
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, 4.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.beginPath();
+      ctx.arc(b.x - 1.4, b.y - 1.4, 1.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Glass beaker outline
+    ctx.strokeStyle = colors.glass;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(300, 146);
+    ctx.lineTo(304, 152);
+    ctx.lineTo(304, 386);
+    ctx.quadraticCurveTo(304, 394, 312, 394);
+    ctx.lineTo(474, 394);
+    ctx.quadraticCurveTo(482, 394, 482, 386);
+    ctx.lineTo(482, 152);
+    ctx.lineTo(486, 146);
+    ctx.stroke();
+
+    // Thermometer inside right edge of beaker
+    drawThermometer(458, 122);
+
+    // Bicarbonate status badge centered under beaker on bench
+    const bFont = canvasFontPx(11);
+    const capFont = canvasFontPx(11);
+    const pizcasTxt = state.co2Level === 0 ? '0 pizcas (agua sola)' : `${state.co2Level} ${state.co2Level === 1 ? 'pizca' : 'pizcas'} NaHCO₃`;
+    const bLines = wrapLines(pizcasTxt, 184, (s) => measureFormulaText(s, '700', bFont, dataFont));
+    let maxBW = 0;
+    for (const ln of bLines) {
+      maxBW = Math.max(maxBW, measureFormulaText(ln, '700', bFont, dataFont));
+    }
+    const badgeW = Math.max(142, Math.min(204, Math.ceil(maxBW) + 18));
+    const lineH = bFont * 1.06;
+    const badgeH = Math.max(24, Math.ceil(bLines.length * lineH + 8));
+    const badgeX = 393 - badgeW / 2;
+    const badgeY = Math.min(402, H - capFont - badgeH - 8);
+
+    ctx.fillStyle = colors.panel;
+    roundRectFill(badgeX, badgeY, badgeW, badgeH, 7);
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1.2;
+    roundRectStroke(badgeX, badgeY, badgeW, badgeH, 7);
+    ctx.fillStyle = colors.ink;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    const textTop = badgeY + (badgeH - bLines.length * lineH) / 2;
+    for (let i = 0; i < bLines.length; i++) {
+      drawTextWithFormulas(bLines[i], 393, textTop + i * lineH, '700', bFont, dataFont);
+    }
+
+    ctx.fillStyle = colors.muted;
+    ctx.font = '600 ' + capFont + 'px ' + fontFamily;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText('Elodea en agua', 393, Math.min(H - capFont - 4, badgeY + badgeH + 4));
+  }
+
+  function drawThermometer(tx, topY) {
+    const botY = 368;
+    const tubeH = botY - topY;
+    // Outer glass tube
+    ctx.fillStyle = colors.panel;
+    roundRectFill(tx - 6, topY, 12, tubeH, 6);
+    ctx.strokeStyle = colors.glass;
+    ctx.lineWidth = 1.5;
+    roundRectStroke(tx - 6, topY, 12, tubeH, 6);
+
+    // Bulb
+    const tFrac = clamp((state.tempC - 5) / 40, 0, 1);
+    const mercColor = state.tempC <= 15 ? colors['bubble-stroke'] : (state.tempC >= 40 ? colors.ember : (state.tempC >= 35 ? colors.lamp : colors.good));
+    ctx.fillStyle = mercColor;
+    ctx.beginPath();
+    ctx.arc(tx, botY + 4, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = colors.glass;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Column height matches temperature 5..45 C
+    const colH = 26 + tFrac * (tubeH - 42);
+    ctx.fillStyle = mercColor;
+    roundRectFill(tx - 3, botY - colH, 6, colH + 4, 3);
+
+    // Readout pill above thermometer
+    const tFont = canvasFontPx(11);
+    const tTxt = `${state.tempC} °C`;
+    ctx.font = '700 ' + tFont + 'px ' + dataFont;
+    const pillW = Math.max(52, Math.ceil(ctx.measureText(tTxt).width) + 16);
+    const pillH = Math.max(22, Math.ceil(tFont + 10));
+    const pillX = clamp(tx - pillW / 2, 304, 510 - pillW);
+    const pillY = topY - pillH - 6;
+
+    ctx.fillStyle = colors.panel;
+    roundRectFill(pillX, pillY, pillW, pillH, 7);
+    ctx.strokeStyle = mercColor;
+    ctx.lineWidth = 1.4;
+    roundRectStroke(pillX, pillY, pillW, pillH, 7);
+    ctx.fillStyle = colors.ink;
+    ctx.font = '700 ' + tFont + 'px ' + dataFont;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(tTxt, pillX + pillW / 2, pillY + pillH / 2);
+  }
+
+  function drawM4FunnelAndTube() {
+    const cx = STEM_X;
+    // Inverted glass funnel over the elodea
+    ctx.strokeStyle = colors.glass;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx - 46, 350);
+    ctx.lineTo(cx - 10, 226);
+    ctx.lineTo(cx - 10, 206);
+    ctx.moveTo(cx + 46, 350);
+    ctx.lineTo(cx + 10, 226);
+    ctx.lineTo(cx + 10, 206);
+    ctx.stroke();
+
+    // Inverted test tube (top dome at y = 78, bottom mouth at y = 222)
+    const tubeL = cx - 18;
+    const tubeR = cx + 18;
+    const tubeTop = 78;
+    const tubeBot = 222;
+    const gasHeight = state.gasPocket * 68;
+    const meniscusY = tubeTop + gasHeight;
+
+    // Collected O2 gas pocket at top of inverted tube
+    if (gasHeight > 1) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, tubeTop + 18, 17, Math.PI, 0);
+      ctx.lineTo(tubeR - 1, meniscusY);
+      ctx.lineTo(tubeL + 1, meniscusY);
+      ctx.closePath();
+      ctx.fillStyle = isDarkEffective() ? 'rgba(224, 242, 254, 0.22)' : 'rgba(255, 255, 255, 0.82)';
+      ctx.fill();
+      ctx.restore();
+
+      // O2 label beside pocket
+      if (state.gasPocket >= 0.4) {
+        const gasFont = canvasFontPx(11);
+        ctx.fillStyle = colors.accent;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        drawTextWithFormulas('Gas O₂', tubeL - 8, tubeTop + 26, '700', gasFont, fontFamily);
+      }
+    }
+
+    // Water inside lower part of inverted tube
+    ctx.fillStyle = colors.water;
+    ctx.globalAlpha = 0.72;
+    ctx.fillRect(tubeL + 1, meniscusY, 34, tubeBot - meniscusY);
+    ctx.globalAlpha = 1;
+
+    // Tube outline
+    ctx.strokeStyle = colors.glass;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(cx, tubeTop + 18, 18, Math.PI, 0);
+    ctx.lineTo(tubeR, tubeBot);
+    ctx.moveTo(tubeL, tubeTop + 18);
+    ctx.lineTo(tubeL, tubeBot);
+    ctx.stroke();
+
+    // Glowing splint test animation
+    if (state.splint.phase !== 'idle') {
+      const p = state.splint.progress;
+      const tipX = p < 0.42
+        ? 472 - (p / 0.42) * (472 - cx)
+        : cx;
+      const tipY = p < 0.42
+        ? 62 + (p / 0.42) * (108 - 62)
+        : 108;
+
+      // Wooden splint stick
+      ctx.strokeStyle = '#a16207';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(tipX + 64, tipY - 26);
+      ctx.lineTo(tipX, tipY);
+      ctx.stroke();
+
+      if (state.splint.phase === 'entering') {
+        // Dim glowing red ember
+        ctx.fillStyle = colors.ember;
+        ctx.beginPath();
+        ctx.arc(tipX, tipY, 5, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // Bright oxygen flare!
+        const pulse = 1 + 0.14 * Math.sin(p * 32);
+        ctx.fillStyle = colors.lamp;
+        ctx.beginPath();
+        ctx.ellipse(tipX, tipY - 8 * pulse, 8 * pulse, 15 * pulse, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = colors['lamp-glow'];
+        ctx.beginPath();
+        ctx.ellipse(tipX, tipY - 6 * pulse, 4.5 * pulse, 9 * pulse, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const flareFont = canvasFontPx(12);
+        ctx.fillStyle = colors.good;
+        drawWrappedFormulas('¡Llama avivada! Es O₂', clamp(cx, 120, 410), 22, 200, '700', flareFont, fontFamily, 'center', 1.08);
+      }
+    }
+  }
+
+  function drawRightPanel() {
+    const px = 514;
+    const py = 8;
+    const pw = 378;
+    const ph = 464;
+    const padX = 12;
+    const cw = pw - padX * 2;
+    const leftX = px + padX;
+    const rightX = px + pw - padX;
+
+    ctx.save();
+    ctx.fillStyle = colors.panel;
+    roundRectFill(px, py, pw, ph, 14);
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1.5;
+    roundRectStroke(px, py, pw, ph, 14);
+
+    let curY = py + 10;
+
+    // Top readout: bubble counter + accelerated 1 min clock
+    const hdrFont = canvasFontPx(11, 10);
+    const clockFont = canvasFontPx(11.5, 10);
+    const r = state.run;
+    const isCount = r.mode === 'count';
+    const isCollect = r.mode === 'collect';
+    const isSplint = r.mode === 'splint';
+    const simSec = r.active && isCount
+      ? Math.round((r.elapsed / r.dur) * RUN_SIM_SECONDS)
+      : (r.params && isCount ? 60 : 0);
+    const clockStr = isCollect
+      ? (r.active ? 'Recogiendo gas…' : 'Con luz · gas listo')
+      : isSplint
+        ? (r.active ? 'Probando gas…' : 'Prueba de O₂ lista')
+        : (simSec >= 60 ? '1:00 / 1:00' : `0:${String(simSec).padStart(2, '0')} / 1:00`);
+
+    ctx.font = '700 ' + hdrFont + 'px ' + fontFamily;
+    const wHdr = ctx.measureText('CONTEO DE BURBUJAS').width;
+    const wClock = measureFormulaText(clockStr, '700', clockFont, dataFont);
+
+    ctx.textBaseline = 'top';
+    if (wHdr + wClock + 8 <= cw) {
+      ctx.fillStyle = colors.muted;
+      ctx.font = '700 ' + hdrFont + 'px ' + fontFamily;
+      ctx.textAlign = 'left';
+      ctx.fillText('CONTEO DE BURBUJAS', leftX, curY);
+      ctx.fillStyle = colors.accent;
+      ctx.textAlign = 'right';
+      drawTextWithFormulas(clockStr, rightX, curY, '700', clockFont, dataFont);
+      curY += Math.max(hdrFont, clockFont) + 4;
+    } else {
+      ctx.fillStyle = colors.muted;
+      ctx.font = '700 ' + hdrFont + 'px ' + fontFamily;
+      ctx.textAlign = 'left';
+      ctx.fillText('CONTEO DE BURBUJAS', leftX, curY);
+      curY += hdrFont + 2;
+      ctx.fillStyle = colors.accent;
+      ctx.textAlign = 'left';
+      drawTextWithFormulas(clockStr, leftX, curY, '700', clockFont, dataFont);
+      curY += clockFont + 3;
+    }
+
+    // Big bubble count
+    const shownCount = (isCount || isCollect || isSplint) ? r.counted : 0;
+    const lampMismatch = !r.active && r.params && r.params.lampOn !== state.lampOn;
+    const numFont = Math.max(32, canvasFontPx(16));
+    const unitFont = canvasFontPx(12.5, 10);
+    ctx.fillStyle = colors.ink;
+    ctx.font = '750 ' + numFont + 'px ' + dataFont;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    const countText = String(shownCount);
+    ctx.fillText(countText, leftX, curY);
+    const countW = ctx.measureText(countText).width;
+
+    const unitX = leftX + Math.max(46, countW + 10);
+    const unitLabel = lampMismatch
+      ? (!r.params.lampOn ? 'burbujas / min (a oscuras)' : 'burbujas / min (con luz)')
+      : 'burbujas / min';
+    ctx.fillStyle = colors.muted;
+    ctx.font = '600 ' + unitFont + 'px ' + fontFamily;
+    const unitW = ctx.measureText(unitLabel).width;
+    if (unitX + unitW <= rightX) {
+      ctx.fillText(unitLabel, unitX, curY + Math.max(0, numFont - unitFont) * 0.65);
+      curY += numFont + 3;
+    } else {
+      const unitMaxW = rightX - unitX;
+      if (unitMaxW >= 140) {
+        const endY = drawWrappedText(unitLabel, unitX, curY + 2, unitMaxW, '600', unitFont, fontFamily, 'left', 1.06);
+        curY = Math.max(curY + numFont, endY) + 3;
+      } else {
+        curY += numFont + 2;
+        curY = drawWrappedText(unitLabel, leftX, curY, cw, '600', unitFont, fontFamily, 'left', 1.06) + 3;
+      }
+    }
+
+    // Progress bar for 6 s run
+    const progFrac = r.active
+      ? clamp(r.elapsed / r.dur, 0, 1)
+      : ((r.params && (simSec === 60 || isCollect || isSplint)) ? 1 : 0);
+    ctx.fillStyle = colors['stage-bg'];
+    roundRectFill(leftX, curY, cw, 7, 3.5);
+    if (progFrac > 0) {
+      ctx.fillStyle = colors.accent;
+      roundRectFill(leftX, curY, cw * progFrac, 7, 3.5);
+    }
+    curY += 11;
+
+    let subNote = 'El tiempo va acelerado: 1 minuto en 6 segundos';
+    if (lampMismatch) {
+      subNote = !r.params.lampOn
+        ? `Medición a oscuras: ${shownCount} (lámpara ahora encendida)`
+        : `Medición con luz: ${shownCount} (lámpara ahora apagada)`;
+    } else if (isCollect) {
+      subNote = r.active
+        ? 'Con luz (100 %): burbujas subiendo al tubo invertido'
+        : `Medición con luz (100 %): ${shownCount} burbujas / min`;
+    } else if (isSplint) {
+      subNote = 'Con luz (100 %): prueba de oxígeno en el tubo';
+    }
+    const noteFont = canvasFontPx(11, 10);
+    ctx.fillStyle = colors.muted;
+    curY = drawWrappedText(subNote, leftX, curY, cw, '600', noteFont, fontFamily, 'left', 1.06) + 2;
+
+    // Context-sensitive info line: show limiting factor ONLY in Libre or after mission done (never spoil before!)
+    const activeDone = state.activeTab !== 'libre' && prog(state.activeTab).done;
+    const pct = lightIntensityPct(state.distanceCm, state.lampOn);
+    const infoFont = canvasFontPx(11, 10);
+    ctx.fillStyle = colors.ink;
+    const infoTxt = (state.activeTab === 'libre' || activeDone)
+      ? `Luz: ${pct}% · Factor limitante: ${limitingFactor(state.distanceCm, state.co2Level, state.tempC, state.lampOn)}`
+      : `Intensidad de luz en la planta: ${pct} %`;
+    curY = drawWrappedFormulas(infoTxt, leftX, curY, cw, '650', infoFont, fontFamily, 'left', 1.08) + 4;
+
+    // Divider
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(leftX, curY);
+    ctx.lineTo(rightX, curY);
+    ctx.stroke();
+    curY += 5;
+
+    // Bottom section: Results chart
+    drawResultsChart(leftX, curY, cw, py + ph - curY - 6);
+    ctx.restore();
+  }
+
+  function getChartConfig() {
+    if (state.activeTab === 'm1') {
+      return {
+        subtitle: 'burbujas/min vs. distancia',
+        xLabel: 'Distancia de la lámpara (cm)',
+        ticks: [10, 20, 30, 40, 50],
+        formatTick: (v) => String(v),
+        points: state.charts.m1
+      };
+    }
+    if (state.activeTab === 'm2') {
+      return {
+        subtitle: 'burbujas/min vs. bicarbonato',
+        xLabel: 'Bicarbonato añadido (pizcas)',
+        ticks: [0, 1, 2],
+        formatTick: (v) => `${v} ${v === 1 ? 'pizca' : 'pizcas'}`,
+        points: state.charts.m2
+      };
+    }
+    if (state.activeTab === 'm3') {
+      return {
+        subtitle: 'burbujas/min vs. temperatura',
+        xLabel: 'Temperatura del agua (°C)',
+        ticks: [5, 15, 25, 35, 45],
+        formatTick: (v) => `${v}°`,
+        points: state.charts.m3
+      };
+    }
+    if (state.activeTab === 'm4') {
+      return {
+        subtitle: 'burbujas/min según luz',
+        xLabel: 'Estado de la lámpara',
+        ticks: [0, 1],
+        formatTick: (v) => (v === 0 ? 'Apagada' : 'Encendida'),
+        points: state.charts.m4
+      };
+    }
+    const ax = state.libreChartAxis;
+    if (ax === 'co2') {
+      return {
+        subtitle: 'burbujas/min vs. bicarbonato',
+        xLabel: 'Bicarbonato (pizcas)',
+        ticks: [0, 1, 2],
+        formatTick: (v) => `${v}`,
+        points: state.charts.libre.filter((p) => p.axis === 'co2')
+      };
+    }
+    if (ax === 'temp') {
+      return {
+        subtitle: 'burbujas/min vs. temperatura',
+        xLabel: 'Temperatura (°C)',
+        ticks: [5, 15, 25, 35, 45],
+        formatTick: (v) => `${v}°`,
+        points: state.charts.libre.filter((p) => p.axis === 'temp')
+      };
+    }
+    return {
+      subtitle: 'burbujas/min vs. distancia',
+      xLabel: 'Distancia (cm)',
+      ticks: [10, 20, 30, 40, 50],
+      formatTick: (v) => String(v),
+      points: state.charts.libre.filter((p) => p.axis === 'distance')
+    };
+  }
+
+  function drawResultsChart(cx, cy, cw, ch) {
+    const cfg = getChartConfig();
+    const ctFont = canvasFontPx(12, 10.5);
+    const csFont = canvasFontPx(10.5, 9.8);
+    const yFont = canvasFontPx(10.5, 9.8);
+    const tickFont = canvasFontPx(10.5, 9.8);
+    const capFont = canvasFontPx(10.5, 9.8);
+
+    ctx.font = '700 ' + ctFont + 'px ' + fontFamily;
+    const wTitle = ctx.measureText('Gráfico de resultados').width;
+    ctx.font = '600 ' + csFont + 'px ' + fontFamily;
+    const wSub = ctx.measureText(cfg.subtitle).width;
+
+    let topUsed = 0;
+    ctx.textBaseline = 'top';
+    if (wTitle + wSub + 10 <= cw) {
+      ctx.fillStyle = colors.ink;
+      ctx.font = '700 ' + ctFont + 'px ' + fontFamily;
+      ctx.textAlign = 'left';
+      ctx.fillText('Gráfico de resultados', cx, cy);
+
+      ctx.fillStyle = colors.muted;
+      ctx.font = '600 ' + csFont + 'px ' + fontFamily;
+      ctx.textAlign = 'right';
+      ctx.fillText(cfg.subtitle, cx + cw, cy + (ctFont - csFont) * 0.35);
+      topUsed = Math.max(ctFont, csFont) + 6;
+    } else {
+      ctx.fillStyle = colors.ink;
+      ctx.font = '700 ' + ctFont + 'px ' + fontFamily;
+      ctx.textAlign = 'left';
+      ctx.fillText('Gráfico de resultados', cx, cy);
+      const subTop = cy + ctFont + 1;
+      ctx.fillStyle = colors.muted;
+      const subEnd = drawWrappedText(cfg.subtitle, cx, subTop, cw, '600', csFont, fontFamily, 'left', 1.05);
+      topUsed = (subEnd - cy) + 4;
+    }
+
+    ctx.font = '600 ' + yFont + 'px ' + dataFont;
+    const yLabelW = ctx.measureText('40').width;
+    const padL = Math.max(32, Math.ceil(yLabelW) + 10);
+
+    const ticks = cfg.ticks;
+    const rawTickLabels = ticks.map((tv) => cfg.formatTick(tv));
+    const tickFace = rawTickLabels.some((s) => /[A-Za-z]/.test(s)) ? fontFamily : dataFont;
+    ctx.font = '600 ' + tickFont + 'px ' + tickFace;
+    const maxSingleW = Math.max(...rawTickLabels.map((s) => ctx.measureText(s).width));
+    const padR = 14;
+    const gx = cx + padL;
+    const gy = cy + topUsed;
+    const gw = Math.max(80, cw - padL - padR);
+    const shouldWrapTicks = ticks.length > 2 && maxSingleW * ticks.length > gw - 12 && rawTickLabels.some((s) => s.includes(' '));
+    const tickLinesList = rawTickLabels.map((s) => (shouldWrapTicks ? s.split(' ') : [s]));
+    let maxTickLines = 1;
+    const tickWidths = tickLinesList.map((lines) => {
+      maxTickLines = Math.max(maxTickLines, lines.length);
+      return Math.max(...lines.map((ln) => ctx.measureText(ln).width));
+    });
+
+    const capCenterX = gx + gw / 2;
+    const capMaxW = Math.max(80, Math.min(cw, 2 * Math.min(capCenterX - cx, cx + cw - capCenterX) - 4));
+    const capLines = wrapLines(cfg.xLabel, capMaxW, (s) => {
+      ctx.font = '600 ' + capFont + 'px ' + fontFamily;
+      return ctx.measureText(s).width;
+    });
+    const tickH = maxTickLines * tickFont * 1.05;
+    const capH = capLines.length * capFont * 1.06;
+    const padB = Math.ceil(tickH + capH + 10);
+
+    const gh = Math.max(36, ch - topUsed - padB);
+    const maxY = 45;
+
+    // Grid & Y labels (use 0, 20, 40 when vertical space cannot keep 5 labels clear of each other)
+    const yTicks = (gh * (10 / maxY)) >= yFont * 1.35 ? [0, 10, 20, 30, 40] : [0, 20, 40];
+    ctx.font = '600 ' + yFont + 'px ' + dataFont;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (const yv of yTicks) {
+      const py = gy + gh - (yv / maxY) * gh;
+      ctx.strokeStyle = colors.line;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(gx, py);
+      ctx.lineTo(gx + gw, py);
+      ctx.stroke();
+      ctx.fillStyle = colors.muted;
+      ctx.fillText(String(yv), gx - 6, py);
+    }
+
+    // X ticks (keep word labels like Apagada / Encendida clearly separated inside plot width)
+    const firstTickW = tickWidths[0] || 0;
+    const lastTickW = tickWidths[tickWidths.length - 1] || 0;
+    const minEdgePad = ticks.length <= 2 ? 24 : 14;
+    const xPadLeft = Math.max(minEdgePad, Math.ceil(firstTickW / 2) - 6);
+    const xPadRight = Math.max(minEdgePad, Math.ceil(lastTickW / 2) - 8);
+    const xFor = (val) => {
+      const idx = ticks.indexOf(val);
+      if (ticks.length === 1) return gx + gw / 2;
+      const frac = idx >= 0 ? idx / (ticks.length - 1) : 0;
+      return gx + xPadLeft + frac * Math.max(10, gw - xPadLeft - xPadRight);
+    };
+    const yFor = (val) => gy + gh - (clamp(val, 0, maxY) / maxY) * gh;
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = colors.muted;
+    ctx.font = '600 ' + tickFont + 'px ' + tickFace;
+    for (let ti = 0; ti < ticks.length; ti++) {
+      const tx = xFor(ticks[ti]);
+      const lines = tickLinesList[ti];
+      for (let li = 0; li < lines.length; li++) {
+        ctx.fillText(lines[li], tx, gy + gh + 4 + li * tickFont * 1.05);
+      }
+    }
+
+    // X axis caption
+    ctx.fillStyle = colors.muted;
+    const capTop = gy + gh + 4 + tickH + 3;
+    drawWrappedText(cfg.xLabel, capCenterX, capTop, capMaxW, '600', capFont, fontFamily, 'center', 1.06);
+
+    // Data points & teal line
+    const pts = [...cfg.points].sort((a, b) => a.x - b.x);
+    if (pts.length === 0) {
+      const emptyFont = canvasFontPx(11.5);
+      ctx.fillStyle = colors.muted;
+      const emptyLines = wrapLines('Mide 1 minuto para agregar puntos.', gw - 8, (s) => {
+        ctx.font = '500 ' + emptyFont + 'px ' + fontFamily;
+        return ctx.measureText(s).width;
+      });
+      const emptyH = emptyLines.length * emptyFont * 1.12;
+      drawWrappedText('Mide 1 minuto para agregar puntos.', gx + gw / 2, gy + (gh - emptyH) / 2, gw - 8, '500', emptyFont, fontFamily, 'center', 1.12);
+      return;
+    }
+
+    if (pts.length >= 2) {
+      ctx.strokeStyle = colors.chart;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      pts.forEach((pt, i) => {
+        const pxPt = xFor(pt.x);
+        const pyPt = yFor(pt.y);
+        if (i === 0) ctx.moveTo(pxPt, pyPt);
+        else ctx.lineTo(pxPt, pyPt);
+      });
+      ctx.stroke();
+    }
+
+    const valFont = canvasFontPx(11);
+    for (const pt of pts) {
+      const pxPt = xFor(pt.x);
+      const pyPt = yFor(pt.y);
+      ctx.fillStyle = colors.chart;
+      ctx.beginPath();
+      ctx.arc(pxPt, pyPt, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = colors.panel;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      ctx.fillStyle = colors.ink;
+      ctx.font = '700 ' + valFont + 'px ' + dataFont;
+      ctx.textAlign = 'center';
+      if (pyPt - 7 >= gy + valFont) {
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(String(pt.y), pxPt, pyPt - 7);
+      } else {
+        ctx.textBaseline = 'top';
+        ctx.fillText(String(pt.y), pxPt, pyPt + 8);
+      }
+    }
+  }
+
+  function drawConfetti() {
+    const palette = [colors.star, colors.accent, colors.good, colors.elodea, colors.lamp];
+    for (const c of state.confetti) {
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.a);
+      ctx.fillStyle = palette[c.colorIdx % palette.length];
+      ctx.globalAlpha = Math.max(0, c.life);
+      ctx.fillRect(-6, -3, 12, 6);
+      ctx.restore();
+    }
+  }
+
+  function draw() {
+    hitTargets = [];
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.fillStyle = colors['stage-bg'];
+    ctx.fillRect(0, 0, W, H);
+
+    // Stage header title over stage background (stage ink color, zero overlap)
+    const titleFont = canvasFontPx(14.5);
+    ctx.fillStyle = colors.ink;
+    drawWrappedFormulas('Elodea en agua · Producción de oxígeno (O₂)', 16, 12, 488, '700', titleFont, fontFamily, 'left', 1.12);
+
+    drawRulerAndLamp();
+    drawBeakerAndElodea();
+    drawRightPanel();
+    drawConfetti();
+  }
+
+  // ---------- Celebration & Toast ----------
+  function toast(msg) {
+    const el = $('toast');
+    el.innerHTML = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  function celebrate() {
+    if (reduceMotion.matches) return;
+    for (let i = 0; i < 80; i++) {
+      state.confetti.push({
+        x: W / 2 + (Math.random() - 0.5) * 260,
+        y: H * 0.35,
+        vx: (Math.random() - 0.5) * 650,
+        vy: -180 - Math.random() * 420,
+        a: Math.random() * 6,
+        va: (Math.random() - 0.5) * 11,
+        life: 1.5,
+        colorIdx: i
+      });
+    }
+    ensureLoop();
+  }
+
+  function updateConfetti(realDt) {
+    for (const c of state.confetti) {
+      c.vy += 850 * realDt;
+      c.x += c.vx * realDt;
+      c.y += c.vy * realDt;
+      c.a += c.va * realDt;
+      c.life -= realDt * 0.85;
+    }
+    state.confetti = state.confetti.filter((c) => c.life > 0 && c.y < H + 30);
+  }
+
+  // ---------- Animation Loop (stops when idle) ----------
+  function isSimAnimating() {
+    return state.run.active || state.bubbles.length > 0 || state.bicarbDrops.length > 0 || state.draggingLamp;
+  }
+
+  function needsAnimation() {
+    return isSimAnimating() || state.confetti.length > 0 || state.dirty;
+  }
+
+  function ensureLoop() {
+    if (rafId) return;
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function loop(now) {
+    rafId = 0;
+    const realDt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+    lastTime = now;
+
+    if (isSimAnimating()) {
+      simAcc += realDt;
+      let steps = 0;
+      while (simAcc >= STEP && steps < 12) {
+        stepSim(STEP);
+        simAcc -= STEP;
+        steps++;
+      }
+      if (steps >= 12) simAcc = 0;
+      state.dirty = true;
+    } else {
+      simAcc = 0;
+    }
+
+    if (state.confetti.length > 0) {
+      updateConfetti(realDt);
+      state.dirty = true;
+    }
+
+    if (state.dirty) {
+      draw();
+      state.dirty = false;
+    }
+
+    if (needsAnimation()) {
+      rafId = requestAnimationFrame(loop);
+    }
+  }
+
+  // ---------- Context-Specific Controls Rendering ----------
+  function renderDistanceControls(id) {
+    const dis = state.run.active ? 'disabled' : '';
+    return `<div class="ctrl-row">
+      <div class="ctrl-head">
+        <span>Distancia de la lámpara</span>
+        <span class="val">${state.distanceCm} cm (${lightIntensityPct(state.distanceCm, state.lampOn)} %)</span>
+      </div>
+      <div class="step-controls">
+        <button class="btn" type="button" data-action="dist-step" data-id="${id}" data-delta="-10" aria-label="Acercar lámpara" ${dis || state.distanceCm <= 10 ? 'disabled' : ''}>−</button>
+        <div class="step-chips">
+          ${DISTANCES.map((d) => `<button class="chip" type="button" data-action="dist-set" data-id="${id}" data-val="${d}" aria-pressed="${state.distanceCm === d}" ${dis}>${d}</button>`).join('')}
+        </div>
+        <button class="btn" type="button" data-action="dist-step" data-id="${id}" data-delta="10" aria-label="Alejar lámpara" ${dis || state.distanceCm >= 50 ? 'disabled' : ''}>+</button>
+      </div>
+    </div>`;
+  }
+
+  function renderCo2Controls(id) {
+    const dis = state.run.active ? 'disabled' : '';
+    return `<div class="ctrl-row">
+      <div class="ctrl-head">
+        <span>Bicarbonato de sodio (<span class="chem">CO<sub>2</sub></span>)</span>
+        <span class="val">${state.co2Level} ${state.co2Level === 1 ? 'pizca' : 'pizcas'}</span>
+      </div>
+      <div class="chip-3">
+        ${CO2_LEVELS.map((lvl) => `<button class="chip" type="button" data-action="co2-set" data-id="${id}" data-val="${lvl}" aria-pressed="${state.co2Level === lvl}" ${dis}>${lvl === 0 ? '0 (agua)' : `+${lvl} ${lvl === 1 ? 'pizca' : 'pizcas'}`}</button>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  function renderTempControls(id) {
+    const dis = state.run.active ? 'disabled' : '';
+    return `<div class="ctrl-row">
+      <div class="ctrl-head">
+        <span>Temperatura del agua</span>
+        <span class="val">${state.tempC} °C</span>
+      </div>
+      <div class="step-chips">
+        ${TEMPERATURES.map((t) => `<button class="chip" type="button" data-action="temp-set" data-id="${id}" data-val="${t}" aria-pressed="${state.tempC === t}" ${dis}>${t}°</button>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  function renderLampSwitchControls(id) {
+    const dis = state.run.active ? 'disabled' : '';
+    return `<div class="ctrl-row">
+      <div class="ctrl-head">
+        <span>Interruptor de la lámpara</span>
+        <span class="val">${state.lampOn ? 'Encendida' : 'Apagada'}</span>
+      </div>
+      <div class="chip-2">
+        <button class="chip" type="button" data-action="lamp-set" data-id="${id}" data-val="0" aria-pressed="${!state.lampOn}" ${dis}>Apagada (oscuridad)</button>
+        <button class="chip" type="button" data-action="lamp-set" data-id="${id}" data-val="1" aria-pressed="${state.lampOn}" ${dis}>Encendida (luz)</button>
+      </div>
+    </div>`;
+  }
+
+  // ---------- UI Rendering ----------
+  function renderActivePanel() {
+    if (state.activeTab === 'libre') {
+      renderLibrePanel();
+      return;
+    }
+
+    const m = MISSIONS.find((x) => x.id === state.activeTab) || MISSIONS[0];
+    const p = prog(m.id);
+    const stars = starsFor(m);
+
+    const optHtml = (list, picked, correct, action, reveal) => list.map((o, i) => {
+      let cls = 'opt';
+      if (picked === i) cls += ' picked';
+      if (reveal && picked === i) cls += i === correct ? ' right' : ' wrong';
+      return `<button class="${cls}" type="button" data-action="${action}" data-id="${m.id}" data-i="${i}" ${picked !== null ? 'disabled' : ''}>${o}</button>`;
+    }).join('');
+
+    let body = `<div class="mission-head">
+      <div><div class="mission-kicker">${m.kicker}</div><h3>${m.title}</h3></div>
+      <div class="stars" aria-label="${stars.filter(Boolean).length} de ${stars.length} estrellas">${stars.map((s) => STAR.replace('<svg', `<svg class="${s ? 'on' : ''}"`)).join('')}</div>
+    </div>`;
+
+    body += `<p class="mission-q">${m.ask}</p>`;
+    body += `<div class="opts">${optHtml(m.options, p.pred, m.correct, 'pred', p.done)}</div>`;
+
+    if (!p.done) {
+      const canAct = p.pred !== null && !state.run.active;
+      const runLabel = state.run.active ? 'Midiendo…' : m.actionLabel;
+
+      if (m.id === 'm4') {
+        const s = state.m4Steps;
+        body += `<div class="actions">
+          <button class="btn" type="button" data-action="setup" data-id="${m.id}" ${state.run.active ? 'disabled' : ''}>Preparar experimento</button>
+          <button class="btn ${!s.darkTested ? 'primary' : ''}" type="button" data-action="run" data-id="${m.id}" ${canAct && !s.darkTested ? '' : 'disabled'}>${state.run.active && state.run.mode === 'count' ? 'Midiendo… (6 s)' : 'Medir 1 min (6 s)'}</button>
+        </div>`;
+        if (s.darkTested) {
+          body += `<div class="actions">
+            <button class="btn ${!s.gasCollected ? 'primary' : ''}" type="button" data-action="collect" data-id="m4" ${!state.run.active && !s.gasCollected ? '' : 'disabled'}>${state.run.active && state.run.mode === 'collect' ? 'Recogiendo gas… (5 s)' : 'Encender luz y recoger gas (5 s)'}</button>
+            <button class="btn ${s.gasCollected && !s.splintTested ? 'primary' : ''}" type="button" data-action="splint" data-id="m4" ${!state.run.active && s.gasCollected && !s.splintTested ? '' : 'disabled'}>${state.run.active && state.run.mode === 'splint' ? 'Probando… (4 s)' : 'Probar con astilla incandescente'}</button>
+          </div>`;
+        }
+        if (p.pred === null) {
+          body += `<p class="gate-reason">Elige una predicción arriba para activar «Medir 1 min (6 s)».</p>`;
+        } else if (state.run.active && state.run.mode === 'count') {
+          body += `<p class="gate-reason">Contando burbujas durante 1 minuto acelerado (6 s)…</p>`;
+        } else if (state.run.active && state.run.mode === 'collect') {
+          body += `<p class="gate-reason">Recogiendo burbujas de oxígeno en el tubo invertido (5 s)…</p>`;
+        } else if (state.run.active && state.run.mode === 'splint') {
+          body += `<p class="gate-reason">Probando el gas del tubo con la astilla incandescente (4 s)…</p>`;
+        } else if (s.darkTested && !s.gasCollected) {
+          body += `<p class="gate-reason">Ya viste 0 burbujas sin luz. Ahora enciende la luz para recoger el gas.</p>`;
+        } else if (s.gasCollected && !s.splintTested) {
+          body += `<p class="gate-reason">El tubo tiene gas recogido. Toca «Probar con astilla incandescente».</p>`;
+        }
+      } else {
+        body += `<div class="actions">
+          <button class="btn" type="button" data-action="setup" data-id="${m.id}" ${state.run.active ? 'disabled' : ''}>Preparar experimento</button>
+          <button class="btn primary" type="button" data-action="run" data-id="${m.id}" ${canAct ? '' : 'disabled'}>${runLabel}</button>
+        </div>`;
+        if (p.pred === null) {
+          body += `<p class="gate-reason">Elige una predicción arriba para activar «${m.actionLabel}».</p>`;
+        } else if (state.run.active) {
+          body += `<p class="gate-reason">Contando burbujas durante 1 minuto acelerado (6 s)…</p>`;
+        }
+      }
+
+      // Context-specific controls ONLY in the missions that use them
+      if (m.id === 'm1') {
+        body += `<div class="ctrl-box">${renderDistanceControls('m1')}</div>`;
+      } else if (m.id === 'm2') {
+        body += `<div class="ctrl-box">${renderCo2Controls('m2')}</div>`;
+      } else if (m.id === 'm3') {
+        body += `<div class="ctrl-box">${renderTempControls('m3')}</div>`;
+      } else if (m.id === 'm4' && !state.m4Steps.darkTested) {
+        body += `<div class="ctrl-box">${renderLampSwitchControls('m4')}</div>`;
+      }
+
+      body += `<div class="goal">${m.goalText()}</div>`;
+    } else {
+      const ok = p.pred === m.correct;
+      body += `<div class="reveal">
+        <div class="verdict ${ok ? 'good' : 'bad'}">${ok ? '¡Tu predicción coincidió con el modelo!' : 'El modelo mostró otra cosa: así se aprende.'}</div>
+        <p class="why"><strong>Compara con el modelo:</strong> ${m.explain}</p>`;
+      if (m.equation) {
+        body += `<div class="equation">${m.equation}</div>`;
+      }
+      if (m.follow) {
+        body += `<p class="mission-q"><strong>Pregunta extra:</strong> ${m.follow.ask}</p>
+          <div class="opts">${optHtml(m.follow.options, p.fol, m.follow.correct, 'fol', true)}</div>`;
+        if (p.fol !== null) body += `<p class="why">${m.follow.feedback}</p>`;
+      }
+      const nextIdx = MISSIONS.findIndex((x) => x.id === m.id) + 1;
+      const nextM = MISSIONS[nextIdx];
+      body += `<div class="actions">
+        ${nextM ? `<button class="btn primary" type="button" data-action="goto" data-id="${nextM.id}"><span>Siguiente: ${nextM.tab}</span></button>` : ''}
+        <button class="btn" type="button" data-action="replay" data-id="${m.id}">Repetir misión</button>
+      </div></div>`;
+    }
+
+    const activePanelEl = $('active-panel');
+    const prevScroll = activePanelEl ? activePanelEl.scrollTop : 0;
+    activePanelEl.innerHTML = body;
+    if (activePanelEl && prevScroll > 0) activePanelEl.scrollTop = prevScroll;
+  }
+
+  function renderLibrePanel() {
+    const dis = state.run.active ? 'disabled' : '';
+    const body = `<div class="mission-head">
+        <div><div class="mission-kicker">Exploración libre</div><h3>Laboratorio libre</h3></div>
+      </div>
+      <p class="mission-q">Cambia cualquier factor, observa el factor limitante y mide 1 minuto acelerado (6 s).</p>
+      <div class="actions">
+        <button class="btn primary" type="button" data-action="run" data-id="libre" ${dis}>${state.run.active ? 'Midiendo… (6 s)' : 'Medir 1 min (6 s)'}</button>
+        <button class="btn" type="button" data-action="clear-libre" data-id="libre" ${dis}>Limpiar gráfico</button>
+      </div>
+      ${state.run.active ? '<p class="gate-reason">Contando burbujas durante 1 minuto acelerado (6 s)…</p>' : ''}
+      <div class="ctrl-box">
+        ${renderDistanceControls('libre')}
+        ${renderCo2Controls('libre')}
+        ${renderTempControls('libre')}
+        ${renderLampSwitchControls('libre')}
+        <div class="ctrl-row">
+          <div class="ctrl-head"><span>Variable del gráfico</span></div>
+          <div class="chip-3">
+            <button class="chip" type="button" data-action="libre-axis" data-id="libre" data-val="distance" aria-pressed="${state.libreChartAxis === 'distance'}">Distancia</button>
+            <button class="chip" type="button" data-action="libre-axis" data-id="libre" data-val="co2" aria-pressed="${state.libreChartAxis === 'co2'}"><span class="chem">CO<sub>2</sub></span></button>
+            <button class="chip" type="button" data-action="libre-axis" data-id="libre" data-val="temp" aria-pressed="${state.libreChartAxis === 'temp'}">Temp.</button>
+          </div>
+        </div>
+      </div>`;
+    const activePanelEl = $('active-panel');
+    const prevScroll = activePanelEl ? activePanelEl.scrollTop : 0;
+    activePanelEl.innerHTML = body;
+    if (activePanelEl && prevScroll > 0) activePanelEl.scrollTop = prevScroll;
+  }
+
+  function renderMissionUI() {
+    let totalStars = 0;
+    for (const m of MISSIONS) {
+      totalStars += starsFor(m).filter(Boolean).length;
+    }
+    $('score').textContent = `${totalStars} / ${TOTAL_STARS}`;
+
+    const tabs = MISSIONS.map((m) => {
+      const p = prog(m.id);
+      const active = state.activeTab === m.id;
+      return `<button class="tab ${active ? 'active' : ''} ${p.done ? 'done-tab' : ''}" type="button" role="tab" aria-selected="${active}" data-tab="${m.id}"><span>${m.tab}</span></button>`;
+    });
+    tabs.push(`<button class="tab ${state.activeTab === 'libre' ? 'active' : ''}" type="button" role="tab" aria-selected="${state.activeTab === 'libre'}" data-tab="libre">Libre</button>`);
+    $('mission-tabs').innerHTML = tabs.join('');
+
+    renderActivePanel();
+
+    $('mission-grid').innerHTML = MISSIONS.map((item) => {
+      const ip = prog(item.id);
+      const istars = starsFor(item);
+      const isAct = state.activeTab === item.id;
+      return `<article class="mini-card ${isAct ? 'active' : ''} ${ip.done ? 'done' : ''}">
+        <div>
+          <div class="mission-head">
+            <div><div class="mission-kicker">${item.kicker}</div><h4>${item.title}</h4></div>
+            <div class="stars" aria-label="${istars.filter(Boolean).length} de ${istars.length} estrellas">${istars.map((s) => STAR.replace('<svg', `<svg class="${s ? 'on' : ''}"`)).join('')}</div>
+          </div>
+          <p style="margin-top:6px">${ip.done ? 'Completada' : item.goalText()}</p>
+        </div>
+        <button class="btn ${isAct ? 'primary' : ''}" type="button" data-goto="${item.id}">${isAct ? 'Misión abierta' : 'Abrir misión'}</button>
+      </article>`;
+    }).join('');
+  }
+
+  function selectTab(id, shouldSetup = true) {
+    state.activeTab = id;
+    resetRunState();
+    const activePanelEl = $('active-panel');
+    if (activePanelEl) activePanelEl.scrollTop = 0;
+    if (id === 'libre') {
+      state.lampOn = true;
+      state.gasPocket = 0;
+      state.splint = { phase: 'idle', progress: 0 };
+      updateStageBar();
+      renderMissionUI();
+      state.dirty = true;
+      ensureLoop();
+      toast('Laboratorio libre abierto');
+      return;
+    }
+    const m = MISSIONS.find((x) => x.id === id);
+    if (m && shouldSetup) m.setup();
+    renderMissionUI();
+    if (m) toast(`Misión abierta: ${m.title}`);
+  }
+
+  function scrollToSimIfNeeded() {
+    const target = stageEl || sim;
+    const r = target.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > window.innerHeight) {
+      target.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
+    }
+  }
+
+  function setDistance(d) {
+    if (state.run.active) return;
+    const clamped = clamp(Math.round(d / 10) * 10, 10, 50);
+    state.distanceCm = clamped;
+    if (state.activeTab === 'libre') state.libreChartAxis = 'distance';
+    updateStageBar();
+    renderActivePanel();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function setCo2(lvl) {
+    if (state.run.active) return;
+    const prev = state.co2Level;
+    state.co2Level = clamp(Math.round(lvl), 0, 2);
+    if (state.co2Level > prev) spawnBicarbPinch();
+    if (state.activeTab === 'libre') state.libreChartAxis = 'co2';
+    updateStageBar();
+    renderActivePanel();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function setTemp(t) {
+    if (state.run.active) return;
+    state.tempC = clamp(Math.round(t), 5, 45);
+    if (state.activeTab === 'libre') state.libreChartAxis = 'temp';
+    updateStageBar();
+    renderActivePanel();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  // ---------- Event Listeners ----------
+  $('theme-toggle').addEventListener('click', () => {
+    const next = isDarkEffective() ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch { /* ignore */ }
+    readColors();
+  });
+
+  $('mission-tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-tab]');
+    if (!b) return;
+    selectTab(b.dataset.tab, true);
+  });
+
+  $('mission-grid').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-goto]');
+    if (!b) return;
+    selectTab(b.dataset.goto, true);
+    scrollToSimIfNeeded();
+  });
+
+  $('active-panel').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-action]');
+    if (!b) return;
+    const action = b.dataset.action;
+    const id = b.dataset.id;
+
+    switch (action) {
+      case 'pred': {
+        const m = MISSIONS.find((x) => x.id === id);
+        if (!m) return;
+        prog(id).pred = +b.dataset.i;
+        saveProgress();
+        renderMissionUI();
+        if (m.isDone()) {
+          checkMission(id);
+        } else {
+          toast('Predicción guardada. ¡Toca el botón principal para probar!');
+        }
+        break;
+      }
+      case 'setup': {
+        const m = MISSIONS.find((x) => x.id === id);
+        if (m) m.setup();
+        renderMissionUI();
+        toast('Experimento preparado');
+        break;
+      }
+      case 'run': {
+        startCountRun();
+        break;
+      }
+      case 'collect': {
+        startGasCollection();
+        break;
+      }
+      case 'splint': {
+        startSplintTest();
+        break;
+      }
+      case 'dist-step': {
+        setDistance(state.distanceCm + Number(b.dataset.delta));
+        break;
+      }
+      case 'dist-set': {
+        setDistance(Number(b.dataset.val));
+        break;
+      }
+      case 'co2-set': {
+        setCo2(Number(b.dataset.val));
+        break;
+      }
+      case 'temp-set': {
+        setTemp(Number(b.dataset.val));
+        break;
+      }
+      case 'lamp-set': {
+        if (state.run.active) break;
+        state.lampOn = b.dataset.val === '1';
+        updateStageBar();
+        renderActivePanel();
+        state.dirty = true;
+        ensureLoop();
+        break;
+      }
+      case 'libre-axis': {
+        state.libreChartAxis = b.dataset.val;
+        renderActivePanel();
+        state.dirty = true;
+        ensureLoop();
+        break;
+      }
+      case 'clear-libre': {
+        state.charts.libre = [];
+        state.dirty = true;
+        ensureLoop();
+        toast('Gráfico limpiado');
+        break;
+      }
+      case 'fol': {
+        const m = MISSIONS.find((x) => x.id === id);
+        if (!m) return;
+        const p = prog(id);
+        p.fol = +b.dataset.i;
+        saveProgress();
+        if (p.fol === m.follow.correct) {
+          toast('¡Estrella extra!');
+          celebrate();
+        } else {
+          toast('Revisa la explicación de abajo para ver qué observar.');
+        }
+        renderMissionUI();
+        break;
+      }
+      case 'goto': {
+        selectTab(id, true);
+        break;
+      }
+      case 'replay': {
+        progress[id] = { pred: null, done: false, fol: null };
+        if (state.charts[id]) state.charts[id] = [];
+        saveProgress();
+        selectTab(id, true);
+        break;
+      }
+    }
+  });
+
+  // Canvas pointer handling (lamp drag + ruler tick taps)
+  function canvasCoords(e) {
+    const rect = sim.getBoundingClientRect();
+    return {
+      x: ((e.clientX - rect.left) * W) / rect.width,
+      y: ((e.clientY - rect.top) * H) / rect.height
+    };
+  }
+
+  sim.addEventListener('pointerdown', (e) => {
+    const { x, y } = canvasCoords(e);
+    for (const t of hitTargets) {
+      if (x >= t.box.x && x <= t.box.x + t.box.w && y >= t.box.y && y <= t.box.y + t.box.h) {
+        if (t.type === 'lamp') {
+          state.draggingLamp = true;
+          state.dragLampX = clamp(x, RULER_X_50, RULER_X_10);
+          sim.setPointerCapture(e.pointerId);
+          state.dirty = true;
+          ensureLoop();
+          return;
+        }
+        if (t.type === 'dist') {
+          setDistance(t.value);
+          toast(`Lámpara a ${t.value} cm (${lightIntensityPct(t.value, state.lampOn)} % de luz)`);
+          return;
+        }
+      }
+    }
+  });
+
+  sim.addEventListener('pointermove', (e) => {
+    if (!state.draggingLamp) return;
+    const { x } = canvasCoords(e);
+    state.dragLampX = clamp(x, RULER_X_50, RULER_X_10);
+    const snapped = distanceForLampX(state.dragLampX);
+    if (snapped !== state.distanceCm) {
+      state.distanceCm = snapped;
+      updateStageBar();
+      renderActivePanel();
+    }
+    state.dirty = true;
+    ensureLoop();
+  });
+
+  function endLampDrag(e) {
+    if (!state.draggingLamp) return;
+    state.draggingLamp = false;
+    state.dragLampX = null;
+    if (sim.hasPointerCapture && sim.hasPointerCapture(e.pointerId)) {
+      sim.releasePointerCapture(e.pointerId);
+    }
+    if (state.activeTab === 'libre') state.libreChartAxis = 'distance';
+    updateStageBar();
+    renderActivePanel();
+    state.dirty = true;
+    ensureLoop();
+  }
+  sim.addEventListener('pointerup', endLampDrag);
+  sim.addEventListener('pointercancel', endLampDrag);
+
+  $('reset-progress').addEventListener('click', (e) => {
+    const b = e.currentTarget;
+    if (b.dataset.confirm !== '1') {
+      b.dataset.confirm = '1';
+      b.textContent = '¿Seguro? Toca otra vez';
+      setTimeout(() => {
+        b.dataset.confirm = '';
+        b.textContent = 'Borrar progreso';
+      }, 3000);
+      return;
+    }
+    progress = {};
+    state.charts = { m1: [], m2: [], m3: [], m4: [], libre: [] };
+    saveProgress();
+    b.dataset.confirm = '';
+    b.textContent = 'Borrar progreso';
+    selectTab('m1', true);
+    toast('Progreso borrado');
+  });
+
+  // ---------- Init (opens with Mission 1 visible and ready on first tap) ----------
+  MISSIONS[0].setup();
+  renderMissionUI();
+  const resizeObserver = new ResizeObserver(resize);
+  if (stageFrame) resizeObserver.observe(stageFrame);
+  if (stageBar) resizeObserver.observe(stageBar);
+  window.addEventListener('resize', resize);
+  window.addEventListener('orientationchange', resize);
+  resize();
+})();
+</script>
+</body>
+</html>

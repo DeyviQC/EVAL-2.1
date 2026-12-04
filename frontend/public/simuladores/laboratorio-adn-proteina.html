@@ -1,0 +1,3300 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratorio del ADN a la proteína</title>
+<style>
+/* Layout: stage-first lab bench; active mission card beside stage on landscape tablets, below stage on narrow screens. */
+:root {
+  --bg: #f1efe9;
+  --panel: #ffffff;
+  --stage-bg: #e7e4dc;
+  --nucleus-bg: #efe9f7;
+  --cyto-bg: #f7f4eb;
+  --ink: #172126;
+  --muted: #506068;
+  --line: #cfd6d2;
+  --accent: #0f766e;
+  --accent-ink: #ffffff;
+  --star: #d97706;
+  --good: #15803d;
+  --bad: #b45309;
+  /* Palette: A green, T red, U orange, C blue, G yellow, backbone grey, ribosome lilac */
+  --b-a: #16a34a;
+  --b-a-ink: #ffffff;
+  --b-t: #dc2626;
+  --b-t-ink: #ffffff;
+  --b-u: #ea580c;
+  --b-u-ink: #ffffff;
+  --b-c: #2563eb;
+  --b-c-ink: #ffffff;
+  --b-g: #eab308;
+  --b-g-ink: #1f1a04;
+  --backbone: #64748b;
+  --ribosome: #c4b5fd;
+  --ribosome-stroke: #7c3aed;
+  --rbc: #dc2626;
+  --rbc-hi: #fca5a5;
+  /* Muted amino-acid bead colors */
+  --aa-0: #3d7a80;
+  --aa-1: #9a6b4c;
+  --aa-2: #6c7a4e;
+  --aa-3: #8c5a78;
+  --aa-4: #5a6d94;
+  --aa-5: #a07a3d;
+  --aa-6: #68737d;
+  --aa-7: #7f5d96;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-body: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-data: ui-monospace, "Cascadia Mono", Consolas, "Roboto Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101518;
+    --panel: #182026;
+    --stage-bg: #131a1f;
+    --nucleus-bg: #1e192b;
+    --cyto-bg: #182022;
+    --ink: #ecf1f4;
+    --muted: #98a8b2;
+    --line: #2a3740;
+    --accent: #2dd4bf;
+    --accent-ink: #042f2e;
+    --star: #fbbf24;
+    --good: #4ade80;
+    --bad: #fbbf24;
+    --b-a: #22c55e;
+    --b-a-ink: #052e16;
+    --b-t: #ef4444;
+    --b-t-ink: #ffffff;
+    --b-u: #f97316;
+    --b-u-ink: #270e02;
+    --b-c: #3b82f6;
+    --b-c-ink: #ffffff;
+    --b-g: #facc15;
+    --b-g-ink: #1f1a04;
+    --backbone: #94a3b8;
+    --ribosome: #6d55a8;
+    --ribosome-stroke: #c4b5fd;
+    --rbc: #ef4444;
+    --rbc-hi: #fca5a5;
+    --aa-0: #4c9198;
+    --aa-1: #b88462;
+    --aa-2: #859663;
+    --aa-3: #ad7496;
+    --aa-4: #7388b5;
+    --aa-5: #bf964e;
+    --aa-6: #82909c;
+    --aa-7: #9b77b5;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #101518;
+  --panel: #182026;
+  --stage-bg: #131a1f;
+  --nucleus-bg: #1e192b;
+  --cyto-bg: #182022;
+  --ink: #ecf1f4;
+  --muted: #98a8b2;
+  --line: #2a3740;
+  --accent: #2dd4bf;
+  --accent-ink: #042f2e;
+  --star: #fbbf24;
+  --good: #4ade80;
+  --bad: #fbbf24;
+  --b-a: #22c55e;
+  --b-a-ink: #052e16;
+  --b-t: #ef4444;
+  --b-t-ink: #ffffff;
+  --b-u: #f97316;
+  --b-u-ink: #270e02;
+  --b-c: #3b82f6;
+  --b-c-ink: #ffffff;
+  --b-g: #facc15;
+  --b-g-ink: #1f1a04;
+  --backbone: #94a3b8;
+  --ribosome: #6d55a8;
+  --ribosome-stroke: #c4b5fd;
+  --rbc: #ef4444;
+  --rbc-hi: #fca5a5;
+  --aa-0: #4c9198;
+  --aa-1: #b88462;
+  --aa-2: #859663;
+  --aa-3: #ad7496;
+  --aa-4: #7388b5;
+  --aa-5: #bf964e;
+  --aa-6: #82909c;
+  --aa-7: #9b77b5;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.45 var(--font-body);
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+  padding-right: max(12px, env(safe-area-inset-right, 0px));
+  padding-block: 10px 26px;
+}
+
+.wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: grid;
+  gap: 12px;
+}
+
+header.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+.grade {
+  font: 650 .72rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--accent);
+}
+h1 {
+  font: 750 clamp(1.2rem, 2.6vw, 1.65rem)/1.15 var(--font-display);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+.theme-icon { display: none; }
+.header-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.score {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 4px 2px 12px;
+  font: 700 .95rem var(--font-data);
+  font-variant-numeric: tabular-nums;
+  min-height: 44px;
+}
+.score svg { width: 19px; height: 19px; fill: var(--star); flex: none; }
+.score button {
+  font: 600 .76rem var(--font-body);
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 6px 10px;
+  min-height: 44px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+.stage {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  min-width: 0;
+}
+.stage-frame { background: var(--stage-bg); }
+.stage canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.inspector-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 7px 12px;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 45%, var(--panel));
+  font-size: .83rem;
+}
+.inspector-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+  border: 1px solid rgba(0,0,0,0.18);
+}
+.inspector-desc {
+  color: var(--muted);
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.stagebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+}
+.stage-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-right: auto;
+  min-width: 0;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 650 .78rem var(--font-data);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+.badge.good {
+  background: color-mix(in srgb, var(--good) 14%, transparent);
+  color: var(--good);
+}
+.badge.bad {
+  background: color-mix(in srgb, var(--bad) 14%, transparent);
+  color: var(--bad);
+}
+
+.panel {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.card h2 {
+  font: 700 .76rem var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+  margin: 0;
+}
+
+button.btn {
+  font: 650 .85rem var(--font-body);
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+button.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+button.btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+button:disabled {
+  opacity: .52;
+  cursor: not-allowed;
+}
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.mission-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+@media (max-width: 460px) {
+  .mission-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.tab-compact { display: none; }
+.tab {
+  min-height: 44px;
+  padding: 4px 4px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: 650 .74rem var(--font-body);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+}
+.tab.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  color: var(--accent);
+}
+.tab.done-tab::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--good);
+  flex: none;
+}
+
+.mission-card {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 42%, transparent);
+}
+#active-panel, .card-scroll {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+}
+.card-scroll:has([data-action="open-codons"]) > #toggle-codons { display: none; }
+#toggle-codons { justify-self: start; }
+.mission-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.mission-kicker {
+  font: 650 .7rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--muted);
+}
+.mission-head h3 {
+  margin: 1px 0 0;
+  font: 750 .96rem/1.25 var(--font-display);
+}
+.stars {
+  display: flex;
+  gap: 2px;
+  flex: none;
+  padding-top: 2px;
+}
+.stars svg { width: 18px; height: 18px; fill: var(--line); }
+.stars svg.on { fill: var(--star); }
+
+.mission-q {
+  margin: 0;
+  font-size: .87rem;
+}
+.opts {
+  display: grid;
+  gap: 6px;
+}
+@media (max-width: 900px) and (min-width: 600px) {
+  .opts {
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  }
+}
+.opt {
+  text-align: left;
+  font: 550 .84rem var(--font-body);
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+}
+.opt.picked {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  font-weight: 700;
+}
+.opt.right { border-color: var(--good); }
+.opt.wrong { border-color: var(--bad); }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.gate-reason {
+  font-size: .8rem;
+  color: var(--muted);
+  margin: 0;
+}
+.goal {
+  font: 650 .81rem var(--font-data);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.hint-box {
+  font-size: .82rem;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--bad) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--bad) 45%, var(--line));
+  color: var(--ink);
+}
+.reveal {
+  border-top: 1px dashed var(--line);
+  padding-top: 8px;
+  display: grid;
+  gap: 7px;
+}
+.verdict { font-weight: 700; font-size: .89rem; }
+.verdict.good { color: var(--good); }
+.verdict.bad { color: var(--bad); }
+.why {
+  margin: 0;
+  font-size: .84rem;
+  color: var(--muted);
+}
+
+.ctrl-box {
+  display: grid;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.base-tray {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.base-btn {
+  min-height: 46px;
+  min-width: 44px;
+  border-radius: 10px;
+  border: 2px solid rgba(0,0,0,0.16);
+  font: 800 1.05rem var(--font-data);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.base-btn.base-A { background: var(--b-a); color: var(--b-a-ink); }
+.base-btn.base-T { background: var(--b-t); color: var(--b-t-ink); }
+.base-btn.base-U { background: var(--b-u); color: var(--b-u-ink); }
+.base-btn.base-C { background: var(--b-c); color: var(--b-c-ink); }
+.base-btn.base-G { background: var(--b-g); color: var(--b-g-ink); }
+
+.codon-slots {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.codon-slot {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 6px 4px;
+  text-align: center;
+  font: 700 .78rem var(--font-data);
+  background: color-mix(in srgb, var(--bg) 50%, var(--panel));
+}
+.codon-slot.current {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.codon-slot.done {
+  border-color: var(--good);
+  background: color-mix(in srgb, var(--good) 12%, transparent);
+}
+.codon-slot span {
+  display: block;
+  font: 600 .74rem var(--font-body);
+  color: var(--muted);
+  margin-top: 2px;
+}
+.codon-slot.done span {
+  color: var(--good);
+  font-weight: 700;
+}
+
+.libre-grid {
+  display: grid;
+  gap: 7px;
+}
+.libre-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.libre-row label {
+  font-size: .8rem;
+  font-weight: 650;
+  color: var(--muted);
+}
+.text-input, .select-input {
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font: 650 .86rem var(--font-data);
+  min-width: 0;
+}
+.text-input { flex: 1 1 180px; text-transform: uppercase; }
+.select-input { font-family: var(--font-body); max-width: 100%; }
+
+/* Codon Table Section */
+.section-block {
+  display: grid;
+  gap: 10px;
+}
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.section-head h2 { font: 750 1.08rem var(--font-display); margin: 0; }
+.section-head p { margin: 0; color: var(--muted); font-size: .85rem; }
+
+.codon-panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 10px;
+}
+.codon-panel[hidden] { display: none; }
+.codon-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.codon-first-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.codon-grid-wrap {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.codon-all-wrap {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 10px;
+}
+.codon-group {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px;
+  display: grid;
+  gap: 6px;
+}
+.codon-group-title {
+  font: 700 .78rem var(--font-data);
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.codon-cell {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 5px 6px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 42%, var(--panel));
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  text-align: left;
+  font: 700 .8rem var(--font-data);
+}
+.codon-cell:hover {
+  border-color: var(--accent);
+}
+.codon-cell.active-codon {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.codon-cell .aa-tag {
+  font: 700 .76rem var(--font-body);
+  padding: 2px 6px;
+  border-radius: 6px;
+  color: #ffffff;
+  flex: none;
+}
+.codon-cell .aa-tag.stop-tag {
+  background: var(--bad);
+  color: #ffffff;
+}
+.codon-letters {
+  display: inline-flex;
+  gap: 2px;
+}
+.mini-b {
+  display: inline-flex;
+  width: 18px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  font: 800 .75rem var(--font-data);
+}
+.mini-b.A { background: var(--b-a); color: var(--b-a-ink); }
+.mini-b.U { background: var(--b-u); color: var(--b-u-ink); }
+.mini-b.C { background: var(--b-c); color: var(--b-c-ink); }
+.mini-b.G { background: var(--b-g); color: var(--b-g-ink); }
+
+.legend-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .82rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 55%, var(--panel));
+  border: 1px solid var(--line);
+}
+
+.mission-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 10px;
+}
+.mini-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+  align-content: space-between;
+}
+.mini-card.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.mini-card.done {
+  border-color: color-mix(in srgb, var(--good) 50%, var(--line));
+}
+.mini-card h4 { margin: 0; font: 700 .94rem var(--font-display); }
+.mini-card p { margin: 0; font-size: .82rem; color: var(--muted); }
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 20px);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-weight: 650;
+  font-size: .9rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s, transform .22s;
+  max-width: calc(100% - 28px);
+  text-align: center;
+  z-index: 30;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 600px), (max-height: 600px) {
+  header.top { flex-wrap: nowrap; gap: 6px; }
+  header.top > div:first-child { min-width: 0; }
+  .grade { display: none; }
+  h1 { font-size: clamp(.9rem, 3.4vw, 1.25rem); }
+  .header-tools { flex: none; flex-wrap: nowrap; gap: 4px; }
+  .score { padding: 0 3px 0 6px; gap: 3px; font-size: .76rem; white-space: nowrap; }
+  .score svg { width: 15px; height: 15px; }
+  .score button { width: 6.2rem; padding: 2px 4px; line-height: 1.1; white-space: normal; }
+  .theme-icon { display: block; }
+  .theme-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px), (orientation: portrait) and (max-width: 600px) {
+  body {
+    padding-left: max(8px, env(safe-area-inset-left, 0px));
+    padding-right: max(8px, env(safe-area-inset-right, 0px));
+    padding-block: 4px 16px;
+  }
+  .wrap, .layout { gap: 6px; }
+  .stage {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .stage-frame {
+    flex: 1 1 0;
+    min-height: 0;
+    container-type: size;
+    display: grid;
+    place-items: center;
+  }
+  .stage canvas { width: min(100%, 200cqh); }
+  .stagebar { flex: none; padding: 4px 8px; }
+  .stage-status { gap: 3px 5px; }
+  .badge { font-size: .69rem; padding: 2px 6px; overflow-wrap: anywhere; }
+  .panel { min-height: 0; }
+  .mission-card {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    gap: 4px;
+    padding: 5px 6px;
+  }
+  .mission-tabs {
+    flex: none;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .tab { font-size: .71rem; padding: 2px; white-space: nowrap; }
+  .tab-full { display: none; }
+  .tab-compact { display: inline; }
+  .tab.done-tab::after { width: 5px; height: 5px; }
+  .card-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    gap: 6px;
+    padding: 3px;
+  }
+  .card-scroll > :not(#active-panel) { flex: none; }
+  #active-panel { gap: 4px; }
+  .mission-kicker { font-size: .65rem; }
+  .mission-head h3 { font-size: .85rem; line-height: 1.15; }
+  .mission-q { font-size: .78rem; line-height: 1.22; }
+  .opts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .opts > .opt:first-child:nth-last-child(3) { grid-column: 1 / -1; }
+  .opt { font-size: .76rem; line-height: 1.15; padding: 4px 7px; }
+  .ctrl-box { gap: 4px; padding-top: 3px; }
+  .ctrl-box > .actions { order: -1; }
+  .actions { gap: 4px; }
+  .actions button.btn { font-size: .76rem; padding: 4px 6px; line-height: 1.15; }
+  .gate-reason, .goal, .why { font-size: .75rem; line-height: 1.19; }
+  .inspector-strip { padding: 5px 7px; gap: 4px; }
+  .codon-panel { min-width: 0; padding: 7px; gap: 6px; }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 42vw, 350px);
+    gap: 10px;
+    height: calc(100dvh - 64px);
+    align-items: stretch;
+  }
+  .panel { grid-template-rows: minmax(0, 1fr); }
+  #active-panel { flex: 1 0 auto; }
+}
+
+@media (orientation: portrait) and (max-width: 600px) {
+  .stage {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    height: min(40dvh, calc(50vw + 32px));
+    background: var(--panel);
+    box-shadow: 0 -10px 0 var(--bg);
+  }
+  .mission-card { max-height: calc(100dvh - 40dvh - 14px); }
+  #active-panel { flex: 1 1 auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="grade">Ciencia y Tecnología · 4.º secundaria · Genética y biotecnología</div>
+      <h1>Laboratorio del ADN a la proteína</h1>
+    </div>
+    <div class="header-tools">
+      <button class="btn" id="theme-toggle" type="button">
+        <svg class="theme-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.9 13.3A9 9 0 0 1 10.7 3.1a9 9 0 1 0 10.2 10.2Z"/></svg>
+        <span class="theme-label">Usar tema oscuro</span>
+      </button>
+      <div class="score" aria-live="polite">
+        <svg aria-hidden="true"><use href="#star"/></svg>
+        <span id="score">0 / 12</span>
+        <button id="reset-progress" type="button">Borrar progreso</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="stage" aria-label="Escenario celular: núcleo, ribosoma y síntesis de proteínas">
+      <div class="stage-frame">
+        <canvas id="sim" aria-label="Simulación del flujo genético desde el ADN en el núcleo hasta la proteína en el ribosoma"></canvas>
+      </div>
+
+      <div class="stagebar">
+        <div class="stage-status">
+          <span class="badge" id="stage-mode">Transcripción</span>
+          <span class="badge" id="stage-seq">ADN: TAC GGA ATT</span>
+          <span class="badge" id="stage-time">Listo</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <section class="card mission-card" aria-label="Panel de misión y laboratorio">
+        <div class="mission-tabs" id="mission-tabs" role="tablist" aria-label="Elegir misión o laboratorio libre"></div>
+        <div class="card-scroll">
+          <div id="active-panel"></div>
+          <button class="btn" id="toggle-codons" type="button" aria-controls="codon-panel" aria-expanded="false">Tabla de codones</button>
+          <div class="inspector-strip" id="inspector-strip" aria-live="polite">
+            <span class="inspector-pill" id="inspector-pill">
+              <span class="swatch" id="inspector-swatch" style="background:var(--accent)"></span>
+              <span id="inspector-name">Núcleo · Transcripción</span>
+            </span>
+            <span class="inspector-desc" id="inspector-desc">Elige tu predicción y empareja cada base del ADN con su base complementaria del ARN.</span>
+          </div>
+          <section class="codon-panel" id="codon-panel" aria-labelledby="codon-title" hidden>
+            <div class="codon-controls">
+              <div>
+                <h2 id="codon-title" style="margin:0;font:750 1rem var(--font-display)">Código genético estándar (64 codones)</h2>
+                <p class="why" id="codon-subtitle">Busca 1.ª base (pestaña) → 2.ª base → 3.ª base. Toca un codón para seleccionarlo o inspeccionarlo.</p>
+              </div>
+              <div class="codon-first-tabs" id="codon-first-tabs"></div>
+            </div>
+            <div id="codon-grid-body"></div>
+          </section>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="section-block" aria-labelledby="legend-title">
+    <div class="section-head">
+      <h2 id="legend-title">Guía de colores</h2>
+      <p>Cada base y componente conserva el mismo color en todo el laboratorio.</p>
+    </div>
+    <div class="legend-grid">
+      <span class="legend-item"><span class="swatch" style="background:var(--b-a)"></span>A · Adenina</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--b-t)"></span>T · Timina (ADN)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--b-u)"></span>U · Uracilo (ARN)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--b-c)"></span>C · Citosina</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--b-g)"></span>G · Guanina</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--backbone)"></span>Esqueleto de la hebra</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--ribosome)"></span>Ribosoma</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--aa-0)"></span>Aminoácidos (cuentas)</span>
+    </div>
+  </section>
+
+  <section class="section-block" aria-labelledby="missions-title">
+    <div class="section-head">
+      <h2 id="missions-title">Todas las misiones</h2>
+      <p>Predice primero, experimenta en la célula y al final compara tus ideas con el modelo.</p>
+    </div>
+    <div class="mission-grid" id="mission-grid"></div>
+  </section>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------- Pure Genetic Code & Molecular Model (separate from rendering) ----------
+  const DNA_BASES = ['A', 'T', 'C', 'G'];
+  const RNA_BASES = ['A', 'U', 'C', 'G'];
+  const TRANSCRIPTION_MAP = { A: 'U', T: 'A', C: 'G', G: 'C' };
+  const ANTICODON_MAP = { A: 'U', U: 'A', C: 'G', G: 'C' };
+
+  const AMINO_ACIDS = {
+    Ala: { code: 'Ala', nameEs: 'Alanina', colorKey: 'aa-0' },
+    Arg: { code: 'Arg', nameEs: 'Arginina', colorKey: 'aa-1' },
+    Asn: { code: 'Asn', nameEs: 'Asparagina', colorKey: 'aa-2' },
+    Asp: { code: 'Asp', nameEs: 'Ácido aspártico', colorKey: 'aa-3' },
+    Cys: { code: 'Cys', nameEs: 'Cisteína', colorKey: 'aa-4' },
+    Gln: { code: 'Gln', nameEs: 'Glutamina', colorKey: 'aa-5' },
+    Glu: { code: 'Glu', nameEs: 'Ácido glutámico', colorKey: 'aa-6' },
+    Gly: { code: 'Gly', nameEs: 'Glicina', colorKey: 'aa-7' },
+    His: { code: 'His', nameEs: 'Histidina', colorKey: 'aa-0' },
+    Ile: { code: 'Ile', nameEs: 'Isoleucina', colorKey: 'aa-1' },
+    Leu: { code: 'Leu', nameEs: 'Leucina', colorKey: 'aa-2' },
+    Lys: { code: 'Lys', nameEs: 'Lisina', colorKey: 'aa-3' },
+    Met: { code: 'Met', nameEs: 'Metionina', colorKey: 'aa-4' },
+    Phe: { code: 'Phe', nameEs: 'Fenilalanina', colorKey: 'aa-5' },
+    Pro: { code: 'Pro', nameEs: 'Prolina', colorKey: 'aa-6' },
+    Ser: { code: 'Ser', nameEs: 'Serina', colorKey: 'aa-7' },
+    Thr: { code: 'Thr', nameEs: 'Treonina', colorKey: 'aa-0' },
+    Trp: { code: 'Trp', nameEs: 'Triptófano', colorKey: 'aa-1' },
+    Tyr: { code: 'Tyr', nameEs: 'Tirosina', colorKey: 'aa-2' },
+    Val: { code: 'Val', nameEs: 'Valina', colorKey: 'aa-3' }
+  };
+
+  // Complete 64-codon standard genetic code
+  const CODON_TABLE = {
+    UUU: 'Phe', UUC: 'Phe', UUA: 'Leu', UUG: 'Leu',
+    UCU: 'Ser', UCC: 'Ser', UCA: 'Ser', UCG: 'Ser',
+    UAU: 'Tyr', UAC: 'Tyr', UAA: 'STOP', UAG: 'STOP',
+    UGU: 'Cys', UGC: 'Cys', UGA: 'STOP', UGG: 'Trp',
+
+    CUU: 'Leu', CUC: 'Leu', CUA: 'Leu', CUG: 'Leu',
+    CCU: 'Pro', CCC: 'Pro', CCA: 'Pro', CCG: 'Pro',
+    CAU: 'His', CAC: 'His', CAA: 'Gln', CAG: 'Gln',
+    CGU: 'Arg', CGC: 'Arg', CGA: 'Arg', CGG: 'Arg',
+
+    AUU: 'Ile', AUC: 'Ile', AUA: 'Ile', AUG: 'Met',
+    ACU: 'Thr', ACC: 'Thr', ACA: 'Thr', ACG: 'Thr',
+    AAU: 'Asn', AAC: 'Asn', AAA: 'Lys', AAG: 'Lys',
+    AGU: 'Ser', AGC: 'Ser', AGA: 'Arg', AGG: 'Arg',
+
+    GUU: 'Val', GUC: 'Val', GUA: 'Val', GUG: 'Val',
+    GCU: 'Ala', GCC: 'Ala', GCA: 'Ala', GCG: 'Ala',
+    GAU: 'Asp', GAC: 'Asp', GAA: 'Glu', GAG: 'Glu',
+    GGU: 'Gly', GGC: 'Gly', GGA: 'Gly', GGG: 'Gly'
+  };
+
+  function verifyGeneticCode() {
+    const keys = Object.keys(CODON_TABLE);
+    const aaSet = new Set();
+    const stopList = [];
+    const expectedBases = ['U', 'C', 'A', 'G'];
+    let missing = 0;
+    for (const b1 of expectedBases) {
+      for (const b2 of expectedBases) {
+        for (const b3 of expectedBases) {
+          const c = b1 + b2 + b3;
+          const v = CODON_TABLE[c];
+          if (!v) {
+            missing++;
+          } else if (v === 'STOP') {
+            stopList.push(c);
+          } else if (AMINO_ACIDS[v]) {
+            aaSet.add(v);
+          }
+        }
+      }
+    }
+    return {
+      ok: keys.length === 64 && missing === 0 && aaSet.size === 20 && stopList.length === 3,
+      codonCount: keys.length,
+      aminoAcidCount: aaSet.size,
+      stopCount: stopList.length,
+      stopCodons: stopList
+    };
+  }
+
+  function cleanSequence(seq, alphabet = 'RNA') {
+    const valid = alphabet === 'DNA' ? /[^ATCG]/g : /[^AUCG]/g;
+    return String(seq || '').toUpperCase().replace(valid, '');
+  }
+
+  function formatTriplets(seq) {
+    const s = String(seq || '').toUpperCase().replace(/\s+/g, '');
+    return s.replace(/(.{3})(?=.)/g, '$1 ');
+  }
+
+  function transcribe(templateDNA) {
+    const clean = cleanSequence(templateDNA, 'DNA');
+    let out = '';
+    for (let i = 0; i < clean.length; i++) {
+      out += TRANSCRIPTION_MAP[clean[i]] || '';
+    }
+    return out;
+  }
+
+  function translate(mRNA) {
+    const clean = cleanSequence(mRNA, 'RNA');
+    const startIndex = clean.indexOf('AUG');
+    if (startIndex === -1) {
+      return {
+        mRNA: clean,
+        startIndex: -1,
+        codons: [],
+        aminoAcids: [],
+        stopped: false,
+        stopCodon: null,
+        text: ''
+      };
+    }
+
+    const codons = [];
+    const aminoAcids = [];
+    let stopped = false;
+    let stopCodon = null;
+
+    for (let i = startIndex; i + 3 <= clean.length; i += 3) {
+      const codon = clean.slice(i, i + 3);
+      const mapped = CODON_TABLE[codon];
+      const isStop = mapped === 'STOP';
+      codons.push({
+        index: i,
+        codon,
+        aa: mapped,
+        nameEs: isStop ? 'Parada' : (AMINO_ACIDS[mapped]?.nameEs || mapped),
+        isStop
+      });
+      if (isStop) {
+        stopped = true;
+        stopCodon = codon;
+        break;
+      }
+      aminoAcids.push(mapped);
+    }
+
+    return {
+      mRNA: clean,
+      startIndex,
+      codons,
+      aminoAcids,
+      stopped,
+      stopCodon,
+      text: aminoAcids.join('-')
+    };
+  }
+
+  function mutate(seq, kind, pos, base) {
+    const hasT = String(seq || '').toUpperCase().includes('T');
+    const clean = cleanSequence(seq, hasT ? 'DNA' : 'RNA');
+    const normKind = String(kind || 'substitution').toLowerCase();
+    const normBase = String(base || 'A').toUpperCase().replace(hasT ? /[^ATCG]/g : /[^AUCG]/g, '').slice(0, 1) || 'A';
+    const idx = Math.max(0, Math.floor(Number(pos) || 0));
+
+    if (normKind === 'insertion' || normKind === 'ins' || normKind === 'insercion') {
+      const insPos = Math.min(clean.length, idx);
+      return clean.slice(0, insPos) + normBase + clean.slice(insPos);
+    }
+    if (normKind === 'deletion' || normKind === 'del' || normKind === 'delecion') {
+      if (clean.length === 0) return '';
+      const delPos = Math.min(clean.length - 1, idx);
+      return clean.slice(0, delPos) + clean.slice(delPos + 1);
+    }
+    if (clean.length === 0) return '';
+    const subPos = Math.min(clean.length - 1, idx);
+    return clean.slice(0, subPos) + normBase + clean.slice(subPos + 1);
+  }
+
+  function classify(original, mutated) {
+    const orig = cleanSequence(original, 'RNA');
+    const mut = cleanSequence(mutated, 'RNA');
+    const origT = translate(orig);
+    const mutT = translate(mut);
+
+    if (orig === mut) {
+      return {
+        kind: 'none',
+        label: 'Sin mutación',
+        detail: 'La secuencia no cambió.',
+        frameShifted: false,
+        changedAminoAcids: 0,
+        origTranslation: origT,
+        mutTranslation: mutT
+      };
+    }
+
+    const lenDiff = mut.length - orig.length;
+    if (lenDiff !== 0) {
+      const shifted = Math.abs(lenDiff) % 3 !== 0;
+      const op = lenDiff > 0 ? 'inserción' : 'deleción';
+      const maxLen = Math.max(origT.aminoAcids.length, mutT.aminoAcids.length);
+      let diffCount = 0;
+      for (let i = 0; i < maxLen; i++) {
+        if (origT.aminoAcids[i] !== mutT.aminoAcids[i]) diffCount++;
+      }
+      return {
+        kind: shifted ? 'frameshift' : (lenDiff > 0 ? 'insertion' : 'deletion'),
+        label: shifted ? `Corrimiento del marco de lectura (${op})` : `Mutación en marco (${op} múltiple de 3)`,
+        detail: shifted
+          ? 'Se desfasaron todos los tripletes posteriores y cambiaron los aminoácidos siguientes.'
+          : 'Se agregó o quitó un bloque de 3 bases sin desfasar los tripletes siguientes.',
+        frameShifted: shifted,
+        changedAminoAcids: diffCount,
+        origTranslation: origT,
+        mutTranslation: mutT
+      };
+    }
+
+    const maxLen = Math.max(origT.aminoAcids.length, mutT.aminoAcids.length);
+    let diffCount = 0;
+    for (let i = 0; i < maxLen; i++) {
+      if (origT.aminoAcids[i] !== mutT.aminoAcids[i]) diffCount++;
+    }
+
+    if (diffCount === 0 && origT.stopped === mutT.stopped) {
+      return {
+        kind: 'silent',
+        label: 'Mutación silenciosa',
+        detail: 'Cambió una base del codón, pero el aminoácido sigue siendo exactamente el mismo.',
+        frameShifted: false,
+        changedAminoAcids: 0,
+        origTranslation: origT,
+        mutTranslation: mutT
+      };
+    }
+
+    if (mutT.aminoAcids.length < origT.aminoAcids.length && mutT.stopped) {
+      return {
+        kind: 'nonsense',
+        label: 'Mutación sin sentido (parada prematura)',
+        detail: 'Un codón de aminoácido se convirtió en señal de parada y la proteína quedó más corta.',
+        frameShifted: false,
+        changedAminoAcids: diffCount,
+        origTranslation: origT,
+        mutTranslation: mutT
+      };
+    }
+
+    if (origT.stopped && !mutT.stopped) {
+      return {
+        kind: 'nonsense',
+        label: 'Pérdida de codón de parada',
+        detail: 'Desapareció la señal de parada y la lectura continúa hasta el final del tramo.',
+        frameShifted: false,
+        changedAminoAcids: diffCount,
+        origTranslation: origT,
+        mutTranslation: mutT
+      };
+    }
+
+    return {
+      kind: 'missense',
+      label: 'Mutación de cambio de sentido',
+      detail: 'Cambió un codón por otro que codifica un aminoácido diferente.',
+      frameShifted: false,
+      changedAminoAcids: diffCount,
+      origTranslation: origT,
+      mutTranslation: mutT
+    };
+  }
+
+  const codeCheck = verifyGeneticCode();
+
+  window.DnaLab = {
+    DNA_BASES,
+    RNA_BASES,
+    TRANSCRIPTION_MAP,
+    AMINO_ACIDS,
+    CODON_TABLE,
+    codeCheck,
+    verifyGeneticCode,
+    cleanSequence,
+    formatTriplets,
+    transcribe,
+    translate,
+    mutate,
+    classify
+  };
+
+  // ---------- Stage Constants & Loop Variables (declared before startup calls) ----------
+  const W = 900;
+  const H = 450;
+  const STEP = 1 / 60;
+  const M1_DNA = 'TACGGAATT';
+  const M2_MRNA = 'AUGUUUGGCUAA';
+  const M3_MRNA = 'AUGCCUGAGGGCUAA';
+  const M4_MRNA = 'AUGGCUUACGGAUGCUAA';
+
+  const DUR_M1_TRANSCRIBE = 5.0;
+  const DUR_M2_TRANSLATE = 5.5;
+  const DUR_M3_MISSENSE = 5.0;
+  const DUR_M3_SILENT = 4.2;
+  const DUR_M4_SUB = 4.5;
+  const DUR_M4_INS = 5.5;
+  const DUR_M4_BOTH = 6.0;
+  const DUR_LIBRE_TRANSCRIBE = 5.0;
+  const DUR_LIBRE_TRANSLATE = 5.5;
+  const DUR_LIBRE_MUTATE = 5.0;
+
+  const LIBRE_PRESETS = [
+    { id: 'm1', label: 'M1 · ADN TAC GGA ATT', dna: M1_DNA, rna: transcribe(M1_DNA) },
+    { id: 'm2', label: 'M2 · ARNm AUG UUU GGC UAA', dna: 'TACAAACCGATT', rna: M2_MRNA },
+    { id: 'm3', label: 'M3 · β-globina', dna: 'TACGGACTCCCGATT', rna: M3_MRNA },
+    { id: 'm4', label: 'M4 · Gen corto', dna: 'TACCGAATGCCTACGATT', rna: M4_MRNA }
+  ];
+
+  const sim = document.getElementById('sim');
+  const ctx = sim.getContext('2d');
+  const $ = (id) => document.getElementById(id);
+  const compactLayout = matchMedia('(orientation: landscape) and (max-height: 520px), (orientation: portrait) and (max-width: 600px)');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const darkMedia = matchMedia('(prefers-color-scheme: dark)');
+
+  let rafId = 0;
+  let lastTime = 0;
+  let simAcc = 0;
+  let cssScale = 1;
+  let toastTimer = 0;
+  let hitTargets = [];
+
+  const colors = {};
+  const COLOR_KEYS = [
+    'bg', 'panel', 'stage-bg', 'nucleus-bg', 'cyto-bg', 'ink', 'muted', 'line', 'accent', 'accent-ink',
+    'star', 'good', 'bad',
+    'b-a', 'b-a-ink', 'b-t', 'b-t-ink', 'b-u', 'b-u-ink', 'b-c', 'b-c-ink', 'b-g', 'b-g-ink',
+    'backbone', 'ribosome', 'ribosome-stroke', 'rbc', 'rbc-hi',
+    'aa-0', 'aa-1', 'aa-2', 'aa-3', 'aa-4', 'aa-5', 'aa-6', 'aa-7'
+  ];
+
+  const state = {
+    activeTab: 'm1', // 'm1' | 'm2' | 'm3' | 'm4' | 'libre'
+    mode: 'transcribe', // 'transcribe' | 'translate' | 'hemoglobin' | 'frameshift' | 'libre-mut'
+    // M1 & transcribe state
+    dnaSeq: M1_DNA,
+    builtRna: [],
+    m1Hint: '',
+    // M2 state
+    m2Codons: ['AUG', 'UUU', 'GGC', 'UAA'],
+    m2Solved: 0,
+    m2Hint: '',
+    // M3 state
+    m3Variant: 'normal', // 'normal' | 'missense' | 'silent'
+    m3Seen: { missense: false, silent: false },
+    // M4 state
+    m4Tested: { sub: false, ins: false },
+    m4SubSeq: mutate(M4_MRNA, 'substitution', 3, 'A'),
+    m4InsSeq: mutate(M4_MRNA, 'insertion', 3, 'U'),
+    // Libre state
+    librePreset: 'm4',
+    libreSeq: M4_MRNA,
+    libreDna: 'TACCGAATGCCTACGATT',
+    libreKind: 'substitution',
+    librePos: 3,
+    libreBase: 'A',
+    libreMutatedSeq: mutate(M4_MRNA, 'substitution', 3, 'A'),
+    libreMode: 'translate', // 'transcribe' | 'translate' | 'mutate'
+    // Codon table UI state
+    codonPanelOpen: false,
+    codonFirstTab: 'A', // 'U' | 'C' | 'A' | 'G' | 'ALL'
+    selectedCodon: null,
+    // Animation state (all main events 4-8 s)
+    anim: {
+      active: false,
+      kind: '', // 'm1-transcribe' | 'm2-translate' | 'm3-missense' | 'm3-silent' | 'm4-sub' | 'm4-ins' | 'm4-both' | 'libre-transcribe' | 'libre-translate' | 'libre-mutate'
+      elapsed: 0,
+      dur: 5.0,
+      progress: 0,
+      finishedOnce: false
+    },
+    pulseClock: 0,
+    flashRing: null, // { x, y, color, t }
+    confetti: [],
+    dirty: true
+  };
+
+  // ---------- Theme Management ----------
+  const THEME_STORAGE_KEY = 'eval-adn-theme';
+  const fontFamily = getComputedStyle(document.body).fontFamily;
+  const dataFont = getComputedStyle(document.documentElement).getPropertyValue('--font-data').trim() || 'monospace';
+
+  function isDarkEffective() {
+    const attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'dark') return true;
+    if (attr === 'light') return false;
+    return darkMedia.matches;
+  }
+
+  function syncThemeButton() {
+    const btn = $('theme-toggle');
+    if (!btn) return;
+    btn.querySelector('.theme-label').textContent = isDarkEffective() ? 'Usar tema claro' : 'Usar tema oscuro';
+  }
+
+  function readColors() {
+    const cs = getComputedStyle(document.documentElement);
+    for (const k of COLOR_KEYS) {
+      colors[k] = cs.getPropertyValue('--' + k).trim();
+    }
+    syncThemeButton();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  try {
+    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+    if (savedTheme === 'light' || savedTheme === 'dark') {
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    }
+  } catch { /* storage blocked */ }
+
+  // ---------- Helpers ----------
+  const formatSeconds = (seconds) => seconds.toFixed(1).replace('.', ',');
+
+  function clamp(v, lo, hi) {
+    return Math.min(hi, Math.max(lo, v));
+  }
+
+  function easeInOut(t) {
+    return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  }
+
+  function baseColor(b) {
+    if (b === 'A') return colors['b-a'];
+    if (b === 'T') return colors['b-t'];
+    if (b === 'U') return colors['b-u'];
+    if (b === 'C') return colors['b-c'];
+    if (b === 'G') return colors['b-g'];
+    return colors.backbone;
+  }
+
+  function baseInk(b) {
+    if (b === 'A') return colors['b-a-ink'];
+    if (b === 'T') return colors['b-t-ink'];
+    if (b === 'U') return colors['b-u-ink'];
+    if (b === 'C') return colors['b-c-ink'];
+    if (b === 'G') return colors['b-g-ink'];
+    return colors.ink;
+  }
+
+  function aaColor(code) {
+    const info = AMINO_ACIDS[code];
+    return info ? colors[info.colorKey] : colors.bad;
+  }
+
+  function pairingHintForDnaBase(dnaBase, pos) {
+    return `Mira la base ${pos + 1} del ADN (${dnaBase}). Recuerda la regla de pares: A se une con U (en el ARN) o T (en el ADN), y C siempre se une con G.`;
+  }
+
+  function codonSearchHint(codon, idx) {
+    return `Para el codón ${idx + 1} (${codon}): abre la pestaña de la 1.ª base «${codon[0]}», busca la columna de la 2.ª base «${codon[1]}» y la 3.ª base «${codon[2]}».`;
+  }
+
+  // ---------- Missions Definition ----------
+  const STAR = '<svg aria-hidden="true"><use href="#star"/></svg>';
+  const MISSIONS = [
+    {
+      id: 'm1',
+      tab: 'M1 · ARN',
+      compactTab: 'ARN',
+      kicker: 'Misión 1 · Transcripción',
+      title: '¿Qué dirá el ARN mensajero?',
+      ask: 'Si una hebra del ADN dice TAC GGA ATT, ¿qué dirá el ARN mensajero?',
+      options: ['AUG CCU UAA', 'ATG CCT TAA', 'TAC GGA ATT'],
+      correct: 0,
+      actionLabel: 'Ver transcripción (5 s)',
+      setup() {
+        setupM1();
+      },
+      goalText() {
+        if (state.anim.active && state.anim.kind === 'm1-transcribe') {
+          return `Meta: transcribiendo en el núcleo… ${formatSeconds(Math.min(DUR_M1_TRANSCRIBE, state.anim.elapsed))} / ${formatSeconds(DUR_M1_TRANSCRIBE)} s`;
+        }
+        return `Meta: construye el ARNm base por base (${state.builtRna.length} / 9) y mira la transcripción`;
+      },
+      isDone() {
+        return state.builtRna.length === 9 && state.anim.finishedOnce && !state.anim.active;
+      },
+      explain: 'El ARN mensajero se copia por complementariedad desde la hebra molde del ADN (T→A, A→U, C→G, G→C) y usa uracilo (U) en vez de timina (T). Así, TAC GGA ATT se transcribe como AUG CCU UAA.',
+      follow: {
+        ask: '¿Dónde ocurre la transcripción en una célula eucariota?',
+        options: ['En el núcleo', 'En los ribosomas del citoplasma', 'En la membrana celular'],
+        correct: 0,
+        feedback: '¡Exacto! El ADN queda protegido dentro del núcleo; allí se copia en ARN mensajero, que luego sale por un poro nuclear hacia el ribosoma.'
+      }
+    },
+    {
+      id: 'm2',
+      tab: 'M2 · Proteína',
+      compactTab: 'Proteína',
+      kicker: 'Misión 2 · Traducción',
+      title: '¿Qué proteína corta sale de AUG UUU GGC UAA?',
+      ask: 'El ribosoma va a leer AUG UUU GGC UAA. ¿Qué proteína corta se forma?',
+      options: ['Met-Phe-Gly y se detiene', 'Met-Phe-Gly-Stop-Leu', 'No sale nada'],
+      correct: 0,
+      actionLabel: 'Traducir en ribosoma (5,5 s)',
+      setup() {
+        setupM2();
+      },
+      goalText() {
+        if (state.anim.active && state.anim.kind === 'm2-translate') {
+          return `Meta: traduciendo en el ribosoma… ${formatSeconds(Math.min(DUR_M2_TRANSLATE, state.anim.elapsed))} / ${formatSeconds(DUR_M2_TRANSLATE)} s`;
+        }
+        return `Meta: traduce cada codón con la tabla (${state.m2Solved} / 4) y observa el ribosoma`;
+      },
+      isDone() {
+        return state.m2Solved >= 4 && state.anim.finishedOnce && !state.anim.active;
+      },
+      explain: 'Cada 3 bases (1 codón) indican 1 aminoácido: AUG = Met (inicio), UUU = Phe, GGC = Gly. UAA no añade ningún aminoácido: es una señal de parada que detiene al ribosoma.',
+      follow: {
+        ask: '¿El codón UAA agrega un aminoácido llamado «Stop»?',
+        options: ['No: UAA solo detiene el ribosoma', 'Sí: agrega un aminoácido Stop al final'],
+        correct: 0,
+        feedback: '¡Bien! Los codones de parada (UAA, UAG y UGA) no tienen ARNt ni aminoácido; solo indican que la proteína terminó.'
+      }
+    },
+    {
+      id: 'm3',
+      tab: 'M3 · Hemoglobina',
+      compactTab: 'Hb',
+      kicker: 'Misión 3 · Mutación puntual',
+      title: 'GAG → GUG en la hemoglobina: ¿importa?',
+      ask: 'En el gen de la β-globina (AUG CCU GAG GGC UAA), cambia una sola letra: GAG → GUG. ¿Importa?',
+      options: [
+        'Sí: cambia un aminoácido y la hemoglobina se deforma (anemia falciforme)',
+        'No: una letra no cambia nada',
+        'Se borra todo el gen'
+      ],
+      correct: 0,
+      actionLabel: 'Aplicar GAG → GUG (5 s)',
+      setup() {
+        setupM3();
+      },
+      goalText() {
+        if (state.anim.active && (state.anim.kind === 'm3-missense' || state.anim.kind === 'm3-silent')) {
+          return `Meta: comparando proteínas y glóbulo rojo… ${formatSeconds(state.anim.elapsed)} / ${formatSeconds(state.anim.dur)} s`;
+        }
+        return `Meta: prueba GAG → GUG ${state.m3Seen.missense ? '✓' : '○'} y silenciosa GGC → GGU ${state.m3Seen.silent ? '✓' : '○'}`;
+      },
+      isDone() {
+        return state.m3Seen.missense && state.m3Seen.silent && !state.anim.active;
+      },
+      explain: 'GAG → GUG es una mutación puntual de cambio de sentido: cambia Glu (ácido glutámico) por Val (valina), las moléculas de hemoglobina S se pegan en fibras rígidas y el glóbulo rojo toma forma de hoz (anemia falciforme). En cambio, GGC → GGU es una mutación silenciosa: ambos codones dan Gly (glicina) y la proteína no cambia.',
+      follow: {
+        ask: '¿Por qué GGC → GGU no cambió la proteína?',
+        options: [
+          'Porque varios codones distintos codifican el mismo aminoácido (Gly)',
+          'Porque el ribosoma corrige las mutaciones de la última letra'
+        ],
+        correct: 0,
+        feedback: '¡Correcto! Como 61 codones se reparten entre 20 aminoácidos, varios codones son sinónimos: eso permite que algunas mutaciones sean silenciosas.'
+      }
+    },
+    {
+      id: 'm4',
+      tab: 'M4 · Marco',
+      compactTab: 'Marco',
+      kicker: 'Misión 4 · Corrimiento del marco',
+      title: '¿Qué daña más: cambiar o agregar una letra?',
+      ask: 'En el gen AUG GCU UAC GGA UGC UAA, ¿qué cambia más la proteína: sustituir una letra o agregar una letra?',
+      options: [
+        'Agregar una letra: corre el marco de lectura y cambia todo lo que sigue',
+        'Cambiar una letra siempre es peor',
+        'Son iguales'
+      ],
+      correct: 0,
+      actionLabel: 'Comparar ambas (6 s)',
+      setup() {
+        setupM4();
+      },
+      goalText() {
+        if (state.anim.active && state.anim.kind.startsWith('m4-')) {
+          return `Meta: traduciendo comparación… ${formatSeconds(state.anim.elapsed)} / ${formatSeconds(state.anim.dur)} s`;
+        }
+        return `Meta: prueba sustitución ${state.m4Tested.sub ? '✓' : '○'} e inserción ${state.m4Tested.ins ? '✓' : '○'} y compara`;
+      },
+      isDone() {
+        return state.m4Tested.sub && state.m4Tested.ins && !state.anim.active;
+      },
+      explain: 'Sustituir una letra cambia solo un codón (aquí Ala → Thr, 1 de 5 aminoácidos). Agregar una letra produce un corrimiento del marco de lectura: todos los tripletes posteriores se desfasan, cambian los 5 aminoácidos siguientes y hasta se pierde la señal de parada.',
+      follow: {
+        ask: 'Si se insertan 3 letras juntas entre dos codones, ¿se corre el marco de lectura de todo lo que sigue?',
+        options: [
+          'No: se agrega 1 aminoácido y los codones siguientes conservan su lectura',
+          'Sí: cambian todos los aminoácidos siguientes igual que al insertar 1 letra'
+        ],
+        correct: 0,
+        feedback: '¡Exacto! Como la lectura va de 3 en 3 bases, insertar o borrar 1 o 2 letras desfasará todo el marco, mientras que un múltiplo de 3 mantiene el marco del resto.'
+      }
+    }
+  ];
+  const TOTAL_STARS = MISSIONS.length * 3;
+
+  // ---------- Storage (safe when blocked) ----------
+  const STORAGE_KEY = 'eval-adn-progress';
+  let progress = {};
+  try {
+    progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+  } catch {
+    progress = {};
+  }
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    } catch { /* storage unavailable */ }
+  }
+
+  function prog(id) {
+    if (!progress[id]) {
+      progress[id] = { pred: null, done: false, fol: null };
+    }
+    return progress[id];
+  }
+
+  function starsFor(m) {
+    const p = prog(m.id);
+    return [
+      p.done,
+      p.done && p.pred === m.correct,
+      p.fol === m.follow.correct
+    ];
+  }
+
+  // ---------- Scenario Setups ----------
+  function stopAnim() {
+    state.anim.active = false;
+    state.anim.elapsed = 0;
+    state.anim.progress = 0;
+  }
+
+  function setupM1() {
+    stopAnim();
+    state.mode = 'transcribe';
+    state.dnaSeq = M1_DNA;
+    state.builtRna = [];
+    state.m1Hint = '';
+    state.anim.finishedOnce = false;
+    setCodonPanelOpen(false);
+    updateInspector('nucleo', 'Núcleo · Transcripción', 'Empareja cada base del ADN (TAC GGA ATT) con su base del ARN.');
+    updateStageBar();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function setupM2() {
+    stopAnim();
+    state.mode = 'translate';
+    state.m2Codons = ['AUG', 'UUU', 'GGC', 'UAA'];
+    state.m2Solved = 0;
+    state.m2Hint = '';
+    state.selectedCodon = null;
+    state.anim.finishedOnce = false;
+    const p = prog('m2');
+    setCodonPanelOpen(p.pred !== null);
+    updateInspector('ribosoma', 'Citoplasma · Ribosoma', 'Elige tu predicción y usa la tabla de 64 codones para traducir AUG UUU GGC UAA.');
+    updateStageBar();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function setupM3() {
+    stopAnim();
+    state.mode = 'hemoglobin';
+    state.m3Variant = 'normal';
+    state.m3Seen = { missense: false, silent: false };
+    state.anim.finishedOnce = false;
+    setCodonPanelOpen(false);
+    updateInspector('rbc', 'Hemoglobina A (normal)', 'Observa el gen sano (AUG CCU GAG GGC UAA) y el glóbulo rojo normal.');
+    updateStageBar();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function setupM4() {
+    stopAnim();
+    state.mode = 'frameshift';
+    state.m4Tested = { sub: false, ins: false };
+    state.anim.finishedOnce = false;
+    setCodonPanelOpen(false);
+    updateInspector('marco', 'Gen AUG GCU UAC GGA UGC UAA', 'Compara qué pasa al cambiar 1 letra o agregar 1 letra.');
+    updateStageBar();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function startAnim(kind, dur) {
+    state.anim.active = true;
+    state.anim.kind = kind;
+    state.anim.elapsed = 0;
+    state.anim.dur = dur;
+    state.anim.progress = 0;
+    updateStageBar();
+    renderActivePanel();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function setCodonPanelOpen(open) {
+    state.codonPanelOpen = Boolean(open);
+    const panel = $('codon-panel');
+    const toggle = $('toggle-codons');
+    if (panel) panel.hidden = !state.codonPanelOpen;
+    if (toggle) toggle.setAttribute('aria-expanded', String(state.codonPanelOpen));
+    if (state.codonPanelOpen) renderCodonTable();
+  }
+
+  function scrollToCodons() {
+    const panel = $('codon-panel');
+    const scroll = panel.closest('.card-scroll');
+    const behavior = reduceMotion.matches ? 'auto' : 'smooth';
+    if (getComputedStyle(scroll).overflowY === 'auto') {
+      scroll.scrollTo({ top: scroll.scrollTop + panel.getBoundingClientRect().top - scroll.getBoundingClientRect().top - 3, behavior });
+    } else {
+      panel.scrollIntoView({ behavior, block: 'nearest' });
+    }
+  }
+
+  function updateInspector(kind, title, desc) {
+    const sw = $('inspector-swatch');
+    const nm = $('inspector-name');
+    const ds = $('inspector-desc');
+    if (!sw || !nm || !ds) return;
+    const map = {
+      nucleo: 'var(--ribosome-stroke)',
+      ribosoma: 'var(--ribosome)',
+      rbc: 'var(--rbc)',
+      marco: 'var(--accent)',
+      A: 'var(--b-a)',
+      T: 'var(--b-t)',
+      U: 'var(--b-u)',
+      C: 'var(--b-c)',
+      G: 'var(--b-g)'
+    };
+    sw.style.background = map[kind] || 'var(--accent)';
+    nm.textContent = title;
+    ds.textContent = desc;
+  }
+
+  function updateStageBar() {
+    const bMode = $('stage-mode');
+    const bSeq = $('stage-seq');
+    const bTime = $('stage-time');
+    const a = state.anim;
+
+    if (state.mode === 'transcribe') {
+      bMode.textContent = 'Transcripción (ADN → ARNm)';
+      bSeq.textContent = `ADN: ${formatTriplets(state.dnaSeq)}`;
+      bTime.textContent = a.active ? `${formatSeconds(a.elapsed)} / ${formatSeconds(a.dur)} s` : `${state.builtRna.length}/${state.dnaSeq.length} bases`;
+      bTime.className = 'badge ' + (state.builtRna.length === state.dnaSeq.length && !a.active ? 'good' : '');
+    } else if (state.mode === 'translate') {
+      bMode.textContent = 'Traducción (Ribosoma)';
+      const seq = state.activeTab === 'libre' ? state.libreSeq : M2_MRNA;
+      bSeq.textContent = `ARNm: ${formatTriplets(seq)}`;
+      bTime.textContent = a.active ? `${formatSeconds(a.elapsed)} / ${formatSeconds(a.dur)} s` : (a.finishedOnce ? 'Proteína lista' : 'En espera');
+      bTime.className = 'badge ' + (a.finishedOnce && !a.active ? 'good' : '');
+    } else if (state.mode === 'hemoglobin') {
+      bMode.textContent = 'Hemoglobina (β-globina)';
+      bSeq.textContent = state.m3Variant === 'missense' ? 'GAG → GUG (HbS)' : (state.m3Variant === 'silent' ? 'GGC → GGU' : 'Normal: AUG CCU GAG GGC UAA');
+      bTime.textContent = a.active ? `${formatSeconds(a.elapsed)} / ${formatSeconds(a.dur)} s` : (state.m3Variant === 'missense' ? 'Forma falciforme' : 'Forma normal');
+      bTime.className = 'badge ' + (state.m3Variant === 'missense' ? 'bad' : 'good');
+    } else if (state.mode === 'frameshift') {
+      bMode.textContent = 'Comparación de mutaciones';
+      bSeq.textContent = `Base: ${formatTriplets(M4_MRNA)}`;
+      bTime.textContent = a.active ? `${formatSeconds(a.elapsed)} / ${formatSeconds(a.dur)} s` : 'Sustitución vs. Inserción';
+      bTime.className = 'badge';
+    } else {
+      bMode.textContent = 'Laboratorio libre · Mutación';
+      bSeq.textContent = `ARNm: ${formatTriplets(state.libreSeq)}`;
+      bTime.textContent = a.active ? `${formatSeconds(a.elapsed)} / ${formatSeconds(a.dur)} s` : classify(state.libreSeq, state.libreMutatedSeq).label;
+      bTime.className = 'badge';
+    }
+  }
+
+  function checkMission(id) {
+    if (state.activeTab !== id) return;
+    const m = MISSIONS.find((x) => x.id === id);
+    if (!m) return;
+    const p = prog(id);
+    const goalEl = document.querySelector('#active-panel .goal');
+    if (goalEl) goalEl.textContent = m.goalText();
+
+    if (!p.done && m.isDone()) {
+      if (p.pred === null) {
+        toast('Elige primero tu predicción para completar la misión.');
+        return;
+      }
+      p.done = true;
+      saveProgress();
+      toast(`¡Misión cumplida! ${m.title}`);
+      celebrate();
+      renderMissionUI();
+    } else {
+      saveProgress();
+    }
+  }
+
+  // ---------- Fixed-Step Simulation ----------
+  function stepSim(dt) {
+    if (!reduceMotion.matches) {
+      state.pulseClock += dt;
+    }
+
+    if (state.flashRing) {
+      if (state.pulseClock - state.flashRing.t > 0.6) {
+        state.flashRing = null;
+      }
+    }
+
+    if (state.anim.active) {
+      const a = state.anim;
+      a.elapsed += dt;
+      a.progress = clamp(a.elapsed / a.dur, 0, 1);
+      updateStageBar();
+      const goalEl = document.querySelector('#active-panel .goal');
+      const curM = MISSIONS.find((x) => x.id === state.activeTab);
+      if (goalEl && curM) goalEl.textContent = curM.goalText();
+
+      if (a.elapsed >= a.dur) {
+        a.active = false;
+        a.elapsed = a.dur;
+        a.progress = 1;
+        a.finishedOnce = true;
+
+        if (a.kind === 'm1-transcribe') {
+          updateInspector('nucleo', 'ARNm en el ribosoma', 'El ARNm AUG CCU UAA salió del núcleo por el poro nuclear hacia el ribosoma.');
+          checkMission('m1');
+        } else if (a.kind === 'm2-translate') {
+          updateInspector('ribosoma', 'Proteína Met-Phe-Gly completa', 'UAA detuvo el ribosoma sin añadir otro aminoácido.');
+          checkMission('m2');
+        } else if (a.kind === 'm3-missense') {
+          state.m3Seen.missense = true;
+          updateInspector('rbc', 'Hemoglobina S (anemia falciforme)', 'Glu cambió por Val; las fibras deforman el glóbulo rojo en forma de hoz.');
+          checkMission('m3');
+        } else if (a.kind === 'm3-silent') {
+          state.m3Seen.silent = true;
+          updateInspector('rbc', 'Mutación silenciosa (GGC → GGU)', 'Ambos codones codifican Gly: la proteína y el glóbulo rojo no cambian.');
+          checkMission('m3');
+        } else if (a.kind === 'm4-sub') {
+          state.m4Tested.sub = true;
+          updateInspector('marco', 'Sustitución (G→A)', 'Solo cambió 1 aminoácido (Ala → Thr). El resto siguió igual.');
+          checkMission('m4');
+        } else if (a.kind === 'm4-ins') {
+          state.m4Tested.ins = true;
+          updateInspector('marco', 'Inserción (+U)', 'Se corrió el marco de lectura: cambiaron los 5 aminoácidos siguientes y se perdió la parada.');
+          checkMission('m4');
+        } else if (a.kind === 'm4-both') {
+          state.m4Tested.sub = true;
+          state.m4Tested.ins = true;
+          updateInspector('marco', 'Comparación completa', 'Sustitución: 1/5 aa cambiado · Inserción: 5/5 aa cambiados y parada perdida.');
+          checkMission('m4');
+        }
+
+        updateStageBar();
+        renderActivePanel();
+      }
+    }
+  }
+
+  // ---------- Canvas Drawing Helpers ----------
+  function resize() {
+    const { width, height } = sim.getBoundingClientRect();
+    if (!width || !height) return;
+    const dpr = window.devicePixelRatio || 1;
+    cssScale = Math.min(width / W, height / H);
+    sim.width = Math.round(width * dpr);
+    sim.height = Math.round(height * dpr);
+    draw();
+  }
+
+  function canvasFont(weight, size, family = fontFamily) {
+    ctx.font = weight + ' ' + Math.max(size, 11 / cssScale) + 'px ' + family;
+  }
+
+  // Keep labels inside their assigned region without compressing the letters.
+  function drawLabel(text, x, y, maxWidth, wrap = false) {
+    if (wrap && ctx.measureText(text).width > maxWidth) {
+      const words = text.split(' ');
+      let line = words.shift();
+      while (words.length && ctx.measureText(line + ' ' + words[0]).width <= maxWidth) {
+        line += ' ' + words.shift();
+      }
+      drawLabel(line, x, y, maxWidth);
+      drawLabel(words.join(' '), x, y + Math.max(16, 13 / cssScale), maxWidth);
+      return;
+    }
+    if (ctx.measureText(text).width > maxWidth) {
+      while (text.length && ctx.measureText(text + '…').width > maxWidth) text = text.slice(0, -1);
+      text = text.trimEnd() + '…';
+    }
+    ctx.fillText(text, x, y);
+  }
+
+  function roundRectFill(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function roundRectStroke(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    ctx.stroke();
+  }
+
+  function drawBaseTile(x, y, w, h, base, opts = {}) {
+    const r = opts.r ?? 8;
+    const dimmed = opts.dimmed;
+    ctx.save();
+    if (dimmed) ctx.globalAlpha = 0.35;
+    ctx.fillStyle = base ? baseColor(base) : colors.panel;
+    roundRectFill(x, y, w, h, r);
+    ctx.strokeStyle = opts.highlight ? colors.accent : (base ? 'rgba(0,0,0,0.18)' : colors.line);
+    ctx.lineWidth = opts.highlight ? 3 : 1.5;
+    if (!base) ctx.setLineDash([4, 3]);
+    roundRectStroke(x, y, w, h, r);
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = base ? baseInk(base) : colors.muted;
+    canvasFont(800, opts.fontSize || 18, dataFont);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(base || '?', x + w / 2, y + h / 2 + 1);
+    ctx.restore();
+  }
+
+  function drawRibosomeBody(cx, cy, w, h, label) {
+    ctx.save();
+    // Large upper subunit
+    ctx.fillStyle = colors.ribosome;
+    ctx.strokeStyle = colors['ribosome-stroke'];
+    ctx.lineWidth = 2.5;
+    roundRectFill(cx - w * 0.46, cy - h * 0.5, w * 0.92, h * 0.62, h * 0.28);
+    roundRectStroke(cx - w * 0.46, cy - h * 0.5, w * 0.92, h * 0.62, h * 0.28);
+    // Small lower subunit
+    roundRectFill(cx - w * 0.38, cy + h * 0.14, w * 0.76, h * 0.36, h * 0.16);
+    roundRectStroke(cx - w * 0.38, cy + h * 0.14, w * 0.76, h * 0.36, h * 0.16);
+    if (label) {
+      ctx.fillStyle = colors.ink;
+      canvasFont(700, 12);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, cx, cy + h * 0.32, w * 0.7);
+    }
+    ctx.restore();
+  }
+
+  function drawBeadChain(startX, y, aminoAcids, opts = {}) {
+    const r = opts.radius || 21;
+    const stepX = opts.stepX || (r * 2 + 12);
+    const diffAt = opts.diffSet || null;
+    for (let i = 0; i < aminoAcids.length; i++) {
+      const code = aminoAcids[i];
+      const cx = startX + i * stepX;
+      if (i > 0) {
+        ctx.strokeStyle = colors.backbone;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cx - stepX + r, y);
+        ctx.lineTo(cx - r, y);
+        ctx.stroke();
+      }
+      ctx.save();
+      ctx.fillStyle = aaColor(code);
+      ctx.beginPath();
+      ctx.arc(cx, y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = (diffAt && diffAt.has(i)) ? colors.bad : 'rgba(0,0,0,0.22)';
+      ctx.lineWidth = (diffAt && diffAt.has(i)) ? 3.5 : 1.5;
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      canvasFont(700, r >= 20 ? 12 : 10);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(code, cx, y + 0.5);
+      ctx.restore();
+    }
+  }
+
+  function drawHeaderLine(title, shortTitle, rightText) {
+    canvasFont(700, 13, dataFont);
+    const rightWidth = Math.min(380, ctx.measureText(rightText).width);
+    ctx.fillStyle = colors.accent;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    drawLabel(rightText, W - 20, 18, 380);
+
+    canvasFont(700, 14);
+    const titleWidth = W - rightWidth - 58;
+    ctx.fillStyle = colors.ink;
+    ctx.textAlign = 'left';
+    drawLabel(ctx.measureText(title).width <= titleWidth ? title : shortTitle, 20, 18, titleWidth);
+  }
+
+  // ---------- View 1: Nucleus Transcription (DNA bubble -> mRNA -> Cytoplasm pore) ----------
+  function drawTranscriptionView() {
+    const dna = state.dnaSeq;
+    const n = dna.length;
+    const a = state.anim;
+    const isAnim = a.active && (a.kind === 'm1-transcribe' || a.kind === 'libre-transcribe');
+    const p = isAnim ? a.progress : (a.finishedOnce ? 1 : 0);
+
+    // Compartments: Top = Núcleo, Bottom = Citoplasma
+    ctx.fillStyle = colors['nucleus-bg'];
+    roundRectFill(16, 36, W - 32, 224, 14);
+    ctx.fillStyle = colors['cyto-bg'];
+    roundRectFill(16, 272, W - 32, 162, 14);
+
+    // Nuclear membrane with pore
+    const poreL = 408;
+    const poreR = 492;
+    ctx.strokeStyle = colors.backbone;
+    ctx.lineWidth = 4;
+    ctx.setLineDash([12, 6]);
+    ctx.beginPath();
+    ctx.moveTo(22, 266); ctx.lineTo(poreL, 266);
+    ctx.moveTo(poreR, 266); ctx.lineTo(W - 22, 266);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = colors.muted;
+    canvasFont(700, 11);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('NÚCLEO (ADN protegido)', 30, 52);
+    ctx.fillText('CITOPLASMA', 30, 290);
+    ctx.textAlign = 'center';
+    ctx.fillText('Poro nuclear', (poreL + poreR) / 2, 286);
+
+    drawHeaderLine('Transcripción en el núcleo: ADN → ARNm', 'Transcripción: ADN → ARNm', `Bases: ${state.builtRna.length} / ${n}`);
+
+    // DNA double helix ends + open transcription bubble
+    const tileW = n <= 10 ? 54 : Math.floor((740 - (n - 1) * 4 - Math.floor((n - 1) / 3) * 6) / n);
+    const tileH = n <= 10 ? 50 : 40;
+    const gap = n <= 10 ? 6 : 4;
+    const codonExtra = n <= 10 ? 12 : 6;
+    const totalW = n * tileW + (n - 1) * gap + Math.floor((n - 1) / 3) * codonExtra;
+    const startX = (W - totalW) / 2;
+
+    const tileX = (i) => startX + i * (tileW + gap) + Math.floor(i / 3) * codonExtra;
+    const dnaY = 98;
+    const mrnaY = 166;
+
+    // Helix twisted strands on left and right of open bubble (leave x=24..96 clear for strand labels)
+    const leftEdge = startX - 16;
+    const rightEdge = startX + totalW + 16;
+    const helixLeftStart = 96;
+    const helixRightEnd = W - 28;
+    ctx.strokeStyle = colors.backbone;
+    ctx.lineWidth = 3.5;
+
+    // Left helix
+    for (let s = 0; s < 2; s++) {
+      ctx.beginPath();
+      for (let t = 0; t <= 20; t++) {
+        const u = t / 20;
+        const hx = helixLeftStart + u * (leftEdge - helixLeftStart);
+        const amp = (1 - u * 0.25) * 16;
+        const hy = 104 + Math.sin(u * Math.PI * 2.5 + s * Math.PI) * amp;
+        if (t === 0) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
+      }
+      ctx.stroke();
+    }
+    // Right helix
+    for (let s = 0; s < 2; s++) {
+      ctx.beginPath();
+      for (let t = 0; t <= 20; t++) {
+        const u = t / 20;
+        const hx = rightEdge + u * (helixRightEnd - rightEdge);
+        const amp = (0.75 + u * 0.25) * 16;
+        const hy = 104 + Math.sin(u * Math.PI * 2.5 + s * Math.PI) * amp;
+        if (t === 0) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
+      }
+      ctx.stroke();
+    }
+
+    // Upper separated DNA partner backbone (blank bumps, never reveals coding letters before prediction!)
+    ctx.strokeStyle = colors.backbone;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(leftEdge, 94);
+    ctx.quadraticCurveTo(W / 2, 54, rightEdge, 94);
+    ctx.stroke();
+
+    // Template DNA backbone
+    ctx.beginPath();
+    ctx.moveTo(leftEdge, dnaY + tileH / 2);
+    ctx.lineTo(rightEdge, dnaY + tileH / 2);
+    ctx.stroke();
+
+    // Draw DNA template bases
+    ctx.fillStyle = colors.muted;
+    canvasFont(700, 11);
+    ctx.textAlign = 'left';
+    const moldeSize = parseFloat(ctx.font.match(/([\d.]+)px/)[1]);
+    ctx.textBaseline = 'middle';
+    ctx.fillText('ADN', 28, dnaY + tileH / 2 - moldeSize * 1.1, 66);
+    ctx.fillText('molde', 28, dnaY + tileH / 2 + moldeSize * 0.05, 66);
+    ctx.textBaseline = 'alphabetic';
+
+    const activeIdx = state.builtRna.length;
+    for (let i = 0; i < n; i++) {
+      const tx = tileX(i);
+      const isCur = i === activeIdx && !isAnim && !a.finishedOnce;
+      drawBaseTile(tx, dnaY, tileW, tileH, dna[i], { highlight: isCur, fontSize: n <= 10 ? 18 : 14 });
+    }
+
+    // mRNA strand position (moves out through nuclear pore during animation phase 0.65..1.0)
+    const exitT = isAnim ? clamp((p - 0.65) / 0.35, 0, 1) : (a.finishedOnce ? 1 : 0);
+    const easeExit = easeInOut(exitT);
+    const curMrnaY = mrnaY + easeExit * 172;
+    const exitShift = easeExit * Math.min(95, Math.max(0, (W - 44) - (startX + totalW)));
+    const scanPos = isAnim ? clamp(p / 0.55, 0, 1) * n : (a.finishedOnce ? n : state.builtRna.length);
+
+    // Draw resting / receiving ribosome in cytoplasm on the right
+    const riboX = 765;
+    const riboY = 362;
+    drawRibosomeBody(riboX, riboY, 134, 92, 'Ribosoma');
+
+    // mRNA backbone
+    if (state.builtRna.length > 0) {
+      const firstX = tileX(0);
+      const lastIdx = Math.min(n - 1, state.builtRna.length - 1);
+      const lastX = tileX(lastIdx) + tileW;
+      ctx.strokeStyle = colors.backbone;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(firstX + exitShift, curMrnaY + tileH / 2);
+      ctx.lineTo(lastX + exitShift, curMrnaY + tileH / 2);
+      ctx.stroke();
+    }
+
+    if (exitT === 0) {
+      ctx.fillStyle = colors.muted;
+      canvasFont(700, 11);
+      ctx.textAlign = 'left';
+      ctx.fillText('ARNm', 28, mrnaY - 10);
+    }
+
+    for (let i = 0; i < n; i++) {
+      const tx = tileX(i) + exitShift;
+      const builtBase = state.builtRna[i] || null;
+      const isCur = i === activeIdx && !isAnim && !a.finishedOnce;
+      const pulseGlow = isAnim && i < Math.floor(scanPos) + 1 && p < 0.65;
+
+      // Pairing dashed line while inside nucleus
+      if (builtBase && exitT < 0.15) {
+        ctx.save();
+        ctx.strokeStyle = colors.muted;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(tileX(i) + tileW / 2, dnaY + tileH);
+        ctx.lineTo(tileX(i) + tileW / 2, curMrnaY);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (builtBase || exitT === 0) {
+        drawBaseTile(tx, curMrnaY, tileW, tileH, builtBase, {
+          highlight: isCur || (pulseGlow && Math.floor(scanPos) === i),
+          fontSize: n <= 10 ? 18 : 14
+        });
+      }
+    }
+
+    // Draw RNA Polymerase halo scanning along mRNA during transcription phase
+    if (isAnim && p < 0.65) {
+      const idxF = clamp(scanPos, 0, n - 0.01);
+      const polX = tileX(Math.floor(idxF)) + tileW / 2;
+      ctx.save();
+      ctx.strokeStyle = colors.accent;
+      ctx.lineWidth = 3;
+      ctx.fillStyle = 'rgba(15, 118, 110, 0.12)';
+      roundRectFill(polX - 38, dnaY - 8, 76, (mrnaY - dnaY) + tileH + 16, 18);
+      roundRectStroke(polX - 38, dnaY - 8, 76, (mrnaY - dnaY) + tileH + 16, 18);
+      ctx.fillStyle = colors.accent;
+      canvasFont(700, 11);
+      ctx.textAlign = 'center';
+      ctx.fillText('ARN polimerasa', clamp(polX, 125, W - 125), 234);
+      ctx.restore();
+    }
+
+    // The compact card already provides four touch targets.
+    if (state.activeTab === 'm1' && !isAnim && !a.finishedOnce) {
+      const trayBases = ['A', 'U', 'C', 'G'];
+      const bw = 72;
+      const bh = 56;
+      const bgap = 16;
+      const bx0 = 260;
+      const by = 338;
+
+      ctx.fillStyle = colors.ink;
+      canvasFont(700, 13);
+      ctx.textAlign = 'left';
+      drawLabel(compactLayout.matches ? 'Toca A, U, C o G en la tarjeta para la posición marcada.' : 'Toca una base del ARN para la posición marcada:', 36, 316, W - 72);
+
+      if (!compactLayout.matches) trayBases.forEach((b, idx) => {
+        const bx = bx0 + idx * (bw + bgap);
+        drawBaseTile(bx, by, bw, bh, b, { r: 12, fontSize: 22 });
+        hitTargets.push({ type: 'rna-tile', base: b, box: { x: bx, y: by, w: bw, h: bh } });
+      });
+    } else if (exitT > 0.7) {
+      ctx.fillStyle = colors.good;
+      canvasFont(700, 13);
+      ctx.textAlign = 'center';
+      drawLabel('El ARNm salió del núcleo y llegó al ribosoma en el citoplasma.', W / 2, 418, W - 64);
+    }
+
+    // Tap feedback ring
+    if (state.flashRing) {
+      const k = clamp((state.pulseClock - state.flashRing.t) / 0.5, 0, 1);
+      ctx.save();
+      ctx.strokeStyle = state.flashRing.color;
+      ctx.globalAlpha = 1 - k;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(state.flashRing.x, state.flashRing.y, 26 + k * 24, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // ---------- View 2: Cytoplasm Ribosome Translation ----------
+  function drawTranslationView(seq) {
+    const clean = cleanSequence(seq, 'RNA');
+    const tr = translate(clean);
+    const a = state.anim;
+    const isAnim = a.active && (a.kind === 'm2-translate' || a.kind === 'libre-translate');
+    const p = isAnim ? a.progress : (a.finishedOnce ? 1 : 0);
+
+    // Cytoplasm background
+    ctx.fillStyle = colors['cyto-bg'];
+    roundRectFill(16, 36, W - 32, H - 50, 14);
+    ctx.fillStyle = colors.muted;
+    canvasFont(700, 11);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('CITOPLASMA · RIBOSOMA', 30, 48);
+
+    drawHeaderLine('Traducción en el ribosoma: ARNm → Proteína', 'Traducción: ARNm → proteína', `${tr.codons.length} codones leídos`);
+
+    // mRNA bases across top-center
+    const n = clean.length;
+    const tileW = n <= 12 ? 52 : Math.floor((820 - (n - 1) * 3 - Math.floor((n - 1) / 3) * 8) / n);
+    const tileH = n <= 12 ? 48 : 38;
+    const gap = n <= 12 ? 5 : 3;
+    const codonGap = n <= 12 ? 16 : 8;
+    const totalW = n * tileW + (n - 1) * gap + Math.floor((n - 1) / 3) * codonGap;
+    const startX = (W - totalW) / 2;
+    const mrnaY = 90;
+
+    const tileX = (i) => startX + i * (tileW + gap) + Math.floor(i / 3) * codonGap;
+
+    // Backbone
+    ctx.strokeStyle = colors.backbone;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(startX - 18, mrnaY + tileH / 2);
+    ctx.lineTo(startX + totalW + 18, mrnaY + tileH / 2);
+    ctx.stroke();
+
+    for (let i = 0; i < n; i++) {
+      drawBaseTile(tileX(i), mrnaY, tileW, tileH, clean[i], { fontSize: n <= 12 ? 17 : 13 });
+    }
+
+    // Active codon bracket & ribosome movement
+    const totalSteps = Math.max(1, tr.codons.length);
+    const stepPos = isAnim ? p * totalSteps : (a.finishedOnce ? totalSteps : 0);
+    const activeCodonIdx = Math.min(totalSteps - 1, Math.floor(stepPos));
+    const curCodonObj = tr.codons[activeCodonIdx];
+    const riboCenterX = curCodonObj
+      ? tileX(curCodonObj.index + 1) + tileW / 2
+      : W / 2;
+
+    const calloutX = clamp(riboCenterX, 150, W - 150);
+    const riboY = 236;
+    drawRibosomeBody(riboCenterX, riboY, 210, 128, 'Ribosoma');
+
+    // Codon bracket under active codon
+    if (curCodonObj && (isAnim || a.finishedOnce)) {
+      const bx0 = tileX(curCodonObj.index) - 3;
+      const bx1 = tileX(curCodonObj.index + 2) + tileW + 3;
+      ctx.strokeStyle = colors.accent;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(bx0, mrnaY + tileH + 5);
+      ctx.lineTo(bx0, mrnaY + tileH + 12);
+      ctx.lineTo(bx1, mrnaY + tileH + 12);
+      ctx.lineTo(bx1, mrnaY + tileH + 5);
+      ctx.stroke();
+
+      // Incoming tRNA or Release Factor (inside upper ribosome subunit, clear of mRNA)
+      if (curCodonObj.isStop) {
+        ctx.fillStyle = colors.bad;
+        roundRectFill(calloutX - 128, 178, 256, 32, 9);
+        ctx.fillStyle = '#ffffff';
+        canvasFont(700, 12);
+        ctx.textAlign = 'center';
+        drawLabel(`PARADA (${curCodonObj.codon}): se detiene`, calloutX, 194, 242);
+      } else {
+        const anti = curCodonObj.codon.split('').map((b) => ANTICODON_MAP[b]).join('');
+        ctx.fillStyle = colors.panel;
+        roundRectFill(calloutX - 128, 163, 256, 64, 10);
+        ctx.strokeStyle = colors.accent;
+        ctx.lineWidth = 2;
+        roundRectStroke(calloutX - 128, 163, 256, 64, 10);
+
+        ctx.fillStyle = colors.ink;
+        canvasFont(700, 11, dataFont);
+        ctx.textAlign = 'center';
+        ctx.fillText(`ARNt: ${anti}`, calloutX, 180);
+        ctx.fillStyle = colors.accent;
+        canvasFont(700, 12);
+        drawLabel(`+ ${curCodonObj.aa} (${curCodonObj.nameEs})`, calloutX, 210, 242);
+      }
+    }
+
+    // Revealed amino acid bead chain (ONLY beads already translated by the ribosome!)
+    let revealedCount = 0;
+    if (isAnim) {
+      for (let i = 0; i < tr.codons.length; i++) {
+        if (!tr.codons[i].isStop && stepPos >= i + 0.45) revealedCount++;
+      }
+    } else if (a.finishedOnce) {
+      revealedCount = tr.aminoAcids.length;
+    }
+
+    const revealedAAs = tr.aminoAcids.slice(0, revealedCount);
+    const chainY = 384;
+    ctx.fillStyle = colors.ink;
+    canvasFont(700, 13);
+    ctx.textAlign = 'left';
+    ctx.fillText('Cadena de aminoácidos (proteína):', 36, 338);
+
+    if (revealedAAs.length === 0) {
+      ctx.fillStyle = colors.muted;
+      canvasFont(600, 13);
+      const waitTxt = state.activeTab === 'm2'
+        ? (prog('m2').pred === null
+          ? 'Elige tu predicción arriba para traducir cada codón.'
+          : 'Traduce los 4 codones con la tabla y observa el ribosoma.')
+        : 'Presiona «Traducir» para ver la cadena de aminoácidos.';
+      drawLabel(waitTxt, 36, chainY, W - 72);
+    } else {
+      const chainStartX = 70;
+      const stepBead = Math.min(72, Math.floor((W - 140) / Math.max(1, revealedAAs.length)));
+      drawBeadChain(chainStartX, chainY, revealedAAs, { radius: 24, stepX: stepBead });
+      if (a.finishedOnce && tr.stopped) {
+        ctx.fillStyle = colors.good;
+        canvasFont(700, 13);
+        ctx.textAlign = 'left';
+        drawLabel(`✓ Detenido en ${tr.stopCodon} → ${tr.text}`, 36, 421, W - 72);
+      }
+    }
+
+    // Codon labels above mRNA in M2 (only fill after student solved or animation finished)
+    if (state.activeTab === 'm2') {
+      for (let cIdx = 0; cIdx < 4; cIdx++) {
+        const cx = tileX(cIdx * 3 + 1) + tileW / 2;
+        const solved = cIdx < state.m2Solved || a.finishedOnce;
+        const cStr = state.m2Codons[cIdx];
+        const mapped = CODON_TABLE[cStr];
+        ctx.fillStyle = solved ? (mapped === 'STOP' ? colors.bad : colors.good) : colors.muted;
+        canvasFont(700, 12);
+        ctx.textAlign = 'center';
+        ctx.fillText(solved ? (mapped === 'STOP' ? 'Parada' : mapped) : `Codón ${cIdx + 1}: ?`, cx, mrnaY - 14);
+      }
+    }
+  }
+
+  // ---------- View 3: Hemoglobin S vs Silent Mutation ----------
+  function drawRedBloodCell(cx, cy, sickle, label, sublabel) {
+    ctx.save();
+    ctx.fillStyle = colors.panel;
+    roundRectFill(cx - 102, cy - 92, 204, 184, 14);
+    ctx.strokeStyle = sickle ? colors.bad : colors.line;
+    ctx.lineWidth = sickle ? 2.5 : 1.5;
+    roundRectStroke(cx - 102, cy - 92, 204, 184, 14);
+
+    if (!sickle) {
+      // Normal biconcave disc
+      ctx.fillStyle = colors.rbc;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy - 12, 54, 42, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = colors['rbc-hi'];
+      ctx.globalAlpha = 0.45;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy - 12, 24, 16, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    } else {
+      // Crescent / sickle cell
+      ctx.fillStyle = colors.rbc;
+      ctx.beginPath();
+      ctx.moveTo(cx - 46, cy - 44);
+      ctx.bezierCurveTo(cx + 24, cy - 58, cx + 62, cy + 8, cx - 22, cy + 36);
+      ctx.bezierCurveTo(cx + 12, cy + 10, cx + 2, cy - 30, cx - 46, cy - 44);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ctx.fillStyle = colors.ink;
+    canvasFont(700, 12);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    drawLabel(label, cx, cy + 58, 226);
+    ctx.fillStyle = colors.muted;
+    canvasFont(500, 11);
+    drawLabel(sublabel, cx, cy + 88, 226);
+    ctx.restore();
+  }
+
+  function drawHemoglobinView() {
+    const a = state.anim;
+    const isAnim = a.active && (a.kind === 'm3-missense' || a.kind === 'm3-silent');
+    const p = isAnim ? a.progress : 1;
+
+    ctx.fillStyle = colors['cyto-bg'];
+    roundRectFill(16, 36, W - 32, H - 50, 14);
+    drawHeaderLine('Gen β-globina: comparación de mutaciones puntuales', 'Mutaciones en β-globina', state.m3Variant === 'normal' ? 'Sin mutación' : (state.m3Variant === 'missense' ? 'GAG → GUG' : 'GGC → GGU'));
+
+    const origSeq = M3_MRNA;
+    const origTr = translate(origSeq);
+    const tileW = 34;
+    const tileH = 34;
+    const gap = 3;
+    const cGap = 8;
+    const startX = 34;
+
+    const drawSeqRow = (y, seq, label, mutIdx, revealedBeads, diffSet) => {
+      ctx.fillStyle = colors.ink;
+      canvasFont(700, 13);
+      ctx.textAlign = 'left';
+      drawLabel(label, startX, y - 17, 600);
+      for (let i = 0; i < seq.length; i++) {
+        const tx = startX + i * (tileW + gap) + Math.floor(i / 3) * cGap;
+        drawBaseTile(tx, y, tileW, tileH, seq[i], {
+          highlight: i === mutIdx,
+          fontSize: 13
+        });
+      }
+      const tr = translate(seq);
+      const shown = tr.aminoAcids.slice(0, revealedBeads);
+      if (shown.length > 0) {
+        drawBeadChain(startX + 26, y + 72, shown, { radius: 21, stepX: 68, diffSet });
+      }
+    };
+
+    // Top row: Normal Hemoglobin A
+    drawSeqRow(78, origSeq, 'Hemoglobina A (normal): AUG CCU GAG GGC UAA', -1, 4, null);
+
+    // Bottom row: Mutated variant (hidden before choosing a mutation!)
+    if (state.m3Variant === 'normal') {
+      ctx.fillStyle = colors.panel;
+      roundRectFill(startX, 240, 580, 140, 12);
+      ctx.strokeStyle = colors.line;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([5, 4]);
+      roundRectStroke(startX, 240, 580, 140, 12);
+      ctx.setLineDash([]);
+      ctx.fillStyle = colors.muted;
+      canvasFont(650, 13);
+      ctx.textAlign = 'center';
+      drawLabel('Elige tu predicción y aplica una mutación para comparar aquí.', startX + 290, 302, 548, true);
+      drawRedBloodCell(768, 238, false, 'Glóbulo rojo normal', 'Forma de disco bicóncavo');
+    } else if (state.m3Variant === 'missense') {
+      const mutSeq = mutate(origSeq, 'substitution', 7, 'U'); // GAG -> GUG
+      const beadsCount = isAnim ? Math.min(4, Math.floor(clamp((p - 0.25) / 0.55, 0, 1) * 4) + 1) : 4;
+      const diff = new Set([2]);
+      drawSeqRow(254, mutSeq, 'Hemoglobina S (mutación GAG → GUG): cambio de sentido', 7, beadsCount, diff);
+
+      const showSickle = !isAnim || p >= 0.68;
+      drawRedBloodCell(
+        768, 238, showSickle,
+        showSickle ? 'Glóbulo rojo falciforme' : 'Evaluando hemoglobina…',
+        showSickle ? 'Glu → Val deforma la célula en hoz' : 'Comparando la proteína'
+      );
+      if (!isAnim || p >= 0.7) {
+        ctx.fillStyle = colors.bad;
+        canvasFont(700, 13);
+        ctx.textAlign = 'left';
+        ctx.fillText('Codón 3: Glu → Val (cambia un aminoácido)', startX, 376);
+      }
+    } else {
+      const mutSeq = mutate(origSeq, 'substitution', 11, 'U'); // GGC -> GGU
+      const beadsCount = isAnim ? Math.min(4, Math.floor(clamp((p - 0.25) / 0.55, 0, 1) * 4) + 1) : 4;
+      drawSeqRow(254, mutSeq, 'Mutación silenciosa (GGC → GGU): sin cambio de aminoácido', 11, beadsCount, null);
+      drawRedBloodCell(768, 238, false, 'Glóbulo rojo normal', 'GGC y GGU codifican Gly');
+      if (!isAnim || p >= 0.7) {
+        ctx.fillStyle = colors.good;
+        canvasFont(700, 13);
+        ctx.textAlign = 'left';
+        ctx.fillText('Codón 4: GGC (Gly) → GGU (Gly) · Proteína idéntica', startX, 376);
+      }
+    }
+  }
+
+  // ---------- View 4: Frameshift vs Substitution (and Libre Mutation) ----------
+  function drawFrameshiftView() {
+    const a = state.anim;
+    const isAnim = a.active && a.kind.startsWith('m4-');
+    const p = isAnim ? a.progress : 1;
+
+    ctx.fillStyle = colors['cyto-bg'];
+    roundRectFill(16, 36, W - 32, H - 50, 14);
+    drawHeaderLine('Sustitución vs. Inserción (corrimiento del marco de lectura)', 'Sustitución vs. inserción', 'Gen: AUG GCU UAC GGA UGC UAA');
+
+    const origTr = translate(M4_MRNA);
+    const subTr = translate(state.m4SubSeq);
+    const insTr = translate(state.m4InsSeq);
+
+    const drawLane = (y, title, seq, tr, mutIdx, showRow, diffIndices, note, noteColor) => {
+      ctx.fillStyle = colors.ink;
+      canvasFont(700, 12);
+      ctx.textAlign = 'left';
+      ctx.fillText(title, 30, y);
+
+      if (!showRow) {
+        ctx.fillStyle = colors.panel;
+        roundRectFill(30, y + 12, W - 60, 82, 10);
+        ctx.strokeStyle = colors.line;
+        ctx.setLineDash([5, 4]);
+        roundRectStroke(30, y + 12, W - 60, 82, 10);
+        ctx.setLineDash([]);
+        ctx.fillStyle = colors.muted;
+        canvasFont(600, 12);
+        ctx.textAlign = 'center';
+        drawLabel('Aún no probado — elige tu predicción y pulsa el botón para comparar.', W / 2, y + 45, W - 84, true);
+        return;
+      }
+
+      const tileW = 24;
+      const tileH = 26;
+      const gap = 2;
+      const cGap = 7;
+      for (let i = 0; i < seq.length; i++) {
+        const tx = 30 + i * (tileW + gap) + Math.floor(i / 3) * cGap;
+        drawBaseTile(tx, y + 14, tileW, tileH, seq[i], {
+          highlight: i === mutIdx,
+          fontSize: 11,
+          r: 5
+        });
+      }
+
+      const maxBeads = tr.aminoAcids.length;
+      const count = (isAnim && ((a.kind === 'm4-both') || (a.kind === 'm4-sub' && mutIdx === 3 && seq.length === 18) || (a.kind === 'm4-ins' && seq.length === 19)))
+        ? Math.min(maxBeads, Math.floor(clamp((p - 0.15) / 0.72, 0, 1) * maxBeads) + 1)
+        : maxBeads;
+
+      drawBeadChain(52, y + 66, tr.aminoAcids.slice(0, count), {
+        radius: 17,
+        stepX: 46,
+        diffSet: diffIndices
+      });
+
+      if (!isAnim || p >= 0.85) {
+        ctx.fillStyle = noteColor;
+        canvasFont(700, 12);
+        ctx.textAlign = 'left';
+        drawLabel(note, 360, y + 66, W - 392, true);
+      }
+    };
+
+    // Row 1: Original
+    drawLane(56, '1. Gen original (5 aminoácidos + parada UAA)', M4_MRNA, origTr, -1, true, null, 'Met-Ala-Tyr-Gly-Cys (se detiene)', colors.ink);
+
+    // Row 2: Substitution
+    const showSub = state.m4Tested.sub || (isAnim && (a.kind === 'm4-sub' || a.kind === 'm4-both'));
+    drawLane(182, '2. Sustitución (cambia G→A en posición 4)', state.m4SubSeq, subTr, 3, showSub, new Set([1]), 'Solo cambia 1 aminoácido (Ala → Thr)', colors.accent);
+
+    // Row 3: Insertion
+    const showIns = state.m4Tested.ins || (isAnim && (a.kind === 'm4-ins' || a.kind === 'm4-both'));
+    drawLane(308, '3. Inserción (se agrega U en posición 4)', state.m4InsSeq, insTr, 3, showIns, new Set([1, 2, 3, 4, 5]), '¡Marco corrido! Cambian todos los siguientes y se pierde la parada', colors.bad);
+  }
+
+  function drawLibreMutateView() {
+    const a = state.anim;
+    const isAnim = a.active && a.kind === 'libre-mutate';
+    const p = isAnim ? a.progress : 1;
+
+    ctx.fillStyle = colors['cyto-bg'];
+    roundRectFill(16, 36, W - 32, H - 50, 14);
+    const cls = classify(state.libreSeq, state.libreMutatedSeq);
+    drawHeaderLine('Laboratorio libre · Comparación de mutación', 'Comparación libre', cls.label);
+
+    const drawCustomLane = (y, label, seq, tr, mutIdx, diffSet) => {
+      ctx.fillStyle = colors.ink;
+      canvasFont(700, 13);
+      ctx.textAlign = 'left';
+      drawLabel(label, 30, y, W - 60);
+
+      const n = Math.min(seq.length, 24);
+      const tileW = Math.min(34, Math.floor((830 - (n - 1) * 2 - Math.floor((n - 1) / 3) * 6) / Math.max(1, n)));
+      const tileH = 32;
+      for (let i = 0; i < n; i++) {
+        const tx = 30 + i * (tileW + 2) + Math.floor(i / 3) * 6;
+        drawBaseTile(tx, y + 14, tileW, tileH, seq[i], { highlight: i === mutIdx, fontSize: 12, r: 6 });
+      }
+      const shownCount = isAnim ? Math.min(tr.aminoAcids.length, Math.floor(clamp(p / 0.85, 0, 1) * tr.aminoAcids.length) + 1) : tr.aminoAcids.length;
+      if (shownCount > 0) {
+        drawBeadChain(52, y + 82, tr.aminoAcids.slice(0, shownCount), {
+          radius: 19,
+          stepX: Math.min(58, Math.floor(780 / Math.max(1, tr.aminoAcids.length))),
+          diffSet
+        });
+      } else {
+        ctx.fillStyle = colors.muted;
+        canvasFont(600, 12);
+        ctx.fillText('Sin codón de inicio AUG.', 30, y + 82);
+      }
+    };
+
+    const mutPosIdx = clamp(state.librePos, 0, Math.max(0, state.libreMutatedSeq.length - 1));
+    const diffSet = new Set();
+    const minLen = Math.min(cls.origTranslation.aminoAcids.length, cls.mutTranslation.aminoAcids.length);
+    for (let i = 0; i < cls.mutTranslation.aminoAcids.length; i++) {
+      if (i >= minLen || cls.origTranslation.aminoAcids[i] !== cls.mutTranslation.aminoAcids[i]) diffSet.add(i);
+    }
+
+    drawCustomLane(64, `Original: ${formatTriplets(state.libreSeq)}`, state.libreSeq, cls.origTranslation, -1, null);
+    drawCustomLane(218, `Mutada: ${formatTriplets(state.libreMutatedSeq)}`, state.libreMutatedSeq, cls.mutTranslation, state.libreKind === 'deletion' ? -1 : mutPosIdx, diffSet);
+
+    ctx.fillStyle = cls.kind === 'silent' ? colors.good : colors.bad;
+    canvasFont(700, 13);
+    ctx.textAlign = 'left';
+    drawLabel(`${cls.label}: ${cls.detail}`, 30, 398, W - 60, true);
+  }
+
+  // ---------- Confetti & Main Draw ----------
+  function drawConfetti() {
+    const palette = [colors.star, colors.accent, colors.good, colors['b-a'], colors['b-c'], colors['b-u']];
+    for (const c of state.confetti) {
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.a);
+      ctx.fillStyle = palette[c.colorIdx % palette.length];
+      ctx.globalAlpha = Math.max(0, c.life);
+      ctx.fillRect(-6, -3, 12, 6);
+      ctx.restore();
+    }
+  }
+
+  function draw() {
+    hitTargets = [];
+    ctx.setTransform(sim.width / W, 0, 0, sim.height / H, 0, 0);
+    ctx.fillStyle = colors['stage-bg'];
+    ctx.fillRect(0, 0, W, H);
+
+    if (state.mode === 'transcribe') drawTranscriptionView();
+    else if (state.mode === 'translate') drawTranslationView(state.activeTab === 'libre' ? state.libreSeq : M2_MRNA);
+    else if (state.mode === 'hemoglobin') drawHemoglobinView();
+    else if (state.mode === 'frameshift') drawFrameshiftView();
+    else drawLibreMutateView();
+
+    drawConfetti();
+  }
+
+  // ---------- Celebration & Toast ----------
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  function celebrate() {
+    if (reduceMotion.matches) return;
+    for (let i = 0; i < 80; i++) {
+      state.confetti.push({
+        x: W / 2 + (Math.random() - 0.5) * 260,
+        y: H * 0.35,
+        vx: (Math.random() - 0.5) * 650,
+        vy: -180 - Math.random() * 420,
+        a: Math.random() * 6,
+        va: (Math.random() - 0.5) * 11,
+        life: 1.5,
+        colorIdx: i
+      });
+    }
+    ensureLoop();
+  }
+
+  function updateConfetti(realDt) {
+    for (const c of state.confetti) {
+      c.vy += 850 * realDt;
+      c.x += c.vx * realDt;
+      c.y += c.vy * realDt;
+      c.a += c.va * realDt;
+      c.life -= realDt * 0.85;
+    }
+    state.confetti = state.confetti.filter((c) => c.life > 0 && c.y < H + 30);
+  }
+
+  // ---------- Animation Loop (stops when idle) ----------
+  function isSimAnimating() {
+    return state.anim.active || state.flashRing !== null;
+  }
+
+  function needsAnimation() {
+    return isSimAnimating() || state.confetti.length > 0 || state.dirty;
+  }
+
+  function ensureLoop() {
+    if (rafId) return;
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function loop(now) {
+    rafId = 0;
+    const realDt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+    lastTime = now;
+
+    if (isSimAnimating()) {
+      simAcc += realDt;
+      let steps = 0;
+      while (simAcc >= STEP && steps < 12) {
+        stepSim(STEP);
+        simAcc -= STEP;
+        steps++;
+      }
+      if (steps >= 12) simAcc = 0;
+      state.dirty = true;
+    } else {
+      simAcc = 0;
+    }
+
+    if (state.confetti.length > 0) {
+      updateConfetti(realDt);
+      state.dirty = true;
+    }
+
+    if (state.dirty) {
+      draw();
+      state.dirty = false;
+    }
+
+    if (needsAnimation()) {
+      rafId = requestAnimationFrame(loop);
+    }
+  }
+
+  // ---------- Codon Table Rendering (all 64 codons) ----------
+  function renderCodonTable() {
+    const firstBases = ['U', 'C', 'A', 'G'];
+    const tabsHtml = firstBases.map((b) =>
+      `<button class="btn" type="button" data-codon-tab="${b}" aria-pressed="${state.codonFirstTab === b}">1.ª base: ${b}</button>`
+    );
+    tabsHtml.push(`<button class="btn" type="button" data-codon-tab="ALL" aria-pressed="${state.codonFirstTab === 'ALL'}">Ver los 64</button>`);
+    $('codon-first-tabs').innerHTML = tabsHtml.join('');
+
+    const renderGroup = (b1) => {
+      const cells = [];
+      for (const b2 of firstBases) {
+        for (const b3 of firstBases) {
+          const codon = b1 + b2 + b3;
+          const aa = CODON_TABLE[codon];
+          const isStop = aa === 'STOP';
+          const label = isStop ? 'Parada' : aa;
+          const tagStyle = isStop ? 'stop-tag' : '';
+          const bg = isStop ? '' : `style="background:${aaColor(aa)}"`;
+          const isActive = state.selectedCodon === codon;
+          cells.push(`<button class="codon-cell ${isActive ? 'active-codon' : ''}" type="button" data-codon="${codon}" aria-label="Codón ${codon}: ${isStop ? 'Parada' : AMINO_ACIDS[aa].nameEs}">
+            <span class="codon-letters"><span class="mini-b ${b1}">${b1}</span><span class="mini-b ${b2}">${b2}</span><span class="mini-b ${b3}">${b3}</span></span>
+            <span class="aa-tag ${tagStyle}" ${bg}>${label}</span>
+          </button>`);
+        }
+      }
+      return cells.join('');
+    };
+
+    if (state.codonFirstTab === 'ALL') {
+      $('codon-grid-body').innerHTML = `<div class="codon-all-wrap">
+        ${firstBases.map((b1) => `<div class="codon-group">
+          <div class="codon-group-title">1.ª base: ${b1} (16 codones)</div>
+          <div class="codon-grid-wrap">${renderGroup(b1)}</div>
+        </div>`).join('')}
+      </div>`;
+    } else {
+      $('codon-grid-body').innerHTML = `<div class="codon-grid-wrap">${renderGroup(state.codonFirstTab)}</div>`;
+    }
+  }
+
+  // ---------- UI Rendering (context-specific controls per mission) ----------
+  function renderActivePanel() {
+    if (state.activeTab === 'libre') {
+      renderLibrePanel();
+      return;
+    }
+
+    const m = MISSIONS.find((x) => x.id === state.activeTab) || MISSIONS[0];
+    const p = prog(m.id);
+    const stars = starsFor(m);
+
+    const optHtml = (list, picked, correct, action, reveal) => list.map((o, i) => {
+      let cls = 'opt';
+      if (picked === i) cls += ' picked';
+      if (reveal && picked === i) cls += i === correct ? ' right' : ' wrong';
+      return `<button class="${cls}" type="button" data-action="${action}" data-id="${m.id}" data-i="${i}" ${picked !== null ? 'disabled' : ''}>${o}</button>`;
+    }).join('');
+
+    let body = `<div class="mission-head">
+      <div><div class="mission-kicker">${m.kicker}</div><h3>${m.title}</h3></div>
+      <div class="stars" aria-label="${stars.filter(Boolean).length} de ${stars.length} estrellas">${stars.map((s) => STAR.replace('<svg', `<svg class="${s ? 'on' : ''}"`)).join('')}</div>
+    </div>`;
+
+    body += `<p class="mission-q">${m.ask}</p>`;
+    body += `<div class="opts">${optHtml(m.options, p.pred, m.correct, 'pred', p.done)}</div>`;
+
+    if (!p.done) {
+      const canAct = p.pred !== null;
+      const isAnim = state.anim.active;
+
+      if (m.id === 'm1') {
+        const builtAll = state.builtRna.length === 9;
+        body += `<div class="ctrl-box">
+          <div class="base-tray">
+            ${RNA_BASES.map((b) => `<button class="base-btn base-${b}" type="button" data-action="m1-base" data-id="m1" data-base="${b}" ${canAct && !builtAll && !isAnim ? '' : 'disabled'}>${b}</button>`).join('')}
+          </div>
+          <div class="actions">
+            <button class="btn" type="button" data-action="setup" data-id="m1">Preparar experimento</button>
+            <button class="btn primary" type="button" data-action="run" data-id="m1" ${canAct && builtAll && !isAnim ? '' : 'disabled'}>${isAnim ? 'Transcribiendo…' : m.actionLabel}</button>
+          </div>
+          ${!canAct ? '<p class="gate-reason">Elige primero tu predicción arriba para activar las bases del ARN.</p>' : (!builtAll ? '<p class="gate-reason">Toca las bases del ARN (A, U, C, G) para completar las 9 posiciones.</p>' : '')}
+          ${state.m1Hint ? `<div class="hint-box">${state.m1Hint}</div>` : ''}
+        </div>`;
+      } else if (m.id === 'm2') {
+        const allCodons = state.m2Solved >= 4;
+        body += `<div class="ctrl-box">
+          <div class="codon-slots">
+            ${state.m2Codons.map((c, idx) => {
+              const solved = idx < state.m2Solved;
+              const isCur = canAct && idx === state.m2Solved;
+              const aa = CODON_TABLE[c];
+              return `<div class="codon-slot ${solved ? 'done' : ''} ${isCur ? 'current' : ''}">${c}<span>${solved ? (aa === 'STOP' ? 'Parada' : aa) : '?'}</span></div>`;
+            }).join('')}
+          </div>
+          <div class="actions">
+            <button class="btn" type="button" data-action="setup" data-id="m2">Preparar experimento</button>
+            <button class="btn primary" type="button" data-action="run" data-id="m2" ${canAct && allCodons && !isAnim ? '' : 'disabled'}>${isAnim ? 'Traduciendo…' : m.actionLabel}</button>
+            <button class="btn" type="button" data-action="open-codons" data-id="m2" aria-controls="codon-panel" ${canAct ? '' : 'disabled'}>Tabla de 64 codones</button>
+          </div>
+          ${!canAct ? '<p class="gate-reason">Elige primero tu predicción arriba para abrir la tabla de codones.</p>' : (!allCodons ? `<p class="gate-reason">Toca el codón <strong>${state.m2Codons[state.m2Solved]}</strong> en la tabla de codones abajo.</p>` : '')}
+          ${state.m2Hint ? `<div class="hint-box">${state.m2Hint}</div>` : ''}
+        </div>`;
+      } else if (m.id === 'm3') {
+        body += `<div class="ctrl-box">
+          <div class="actions">
+            <button class="btn" type="button" data-action="setup" data-id="m3">Preparar experimento</button>
+            <button class="btn primary" type="button" data-action="m3-mut" data-id="m3" data-mut="missense" ${canAct && !isAnim ? '' : 'disabled'}>${isAnim && state.anim.kind === 'm3-missense' ? 'Evaluando…' : 'GAG → GUG (5 s)'}</button>
+            <button class="btn" type="button" data-action="m3-mut" data-id="m3" data-mut="silent" ${canAct && !isAnim ? '' : 'disabled'}>${isAnim && state.anim.kind === 'm3-silent' ? 'Evaluando…' : 'GGC → GGU (4,2 s)'}</button>
+          </div>
+          ${!canAct ? '<p class="gate-reason">Elige primero tu predicción arriba para aplicar las mutaciones.</p>' : (isAnim ? '<p class="gate-reason">Observando la comparación en el escenario…</p>' : '')}
+        </div>`;
+      } else if (m.id === 'm4') {
+        body += `<div class="ctrl-box">
+          <div class="actions">
+            <button class="btn" type="button" data-action="setup" data-id="m4">Preparar experimento</button>
+            <button class="btn primary" type="button" data-action="m4-run" data-id="m4" data-mut="both" ${canAct && !isAnim ? '' : 'disabled'}>${isAnim && state.anim.kind === 'm4-both' ? 'Comparando…' : 'Comparar ambas (6 s)'}</button>
+            <button class="btn" type="button" data-action="m4-run" data-id="m4" data-mut="sub" ${canAct && !isAnim ? '' : 'disabled'}>Sustitución (4,5 s)</button>
+            <button class="btn" type="button" data-action="m4-run" data-id="m4" data-mut="ins" ${canAct && !isAnim ? '' : 'disabled'}>Inserción (5,5 s)</button>
+          </div>
+          ${!canAct ? '<p class="gate-reason">Elige primero tu predicción arriba para comparar las mutaciones.</p>' : (isAnim ? '<p class="gate-reason">Observando el marco de lectura en el escenario…</p>' : '')}
+        </div>`;
+      }
+
+      body += `<div class="goal">${m.goalText()}</div>`;
+    } else {
+      const ok = p.pred === m.correct;
+      body += `<div class="reveal">
+        <div class="verdict ${ok ? 'good' : 'bad'}">${ok ? '¡Tu predicción coincidió con el modelo!' : 'El modelo mostró otra cosa: así se aprende.'}</div>
+        <p class="why"><strong>Compara con el modelo:</strong> ${m.explain}</p>`;
+      if (m.follow) {
+        body += `<p class="mission-q"><strong>Pregunta extra:</strong> ${m.follow.ask}</p>
+          <div class="opts">${optHtml(m.follow.options, p.fol, m.follow.correct, 'fol', true)}</div>`;
+        if (p.fol !== null) body += `<p class="why">${m.follow.feedback}</p>`;
+      }
+      const nextIdx = MISSIONS.findIndex((x) => x.id === m.id) + 1;
+      const nextM = MISSIONS[nextIdx];
+      body += `<div class="actions">
+        ${nextM ? `<button class="btn primary" type="button" data-action="goto" data-id="${nextM.id}">Siguiente: ${nextM.tab}</button>` : ''}
+        <button class="btn" type="button" data-action="setup" data-id="${m.id}">Preparar experimento</button>
+        <button class="btn" type="button" data-action="replay" data-id="${m.id}">Repetir misión</button>
+      </div></div>`;
+    }
+
+    $('active-panel').innerHTML = body;
+  }
+
+  function renderLibrePanel() {
+    const seqLen = Math.max(1, state.libreSeq.length);
+    const maxPos = state.libreKind === 'insertion' ? seqLen : seqLen - 1;
+    state.librePos = clamp(state.librePos, 0, maxPos);
+
+    const body = `<div class="mission-head">
+        <div><div class="mission-kicker">Exploración libre</div><h3>Laboratorio libre</h3></div>
+      </div>
+      <p class="mission-q">Elige una secuencia, transcribe ADN→ARNm, traduce en el ribosoma o prueba mutaciones.</p>
+      <div class="libre-grid">
+        <div class="libre-row">
+          <label for="libre-preset">Plantilla</label>
+          <select id="libre-preset" class="select-input">
+            ${LIBRE_PRESETS.map((pr) => `<option value="${pr.id}" ${state.librePreset === pr.id ? 'selected' : ''}>${pr.label}</option>`).join('')}
+          </select>
+        </div>
+        <div class="libre-row">
+          <label for="libre-rna">ARNm</label>
+          <input id="libre-rna" class="text-input" type="text" maxlength="24" value="${state.libreSeq}" aria-label="Secuencia de ARNm (A, U, C, G)">
+        </div>
+        <div class="actions">
+          <button class="btn" type="button" data-action="libre-transcribe" data-id="libre">Transcribir ADN (5 s)</button>
+          <button class="btn primary" type="button" data-action="libre-translate" data-id="libre">Traducir (5,5 s)</button>
+          <button class="btn" type="button" data-action="setup" data-id="libre">Preparar experimento</button>
+        </div>
+        <div class="ctrl-box">
+          <div class="libre-row">
+            <select id="libre-kind" class="select-input" aria-label="Tipo de mutación">
+              <option value="substitution" ${state.libreKind === 'substitution' ? 'selected' : ''}>Sustitución</option>
+              <option value="insertion" ${state.libreKind === 'insertion' ? 'selected' : ''}>Inserción</option>
+              <option value="deletion" ${state.libreKind === 'deletion' ? 'selected' : ''}>Deleción</option>
+            </select>
+            <label for="libre-pos">Pos.</label>
+            <input id="libre-pos" class="select-input" style="width:72px" type="number" min="1" max="${maxPos + 1}" value="${state.librePos + 1}">
+            <select id="libre-base" class="select-input" aria-label="Base" ${state.libreKind === 'deletion' ? 'disabled' : ''}>
+              ${RNA_BASES.map((b) => `<option value="${b}" ${state.libreBase === b ? 'selected' : ''}>${b}</option>`).join('')}
+            </select>
+          </div>
+          <div class="actions">
+            <button class="btn primary" type="button" data-action="libre-mutate" data-id="libre">Aplicar mutación y comparar (5 s)</button>
+          </div>
+        </div>
+      </div>`;
+    $('active-panel').innerHTML = body;
+
+    $('libre-preset').addEventListener('change', (e) => {
+      const pr = LIBRE_PRESETS.find((x) => x.id === e.target.value);
+      if (!pr) return;
+      state.librePreset = pr.id;
+      state.libreDna = pr.dna;
+      state.libreSeq = pr.rna;
+      state.libreMutatedSeq = mutate(state.libreSeq, state.libreKind, state.librePos, state.libreBase);
+      stopAnim();
+      state.mode = 'translate';
+      state.anim.finishedOnce = true;
+      updateStageBar();
+      renderLibrePanel();
+      state.dirty = true;
+      ensureLoop();
+    });
+    $('libre-rna').addEventListener('input', (e) => {
+      const clean = cleanSequence(e.target.value, 'RNA');
+      if (clean.length > 0) {
+        state.libreSeq = clean.slice(0, 24);
+        const rnaToDna = { A: 'T', U: 'A', C: 'G', G: 'C' };
+        state.libreDna = state.libreSeq.split('').map((b) => rnaToDna[b]).join('');
+        state.libreMutatedSeq = mutate(state.libreSeq, state.libreKind, state.librePos, state.libreBase);
+        updateStageBar();
+        state.dirty = true;
+        ensureLoop();
+      }
+    });
+    $('libre-kind').addEventListener('change', (e) => {
+      state.libreKind = e.target.value;
+      renderLibrePanel();
+    });
+    $('libre-pos').addEventListener('input', (e) => {
+      state.librePos = Math.max(0, (parseInt(e.target.value, 10) || 1) - 1);
+    });
+    $('libre-base').addEventListener('change', (e) => {
+      state.libreBase = e.target.value;
+    });
+  }
+
+  function renderMissionUI() {
+    let totalStars = 0;
+    for (const m of MISSIONS) {
+      totalStars += starsFor(m).filter(Boolean).length;
+    }
+    $('score').textContent = `${totalStars} / ${TOTAL_STARS}`;
+
+    const tabs = MISSIONS.map((m) => {
+      const p = prog(m.id);
+      const active = state.activeTab === m.id;
+      return `<button class="tab ${active ? 'active' : ''} ${p.done ? 'done-tab' : ''}" type="button" role="tab" aria-selected="${active}" data-tab="${m.id}" aria-label="${m.tab}"><span class="tab-full">${m.tab}</span><span class="tab-compact">${m.compactTab}</span></button>`;
+    });
+    tabs.push(`<button class="tab ${state.activeTab === 'libre' ? 'active' : ''}" type="button" role="tab" aria-selected="${state.activeTab === 'libre'}" data-tab="libre">Libre</button>`);
+    $('mission-tabs').innerHTML = tabs.join('');
+
+    renderActivePanel();
+
+    $('mission-grid').innerHTML = MISSIONS.map((item) => {
+      const ip = prog(item.id);
+      const istars = starsFor(item);
+      const isAct = state.activeTab === item.id;
+      return `<article class="mini-card ${isAct ? 'active' : ''} ${ip.done ? 'done' : ''}">
+        <div>
+          <div class="mission-head">
+            <div><div class="mission-kicker">${item.kicker}</div><h4>${item.title}</h4></div>
+            <div class="stars" aria-label="${istars.filter(Boolean).length} de ${istars.length} estrellas">${istars.map((s) => STAR.replace('<svg', `<svg class="${s ? 'on' : ''}"`)).join('')}</div>
+          </div>
+          <p style="margin-top:6px">${ip.done ? 'Completada' : item.goalText()}</p>
+        </div>
+        <button class="btn ${isAct ? 'primary' : ''}" type="button" data-goto="${item.id}">${isAct ? 'Misión abierta' : 'Abrir misión'}</button>
+      </article>`;
+    }).join('');
+  }
+
+  function selectTab(id, shouldSetup = true) {
+    state.activeTab = id;
+    document.querySelector('.card-scroll').scrollTop = 0;
+    if (id === 'libre') {
+      stopAnim();
+      state.mode = 'translate';
+      state.anim.finishedOnce = false;
+      setCodonPanelOpen(true);
+      updateInspector('ribosoma', 'Laboratorio libre', 'Prueba cualquier secuencia, transcripción, traducción o mutación.');
+      updateStageBar();
+      renderMissionUI();
+      state.dirty = true;
+      ensureLoop();
+      toast('Laboratorio libre abierto');
+      return;
+    }
+    const m = MISSIONS.find((x) => x.id === id);
+    if (m && shouldSetup) m.setup();
+    renderMissionUI();
+    if (m) toast(`Misión abierta: ${m.title}`);
+  }
+
+  // ---------- Interactive Actions ----------
+  function handleM1BaseTap(base, xOpt, yOpt) {
+    if (state.activeTab !== 'm1' || state.anim.active || state.anim.finishedOnce) return;
+    if (prog('m1').pred === null) {
+      if (xOpt != null) state.flashRing = { x: xOpt, y: yOpt, color: colors.bad, t: state.pulseClock };
+      toast('Elige primero tu predicción en la tarjeta para construir el ARN.');
+      state.dirty = true;
+      ensureLoop();
+      return;
+    }
+    const pos = state.builtRna.length;
+    if (pos >= state.dnaSeq.length) return;
+    const expected = TRANSCRIPTION_MAP[state.dnaSeq[pos]];
+    if (base === expected) {
+      state.builtRna.push(base);
+      state.m1Hint = '';
+      state.flashRing = { x: xOpt ?? 450, y: yOpt ?? 190, color: colors.good, t: state.pulseClock };
+      updateInspector(base, `Posición ${pos + 1}: ${state.dnaSeq[pos]} → ${base}`, '¡Pareja complementaria correcta!');
+      updateStageBar();
+      if (state.builtRna.length === state.dnaSeq.length) {
+        toast('¡ARNm completo! Observa la transcripción hacia el citoplasma.');
+        startAnim('m1-transcribe', DUR_M1_TRANSCRIBE);
+      } else {
+        renderActivePanel();
+        state.dirty = true;
+        ensureLoop();
+      }
+    } else {
+      state.m1Hint = pairingHintForDnaBase(state.dnaSeq[pos], pos);
+      state.flashRing = { x: xOpt ?? 450, y: yOpt ?? 190, color: colors.bad, t: state.pulseClock };
+      toast('Esa base no empareja ahí. Lee la pista en la tarjeta.');
+      renderActivePanel();
+      state.dirty = true;
+      ensureLoop();
+    }
+  }
+
+  function handleCodonCellTap(codon) {
+    state.selectedCodon = codon;
+    const mapped = CODON_TABLE[codon];
+    const desc = mapped === 'STOP'
+      ? `Codón ${codon}: señal de parada (detiene el ribosoma).`
+      : `Codón ${codon}: ${mapped} (${AMINO_ACIDS[mapped].nameEs}).`;
+    updateInspector(codon[0], `${codon} → ${mapped === 'STOP' ? 'Parada' : mapped}`, desc);
+
+    if (state.activeTab === 'm2' && !prog('m2').done && prog('m2').pred !== null && !state.anim.active && !state.anim.finishedOnce) {
+      const target = state.m2Codons[state.m2Solved];
+      if (codon === target) {
+        state.m2Solved++;
+        state.m2Hint = '';
+        if (state.m2Solved >= 4) {
+          toast('¡4 codones traducidos! Observa el ribosoma.');
+          startAnim('m2-translate', DUR_M2_TRANSLATE);
+        } else {
+          toast(`¡Correcto! ${codon} → ${mapped === 'STOP' ? 'Parada' : mapped}. Ahora busca ${state.m2Codons[state.m2Solved]}.`);
+          renderActivePanel();
+        }
+      } else if (target) {
+        state.m2Hint = codonSearchHint(target, state.m2Solved);
+        toast(`Tocaste ${codon} (${mapped === 'STOP' ? 'Parada' : mapped}). Busca ${target}.`);
+        renderActivePanel();
+      }
+    }
+    renderCodonTable();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  // ---------- Event Listeners ----------
+  $('theme-toggle').addEventListener('click', () => {
+    const next = isDarkEffective() ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch { /* ignore */ }
+    readColors();
+  });
+
+  $('toggle-codons').addEventListener('click', () => {
+    setCodonPanelOpen(!state.codonPanelOpen);
+    if (state.codonPanelOpen) scrollToCodons();
+  });
+
+  $('codon-first-tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-codon-tab]');
+    if (!b) return;
+    state.codonFirstTab = b.dataset.codonTab;
+    renderCodonTable();
+  });
+
+  $('codon-grid-body').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-codon]');
+    if (!b) return;
+    handleCodonCellTap(b.dataset.codon);
+  });
+
+  $('mission-tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-tab]');
+    if (!b) return;
+    selectTab(b.dataset.tab, true);
+  });
+
+  $('mission-grid').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-goto]');
+    if (!b) return;
+    selectTab(b.dataset.goto, true);
+    const r = sim.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > window.innerHeight) {
+      sim.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'center' });
+    }
+  });
+
+  $('active-panel').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-action]');
+    if (!b) return;
+    const action = b.dataset.action;
+    const id = b.dataset.id;
+
+    switch (action) {
+      case 'pred': {
+        const m = MISSIONS.find((x) => x.id === id);
+        if (!m) return;
+        prog(id).pred = +b.dataset.i;
+        saveProgress();
+        if (id === 'm2') {
+          setCodonPanelOpen(true);
+          state.codonFirstTab = 'A';
+          renderCodonTable();
+        }
+        renderMissionUI();
+        toast('Predicción guardada. ¡Ahora experimenta!');
+        break;
+      }
+      case 'setup': {
+        const m = MISSIONS.find((x) => x.id === id);
+        if (id === 'libre') {
+          selectTab('libre', true);
+        } else {
+          if (m) m.setup();
+          renderMissionUI();
+        }
+        toast('Experimento preparado');
+        break;
+      }
+      case 'm1-base': {
+        handleM1BaseTap(b.dataset.base, null, null);
+        break;
+      }
+      case 'open-codons': {
+        setCodonPanelOpen(true);
+        scrollToCodons();
+        break;
+      }
+      case 'run': {
+        if (id === 'm1' && state.builtRna.length === 9) {
+          startAnim('m1-transcribe', DUR_M1_TRANSCRIBE);
+        } else if (id === 'm2' && state.m2Solved >= 4) {
+          startAnim('m2-translate', DUR_M2_TRANSLATE);
+        }
+        break;
+      }
+      case 'm3-mut': {
+        const kind = b.dataset.mut;
+        state.m3Variant = kind;
+        startAnim(kind === 'missense' ? 'm3-missense' : 'm3-silent', kind === 'missense' ? DUR_M3_MISSENSE : DUR_M3_SILENT);
+        break;
+      }
+      case 'm4-run': {
+        const kind = b.dataset.mut;
+        const dur = kind === 'both' ? DUR_M4_BOTH : (kind === 'sub' ? DUR_M4_SUB : DUR_M4_INS);
+        startAnim(`m4-${kind}`, dur);
+        break;
+      }
+      case 'libre-transcribe': {
+        state.mode = 'transcribe';
+        state.dnaSeq = state.libreDna;
+        state.builtRna = transcribe(state.libreDna).split('');
+        state.anim.finishedOnce = false;
+        startAnim('libre-transcribe', DUR_LIBRE_TRANSCRIBE);
+        break;
+      }
+      case 'libre-translate': {
+        state.mode = 'translate';
+        state.anim.finishedOnce = false;
+        startAnim('libre-translate', DUR_LIBRE_TRANSLATE);
+        break;
+      }
+      case 'libre-mutate': {
+        state.libreMutatedSeq = mutate(state.libreSeq, state.libreKind, state.librePos, state.libreBase);
+        state.mode = 'libre-mut';
+        state.anim.finishedOnce = false;
+        startAnim('libre-mutate', DUR_LIBRE_MUTATE);
+        break;
+      }
+      case 'fol': {
+        const m = MISSIONS.find((x) => x.id === id);
+        if (!m) return;
+        const p = prog(id);
+        p.fol = +b.dataset.i;
+        saveProgress();
+        if (p.fol === m.follow.correct) {
+          toast('¡Estrella extra!');
+          celebrate();
+        } else {
+          toast('Lee la explicación abajo para ver por qué.');
+        }
+        renderMissionUI();
+        break;
+      }
+      case 'goto': {
+        selectTab(id, true);
+        break;
+      }
+      case 'replay': {
+        progress[id] = { pred: null, done: false, fol: null };
+        saveProgress();
+        selectTab(id, true);
+        break;
+      }
+    }
+  });
+
+  sim.addEventListener('pointerdown', (e) => {
+    const rect = sim.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) * W) / rect.width;
+    const y = ((e.clientY - rect.top) * H) / rect.height;
+
+    for (const t of hitTargets) {
+      if (t.type === 'rna-tile' && t.box) {
+        if (x >= t.box.x && x <= t.box.x + t.box.w && y >= t.box.y && y <= t.box.y + t.box.h) {
+          handleM1BaseTap(t.base, t.box.x + t.box.w / 2, t.box.y + t.box.h / 2);
+          return;
+        }
+      }
+    }
+
+    state.flashRing = { x, y, color: colors.accent, t: state.pulseClock };
+    state.dirty = true;
+    ensureLoop();
+  });
+
+  $('reset-progress').addEventListener('click', (e) => {
+    const b = e.currentTarget;
+    if (b.dataset.confirm !== '1') {
+      b.dataset.confirm = '1';
+      b.textContent = '¿Seguro? Toca otra vez';
+      setTimeout(() => {
+        b.dataset.confirm = '';
+        b.textContent = 'Borrar progreso';
+      }, 3000);
+      return;
+    }
+    progress = {};
+    saveProgress();
+    b.dataset.confirm = '';
+    b.textContent = 'Borrar progreso';
+    selectTab('m1', true);
+    toast('Progreso borrado');
+  });
+
+  // ---------- Startup Init ----------
+  readColors();
+  darkMedia.addEventListener('change', readColors);
+  new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  MISSIONS[0].setup();
+  renderMissionUI();
+  renderCodonTable();
+  compactLayout.addEventListener('change', resize);
+  new ResizeObserver(resize).observe(sim);
+  resize();
+})();
+</script>
+</body>
+</html>
