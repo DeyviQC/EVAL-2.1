@@ -152,6 +152,15 @@
       "grade": 4,
       "topic": "La función de relación",
       "minutes": 12
+    },
+    {
+      "file": "laboratorio-corazon.html",
+      "title": "El corazón y la circulación",
+      "question": "¿Qué camino sigue un glóbulo rojo por el cuerpo?",
+      "course": "Ciencia y Tecnología",
+      "grade": 4,
+      "topic": "La función de nutrición",
+      "minutes": 12
     }
   ]
 }
