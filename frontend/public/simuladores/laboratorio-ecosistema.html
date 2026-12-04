@@ -460,9 +460,8 @@ button:focus-visible, input:focus-visible, summary:focus-visible {
   .stage-col, .panel { display: contents; }
   .stage { order: 1; }
   .tabs { order: 2; }
-  #workspace-card { order: 3; }
+  .mission-scroll { order: 3; }
   .chart-card { order: 4; }
-  details.rules { order: 5; }
 }
 
 .tabs {
@@ -718,6 +717,142 @@ details.rules ul {
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+
+/* Keep the header, experiment, and supporting notes in separate layout regions. */
+header.top { flex-wrap: nowrap; }
+.top-tools { flex: none; flex-wrap: nowrap; white-space: nowrap; }
+#theme-btn, #reset-progress { min-width: 44px; white-space: nowrap; }
+.stage canvas#sim { aspect-ratio: 920 / 420; }
+#chart-note-slot:empty, #chart-note-slot[hidden] { display: none; }
+button.btn[hidden], .legend span[hidden] { display: none; }
+input[type="range"] { min-width: 0; min-height: 44px; margin-inline: 0; }
+details.rules summary { min-height: 44px; }
+
+@media (max-width: 600px), (max-height: 600px) {
+  body { padding-block-start: 4px; }
+  .wrap { gap: 6px; }
+  header.top { min-height: 48px; gap: 6px; }
+  .grade { display: none; }
+  h1 { font-size: clamp(.84rem, 2.8vw, 1.25rem); }
+  .top-tools { gap: 4px; }
+  .score { gap: 4px; padding: 0 3px 0 6px; font-size: .78rem; }
+  .score .sep { margin: 0; }
+  .score button, #theme-btn { padding-inline: 7px; font-size: .73rem; }
+}
+
+@media (orientation: landscape) and (max-height: 520px),
+       (orientation: portrait) and (max-width: 600px) {
+  html, body { overflow-x: clip; }
+  body {
+    padding-inline-start: max(8px, env(safe-area-inset-left, 0px));
+    padding-inline-end: max(8px, env(safe-area-inset-right, 0px));
+  }
+  .layout { gap: 8px; }
+  .stage-col, .panel { display: flex; flex-direction: column; gap: 0; min-height: 0; }
+  .stage-col, .stage, .tabs, .mission-scroll { order: 0; }
+  .stage-col { min-width: 0; }
+  .stage {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .canvas-frame {
+    flex: 1 1 0;
+    min-height: 0;
+    container-type: size;
+    display: grid;
+    place-items: center;
+    background: var(--panel-alt);
+  }
+  .stage canvas#sim { width: min(100%, calc(100cqh * 920 / 420)); }
+  .counts-strip, .stagebar { flex: none; padding: 4px 8px; gap: 4px; }
+  .bars-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px 8px; }
+  .stat-bar { gap: 2px; }
+  .stat-top, .stat-top strong, .inspect-line { font-size: .69rem; }
+  .stat-lbl { gap: 3px; }
+  .track { height: 4px; }
+  .stagebar { justify-content: center; }
+  .clock-group { justify-content: center; gap: 4px 12px; font-size: .72rem; }
+  .scale-tag, .cond-tag { font-size: .69rem; }
+  .cond-tag { padding-inline: 5px; }
+  .stage-btns { justify-content: center; gap: 4px; }
+  .stage-btns .btn { padding: 4px 7px; font-size: .76rem; white-space: nowrap; }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--accent);
+    border-radius: 14px;
+  }
+  .tabs {
+    flex: none;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 3px;
+    padding: 4px;
+    border-bottom: 1px solid var(--line);
+  }
+  .tab {
+    font-size: .72rem;
+    padding: 3px 1px;
+    white-space: nowrap;
+  }
+  .tab small { font-size: .64rem; }
+  .mission-scroll {
+    min-height: 0;
+    min-width: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+  #workspace-card {
+    display: grid;
+    padding: 6px 8px;
+    gap: 4px;
+    border: 0;
+    box-shadow: none;
+  }
+  .card-head { gap: 4px 8px; }
+  .card-head h2 { font-size: .91rem; }
+  .card-head .kicker { font-size: .66rem; letter-spacing: .03em; }
+  .card-head .stars svg { width: 14px; height: 14px; }
+  .ask { font-size: .82rem; line-height: 1.25; }
+  .opts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .opts > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .opt { font-size: .8rem; line-height: 1.22; padding: 4px 7px; }
+  .actions { gap: 4px; }
+  .actions .btn { padding: 4px 8px; }
+  .chart-card { margin: 4px 8px 8px; padding: 6px 8px; }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 43vw, 360px);
+    height: calc(100dvh - 64px);
+    align-items: stretch;
+  }
+  .mission-scroll { flex: 1 1 0; }
+  .interventions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .interventions .btn { font-size: .78rem; padding: 4px; }
+  #toast { bottom: 6px; font-size: .76rem; padding: 4px 9px; }
+}
+
+@media (orientation: portrait) and (max-width: 600px) {
+  .layout { --stage-height: min(42vh, 42dvh, calc(46vw + 150px)); }
+  .stage-col {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    height: var(--stage-height);
+    background: var(--panel);
+    border-radius: 14px;
+    box-shadow: 0 -4px 0 var(--bg);
+  }
+  .panel { max-height: calc(100dvh - var(--stage-height) - 8px); }
+  .mission-scroll { flex: 1 1 auto; }
+}
+
+@media (orientation: portrait) and (max-width: 440px) {
+  .bars-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
@@ -813,19 +948,22 @@ details.rules ul {
         <button class="tab" type="button" role="tab" data-mode="free" aria-selected="false">Libre<small>Explorar</small></button>
       </div>
 
-      <section class="card mission-card-shell" id="workspace-card" aria-live="polite"></section>
-
-      <details class="rules">
-        <summary>Modelo simplificado: cómo funciona la puna</summary>
-        <ul>
-          <li><strong>Ichu (productor, tope 120):</strong> crece con luz solar y nutrientes del suelo. Con <strong>sequía</strong> crece 5 veces más lento; si se sobrepastorea tarda más en rebrotar.</li>
-          <li><strong>Vizcachas (consumidor 1.º, tope 90):</strong> comen ichu cercano, se reproducen si tienen energía y mueren si pasan mucho tiempo sin pasto.</li>
-          <li><strong>Pumas (consumidor 2.º, tope 20):</strong> cazan vizcachas cercanas, tienen crías con suficiente energía y mueren tras <strong>3 meses sin cazar</strong>.</li>
-          <li><strong>Descomponedores (hongos y bacterias):</strong> reciclan restos muertos en nutrientes para el ichu. Sin ellos, los restos se acumulan y el suelo se empobrece.</li>
-        </ul>
-      </details>
+      <div class="mission-scroll">
+        <section class="card mission-card-shell" id="workspace-card" aria-live="polite"></section>
+      </div>
     </aside>
   </main>
+
+  <div id="chart-note-slot"></div>
+  <details class="rules">
+    <summary>Modelo simplificado: cómo funciona la puna</summary>
+    <ul>
+      <li><strong>Ichu (productor, tope 120):</strong> crece con luz solar y nutrientes del suelo. Con <strong>sequía</strong> crece 5 veces más lento; si se sobrepastorea tarda más en rebrotar.</li>
+      <li><strong>Vizcachas (consumidor 1.º, tope 90):</strong> comen ichu cercano, se reproducen si tienen energía y mueren si pasan mucho tiempo sin pasto.</li>
+      <li><strong>Pumas (consumidor 2.º, tope 20):</strong> cazan vizcachas cercanas, tienen crías con suficiente energía y mueren tras <strong>3 meses sin cazar</strong>.</li>
+      <li><strong>Descomponedores (hongos y bacterias):</strong> reciclan restos muertos en nutrientes para el ichu. Sin ellos, los restos se acumulan y el suelo se empobrece.</li>
+    </ul>
+  </details>
 </div>
 
 <div id="toast" role="status" aria-live="polite"></div>
@@ -1453,6 +1591,12 @@ details.rules ul {
   const ctx = sim.getContext('2d');
   const chart = $('chart');
   const cctx = chart.getContext('2d');
+  const compactLayout = matchMedia(
+    '(orientation: landscape) and (max-height: 520px), (orientation: portrait) and (max-width: 600px)'
+  );
+  const stageColumn = sim.closest('.stage-col');
+  const missionScroll = document.querySelector('.mission-scroll');
+  const chartCard = $('chart-card');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const fontFamily = getComputedStyle(document.body).fontFamily;
   const dataFont = getComputedStyle(document.documentElement).getPropertyValue('--font-data').trim() || 'monospace';
@@ -1464,6 +1608,7 @@ details.rules ul {
   let lastNow = 0;
   let acc = 0;
   let chartFrame = 0;
+  let stageScale = 1;
   let toastTimer = 0;
   const colors = {};
 
@@ -1732,6 +1877,7 @@ details.rules ul {
     const isM4 = mode === 'm4';
     $('counts-strip').hidden = isM4;
     $('chart-card').hidden = isM4;
+    $('chart-note-slot').hidden = isM4;
     $('speed-btn').hidden = isM4;
 
     if (isM4) {
@@ -2362,6 +2508,22 @@ details.rules ul {
     }
   }
 
+  function sizeCanvas(canvas, context, logicalWidth, logicalHeight) {
+    const { width, height } = canvas.getBoundingClientRect();
+    if (!width || !height) return null;
+    const dpr = window.devicePixelRatio || 1;
+    const pixelWidth = Math.max(1, Math.round(width * dpr));
+    const pixelHeight = Math.max(1, Math.round(height * dpr));
+    if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+    if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
+    context.setTransform(pixelWidth / (logicalWidth ?? width), 0, 0, pixelHeight / (logicalHeight ?? height), 0, 0);
+    return { width, height };
+  }
+
+  function stageFont(weight, worldSize, family = fontFamily) {
+    return `${weight} ${Math.max(worldSize, 11 / stageScale)}px ${family}`;
+  }
+
   function drawSoilStrip(m) {
     const sy = WORLD.soilTopY;
     const sh = WORLD.H - sy;
@@ -2378,10 +2540,16 @@ details.rules ul {
     const label = m.decomposers
       ? `Suelo · Hongos y bacterias activos · Nutrientes: ${nutPct} % · Restos: ${deadVal}`
       : `Suelo · Sin descomponedores · Restos acumulados: ${deadVal} · Nutrientes: ${nutPct} %`;
-    ctx.font = '700 12px ' + dataFont;
-    const tw = ctx.measureText(label).width + 20;
-    const bx = WORLD.W / 2 - tw / 2;
-    const by = sy + sh - 26;
+    const fontSize = Math.max(12, 11 / stageScale);
+    ctx.font = stageFont(700, 12, dataFont);
+    const [, condition, ...metrics] = label.split(' · ');
+    const lines = ctx.measureText(label).width <= WORLD.W - 40
+      ? [label]
+      : [`Suelo · ${condition}`, metrics.join(' · ')];
+    const tw = Math.max(...lines.map((line) => ctx.measureText(line).width)) + 20;
+    const bh = lines.length * fontSize + 6;
+    const bx = (WORLD.W - tw) / 2;
+    const by = sy + sh - bh - 2;
 
     // Accumulated dead matter in the soil strip, proportional to the counter
     const litterCount = Math.round(clamp(m.deadMatter, 0, 100));
@@ -2393,11 +2561,12 @@ details.rules ul {
     for (let i = 0; i < litterCount; i++) {
       const hx = (Math.imul(i + 1, 2654435761) >>> 0) / 4294967296;
       const hy = (Math.imul(i + 1, 2246822519) >>> 0) / 4294967296;
-      const useWing = i >= 24 && (i % 5 === 0);
+      const useWing = bx > 44 && (by - sy < 26 || (i >= 24 && i % 5 === 0));
+      if (!useWing && by - sy < 22) continue;
       let lx;
       let ly;
-      if (useWing && bx > 44) {
-        const wingW = bx - 32;
+      if (useWing) {
+        const wingW = bx - 34;
         const onRight = (i % 10 === 0);
         lx = onRight ? (bx + tw + 16 + hx * wingW) : (18 + hx * wingW);
         ly = by + 2 + hy * 16;
@@ -2437,6 +2606,7 @@ details.rules ul {
       for (let i = 0; i < spots.length; i++) {
         const mx = spots[i];
         const my = sy + 28 + (i % 2) * 8;
+        if (my + 6 >= by - 2 && mx + 25 >= bx - 2 && mx - 10 <= bx + tw + 2) continue;
         // Stem
         ctx.fillStyle = colors.decomp;
         ctx.fillRect(mx - 2.5, my - 4, 5, 9);
@@ -2460,12 +2630,12 @@ details.rules ul {
     ctx.fillStyle = colors.panel;
     ctx.strokeStyle = m.decomposers ? colors.nutrients : colors.warn;
     ctx.lineWidth = 1.5;
-    roundRect(ctx, bx, by, tw, 22, 11);
+    roundRect(ctx, bx, by, tw, bh, 11);
     ctx.stroke();
     ctx.fillStyle = colors.ink;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(label, WORLD.W / 2, by + 11);
+    lines.forEach((line, i) => ctx.fillText(line, WORLD.W / 2, by + 3 + (i + 0.5) * fontSize));
   }
 
   function drawIchu(g, drought) {
@@ -2678,13 +2848,38 @@ details.rules ul {
     }
 
     // Ecological popups (drawn inside safe margins with stage ink)
-    ctx.font = '700 13px ' + fontFamily;
+    ctx.font = stageFont(700, 13);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+    const laneHeight = Math.max(13, 11 / stageScale) + 4;
+    const captions = [];
+    if (state.phase === 'paused') {
+      ctx.font = stageFont(750, 26);
+      const halfWidth = ctx.measureText('EN PAUSA').width / 2 + 6;
+      const halfHeight = Math.max(26, 11 / stageScale) / 2 + 4;
+      captions.push({ left: WORLD.W / 2 - halfWidth, right: WORLD.W / 2 + halfWidth,
+        top: WORLD.H / 2 - halfHeight, bottom: WORLD.H / 2 + halfHeight });
+      ctx.font = stageFont(700, 13);
+    }
     for (const pop of m.popups) {
-      ctx.globalAlpha = clamp(pop.life * 1.4, 0, 1);
-      ctx.fillStyle = colors[pop.color] || colors.ink;
-      ctx.fillText(pop.text, pop.x, pop.y);
+      const halfWidth = ctx.measureText(pop.text).width / 2 + 6;
+      const x = clamp(pop.x, halfWidth, WORLD.W - halfWidth);
+      const topLimit = laneHeight / 2;
+      const bottomLimit = WORLD.soilTopY - laneHeight / 2;
+      const originY = clamp(pop.y, topLimit, bottomLimit);
+      for (let lane = 0; lane <= Math.ceil(bottomLimit / laneHeight) * 2; lane++) {
+        const y = originY + Math.ceil(lane / 2) * laneHeight * (lane % 2 ? -1 : 1);
+        if (y < topLimit || y > bottomLimit) continue;
+        const bounds = { left: x - halfWidth, right: x + halfWidth,
+          top: y - laneHeight / 2, bottom: y + laneHeight / 2 };
+        if (captions.some((b) => b.left < bounds.right && b.right > bounds.left
+          && b.top < bounds.bottom && b.bottom > bounds.top)) continue;
+        captions.push(bounds);
+        ctx.globalAlpha = clamp(pop.life * 1.4, 0, 1);
+        ctx.fillStyle = colors[pop.color] || colors.ink;
+        ctx.fillText(pop.text, x, y);
+        break;
+      }
     }
     ctx.globalAlpha = 1;
   }
@@ -2693,9 +2888,9 @@ details.rules ul {
   function m4LevelBoxes() {
     // 3 clickable trophic level rows stacked bottom-up (idx 0 = Ichu, idx 1 = Vizcachas, idx 2 = Pumas)
     return [
-      { idx: 0, x: 175, y: 242, w: 570, h: 66 }, // Ichu (bottom)
-      { idx: 1, x: 175, y: 154, w: 570, h: 66 }, // Vizcachas (middle)
-      { idx: 2, x: 175, y: 66,  w: 570, h: 66 }, // Pumas (top)
+      { idx: 0, x: 136, y: 236, w: 624, h: 60 }, // Ichu (bottom)
+      { idx: 1, x: 136, y: 151, w: 624, h: 60 }, // Vizcachas (middle)
+      { idx: 2, x: 136, y: 66,  w: 624, h: 60 }, // Pumas (top)
     ];
   }
 
@@ -2725,198 +2920,156 @@ details.rules ul {
     ctx.fillStyle = colors['panel-alt'];
     ctx.fillRect(0, 0, WORLD.W, WORLD.H);
 
-    // Header
-    ctx.fillStyle = colors.ink;
-    ctx.font = '750 15px ' + fontFamily;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText('Pirámide de energía de la puna · Flujo desde el sol', 24, 24);
-
+    ctx.fillStyle = colors.ink;
+    ctx.font = stageFont(750, 15);
+    ctx.fillText('Pirámide de energía de la puna · Flujo desde el sol', 16, 18);
     ctx.fillStyle = colors.muted;
-    ctx.font = '600 12px ' + fontFamily;
-    ctx.textAlign = 'right';
-    ctx.fillText('Toca cada nivel para leer su energía', WORLD.W - 24, 24);
+    ctx.font = stageFont(600, 12);
+    ctx.fillText('Toca cada nivel para leer su energía', 16, 45);
 
     const pFrac = clamp(state.m4.elapsed / WORLD.PYRAMID_DURATION_S, 0, 1);
     const revealed = state.m4.showNumbers && (state.phase === 'running' || state.m4.finished || progress.m4.done);
     const boxes = m4LevelBoxes();
-    const maxBarW = 320; // 10 000 kJ -> 320 px; 1000 kJ -> 32 px; 100 kJ -> 3.2 px -> min 6 px
-    const barCenterX = 532; // Track spans 372..692, leaving 189..362 clear for level names
-
-    // Sun on left feeding Ichu
-    const sunX = 72;
-    const sunY = 275;
-    ctx.fillStyle = colors.sun;
-    ctx.beginPath();
-    ctx.arc(sunX, sunY, 26, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = colors.ink;
-    ctx.font = '700 12.5px ' + fontFamily;
-    ctx.textAlign = 'center';
-    ctx.fillText('Sol', sunX, sunY + 40);
-    drawArrow(sunX + 32, sunY, boxes[0].x - 8, sunY, colors.sun, 3);
-
-    // Decomposers card at the bottom
-    const decX = 175;
-    const decY = 334;
-    const decW = 570;
-    const decH = 66;
-    ctx.fillStyle = colors.soil;
-    ctx.strokeStyle = colors['soil-dark'];
-    ctx.lineWidth = 1.5;
-    roundRect(ctx, decX, decY, decW, decH, 10);
-    ctx.stroke();
-
-    // Draw mushroom icons inside decomposer card
-    for (const dx of [decX + 30, decX + 58]) {
-      ctx.fillStyle = colors.decomp;
-      ctx.fillRect(dx - 2, decY + 34, 4, 10);
-      ctx.beginPath();
-      ctx.arc(dx, decY + 34, 8, Math.PI, 0);
-      ctx.fill();
-    }
-
-    ctx.fillStyle = colors.decomp;
-    ctx.font = '700 13px ' + fontFamily;
-    ctx.textAlign = 'left';
-    ctx.fillText('Descomponedores (hongos y bacterias del suelo)', decX + 84, decY + 24);
-    ctx.font = '600 11.5px ' + fontFamily;
-    ctx.fillText('Reciben restos de los 3 niveles · Devuelven nutrientes al ichu (ciclo de la materia)', decX + 84, decY + 44);
-
-    // Draw level cards & proportional bars
     const levelRevealAt = [0.05, 0.35, 0.68];
     const shortLabels = ['Ichu (productores)', 'Vizcachas (herbívoros)', 'Pumas (depredadores)'];
+    const trackX = 444;
+    const trackW = 278;
+    const decY = 333;
 
     for (const b of boxes) {
       const lv = PYRAMID_DATA.levels[b.idx];
       const isSel = state.m4.selectedLevel === b.idx;
       const isSeen = progress.m4.m4Seen[b.idx];
       const progLv = clamp((pFrac - levelRevealAt[b.idx]) / 0.25, 0, 1);
-
       ctx.fillStyle = colors.panel;
       ctx.strokeStyle = isSel ? colors.accent : isSeen ? colors.good : colors.line;
       ctx.lineWidth = isSel ? 2.8 : 1.4;
       roundRect(ctx, b.x, b.y, b.w, b.h, 11);
       ctx.stroke();
 
-      // Level label on left of card (clear of bar track)
-      ctx.fillStyle = colors.ink;
-      ctx.font = '700 13px ' + fontFamily;
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(shortLabels[b.idx], b.x + 14, b.y + 23);
-
-      // Value or '?' subtitle
       const valKnown = lv.id === 0 || (revealed && progLv > 0.2);
-      const valText = valKnown ? `${lv.energyKJ.toLocaleString('es-PE')} kJ (${lv.pctOfProducers} %)` : '? kJ';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = colors.ink;
+      ctx.font = stageFont(700, 13);
+      ctx.fillText(shortLabels[b.idx], b.x + 10, b.y + 16);
       ctx.fillStyle = valKnown ? colors.ink : colors.muted;
-      ctx.font = '700 12px ' + dataFont;
-      ctx.fillText(valText, b.x + 14, b.y + 44);
-
-      // Proportional bar centered at barCenterX (100 kJ = 1% of 320 px = 3.2 -> 6 px min)
-      const targetBarW = lv.id === 0
-        ? maxBarW
-        : Math.max(6, Math.round(maxBarW * (lv.energyKJ / PYRAMID_DATA.producerKJ)));
-      const drawW = lv.id === 0
-        ? targetBarW
-        : revealed ? Math.max(6, Math.round(targetBarW * progLv)) : 0;
-
-      // Subtle track
-      ctx.fillStyle = colors['panel-alt'];
-      roundRect(ctx, barCenterX - maxBarW / 2, b.y + 18, maxBarW, 30, 5);
-
+      ctx.font = stageFont(700, 12, dataFont);
+      const valText = valKnown ? `${lv.energyKJ.toLocaleString('es-PE')} kJ (${lv.pctOfProducers} %)` : '? kJ';
+      ctx.fillText(valText, b.x + 10, b.y + 44);
+      const barY = b.y + 14;
+      const targetBarW = Math.max(6, trackW * lv.energyKJ / PYRAMID_DATA.producerKJ);
+      const drawW = lv.id === 0 ? trackW : revealed ? Math.max(6, targetBarW * progLv) : 0;
+      if (drawW > 0 || revealed) {
+        ctx.fillStyle = colors['panel-alt'];
+        roundRect(ctx, trackX, barY, trackW, 32, 5);
+      }
       if (drawW > 0) {
         ctx.fillStyle = colors[lv.colorKey];
-        roundRect(ctx, barCenterX - drawW / 2, b.y + 18, drawW, 30, 4);
-        if (valKnown && lv.id > 0) {
-          ctx.fillStyle = colors.ink;
-          ctx.font = '700 11.5px ' + dataFont;
-          ctx.textAlign = 'left';
-          ctx.fillText(`${lv.energyKJ.toLocaleString('es-PE')} kJ`, barCenterX + drawW / 2 + 8, b.y + 33);
-        } else if (lv.id === 0) {
+        roundRect(ctx, trackX, barY, drawW, 32, 4);
+        ctx.font = stageFont(700, 12, dataFont);
+        if (lv.id === 0) {
           ctx.fillStyle = '#181d18';
-          ctx.font = '700 12px ' + dataFont;
           ctx.textAlign = 'center';
-          ctx.fillText('10 000 kJ', barCenterX, b.y + 33);
+          ctx.fillText('10 000 kJ', trackX + trackW / 2, b.y + 30);
+        } else if (valKnown) {
+          ctx.fillStyle = colors.ink;
+          ctx.textAlign = 'left';
+          ctx.fillText(`${lv.energyKJ.toLocaleString('es-PE')} kJ`, trackX + drawW + 8, b.y + 30);
         }
       } else if (!revealed) {
         ctx.fillStyle = colors.muted;
-        ctx.font = '600 11.5px ' + fontFamily;
+        ctx.font = stageFont(600, 11.5);
         ctx.textAlign = 'center';
-        ctx.fillText('Elige predicción y simula', barCenterX, b.y + 33);
+        const hint = 'Elige predicción y simula';
+        if (ctx.measureText(hint).width <= trackW - 10) {
+          ctx.fillText(hint, trackX + trackW / 2, b.y + 30);
+        } else {
+          ctx.fillText('Elige predicción', trackX + trackW / 2, b.y + 16);
+          ctx.fillText('y simula', trackX + trackW / 2, b.y + 44);
+        }
       }
 
-      // Checkmark if inspected
       if (isSeen) {
         ctx.fillStyle = colors.good;
-        ctx.font = '700 13px ' + dataFont;
+        ctx.font = stageFont(700, 13, dataFont);
         ctx.textAlign = 'right';
-        ctx.fillText('✓', b.x + b.w - 12, b.y + 18);
+        ctx.fillText('✓', b.x + b.w - 8, b.y + 30);
       }
 
-      // Heat arrow leaving every level to the right
+      // Keep the side captions in gutters, clear of the rows, bars and flow lines.
       if (revealed && progLv > 0.25) {
-        const hx1 = b.x + b.w + 6;
-        const hx2 = hx1 + 50;
-        const hy = b.y + b.h / 2;
-        drawArrow(hx1, hy, hx2, hy - 10, colors.heat, 2.4);
+        drawArrow(b.x + b.w + 3, b.y + 30, 783, b.y + 30, colors.heat);
         ctx.fillStyle = colors.heat;
-        ctx.font = '700 11.5px ' + dataFont;
-        ctx.textAlign = 'left';
-        ctx.fillText('Calor', hx2 + 6, hy - 13);
-        ctx.fillText(`${lv.heatAndLifeKJ.toLocaleString('es-PE')} kJ`, hx2 + 6, hy + 3);
+        ctx.font = stageFont(700, 11.5, dataFont);
+        ctx.textAlign = 'right';
+        ctx.fillText('Calor', 908, b.y + 16);
+        ctx.fillText(`${lv.heatAndLifeKJ.toLocaleString('es-PE')} kJ`, 908, b.y + 44);
       }
 
-      // Matter / waste arrow from every level to decomposers on the left
-      const mx = b.x - 16 - b.idx * 13;
+      const mx = 123 - b.idx * 8;
+      const wasteY = b.y + 12;
       ctx.strokeStyle = colors.nutrients;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(b.x, b.y + 16);
-      ctx.lineTo(mx, b.y + 16);
-      ctx.lineTo(mx, decY + 14 + b.idx * 12);
-      ctx.lineTo(decX, decY + 14 + b.idx * 12);
+      ctx.moveTo(b.x, wasteY);
+      ctx.lineTo(mx, wasteY);
+      ctx.lineTo(mx, decY - 8);
       ctx.stroke();
-      drawArrow(decX - 8, decY + 14 + b.idx * 12, decX, decY + 14 + b.idx * 12, colors.nutrients, 2);
+      drawArrow(mx, decY - 8, mx, decY - 2, colors.nutrients, 2);
     }
 
-    // 10% upward energy arrows between pyramid levels
-    if (revealed && pFrac > 0.35) {
-      drawArrow(barCenterX, boxes[0].y, barCenterX, boxes[1].y + boxes[1].h + 2, colors.accent, 2.4);
-      ctx.fillStyle = colors.accent;
-      ctx.font = '700 11px ' + dataFont;
-      ctx.textAlign = 'left';
-      ctx.fillText('~10 % (1000 kJ)', barCenterX + 10, (boxes[0].y + boxes[1].y + boxes[1].h) / 2);
-    }
-    if (revealed && pFrac > 0.68) {
-      drawArrow(barCenterX, boxes[1].y, barCenterX, boxes[2].y + boxes[2].h + 2, colors.accent, 2.4);
-      ctx.fillStyle = colors.accent;
-      ctx.font = '700 11px ' + dataFont;
-      ctx.textAlign = 'left';
-      ctx.fillText('~10 % (100 kJ)', barCenterX + 10, (boxes[1].y + boxes[2].y + boxes[2].h) / 2);
-    }
-
-    // Nutrient return arrow from decomposers back up to Ichu on right inner edge
-    drawArrow(decX + decW - 44, decY, decX + decW - 44, boxes[0].y + boxes[0].h + 2, colors.nutrients, 2.4);
-    ctx.fillStyle = colors.nutrients;
-    ctx.font = '700 11px ' + fontFamily;
-    ctx.textAlign = 'right';
-    ctx.fillText('Nutrientes al ichu', decX + decW - 52, (decY + boxes[0].y + boxes[0].h) / 2);
-
-    // Side label for matter cycle cleanly left of all waste lines
-    ctx.fillStyle = colors.nutrients;
-    ctx.font = '700 11px ' + fontFamily;
+    const sunX = 50;
+    const sunY = 248;
+    ctx.fillStyle = colors.sun;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, 17, 0, Math.PI * 2);
+    ctx.fill();
+    drawArrow(sunX + 20, sunY, boxes[0].x - 4, sunY + 18, colors.sun, 2.4);
+    ctx.fillStyle = colors.ink;
+    ctx.font = stageFont(700, 12.5);
     ctx.textAlign = 'center';
-    ctx.fillText('Restos', 72, 184);
-    ctx.fillText('al suelo', 72, 198);
+    ctx.fillText('Sol', sunX, 282);
 
-    // Heat arrow leaving decomposers too
-    if (revealed && pFrac > 0.5) {
-      drawArrow(decX + decW + 6, decY + decH / 2, decX + decW + 54, decY + decH / 2 - 8, colors.heat, 2.2);
-      ctx.fillStyle = colors.heat;
-      ctx.font = '700 11.5px ' + dataFont;
+    ctx.fillStyle = colors.nutrients;
+    ctx.font = stageFont(700, 11);
+    ctx.fillText('Restos', 50, 156);
+    ctx.fillText('al suelo', 50, 186);
+    drawArrow(722, decY, 722, boxes[0].y + boxes[0].h + 2, colors.nutrients);
+    ctx.textAlign = 'right';
+    ctx.fillText('Nutrientes al ichu', 711, 315);
+
+    ctx.fillStyle = colors.soil;
+    ctx.strokeStyle = colors['soil-dark'];
+    ctx.lineWidth = 1.5;
+    roundRect(ctx, 12, decY, 748, 82, 10);
+    ctx.stroke();
+    ctx.fillStyle = colors.decomp;
+    ctx.textAlign = 'left';
+    ctx.font = stageFont(700, 13);
+    ctx.fillText('Descomponedores (hongos y bacterias del suelo)', 24, 348);
+    ctx.font = stageFont(600, 11.5);
+    ctx.fillText('Reciben restos de los 3 niveles ·', 24, 373);
+    ctx.fillText('Devuelven nutrientes al ichu (ciclo de la materia)', 24, 398);
+
+    // Use a separate lane for the transfer labels between the energy levels.
+    for (const [from, threshold, label] of [[0, 0.35, '~10 % (1000 kJ)'], [1, 0.68, '~10 % (100 kJ)']]) {
+      if (!revealed || pFrac <= threshold) continue;
+      const bottom = boxes[from].y;
+      const top = boxes[from + 1].y + boxes[from + 1].h;
+      drawArrow(trackX, bottom, trackX, top + 2, colors.accent);
+      ctx.fillStyle = colors.accent;
+      ctx.font = stageFont(700, 11, dataFont);
       ctx.textAlign = 'left';
-      ctx.fillText('Calor', decX + decW + 60, decY + decH / 2 - 8);
+      ctx.fillText(label, trackX + 12, (top + bottom) / 2);
+    }
+    if (revealed && pFrac > 0.5) {
+      drawArrow(763, 375, 783, 375, colors.heat);
+      ctx.fillStyle = colors.heat;
+      ctx.font = stageFont(700, 11.5, dataFont);
+      ctx.textAlign = 'right';
+      ctx.fillText('Calor', 908, 375);
     }
   }
 
@@ -2942,7 +3095,7 @@ details.rules ul {
     if (state.phase === 'paused') {
       ctx.fillStyle = colors.ink;
       ctx.globalAlpha = 0.65;
-      ctx.font = '750 26px ' + fontFamily;
+      ctx.font = stageFont(750, 26);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('EN PAUSA', WORLD.W / 2, WORLD.H / 2);
@@ -2951,26 +3104,27 @@ details.rules ul {
   }
 
   function renderPopulationChart(targetCanvas, targetCtx, data, ref, totalMonths) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = targetCanvas.clientWidth;
-    const h = targetCanvas.clientHeight;
-    if (!w || !h) return;
-    if (targetCanvas.width !== Math.round(w * dpr) || targetCanvas.height !== Math.round(h * dpr)) {
-      targetCanvas.width = Math.round(w * dpr);
-      targetCanvas.height = Math.round(h * dpr);
-    }
-    targetCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const size = sizeCanvas(targetCanvas, targetCtx);
+    if (!size) return;
+    const { width: w, height: h } = size;
     targetCtx.clearRect(0, 0, w, h);
 
     const allPoints = [...data, ...ref];
     const maxVal = Math.max(40, ...allPoints.map((d) => Math.max(d.ichu, d.vizcachas, d.pumas)));
     const top = Math.min(120, Math.ceil(maxVal / 20) * 20);
     const totalM = Math.max(1, totalMonths);
-    const pad = { l: 30, r: 14, t: 6, b: 18 };
+    const labelSize = clamp(w / 58, 11, 13);
+    targetCtx.font = labelSize + 'px ' + fontFamily;
+    const tickWidth = targetCtx.measureText(`M${totalM}`).width;
+    const pad = {
+      l: Math.ceil(targetCtx.measureText(String(top)).width + 9),
+      r: Math.ceil(tickWidth / 2 + 4),
+      t: Math.ceil(labelSize / 2 + 2),
+      b: labelSize + 9,
+    };
     const pw = w - pad.l - pad.r;
     const ph = h - pad.t - pad.b;
 
-    targetCtx.font = '11px ' + fontFamily;
     targetCtx.strokeStyle = colors.line;
     targetCtx.fillStyle = colors.muted;
     targetCtx.lineWidth = 1;
@@ -2988,8 +3142,9 @@ details.rules ul {
 
     targetCtx.textAlign = 'center';
     targetCtx.textBaseline = 'alphabetic';
-    for (let i = 0; i <= 4; i++) {
-      const mTick = Math.round((totalM * i) / 4);
+    const tickCount = pw >= 4 * (tickWidth + 8) ? 4 : pw >= 2 * (tickWidth + 8) ? 2 : 1;
+    for (let i = 0; i <= tickCount; i++) {
+      const mTick = Math.round((totalM * i) / tickCount);
       const tx = pad.l + (mTick / totalM) * pw;
       targetCtx.fillText(`M${mTick}`, tx, h - 3);
     }
@@ -3140,6 +3295,7 @@ details.rules ul {
   document.querySelector('.tabs').addEventListener('click', (e) => {
     const tab = e.target.closest('button.tab[data-mode]');
     if (!tab) return;
+    missionScroll.scrollTop = 0;
     setupMode(tab.dataset.mode);
   });
 
@@ -3183,6 +3339,7 @@ details.rules ul {
         break;
       }
       case 'goto':
+        missionScroll.scrollTop = 0;
         setupMode(btn.dataset.mode);
         break;
       case 'replay':
@@ -3391,13 +3548,29 @@ details.rules ul {
     readColors();
     drawChart();
   });
-  const resizeObserver = new ResizeObserver(() => {
+  function resizeCanvases() {
+    const size = sizeCanvas(sim, ctx, WORLD.W, WORLD.H);
+    if (size) stageScale = Math.min(size.width / WORLD.W, size.height / WORLD.H);
     drawChart();
     state.dirty = true;
     ensureLoop();
-  });
+  }
+
+  // Use the same chart in either position, without cloning its readouts.
+  function placeChart() {
+    const compact = compactLayout.matches;
+    (compact ? missionScroll : stageColumn).append(chartCard);
+    (compact ? $('chart-note-slot') : chartCard).append($('chart-note'));
+    resizeCanvases();
+  }
+
+  compactLayout.addEventListener('change', placeChart);
+  window.addEventListener('resize', resizeCanvases);
+  const resizeObserver = new ResizeObserver(resizeCanvases);
   resizeObserver.observe(sim);
+  resizeObserver.observe(chart);
   resizeObserver.observe($('workspace-card'));
+  placeChart();
 
   setupMode('m1');
 })();
