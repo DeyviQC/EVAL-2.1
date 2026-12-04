@@ -95,7 +95,7 @@
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; overflow-x: hidden; }
+html, body { margin: 0; }
 body {
   background: var(--bg);
   color: var(--ink);
@@ -114,11 +114,11 @@ body {
 
 header.top {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px 14px;
 }
+.top > div:first-child { min-width: 0; }
 .grade {
   font: 650 .72rem var(--font-data);
   text-transform: uppercase;
@@ -132,12 +132,14 @@ h1 {
 }
 .score {
   display: flex;
+  flex: none;
+  white-space: nowrap;
   align-items: center;
   gap: 6px;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 999px;
-  padding: 2px 4px 2px 12px;
+  padding: 0 4px 0 12px;
   font: 700 .95rem var(--font-data);
   font-variant-numeric: tabular-nums;
   min-height: 44px;
@@ -177,6 +179,8 @@ h1 {
 .stage canvas {
   display: block;
   width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 1;
   touch-action: manipulation;
 }
 .stage canvas.interactive-stage {
@@ -367,6 +371,13 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   border-color: var(--accent);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
 }
+.card-scroll, #active-mission { display: grid; gap: 8px; min-width: 0; }
+/* The ungated exploration shortcut is only needed when the mission action
+   cannot run. Keep it available for free exploration and finished missions. */
+.mission-card:has([data-action="fire"]:not(:disabled)):not(:has([data-free-stage])) #stage-action {
+  display: none;
+}
+.layout:has(.counters-strip[hidden]) + .honest-notes { display: none; }
 .mission-head {
   display: flex;
   justify-content: space-between;
@@ -579,6 +590,96 @@ input[type="range"] {
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+@media (max-width: 600px), (max-height: 600px) {
+  .grade { display: none; }
+  header.top { gap: 6px; }
+  h1 { font-size: clamp(.95rem, 3.2vw, 1.3rem); }
+  .score { font-size: .76rem; gap: 4px; padding-inline: 6px 3px; }
+  .score svg { width: 15px; height: 15px; }
+  .score button { padding-inline: 6px; }
+  .score button[data-confirm="1"] { max-width: 100px; white-space: normal; line-height: 1.1; }
+}
+
+@media (orientation: landscape) and (max-height: 520px),
+       (orientation: portrait) and (max-width: 600px) {
+  body {
+    padding-left: max(8px, env(safe-area-inset-left, 0px));
+    padding-right: max(8px, env(safe-area-inset-right, 0px));
+    padding-block: 4px 16px;
+  }
+  .wrap, .layout { gap: 6px; }
+  .stage { display: flex; flex-direction: column; min-height: 0; }
+  .stage-frame {
+    flex: 1 1 0;
+    min-height: 0;
+    container-type: size;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    background: var(--stage-bg);
+  }
+  .stage canvas { width: min(100%, 200cqh); }
+  .counters-strip { padding: 4px; flex: none; }
+  .counters-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .counter-box { padding: 4px; gap: 3px; }
+  .counter-label { font-size: .72rem; line-height: 1.15; gap: 3px; }
+  .counter-label .dot { width: 6px; height: 6px; }
+  .counter-val { font-size: .8rem; }
+  .panel { min-height: 0; grid-template-rows: minmax(0, 1fr); }
+  .mission-card {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 5px 6px;
+    gap: 4px;
+  }
+  .mission-tabs { flex: none; gap: 4px; }
+  .tab { font-size: .73rem; padding: 3px; overflow-wrap: normal; word-break: normal; }
+  .tab.done-tab::after { width: 5px; height: 5px; }
+  .card-scroll {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    padding: 3px;
+    gap: 8px;
+  }
+  .card-scroll > * { flex: none; }
+  #active-mission { gap: 5px; }
+  .mission-kicker { font-size: .65rem; }
+  .mission-head h3 { font-size: .9rem; }
+  .mission-q { font-size: .82rem; line-height: 1.25; }
+  #active-mission > .opts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .opt { font-size: .78rem; line-height: 1.2; padding: 4px 6px; }
+  .actions, .stagebar { gap: 5px; }
+  .actions .btn { padding-inline: 8px; }
+  .stagebar { padding: 6px 0 0; }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 43vw, 360px);
+    grid-template-rows: minmax(0, 1fr);
+    height: calc(100dvh - 64px);
+    align-items: stretch;
+  }
+  .mission-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (orientation: portrait) and (max-width: 600px) {
+  .layout { --stage-height: min(42vh, calc(50vw + 36px)); }
+  .stage {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    height: var(--stage-height);
+    background: var(--panel);
+  }
+  .mission-card { max-height: calc(100dvh - var(--stage-height) - 12px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
@@ -605,7 +706,9 @@ input[type="range"] {
 
   <div class="layout">
     <section class="stage" aria-label="Escenario del experimento atómico">
-      <canvas id="sim" aria-label="Fuente alfa de plomo, lámina de oro, pantalla fluorescente y lupa atómica"></canvas>
+      <div class="stage-frame">
+        <canvas id="sim" aria-label="Fuente alfa de plomo, lámina de oro, pantalla fluorescente y lupa atómica"></canvas>
+      </div>
 
       <div class="counters-strip" id="counters-strip">
         <div class="counters-grid" aria-live="polite">
@@ -622,50 +725,51 @@ input[type="range"] {
             <span class="counter-val" id="cnt-bounced">0</span>
           </div>
         </div>
-        <div class="honest-notes">
-          <p id="nucleus-note">El núcleo está dibujado mucho más grande de lo real; en el experimento de 1909, solo 1 de cada 8000 partículas rebotaba.</p>
-          <p>El movimiento es un dibujo: lo que importa es hacia dónde va cada partícula.</p>
-        </div>
-      </div>
-
-      <div class="stagebar">
-        <div class="stage-status">
-          <span class="badge" id="stage-badge">Modelo: Thomson</span>
-          <span class="hint-inline" id="stage-hint">Listo para disparar 300 partículas alfa</span>
-        </div>
-        <button class="btn primary" id="stage-action" type="button">Disparar</button>
-        <button class="btn" id="stage-reset" type="button">Reiniciar</button>
       </div>
     </section>
 
     <aside class="panel">
       <section class="card mission-card" aria-label="Misión activa">
         <div class="mission-tabs" id="mission-tabs" role="tablist" aria-label="Elegir misión"></div>
-        <div id="active-mission"></div>
-      </section>
-
-      <section class="card" aria-label="Laboratorio libre">
-        <h2>Laboratorio libre</h2>
-        <div class="model-toggle" id="custom-models">
-          <button class="model-btn" type="button" data-model="thomson" aria-pressed="true">
-            <span class="dot" style="background:var(--pudding)"></span>
-            <span>Thomson<small>Budín con pasas</small></span>
-          </button>
-          <button class="model-btn" type="button" data-model="rutherford" aria-pressed="false">
-            <span class="dot" style="background:var(--nucleus)"></span>
-            <span>Rutherford<small>Núcleo denso</small></span>
-          </button>
-        </div>
-        <div class="row">
-          <label for="particle-count">Número de partículas <output id="particle-out">300</output></label>
-          <input id="particle-count" type="range" min="50" max="500" step="50" value="300">
-        </div>
-        <div class="actions">
-          <button class="btn primary" id="custom-fire" type="button">Disparar</button>
-          <span class="hint-inline" id="custom-note">Prueba cualquier modelo y compara los tres contadores.</span>
+        <div class="card-scroll">
+          <div id="active-mission"></div>
+          <div class="stagebar">
+            <div class="stage-status">
+              <span class="badge" id="stage-badge">Modelo: Thomson</span>
+              <span class="hint-inline" id="stage-hint">Listo para disparar 300 partículas alfa</span>
+            </div>
+            <button class="btn primary" id="stage-action" type="button">Disparar</button>
+            <button class="btn" id="stage-reset" type="button">Reiniciar</button>
+          </div>
+          <section class="card" aria-label="Laboratorio libre">
+            <h2>Laboratorio libre</h2>
+            <div class="model-toggle" id="custom-models">
+              <button class="model-btn" type="button" data-model="thomson" aria-pressed="true">
+                <span class="dot" style="background:var(--pudding)"></span>
+                <span>Thomson<small>Budín con pasas</small></span>
+              </button>
+              <button class="model-btn" type="button" data-model="rutherford" aria-pressed="false">
+                <span class="dot" style="background:var(--nucleus)"></span>
+                <span>Rutherford<small>Núcleo denso</small></span>
+              </button>
+            </div>
+            <div class="row">
+              <label for="particle-count">Número de partículas <output id="particle-out">300</output></label>
+              <input id="particle-count" type="range" min="50" max="500" step="50" value="300">
+            </div>
+            <div class="actions">
+              <button class="btn primary" id="custom-fire" type="button">Disparar</button>
+              <span class="hint-inline" id="custom-note">Prueba cualquier modelo y compara los tres contadores.</span>
+            </div>
+          </section>
         </div>
       </section>
     </aside>
+  </div>
+
+  <div class="honest-notes">
+    <p id="nucleus-note">El núcleo está dibujado mucho más grande de lo real; en el experimento de 1909, solo 1 de cada 8000 partículas rebotaba.</p>
+    <p>El movimiento es un dibujo: lo que importa es hacia dónde va cada partícula.</p>
   </div>
 
   <section class="section-block" aria-labelledby="timeline-title">
@@ -1143,6 +1247,7 @@ input[type="range"] {
     const badge = $('stage-badge');
     const hint = $('stage-hint');
     const actBtn = $('stage-action');
+    actBtn.toggleAttribute('data-free-stage', state.mode === 'custom');
     sim.classList.toggle('interactive-stage', state.view === 'bohr');
 
     if (state.view === 'scattering') {
@@ -1571,18 +1676,40 @@ input[type="range"] {
   }
 
   // ---------- Canvas Drawing ----------
-  let scale = 1;
+  let cssScale = 1;
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = sim.clientWidth;
-    if (!w) return;
-    const h = Math.round((w * H) / W);
-    sim.style.height = h + 'px';
-    sim.width = Math.round(w * dpr);
-    sim.height = Math.round(h * dpr);
-    scale = sim.width / W;
+    const { width, height } = sim.getBoundingClientRect();
+    if (!width || !height) return;
+    const dpr = window.devicePixelRatio || 1;
+    cssScale = Math.min(width / W, height / H);
+    const pixelWidth = Math.round(width * dpr);
+    const pixelHeight = Math.round(height * dpr);
+    if (sim.width !== pixelWidth) sim.width = pixelWidth;
+    if (sim.height !== pixelHeight) sim.height = pixelHeight;
     state.dirty = true;
     draw();
+  }
+
+  function stageFont(weight, size, family = fontFamily) {
+    return `${weight} ${Math.max(size, 11 / cssScale)}px ${family}`;
+  }
+
+  // Wrap long annotations without squeezing the type or changing the text.
+  function stageLabel(text, x, y, width) {
+    const lineHeight = Math.max(18, 13 / cssScale);
+    const lines = [];
+    let line = '';
+    for (const word of text.split(' ')) {
+      const next = line ? line + ' ' + word : word;
+      if (line && ctx.measureText(next).width > width) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = next;
+      }
+    }
+    lines.push(line);
+    lines.forEach((value, i) => ctx.fillText(value, x, y + (i - (lines.length - 1) / 2) * lineHeight));
   }
 
   function roundRect(x, y, w, h, r) {
@@ -1599,22 +1726,22 @@ input[type="range"] {
   function drawScattering() {
     // Title on top-left over stage background (kept well clear of center foil label)
     ctx.fillStyle = colors.ink;
-    ctx.font = '700 15px ' + fontFamily;
+    ctx.font = stageFont(700, 15);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     const title = state.model === 'thomson'
       ? 'Modelo: Thomson (budín)'
       : 'Modelo: Rutherford (núcleo)';
-    ctx.fillText(title, 22, 22);
+    stageLabel(title, 22, 30, 256);
 
     // Top label for gold foil and 90 deg marks (outside moving particle zone)
     ctx.textAlign = 'center';
     ctx.fillStyle = colors.ink;
-    ctx.font = '650 13px ' + fontFamily;
-    ctx.fillText('Lámina de oro', SCREEN_CX, 22);
+    ctx.font = stageFont(650, 13);
+    stageLabel('Lámina de oro', SCREEN_CX, 22, 166);
 
     ctx.fillStyle = colors.muted;
-    ctx.font = '650 12px ' + dataFont;
+    ctx.font = stageFont(650, 12, dataFont);
     ctx.fillText('90°', SCREEN_CX, SCREEN_CY - SCREEN_R - 15);
     ctx.fillText('90°', SCREEN_CX, SCREEN_CY + SCREEN_R + 17);
 
@@ -1632,7 +1759,7 @@ input[type="range"] {
     }
     ctx.setLineDash([]);
     ctx.fillStyle = colors.muted;
-    ctx.font = '650 12px ' + dataFont;
+    ctx.font = stageFont(650, 12, dataFont);
     ctx.textAlign = 'left';
     ctx.fillText('10°', SCREEN_CX + SCREEN_R + 12, SCREEN_CY - 30);
     ctx.fillText('0°', SCREEN_CX + SCREEN_R + 12, SCREEN_CY);
@@ -1669,12 +1796,12 @@ input[type="range"] {
     ctx.fillStyle = colors['stage-bg'];
     ctx.fillRect(122, SCREEN_CY - 8, 16, 16);
     ctx.fillStyle = '#ffffff';
-    ctx.font = '700 14px ' + fontFamily;
+    ctx.font = stageFont(700, 14);
     ctx.textAlign = 'center';
-    ctx.fillText('Fuente α', 76, SCREEN_CY);
+    stageLabel('Fuente α', 76, SCREEN_CY, 88);
     ctx.fillStyle = colors.ink;
-    ctx.font = '650 13px ' + fontFamily;
-    ctx.fillText('Caja de plomo', 80, 290);
+    ctx.font = stageFont(650, 13);
+    stageLabel('Caja de plomo', 80, 300, 135);
 
     // Thin gold foil in the center
     ctx.fillStyle = colors['gold-edge'];
@@ -1732,7 +1859,7 @@ input[type="range"] {
 
     // Bottom label for circular screen
     ctx.fillStyle = colors.ink;
-    ctx.font = '650 13px ' + fontFamily;
+    ctx.font = stageFont(650, 13);
     ctx.textAlign = 'center';
     ctx.fillText('Pantalla fluorescente (ZnS)', SCREEN_CX, 422);
 
@@ -1753,10 +1880,10 @@ input[type="range"] {
     ctx.strokeRect(bx + 1, by + 1, bw - 2, bh - 2);
 
     ctx.fillStyle = colors.ink;
-    ctx.font = '700 13px ' + fontFamily;
+    ctx.font = stageFont(700, 13);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('Lupa · Átomos de la lámina', bx + bw / 2, by + 24);
+    stageLabel('Lupa · Átomos de la lámina', bx + bw / 2, by + 24, bw - 20);
 
     const lx = bx + bw / 2;
     const ly = by + 168;
@@ -1792,7 +1919,7 @@ input[type="range"] {
 
         // Positive background sign
         ctx.fillStyle = '#ffffff';
-        ctx.font = '700 14px ' + dataFont;
+        ctx.font = stageFont(700, 14, dataFont);
         ctx.fillText('+', ax + 24, ay - 22);
 
         // Embedded electrons
@@ -1841,18 +1968,20 @@ input[type="range"] {
 
     // Caption inside magnifier card
     ctx.fillStyle = colors.ink;
-    ctx.font = '700 13px ' + fontFamily;
-    ctx.fillText(
+    ctx.font = stageFont(700, 13);
+    stageLabel(
       state.model === 'thomson' ? 'Budín con pasas (1897)' : 'Modelo nuclear (1911)',
       lx,
-      by + 312
+      by + 306,
+      bw - 20
     );
     ctx.fillStyle = colors.muted;
-    ctx.font = '500 12px ' + fontFamily;
-    ctx.fillText(
+    ctx.font = stageFont(500, 12);
+    stageLabel(
       state.model === 'thomson' ? 'Carga positiva repartida' : 'Núcleo pequeño y espacio vacío',
       lx,
-      by + 334
+      by + 349,
+      bw - 20
     );
     ctx.restore();
   }
@@ -1868,14 +1997,14 @@ input[type="range"] {
 
     // Header inside stage
     ctx.fillStyle = colors.ink;
-    ctx.font = '700 15px ' + fontFamily;
+    ctx.font = stageFont(700, 15);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText('Comparación de tamaño: átomo vs. núcleo', 22, 24);
+    stageLabel('Comparación de tamaño: átomo vs. núcleo', 22, 27, 570);
 
     ctx.textAlign = 'right';
     ctx.fillStyle = colors.accent;
-    ctx.font = '700 15px ' + dataFont;
+    ctx.font = stageFont(700, 15, dataFont);
     const magText = magnification < 100
       ? `×${magnification.toFixed(1).replace('.', ',')}`
       : `×${Math.round(magnification).toLocaleString('es-PE')}`;
@@ -1914,9 +2043,9 @@ input[type="range"] {
 
       if (atomR > 42 && atomR < 220) {
         ctx.fillStyle = colors.ink;
-        ctx.font = '650 13px ' + fontFamily;
+        ctx.font = stageFont(650, 13);
         ctx.textAlign = 'center';
-        ctx.fillText('Estadio = átomo entero (100 m)', cx, cy - atomR * 1.15 - 16);
+        ctx.fillText('Estadio = átomo entero (100 m)', cx, Math.max(64, cy - atomR * 1.15 - 16));
       }
     }
 
@@ -1964,14 +2093,14 @@ input[type="range"] {
 
     // Bottom caption (never overlaps center)
     ctx.fillStyle = colors.ink;
-    ctx.font = '700 14px ' + fontFamily;
+    ctx.font = stageFont(700, 14);
     ctx.textAlign = 'center';
     if (t < 0.05) {
-      ctx.fillText('El átomo entero visto desde afuera. Inicia el zoom para buscar el núcleo en el centro.', cx, 418);
+      stageLabel('El átomo entero visto desde afuera. Inicia el zoom para buscar el núcleo en el centro.', cx, 419, W - 40);
     } else if (t < 0.85) {
-      ctx.fillText('Viajando por el espacio vacío hacia el centro del átomo…', cx, 418);
+      stageLabel('Viajando por el espacio vacío hacia el centro del átomo…', cx, 419, W - 40);
     } else {
-      ctx.fillText('¡Núcleo! 100 000 veces más pequeño: como la cabeza de un alfiler (1 mm) en un estadio (100 m).', cx, 418);
+      stageLabel('¡Núcleo! 100 000 veces más pequeño: como la cabeza de un alfiler (1 mm) en un estadio (100 m).', cx, 419, W - 40);
     }
   }
 
@@ -1982,7 +2111,7 @@ input[type="range"] {
     const rMap = { 1: 60, 2: 108, 3: 156 };
 
     ctx.fillStyle = colors.ink;
-    ctx.font = '700 15px ' + fontFamily;
+    ctx.font = stageFont(700, 15);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillText('Modelo de Bohr (1913) · 3 niveles de energía', 22, 24);
@@ -2021,9 +2150,9 @@ input[type="range"] {
     ctx.fill();
 
     ctx.fillStyle = colors.ink;
-    ctx.font = '650 13px ' + fontFamily;
+    ctx.font = stageFont(650, 13);
     ctx.textAlign = 'center';
-    ctx.fillText('Dar energía (toca aquí)', lx, ly + 74);
+    stageLabel('Dar energía (toca aquí)', lx, ly + 81, 208);
 
     // Energy pulse wave while heating
     if (b.phase === 'heating') {
@@ -2053,7 +2182,7 @@ input[type="range"] {
       ctx.setLineDash([]);
 
       ctx.fillStyle = active ? colors.accent : colors.muted;
-      ctx.font = '650 12px ' + dataFont;
+      ctx.font = stageFont(650, 12, dataFont);
       ctx.textAlign = 'center';
       ctx.fillText(`Nivel ${lvl}`, cx, cy - r - 12);
     }
@@ -2064,7 +2193,7 @@ input[type="range"] {
     ctx.arc(cx, cy, 16, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#ffffff';
-    ctx.font = '700 15px ' + dataFont;
+    ctx.font = stageFont(700, 15, dataFont);
     ctx.textAlign = 'center';
     ctx.fillText('+', cx, cy + 1);
 
@@ -2080,11 +2209,11 @@ input[type="range"] {
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.fillStyle = '#ffffff';
-    ctx.font = '700 13px ' + dataFont;
+    ctx.font = stageFont(700, 13, dataFont);
     ctx.fillText('−', ex, ey + 1);
 
     // Emitted wavy photons leaving to the right (kept below card y <= 154)
-    for (const ph of b.photons) {
+    for (const [index, ph] of b.photons.entries()) {
       const col = colors[ph.info.colorKey];
       ctx.save();
       ctx.globalAlpha = Math.max(0, ph.life);
@@ -2106,42 +2235,44 @@ input[type="range"] {
       ctx.closePath();
       ctx.fill();
 
-      ctx.font = '700 12px ' + fontFamily;
-      ctx.textAlign = 'center';
-      ctx.fillText(ph.info.label, clamp(ph.x - 12, 620, 800), ph.y - 18);
+      ctx.font = stageFont(700, 12);
+      ctx.textAlign = 'right';
+      ctx.fillText(ph.info.label, W - 22, 400 + index * Math.max(24, 13 / cssScale));
       ctx.restore();
     }
 
-    // Right-side indicator card of seen photon colors (kept above photon emission corridor y >= 195)
-    const cardX = 682;
-    const cardY = 46;
+    // Keep the legend above the photon path and reserve a separate lane for captions.
+    const cardX = 650;
+    const cardY = 42;
+    const cardW = 238;
+    const cardH = 150;
     ctx.fillStyle = colors.panel;
-    roundRect(cardX, cardY, 196, 108, 12);
+    roundRect(cardX, cardY, cardW, cardH, 12);
     ctx.strokeStyle = colors.line;
     ctx.lineWidth = 1.5;
-    ctx.strokeRect(cardX + 1, cardY + 1, 194, 106);
+    ctx.strokeRect(cardX + 1, cardY + 1, cardW - 2, cardH - 2);
     ctx.fillStyle = colors.ink;
-    ctx.font = '700 13px ' + fontFamily;
+    ctx.font = stageFont(700, 13);
     ctx.textAlign = 'left';
-    ctx.fillText('Luz emitida al bajar', cardX + 14, cardY + 22);
+    stageLabel('Luz emitida al bajar', cardX + 14, cardY + 29, cardW - 28);
 
     const seenRed = b.colorsSeen.has('rojo');
     const seenViolet = b.colorsSeen.has('azul-violeta');
 
     ctx.fillStyle = seenRed ? colors['photon-red'] : colors.line;
     ctx.beginPath();
-    ctx.arc(cardX + 22, cardY + 54, 7, 0, Math.PI * 2);
+    ctx.arc(cardX + 17, cardY + 76, 7, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = seenRed ? colors.ink : colors.muted;
-    ctx.font = '600 12px ' + fontFamily;
-    ctx.fillText('Salto 3 → 2: rojo', cardX + 36, cardY + 54);
+    ctx.font = stageFont(600, 12);
+    stageLabel('Salto 3 → 2: rojo', cardX + 30, cardY + 76, cardW - 40);
 
     ctx.fillStyle = seenViolet ? colors['photon-violet'] : colors.line;
     ctx.beginPath();
-    ctx.arc(cardX + 22, cardY + 82, 7, 0, Math.PI * 2);
+    ctx.arc(cardX + 17, cardY + 121, 7, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = seenViolet ? colors.ink : colors.muted;
-    ctx.fillText('Salto 2 → 1: azul-violeta', cardX + 36, cardY + 82);
+    stageLabel('Salto 2 → 1: azul-violeta', cardX + 30, cardY + 121, cardW - 40);
   }
 
   function drawConfetti() {
@@ -2158,7 +2289,7 @@ input[type="range"] {
   }
 
   function draw() {
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.setTransform(sim.width / W, 0, 0, sim.height / H, 0, 0);
     ctx.fillStyle = colors['stage-bg'];
     ctx.fillRect(0, 0, W, H);
 
@@ -2267,6 +2398,7 @@ input[type="range"] {
 
   // ---------- Mission UI Rendering ----------
   function renderMissionUI() {
+    $('stage-action').toggleAttribute('data-free-stage', state.mode === 'custom');
     let totalStars = 0;
     for (const m of MISSIONS) {
       totalStars += starsFor(m).filter(Boolean).length;

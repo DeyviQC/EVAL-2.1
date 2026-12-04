@@ -92,7 +92,7 @@
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; overflow-x: hidden; }
+html, body { margin: 0; }
 body {
   background: var(--bg);
   color: var(--ink);
@@ -106,6 +106,7 @@ body {
   max-width: 1220px;
   margin: 0 auto;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 
@@ -186,6 +187,8 @@ h1 {
 #sim {
   display: block;
   width: 100%;
+  height: auto;
+  aspect-ratio: 820 / 440;
   touch-action: manipulation;
 }
 .m2-sorter {
@@ -241,6 +244,7 @@ h1 {
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 340 / 200;
   border-radius: 8px;
   background: var(--stage-bg);
 }
@@ -374,6 +378,7 @@ button.btn[hidden],
   background: var(--panel);
   display: grid;
   gap: 2px;
+  border-radius: 10px;
 }
 .stage-note {
   margin: 0;
@@ -402,6 +407,22 @@ button.btn[hidden],
   gap: 12px;
   min-width: 0;
 }
+.card-scroll, #active-mission {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.stage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.stage-actions:not(:has(button:not([hidden]))) { display: none; }
+.mission-card:has([data-action="start"]) #run-stage[data-mode="mission"],
+#run-stage[data-mode="custom"][data-phase="ready"] { display: none; }
+.onion-caption { margin: 0; padding: 3px 8px; font: 600 .76rem/1.2 var(--font-body); text-align: center; }
+.onion-caption[data-tone="good"] { color: var(--good); }
+.onion-caption[data-tone="bad"] { color: var(--bad); }
 .card {
   background: var(--panel);
   border: 1px solid var(--line);
@@ -664,6 +685,144 @@ button:focus-visible {
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+@media (max-width: 600px), (max-height: 600px) {
+  body { padding: 4px max(8px, env(safe-area-inset-right)) 16px max(8px, env(safe-area-inset-left)); }
+  .wrap, .layout { gap: 6px; }
+  header.top, .top-tools { flex-wrap: nowrap; gap: 5px; }
+  header.top > :first-child { min-width: 0; }
+  .grade { display: none; }
+  h1 { font-size: clamp(.85rem, 2.65vw, 1.25rem); }
+  .score { padding: 0 2px 0 6px; gap: 3px; font-size: .77rem; white-space: nowrap; }
+  .score svg { width: 15px; height: 15px; }
+  .score button, button#theme-toggle {
+    padding: 4px 7px;
+    min-width: 44px;
+    font-size: .75rem;
+    white-space: nowrap;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px),
+       (orientation: portrait) and (max-width: 600px) {
+  .stage {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .stage-canvas-wrap {
+    flex: 1 1 0;
+    min-height: 0;
+    container-type: size;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+  }
+  #sim { width: min(100%, calc(100cqh * 820 / 440)); }
+  .stagebar, .phase-strip, .classify-bar {
+    flex: none;
+    padding: 3px 6px;
+    gap: 3px 5px;
+  }
+  .stage-status { gap: 3px 5px; }
+  .phase-pill, .phase-strip-note, .badge, .clock { font-size: .73rem; line-height: 1.2; }
+  .phase-pill, .badge { padding: 2px 5px; }
+  .classify-bar .btn, .stage-actions .btn { padding-inline: 8px; }
+
+  .m2-sorter {
+    width: 100%;
+    height: 100%;
+    align-content: center;
+    padding: 5px 7px;
+    gap: 4px;
+  }
+  .m2-sorter-head { flex-wrap: nowrap; gap: 5px; }
+  .m2-sorter-head p, .m2-feedback { font-size: .73rem; line-height: 1.2; }
+  .m2-sorter-head .btn { padding: 3px 6px; font-size: .73rem; }
+  .m2-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .phase-card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 4px;
+    padding: 3px;
+  }
+  .phase-card canvas { max-width: 112px; justify-self: center; }
+  .phase-card-foot { flex-direction: column; align-items: start; gap: 2px; font-size: .73rem; }
+  .order-pill { padding: 2px 4px; font-size: .69rem; line-height: 1.15; }
+
+  .panel { min-height: 0; }
+  .mission-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 5px 6px;
+    gap: 4px;
+  }
+  .mission-tabs {
+    flex: none;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .tab { display: block; padding: 2px 3px; font-size: .7rem; line-height: 1.1; }
+  .tab.done-tab::after { display: inline-block; width: 4px; height: 4px; margin-left: 3px; vertical-align: middle; }
+  .card-scroll {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    padding: 3px;
+    gap: 6px;
+  }
+  .card-scroll > * { flex: none; }
+  #active-mission { gap: 4px; }
+  .mission-kicker { font-size: .65rem; }
+  .mission-head h3 { font-size: .87rem; line-height: 1.15; }
+  .mission-q { font-size: .79rem; line-height: 1.22; }
+  .opts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .opts > :first-child:nth-last-child(3) { grid-column: 1 / -1; }
+  .opt, .actions .btn { font-size: .78rem; line-height: 1.15; padding: 4px 7px; }
+  .actions { gap: 4px; }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  body { --mission-width: clamp(300px, 42vw, 360px); }
+  .layout {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) var(--mission-width);
+    height: calc(100dvh - 64px);
+    align-items: stretch;
+  }
+  .panel { grid-template-rows: minmax(0, 1fr); }
+  #toast {
+    left: auto;
+    right: max(8px, env(safe-area-inset-right));
+    bottom: 4px;
+    max-width: calc(var(--mission-width) - 12px);
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: .76rem;
+    line-height: 1.15;
+    transform: translateY(20px);
+  }
+  #toast.show { transform: none; }
+}
+
+@media (orientation: portrait) and (max-width: 600px) {
+  .layout { --stage-height: min(42vh, calc(52vw + 24px)); }
+  .stage {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    height: var(--stage-height);
+    background: var(--panel);
+  }
+  .mission-card { max-height: calc(100dvh - var(--stage-height) - 12px); }
+}
+
+@media (max-width: 420px) {
+  .score button, button#theme-toggle { padding-inline: 4px; font-size: .7rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
@@ -693,6 +852,7 @@ button:focus-visible {
 
   <div class="layout">
     <section class="stage" aria-label="Escenario de simulación">
+      <p class="onion-caption" id="onion-title" hidden>Punta de raíz de cebolla · Microscopio (30 células)</p>
       <div class="stage-canvas-wrap">
         <canvas id="sim" aria-label="Célula con cromosomas visibles durante la división celular"></canvas>
         <div class="m2-sorter" id="m2-sorter" hidden>
@@ -706,15 +866,7 @@ button:focus-visible {
       </div>
 
       <div class="phase-strip" id="phase-strip" aria-label="Fases de la división"></div>
-
-      <div class="classify-bar" id="classify-bar" hidden aria-label="Clasificar célula resaltada">
-        <span class="classify-label" id="classify-label">Célula #1 de 10:</span>
-        <button class="btn" type="button" data-classify="interfase">Interfase</button>
-        <button class="btn" type="button" data-classify="profase">Profase</button>
-        <button class="btn" type="button" data-classify="metafase">Metafase</button>
-        <button class="btn" type="button" data-classify="anafase">Anafase</button>
-        <button class="btn" type="button" data-classify="telofase">Telofase</button>
-      </div>
+      <p class="onion-caption" id="onion-caption" hidden></p>
 
       <div class="stagebar">
         <div class="stage-status">
@@ -722,51 +874,62 @@ button:focus-visible {
           <span class="badge pair-badge" id="mother-badge">Célula madre: 4 cromosomas</span>
           <span class="clock" id="readout-main">Lista para empezar</span>
         </div>
-        <button class="btn primary" id="run-stage" type="button">Dividir</button>
-        <button class="btn" id="pause" type="button" disabled title="Disponible durante la división">Pausar</button>
-        <button class="btn" id="reset" type="button">Reiniciar</button>
-      </div>
-
-      <div class="stage-notes">
-        <p class="stage-note" id="scale-note">Usamos una célula con 4 cromosomas para poder contarlos; una célula de tu cuerpo tiene 46. El movimiento es un dibujo: en una célula real la mitosis tarda alrededor de una hora.</p>
-        <div class="pair-legend" id="pair-legend">
-          <span><i class="swatch" style="background:var(--chrom-teal)"></i>Cromosoma de un progenitor</span>
-          <span><i class="swatch" style="background:var(--chrom-orange)"></i>Su pareja del otro progenitor</span>
-          <span><i class="swatch" style="background:var(--spindle)"></i>Fibras del huso</span>
-        </div>
       </div>
     </section>
 
     <aside class="panel">
       <section class="card mission-card" aria-label="Misión activa">
         <div class="mission-tabs" id="mission-tabs" role="tablist" aria-label="Elegir misión"></div>
-        <div id="active-mission"></div>
-      </section>
-
-      <section class="card" aria-label="Laboratorio libre">
-        <h2>Laboratorio libre (personalizar)</h2>
-        <div class="row">
-          <label>Proceso de división</label>
-          <div class="seg-2" role="group" aria-label="Elegir proceso">
-            <button class="btn" id="proc-mitosis" type="button" data-process="mitosis" aria-pressed="true">Mitosis</button>
-            <button class="btn" id="proc-meiosis" type="button" data-process="meiosis" aria-pressed="false">Meiosis</button>
+        <div class="card-scroll">
+          <div id="active-mission"></div>
+          <div class="classify-bar" id="classify-bar" hidden aria-label="Clasificar célula resaltada">
+            <span class="classify-label" id="classify-label">Célula #1 de 10:</span>
+            <button class="btn" type="button" data-classify="interfase">Interfase</button>
+            <button class="btn" type="button" data-classify="profase">Profase</button>
+            <button class="btn" type="button" data-classify="metafase">Metafase</button>
+            <button class="btn" type="button" data-classify="anafase">Anafase</button>
+            <button class="btn" type="button" data-classify="telofase">Telofase</button>
           </div>
-        </div>
-        <div class="row">
-          <label>Cromosomas en la célula madre</label>
-          <div class="seg-3" role="group" aria-label="Número de cromosomas">
-            <button class="btn" id="chrom-2" type="button" data-chrom="2" aria-pressed="false">2 (1 par)</button>
-            <button class="btn" id="chrom-4" type="button" data-chrom="4" aria-pressed="true">4 (2 pares)</button>
-            <button class="btn" id="chrom-6" type="button" data-chrom="6" aria-pressed="false">6 (3 pares)</button>
+          <div class="stage-actions">
+            <button class="btn primary" id="run-stage" type="button">Dividir</button>
+            <button class="btn" id="pause" type="button" disabled title="Disponible durante la división">Pausar</button>
+            <button class="btn" id="reset" type="button">Reiniciar</button>
           </div>
+          <section class="card" aria-label="Laboratorio libre">
+            <h2>Laboratorio libre (personalizar)</h2>
+            <div class="row">
+              <label>Proceso de división</label>
+              <div class="seg-2" role="group" aria-label="Elegir proceso">
+                <button class="btn" id="proc-mitosis" type="button" data-process="mitosis" aria-pressed="true">Mitosis</button>
+                <button class="btn" id="proc-meiosis" type="button" data-process="meiosis" aria-pressed="false">Meiosis</button>
+              </div>
+            </div>
+            <div class="row">
+              <label>Cromosomas en la célula madre</label>
+              <div class="seg-3" role="group" aria-label="Número de cromosomas">
+                <button class="btn" id="chrom-2" type="button" data-chrom="2" aria-pressed="false">2 (1 par)</button>
+                <button class="btn" id="chrom-4" type="button" data-chrom="4" aria-pressed="true">4 (2 pares)</button>
+                <button class="btn" id="chrom-6" type="button" data-chrom="6" aria-pressed="false">6 (3 pares)</button>
+              </div>
+            </div>
+            <div class="seg-2">
+              <button class="btn primary" id="custom-divide" type="button">Dividir</button>
+              <button class="btn" id="custom-step" type="button">Siguiente fase</button>
+            </div>
+            <p class="note">Prueba cómo cambia el resultado final entre mitosis y meiosis con 2, 4 o 6 cromosomas.</p>
+          </section>
         </div>
-        <div class="seg-2">
-          <button class="btn primary" id="custom-divide" type="button">Dividir</button>
-          <button class="btn" id="custom-step" type="button">Siguiente fase</button>
-        </div>
-        <p class="note">Prueba cómo cambia el resultado final entre mitosis y meiosis con 2, 4 o 6 cromosomas.</p>
       </section>
     </aside>
+  </div>
+
+  <div class="stage-notes">
+    <p class="stage-note" id="scale-note">Usamos una célula con 4 cromosomas para poder contarlos; una célula de tu cuerpo tiene 46. El movimiento es un dibujo: en una célula real la mitosis tarda alrededor de una hora.</p>
+    <div class="pair-legend" id="pair-legend">
+      <span><i class="swatch" style="background:var(--chrom-teal)"></i>Cromosoma de un progenitor</span>
+      <span><i class="swatch" style="background:var(--chrom-orange)"></i>Su pareja del otro progenitor</span>
+      <span><i class="swatch" style="background:var(--spindle)"></i>Fibras del huso</span>
+    </div>
   </div>
 
   <section class="missions-overview" aria-labelledby="missions-title">
@@ -1570,7 +1733,7 @@ button:focus-visible {
   let lastTime = 0;
   let simAcc = 0;
   let idleTick = 0;
-  let scaleSim = 1;
+  let cssScale = 0;
   let toastTimer = 0;
 
   const state = {
@@ -1948,6 +2111,8 @@ button:focus-visible {
     sim.hidden = isSorter;
     $('m2-sorter').hidden = !isSorter;
     $('classify-bar').hidden = !isOnion;
+    $('onion-title').hidden = !isOnion;
+    $('onion-caption').hidden = !isOnion;
     $('pair-legend').hidden = isOnion;
 
     if (isOnion) {
@@ -2007,6 +2172,8 @@ button:focus-visible {
     const runBtn = $('run-stage');
     const pauseBtn = $('pause');
     const resetBtn = $('reset');
+    runBtn.dataset.mode = state.mode;
+    runBtn.dataset.phase = state.phase;
 
     if (state.view === 'onion') {
       const doneN = Object.keys(state.onion.classified).length;
@@ -2125,9 +2292,11 @@ button:focus-visible {
     const canvases = $('m2-grid').querySelectorAll('canvas[data-snap]');
     for (const cv of canvases) {
       const phaseId = cv.dataset.snap;
-      const c2 = cv.getContext('2d');
       const cw = 340;
       const ch = 200;
+      if (!sizeCanvas(cv)) continue;
+      const c2 = cv.getContext('2d');
+      c2.setTransform(cv.width / cw, 0, 0, cv.height / ch, 0, 0);
       c2.clearRect(0, 0, cw, ch);
       c2.fillStyle = colors['stage-bg'];
       c2.fillRect(0, 0, cw, ch);
@@ -2286,18 +2455,30 @@ button:focus-visible {
   }
 
   // ---------- Canvas Drawing Helpers ----------
+  function sizeCanvas(canvas) {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return 0;
+    const dpr = window.devicePixelRatio || 1;
+    const width = Math.round(rect.width * dpr);
+    const height = Math.round(rect.height * dpr);
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
+    return rect.width;
+  }
+
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const sw = sim.clientWidth;
-    if (sw) {
-      const sh = Math.round((sw * H) / W);
-      sim.style.height = sh + 'px';
-      sim.width = Math.round(sw * dpr);
-      sim.height = Math.round(sh * dpr);
-      scaleSim = sim.width / W;
-    }
+    cssScale = sizeCanvas(sim) / W;
     state.dirty = true;
-    draw();
+    if (state.view === 'm2-sort') drawM2Cards();
+    else draw();
+  }
+
+  function stageFont(size) {
+    return Math.max(size, 11 / cssScale);
+  }
+
+  function setStageTransform() {
+    ctx.setTransform(sim.width / W, 0, 0, sim.height / H, 0, 0);
   }
 
   function roundRect(c, x, y, w, h, r) {
@@ -2319,12 +2500,14 @@ button:focus-visible {
 
   function drawPill(c, text, cx, cy, bgColor, textColor, borderColor) {
     c.save();
-    c.font = '700 13px ' + fontFamily;
+    const fontSize = stageFont(13);
+    const height = Math.max(26, fontSize * 1.25 + 4);
+    c.font = `700 ${fontSize}px ${fontFamily}`;
     const tw = c.measureText(text).width + 20;
     const x = clamp(cx - tw / 2, 6, W - tw - 6);
-    const y = cy - 13;
+    const y = clamp(cy - height / 2, 2, H - height - 2);
     c.fillStyle = bgColor;
-    roundRect(c, x, y, tw, 26, 13);
+    roundRect(c, x, y, tw, height, height / 2);
     if (borderColor) {
       c.strokeStyle = borderColor;
       c.lineWidth = 1.6;
@@ -2333,7 +2516,7 @@ button:focus-visible {
     c.fillStyle = textColor;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.fillText(text, x + tw / 2, cy);
+    c.fillText(text, x + tw / 2, y + height / 2);
     c.restore();
   }
 
@@ -2588,7 +2771,7 @@ button:focus-visible {
   }
 
   function drawSingleView() {
-    ctx.setTransform(scaleSim, 0, 0, scaleSim, 0, 0);
+    setStageTransform();
     ctx.fillStyle = colors['stage-bg'];
     ctx.fillRect(0, 0, W, H);
 
@@ -2624,7 +2807,7 @@ button:focus-visible {
   }
 
   function drawCompareView() {
-    ctx.setTransform(scaleSim, 0, 0, scaleSim, 0, 0);
+    setStageTransform();
     ctx.fillStyle = colors['stage-bg'];
     ctx.fillRect(0, 0, W, H);
 
@@ -2813,13 +2996,13 @@ button:focus-visible {
   }
 
   function drawOnionView() {
-    ctx.setTransform(scaleSim, 0, 0, scaleSim, 0, 0);
+    setStageTransform();
     ctx.fillStyle = colors['stage-bg'];
     ctx.fillRect(0, 0, W, H);
 
     const doneCount = Object.keys(state.onion.classified).length;
-    drawPill(ctx, 'Punta de raíz de cebolla · Microscopio (30 células)', 235, 24, colors.panel, colors.ink, colors.line);
-    drawPill(ctx, `Clasificadas: ${doneCount} / 10`, 675, 24, colors.accent, colors['accent-ink']);
+    const markerFont = stageFont(11);
+    const markerRadius = Math.max(11, markerFont * .82);
 
     for (const cell of state.onion.cells) {
       const isTarget = cell.targetNumber > 0;
@@ -2835,11 +3018,11 @@ button:focus-visible {
       drawOnionCellContents(cell);
 
       if (isTarget) {
-        const bx = cell.x + 15;
-        const by = cell.y + 14;
+        const bx = cell.x + markerRadius + 3;
+        const by = cell.y + markerRadius + 3;
         ctx.fillStyle = isDone ? colors.good : isSelected ? colors.accent : colors.panel;
         ctx.beginPath();
-        ctx.arc(bx, by, 11, 0, Math.PI * 2);
+        ctx.arc(bx, by, markerRadius, 0, Math.PI * 2);
         ctx.fill();
         if (!isDone && !isSelected) {
           ctx.strokeStyle = colors.ink;
@@ -2847,24 +3030,22 @@ button:focus-visible {
           ctx.stroke();
         }
         ctx.fillStyle = isSelected ? colors['accent-ink'] : isDone ? (isDarkActive() ? '#072623' : '#ffffff') : colors.ink;
-        ctx.font = '750 11px ' + dataFont;
+        ctx.font = `750 ${markerFont}px ${dataFont}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(isDone ? '✓' : String(cell.targetNumber), bx, by + 0.5);
       }
     }
 
-    // Bottom status / hint bar (never overlaps cells!)
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    if (doneCount >= 10) {
-      drawPill(ctx, 'Campo completo (30): 25 interfase (83 %) · 2 profase · 1 metafase · 1 anafase · 1 telofase', W / 2, 418, colors.panel, colors.good, colors.good);
-    } else if (state.onion.wrongMsg) {
-      drawPill(ctx, state.onion.wrongMsg, W / 2, 418, colors.panel, colors.bad, colors.bad);
-    } else {
-      ctx.fillStyle = colors.ink;
-      ctx.font = '600 13px ' + fontFamily;
-      ctx.fillText('Toca una célula numerada o usa los botones de abajo para clasificar la célula resaltada.', W / 2, 418);
+    // HTML wraps the full microscope caption independently of the canvas scale.
+    const caption = $('onion-caption');
+    const tone = doneCount >= 10 ? 'good' : state.onion.wrongMsg ? 'bad' : '';
+    const message = doneCount >= 10
+      ? 'Campo completo (30): 25 interfase (83 %) · 2 profase · 1 metafase · 1 anafase · 1 telofase'
+      : state.onion.wrongMsg || 'Toca una célula numerada o usa los botones de abajo para clasificar la célula resaltada.';
+    if (caption.textContent !== message) {
+      caption.textContent = message;
+      caption.dataset.tone = tone;
     }
   }
 
@@ -2873,7 +3054,7 @@ button:focus-visible {
     ctx.save();
     ctx.fillStyle = colors.ink;
     ctx.globalAlpha = 0.55;
-    ctx.font = '750 26px ' + fontFamily;
+    ctx.font = `750 ${stageFont(26)}px ${fontFamily}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('EN PAUSA', W / 2, H / 2);
@@ -2895,7 +3076,7 @@ button:focus-visible {
   }
 
   function draw() {
-    if (!scaleSim || state.view === 'm2-sort') return;
+    if (!cssScale || state.view === 'm2-sort') return;
     if (state.view === 'onion') {
       drawOnionView();
     } else if (state.view === 'compare') {
@@ -3101,6 +3282,7 @@ button:focus-visible {
     const m = MISSIONS.find((x) => x.id === id);
     if (m && shouldSetup) m.setup();
     renderMissionUI();
+    document.querySelector('.card-scroll').scrollTop = 0;
     toast(`Misión seleccionada: ${m.title}`);
   }
 
@@ -3398,6 +3580,7 @@ button:focus-visible {
   syncCustomControls();
   renderMissionUI();
   new ResizeObserver(resize).observe(document.querySelector('.stage-canvas-wrap'));
+  window.addEventListener('resize', resize);
   resize();
 })();
 </script>

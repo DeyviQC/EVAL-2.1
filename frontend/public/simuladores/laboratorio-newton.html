@@ -122,7 +122,7 @@
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; overflow-x: hidden; }
+html, body { margin: 0; }
 body {
   background: var(--bg);
   color: var(--ink);
@@ -141,11 +141,11 @@ body {
 
 header.top {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px 14px;
 }
+header.top > :first-child { min-width: 0; }
 .grade {
   font: 650 .72rem var(--font-data);
   text-transform: uppercase;
@@ -160,8 +160,7 @@ h1 {
 .top-tools {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  flex: none;
 }
 .score {
   display: flex;
@@ -192,11 +191,11 @@ h1 {
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 390px;
+  grid-template-columns: minmax(0, 1fr) clamp(330px, 32vw, 390px);
   gap: 12px;
   align-items: start;
 }
-@media (max-width: 900px) {
+@media (max-width: 767px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -210,8 +209,11 @@ h1 {
 .stage canvas {
   display: block;
   width: 100%;
+  height: auto;
+  aspect-ratio: 900 / 430;
   touch-action: manipulation;
 }
+.stage-frame { background: var(--wall); }
 .stagebar {
   display: flex;
   flex-wrap: wrap;
@@ -246,10 +248,12 @@ h1 {
 }
 
 .panel {
-  display: grid;
-  gap: 12px;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
 }
+.panel-content { min-width: 0; }
+.free-controls { margin-top: 12px; }
 .card {
   background: var(--panel);
   border: 1px solid var(--line);
@@ -303,6 +307,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 5px;
+  margin-bottom: 6px;
 }
 .tab {
   min-height: 44px;
@@ -324,6 +329,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   color: var(--accent);
 }
+.tab span { white-space: nowrap; }
 .tab.done-tab::after {
   content: "";
   width: 7px;
@@ -549,6 +555,71 @@ select {
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+@media (max-width: 600px), (max-height: 600px) {
+  .grade { display: none; }
+  header.top { gap: 6px; min-height: 50px; }
+  h1 { font-size: clamp(.9rem, 2.7vw, 1.32rem); }
+  .score { padding-left: 8px; }
+  .score button { padding-inline: 7px; max-width: 108px; }
+}
+
+/* The stage and experiment share the first screen on the school tablet. */
+@media (orientation: landscape) and (max-height: 520px),
+       (orientation: portrait) and (max-width: 600px) {
+  body {
+    padding-left: max(8px, env(safe-area-inset-left, 0px));
+    padding-right: max(8px, env(safe-area-inset-right, 0px));
+    padding-block: 4px 16px;
+  }
+  .wrap, .layout { gap: 6px; }
+  .stage { display: flex; flex-direction: column; min-height: 0; }
+  .stage-frame {
+    flex: 1 1 0;
+    min-height: 0;
+    container-type: size;
+    display: grid;
+    place-items: center;
+  }
+  .stage canvas { width: min(100%, calc(100cqh * 900 / 430)); }
+  .stagebar { flex: none; gap: 4px; padding: 3px 6px; }
+  .stagebar .btn { padding-inline: 8px; }
+  .stage-status { gap: 2px 6px; }
+  .badge { padding: 2px 6px; }
+  .badge, .clock { font-size: .72rem; }
+  .panel { min-height: 0; }
+  .panel-content { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0 2px 3px; }
+  .panel-content :is(button, select, input) { scroll-margin-block: 4px; }
+  .mission-tabs { flex: none; margin: 2px 2px 5px; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(92px, 1.15fr); }
+  .tab { display: block; font-size: .69rem; padding-inline: 2px; }
+  .tab.done-tab::after { display: inline-block; margin-left: 3px; width: 5px; height: 5px; }
+  .mission-card { padding: 6px 8px; }
+  .mission-head h3 { font-size: .9rem; }
+  .mission-kicker { font-size: .62rem; }
+  .mission-q, .opt { font-size: .8rem; line-height: 1.25; }
+  .opts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .opts > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .opt { padding: 4px 7px; }
+  .actions { gap: 5px; }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 42vw, 350px);
+    height: calc(100dvh - 64px);
+    align-items: stretch;
+  }
+}
+
+@media (orientation: portrait) and (max-width: 600px) {
+  .stage {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    height: min(42vh, calc(47.78vw + 48px));
+  }
+  .panel { max-height: calc(100dvh - min(42vh, calc(47.78vw + 48px)) - 6px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
@@ -577,25 +648,25 @@ select {
 
   <div class="layout">
     <section class="stage" aria-label="Pista experimental">
-      <canvas id="sim" aria-label="Pista horizontal de 6 metros con dos carriles y carritos"></canvas>
+      <div class="stage-frame">
+        <canvas id="sim" aria-label="Pista horizontal de 6 metros con dos carriles y carritos"></canvas>
+      </div>
       <div class="stagebar">
         <div class="stage-status">
           <span class="badge" id="speed-badge">Tiempo real ×1,0</span>
           <span class="clock" id="clock-main">t = 0,00 s</span>
         </div>
-        <button class="btn primary" id="push-stage" type="button">Empujar</button>
         <button class="btn" id="pause" type="button" disabled title="Disponible mientras los carritos se mueven">Pausar</button>
         <button class="btn" id="reset" type="button">Reiniciar</button>
       </div>
     </section>
 
     <aside class="panel">
-      <section class="card mission-card" aria-label="Misión activa">
-        <div class="mission-tabs" id="mission-tabs" role="tablist" aria-label="Elegir misión"></div>
-        <div id="active-mission"></div>
-      </section>
+      <div class="mission-tabs" id="mission-tabs" role="tablist" aria-label="Elegir misión"></div>
+      <div class="panel-content">
+        <section class="card mission-card" id="active-mission" aria-label="Misión activa"></section>
 
-      <section class="card" aria-label="Controles libres del laboratorio">
+      <section class="card free-controls" aria-label="Controles libres del laboratorio">
         <h2>Laboratorio libre (personalizar)</h2>
         <div class="lane-controls">
           <div class="lane-box">
@@ -649,7 +720,11 @@ select {
           </div>
         </div>
         <p class="note">Modelo simplificado: el roce depende solo de la superficie y del peso del carrito.</p>
+        <div class="actions">
+          <button class="btn primary" id="push-stage" type="button">Empujar</button>
+        </div>
       </section>
+      </div>
     </aside>
   </div>
 
@@ -1366,16 +1441,20 @@ select {
   }
 
   // ---------- Canvas Drawing ----------
-  let scale = 1;
+  let canvasScale = 1;
+  let compactCanvas = false;
+  function canvasFont(weight, size, family) {
+    return `${weight} ${Math.max(size, 11 / canvasScale)}px ${family}`;
+  }
+
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = sim.clientWidth;
-    if (!w) return;
-    const h = Math.round(w * H_CANVAS / W);
-    sim.style.height = h + 'px';
-    sim.width = Math.round(w * dpr);
-    sim.height = Math.round(h * dpr);
-    scale = sim.width / W;
+    const { width, height } = sim.getBoundingClientRect();
+    if (!width || !height) return;
+    const dpr = window.devicePixelRatio || 1;
+    canvasScale = Math.min(width / W, height / H_CANVAS);
+    compactCanvas = width < 540;
+    sim.width = Math.round(width * dpr);
+    sim.height = Math.round(height * dpr);
     state.dirty = true;
     draw();
   }
@@ -1387,7 +1466,7 @@ select {
   function laneGeom(idx) {
     // Lane A sits above ruler, Lane B sits below ruler.
     if (idx === 0) return { top: 12, headerY: 24, floorY: 146, strobeY: 162, bottom: 176 };
-    return { top: 220, headerY: 232, floorY: 350, strobeY: 366, bottom: 380 };
+    return { top: 220, headerY: compactCanvas ? 243 : 232, floorY: 350, strobeY: 366, bottom: 380 };
   }
 
   function roundRect(x, y, w, h, r) {
@@ -1456,6 +1535,8 @@ select {
 
     ctx.strokeStyle = colors['ruler-ink'];
     ctx.lineWidth = 2;
+    ctx.font = canvasFont(700, 12, dataFont);
+    const labelStep = Math.ceil((ctx.measureText(TRACK_LENGTH + ' m').width + 6 / canvasScale) / (TRACK_SPAN / TRACK_LENGTH));
     for (let m = 0; m <= TRACK_LENGTH; m += 0.5) {
       const x = meterToX(m);
       const isWhole = Number.isInteger(m);
@@ -1464,10 +1545,9 @@ select {
       ctx.lineTo(x, yTop + (isWhole ? 13 : 8));
       ctx.stroke();
 
-      if (isWhole) {
+      if (isWhole && m % labelStep === 0) {
         // Labels sit below the ruler over the stage background, so use stage ink color.
         ctx.fillStyle = colors.ink;
-        ctx.font = '700 12px ' + dataFont;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
         ctx.fillText(m + ' m', x, yTop + 25);
@@ -1488,7 +1568,7 @@ select {
 
     if (label) {
       ctx.fillStyle = colors.good;
-      ctx.font = '700 11px ' + dataFont;
+      ctx.font = canvasFont(700, 11, dataFont);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
       ctx.fillText(label, x, y0 - 4);
@@ -1538,7 +1618,7 @@ select {
     ctx.closePath();
     ctx.fill();
 
-    ctx.font = '700 12px ' + dataFont;
+    ctx.font = canvasFont(700, 12, dataFont);
     ctx.textBaseline = 'middle';
     const tw = ctx.measureText(label).width;
     if (opts.labelBelowY != null) {
@@ -1546,7 +1626,8 @@ select {
       const pillW = tw + padX * 2;
       const cx = clamp((x0 + tipX) / 2, 10 + pillW / 2, W - 10 - pillW / 2);
       ctx.fillStyle = colors.panel;
-      roundRect(cx - pillW / 2, opts.labelBelowY - 9, pillW, 18, 9);
+      const pillH = Math.max(18, 13 / canvasScale);
+      roundRect(cx - pillW / 2, opts.labelBelowY - pillH / 2, pillW, pillH, 9);
       ctx.fillStyle = color;
       ctx.textAlign = 'center';
       ctx.fillText(label, cx, opts.labelBelowY);
@@ -1632,7 +1713,7 @@ select {
 
     // Label tag ("A" or "B")
     ctx.fillStyle = colors['cart-ink'];
-    ctx.font = '800 13px ' + fontFamily;
+    ctx.font = canvasFont(800, 13, fontFamily);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(tagText, leftX + (dir > 0 ? 18 : cartW - 18), bodyTop + cartH / 2 + 1);
@@ -1673,15 +1754,24 @@ select {
 
   function drawStatusPill(x, y, text, bgColor, textColor) {
     ctx.save();
-    ctx.font = '700 12px ' + dataFont;
-    const tw = ctx.measureText(text).width + 18;
+    ctx.font = canvasFont(700, 12, dataFont);
+    const lines = [''];
+    for (const word of text.split(' ')) {
+      const last = lines.length - 1;
+      const next = lines[last] ? lines[last] + ' ' + word : word;
+      if (ctx.measureText(next).width <= W - 54 || !lines[last]) lines[last] = next;
+      else lines.push(word);
+    }
+    const tw = Math.max(...lines.map((line) => ctx.measureText(line).width)) + 18;
+    const lineH = Math.max(16, 13 / canvasScale);
+    const h = Math.max(26, lines.length * lineH + 4);
     const px = clamp(x, 18 + tw / 2, W - 18 - tw / 2);
     ctx.fillStyle = bgColor;
-    roundRect(px - tw / 2, y - 13, tw, 26, 13);
+    roundRect(px - tw / 2, y - h / 2, tw, h, 13);
     ctx.fillStyle = textColor;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(text, px, y);
+    lines.forEach((line, i) => ctx.fillText(line, px, y + (i - (lines.length - 1) / 2) * lineH));
     ctx.restore();
   }
 
@@ -1696,26 +1786,26 @@ select {
 
       // Lane header
       ctx.fillStyle = colors.ink;
-      ctx.font = '700 13.5px ' + fontFamily;
+      ctx.font = canvasFont(700, 13.5, fontFamily);
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       const label = `${i === 0 ? 'Carril A' : 'Carril B'} · ${lane.mass} kg (${lane.mass} ${lane.mass === 1 ? 'ladrillo' : 'ladrillos'}) · ${surf.short}`;
-      ctx.fillText(label, TRACK_X0, g.headerY);
+      ctx.fillText(label, compactCanvas ? 16 : TRACK_X0, g.headerY);
 
-      ctx.font = '700 13px ' + dataFont;
+      ctx.font = canvasFont(700, 13, dataFont);
       ctx.textAlign = 'right';
       ctx.fillStyle = colors.ink;
-      ctx.fillText(`v = ${fmtNum(Math.abs(s.v), 2)} m/s`, TRACK_X1, g.headerY);
+      ctx.fillText(`v = ${fmtNum(Math.abs(s.v), 2)} m/s`, compactCanvas ? W - 16 : TRACK_X1, g.headerY);
 
       // Surface strip + optional M1 launch zone
       drawSurfaceStrip(lane.surface, 14, W - 14, g.floorY, g.bottom);
       if (!state.frictionDuringPush && lane.surface !== 'hielo') {
         drawSurfaceStrip('hielo', 14, meterToX(0.25), g.floorY, g.bottom);
         ctx.fillStyle = colors.muted;
-        ctx.font = '650 10px ' + dataFont;
+        ctx.font = canvasFont(650, 10, dataFont);
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
-        ctx.fillText('impulso', 18, g.floorY - 14);
+        ctx.fillText('impulso', 18, compactCanvas ? g.floorY + 20 : g.floorY - 14);
       }
 
       // Start & finish guide lines
@@ -1770,7 +1860,7 @@ select {
       }
     }
 
-    drawFinishLine(TRACK_X1, 54, 146, 'META');
+    drawFinishLine(TRACK_X1, compactCanvas ? 63 : 54, 146, 'META');
     drawFinishLine(TRACK_X1, 254, 350, null);
     drawRuler(184);
   }
@@ -1787,18 +1877,20 @@ select {
 
     // Headers
     ctx.fillStyle = colors.ink;
-    ctx.font = '700 14px ' + fontFamily;
+    ctx.font = canvasFont(700, 14, fontFamily);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText(`A · ${state.lanes[0].mass} kg (${state.lanes[0].mass} ladrillo) · Hielo`, TRACK_X0, 44);
+    const left = compactCanvas ? 16 : TRACK_X0;
+    const right = compactCanvas ? W - 16 : TRACK_X1;
+    ctx.fillText(`A · ${state.lanes[0].mass} kg (${state.lanes[0].mass} ladrillo) · Hielo`, left, 40);
     ctx.textAlign = 'right';
-    ctx.fillText(`B · ${state.lanes[1].mass} kg (${state.lanes[1].mass} ladrillos) · Hielo`, TRACK_X1, 44);
+    ctx.fillText(`B · ${state.lanes[1].mass} kg (${state.lanes[1].mass} ladrillos) · Hielo`, right, 40);
 
-    ctx.font = '700 13px ' + dataFont;
+    ctx.font = canvasFont(700, 13, dataFont);
     ctx.textAlign = 'left';
-    ctx.fillText(`vA = ${fmtNum(Math.abs(sA.v), 2)} m/s`, TRACK_X0, 68);
+    ctx.fillText(`vA = ${fmtNum(Math.abs(sA.v), 2)} m/s`, left, 68);
     ctx.textAlign = 'right';
-    ctx.fillText(`vB = ${fmtNum(Math.abs(sB.v), 2)} m/s`, TRACK_X1, 68);
+    ctx.fillText(`vB = ${fmtNum(Math.abs(sB.v), 2)} m/s`, right, 68);
 
     // Central ice track
     drawSurfaceStrip('hielo', 14, W - 14, floorY, bottomY);
@@ -1814,8 +1906,8 @@ select {
     ctx.stroke();
     ctx.restore();
 
-    drawFinishLine(TRACK_X0, 90, floorY, 'META A');
-    drawFinishLine(TRACK_X1, 90, floorY, 'META B');
+    drawFinishLine(TRACK_X0, compactCanvas ? 116 : 90, floorY, 'META A');
+    drawFinishLine(TRACK_X1, compactCanvas ? 116 : 90, floorY, 'META B');
 
     // Strobe dots
     const maxStrobeT = state.phase === 'ready' ? 0 : renderTime;
@@ -1837,7 +1929,7 @@ select {
 
     if (state.phase !== 'ready') {
       if (renderTime + 1e-6 >= rA.duration) {
-        drawStatusPill(TRACK_X0 + 54, floorY - 82, `A llegó · ${fmtNum(rA.duration, 2)} s (4,00 m/s)`, colors.good, colors['good-ink']);
+        drawStatusPill(TRACK_X0 + 54, compactCanvas ? 145 : floorY - 82, `A llegó · ${fmtNum(rA.duration, 2)} s (4,00 m/s)`, colors.good, colors['good-ink']);
       }
       if (renderTime + 1e-6 >= rB.duration) {
         drawStatusPill(TRACK_X1 - 62, floorY - 82, `B llegó · ${fmtNum(rB.duration, 2)} s (1,00 m/s)`, colors.good, colors['good-ink']);
@@ -1848,29 +1940,36 @@ select {
   }
 
   function drawLegendStrip() {
-    const y = 408;
     ctx.save();
-    ctx.font = '650 12px ' + fontFamily;
+    ctx.font = canvasFont(650, 12, fontFamily);
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
-
-    // Force arrow swatch
-    ctx.strokeStyle = colors['force-arrow'];
-    ctx.lineWidth = 3.5;
-    ctx.beginPath(); ctx.moveTo(90, y); ctx.lineTo(112, y); ctx.stroke();
-    ctx.fillStyle = colors.muted;
-    ctx.fillText('Fuerza de empuje (N)', 120, y);
-
-    // Friction arrow swatch
-    ctx.strokeStyle = colors['friction-arrow'];
-    ctx.beginPath(); ctx.moveTo(290, y); ctx.lineTo(312, y); ctx.stroke();
-    ctx.fillText('Fuerza de roce (N)', 320, y);
-
-    // Strobe dot swatch
-    ctx.fillStyle = colors['cart-a'];
-    ctx.beginPath(); ctx.arc(482, y, 4.5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = colors.muted;
-    ctx.fillText('Marca cada 0,1 s (espacio igual = rapidez constante)', 494, y);
+    const items = [
+      ['Fuerza de empuje (N)', 'force-arrow', false],
+      ['Fuerza de roce (N)', 'friction-arrow', false],
+      ['Marca cada 0,1 s (espacio igual = rapidez constante)', 'cart-a', true]
+    ];
+    const itemWidth = ([text]) => ctx.measureText(text).width + 27;
+    const gap = 24;
+    const rowWidth = (row) => row.reduce((sum, item) => sum + itemWidth(item), 0) + gap * (row.length - 1);
+    const rows = rowWidth(items) > W - 28 ? [items.slice(0, 2), items.slice(2)] : [items];
+    rows.forEach((row, i) => {
+      let x = (W - rowWidth(row)) / 2;
+      const y = rows.length === 1 ? 408 : i === 0 ? 389 : 416;
+      for (const [text, color, dot] of row) {
+        ctx.fillStyle = colors[color];
+        if (dot) {
+          ctx.beginPath();
+          ctx.arc(x + 9, y, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillRect(x, y - 1.75, 19, 3.5);
+        }
+        ctx.fillStyle = colors.muted;
+        ctx.fillText(text, x + 27, y);
+        x += itemWidth([text]) + gap;
+      }
+    });
     ctx.restore();
   }
 
@@ -1904,7 +2003,7 @@ select {
     ctx.save();
     ctx.fillStyle = colors.ink;
     ctx.globalAlpha = 0.65;
-    ctx.font = '750 28px ' + fontFamily;
+    ctx.font = canvasFont(750, 28, fontFamily);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('EN PAUSA', W / 2, H_CANVAS / 2 - 12);
@@ -1912,7 +2011,7 @@ select {
   }
 
   function draw() {
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.setTransform(sim.width / W, 0, 0, sim.height / H_CANVAS, 0, 0);
     ctx.clearRect(0, 0, W, H_CANVAS);
 
     ctx.fillStyle = colors.wall;
@@ -2037,7 +2136,8 @@ select {
     $('mission-tabs').innerHTML = MISSIONS.map((m) => {
       const p = prog(m.id);
       const active = state.activeMission === m.id;
-      return `<button class="tab ${active ? 'active' : ''} ${p.done ? 'done-tab' : ''}" type="button" role="tab" aria-selected="${active}" data-tab="${m.id}">${m.tab}</button>`;
+      const tabLabel = m.tab.replace(/( · )(.+)$/, '$1<span>$2</span>');
+      return `<button class="tab ${active ? 'active' : ''} ${p.done ? 'done-tab' : ''}" type="button" role="tab" aria-selected="${active}" data-tab="${m.id}">${tabLabel}</button>`;
     }).join('');
 
     const m = MISSIONS.find((x) => x.id === state.activeMission) || MISSIONS[0];
@@ -2112,6 +2212,7 @@ select {
     const m = MISSIONS.find((x) => x.id === id);
     if (m && shouldSetup) m.setup();
     renderMissionUI();
+    document.querySelector('.panel-content').scrollTop = 0;
     toast(`Misión seleccionada: ${m.title}`);
   }
 

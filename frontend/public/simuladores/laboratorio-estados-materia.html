@@ -98,7 +98,7 @@
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; overflow-x: hidden; }
+html, body { margin: 0; }
 body {
   background: var(--bg);
   color: var(--ink);
@@ -117,11 +117,13 @@ body {
 
 header.top {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px 14px;
+  min-height: 44px;
 }
+header.top > :first-child { min-width: 0; }
 .grade {
   font: 650 .72rem var(--font-data);
   text-transform: uppercase;
@@ -137,7 +139,7 @@ h1 {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
+  flex: none;
 }
 .score {
   display: flex;
@@ -146,7 +148,7 @@ h1 {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 999px;
-  padding: 2px 4px 2px 12px;
+  padding: 0 4px 0 12px;
   font: 700 .95rem var(--font-data);
   font-variant-numeric: tabular-nums;
   min-height: 44px;
@@ -158,8 +160,9 @@ h1 {
   background: transparent;
   color: var(--muted);
   cursor: pointer;
-  padding: 6px 10px;
+  padding: 4px 8px;
   min-height: 44px;
+  min-width: 44px;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
@@ -178,6 +181,9 @@ h1 {
 @media (max-width: 900px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
 }
+@media (min-width: 901px) {
+  .stage { position: sticky; top: 8px; }
+}
 
 .stage {
   background: var(--panel);
@@ -187,36 +193,21 @@ h1 {
   min-width: 0;
 }
 .stage-visuals {
-  display: grid;
-  grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
+  display: flex;
+  justify-content: center;
+  align-items: center;
   background: var(--stage-bg);
-  align-items: stretch;
-}
-.stage-visuals.single-view {
-  grid-template-columns: minmax(0, 1fr);
-}
-@media (max-width: 580px) {
-  .stage-visuals {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 .stage-visuals canvas {
   display: block;
-  width: 100%;
+  flex: none;
+  height: auto;
   touch-action: manipulation;
 }
-#graph {
-  border-left: 1px solid var(--line);
-}
-@media (max-width: 580px) {
-  #graph {
-    border-left: 0;
-    border-top: 1px solid var(--line);
-  }
-}
-#graph[hidden] {
-  display: none;
-}
+#sim { width: calc(100% * 460 / 820); aspect-ratio: 460 / 500; }
+#graph { width: calc(100% * 360 / 820); aspect-ratio: 360 / 500; }
+.stage-visuals.single-view #sim { width: 100%; aspect-ratio: 820 / 480; }
+#graph[hidden] { display: none; }
 
 .stagebar {
   display: flex;
@@ -299,6 +290,7 @@ button.btn {
   color: var(--ink);
   cursor: pointer;
   min-height: 44px;
+  min-width: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -360,9 +352,28 @@ button:focus-visible, input:focus-visible {
 }
 
 .mission-card {
+  align-content: start;
   border-color: var(--accent);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
 }
+.card-scroll, #active-mission {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+}
+.stage-actions, .free-lab {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.free-lab { display: grid; gap: 8px; }
+/* Keep the ungated stage shortcut unless the same ready preset already has
+   an enabled mission action. In other phases, its resume/replay stays reachable. */
+.mission-card:has([data-action="start"]:not(:disabled)) #run-stage[data-mission-ready="true"] {
+  display: none;
+}
+input[type="range"] { margin-inline: 0; }
+
 .mission-head {
   display: flex;
   justify-content: space-between;
@@ -538,6 +549,104 @@ input[type="range"] {
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+@media (max-width: 600px), (max-height: 600px) {
+  .grade { display: none; }
+  header.top { gap: 6px; }
+  h1 { font-size: clamp(.88rem, 3vw, 1.25rem); }
+  .top-tools { gap: 4px; }
+  .score { padding-inline: 5px 2px; gap: 4px; font-size: .75rem; }
+  .score svg { width: 15px; height: 15px; }
+  .score button { max-width: 102px; padding-inline: 4px; }
+  #theme-toggle { padding-inline: 6px; font-size: .75rem; }
+}
+
+@media (orientation: landscape) and (max-height: 520px),
+       (orientation: portrait) and (max-width: 900px) {
+  body {
+    padding-left: max(8px, env(safe-area-inset-left, 0px));
+    padding-right: max(8px, env(safe-area-inset-right, 0px));
+    padding-block: 4px 16px;
+  }
+  .wrap, .layout { gap: 6px; }
+  .stage { display: flex; flex-direction: column; min-height: 0; }
+  .stage-visuals {
+    flex: 1 1 0;
+    min-height: 0;
+    container-type: size;
+  }
+  #sim { width: min(calc(100% * 460 / 820), calc(100cqh * 460 / 500)); }
+  #graph { width: min(calc(100% * 360 / 820), calc(100cqh * 360 / 500)); }
+  .stage-visuals.single-view #sim { width: min(100%, calc(100cqh * 820 / 480)); }
+  .stagebar { flex: none; padding: 4px 6px; }
+  .stage-status { gap: 3px 5px; }
+  .badge { padding: 3px 5px; }
+  .badge, .clock { font-size: .72rem; }
+  .panel { min-height: 0; grid-template-rows: minmax(0, 1fr); }
+  .mission-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    padding: 5px 6px;
+    gap: 4px;
+  }
+  .mission-tabs { flex: none; gap: 4px; }
+  .tab {
+    position: relative;
+    display: block;
+    font-size: .72rem;
+    line-height: 1.15;
+    padding: 3px 1px;
+    overflow-wrap: normal;
+  }
+  .tab.done-tab::after { position: absolute; top: 3px; right: 3px; width: 5px; height: 5px; }
+  .card-scroll {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    padding: 3px;
+  }
+  .card-scroll > * { flex: 0 0 auto; }
+  #active-mission { flex: 1 1 auto; gap: 5px; }
+  .mission-kicker { font-size: .65rem; }
+  .mission-head h3 { font-size: .9rem; line-height: 1.15; }
+  .mission-card .stars svg { width: 14px; height: 14px; }
+  .mission-q { font-size: .8rem; line-height: 1.25; }
+  .opts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .opt { font-size: .78rem; line-height: 1.2; padding: 4px 6px; }
+  .actions { gap: 5px; }
+  .actions button.btn { padding-inline: 8px; }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 43vw, 360px);
+    grid-template-rows: minmax(0, 1fr);
+    height: calc(100dvh - 64px);
+    align-items: stretch;
+  }
+  .mission-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (orientation: portrait) and (max-width: 900px) {
+  .layout { --stage-height: min(42vh, calc(61vw + 30px)); }
+  .stage {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    height: var(--stage-height);
+    background: var(--panel);
+  }
+  .mission-card { max-height: calc(100dvh - var(--stage-height) - 62px); }
+}
+
+@media (orientation: portrait) and (max-width: 600px) {
+  #active-mission > .opts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
@@ -556,12 +665,12 @@ input[type="range"] {
       <h1>Laboratorio de estados de la materia</h1>
     </div>
     <div class="top-tools">
-      <button class="btn" id="theme-toggle" type="button" aria-pressed="false">Tema oscuro</button>
       <div class="score" aria-live="polite">
         <svg aria-hidden="true"><use href="#star"/></svg>
         <span id="score">0 / 12</span>
         <button id="reset-progress" type="button">Borrar progreso</button>
       </div>
+      <button class="btn" id="theme-toggle" type="button" aria-pressed="false">Tema oscuro</button>
     </div>
   </header>
 
@@ -577,41 +686,45 @@ input[type="range"] {
           <span class="badge heat-badge" id="burner-badge">Mechero: medio</span>
           <span class="clock" id="readout-main">-20,0 °C · 0,0 kJ</span>
         </div>
-        <button class="btn primary" id="run-stage" type="button">Calentar</button>
-        <button class="btn" id="pause" type="button" disabled title="Disponible durante el experimento">Pausar</button>
-        <button class="btn" id="reset" type="button">Reiniciar</button>
       </div>
-      <p class="stage-note">Las partículas son un dibujo agrandado millones de veces: su tamaño real es diminuto.</p>
     </section>
 
     <aside class="panel">
       <section class="card mission-card" aria-label="Misión activa">
         <div class="mission-tabs" id="mission-tabs" role="tablist" aria-label="Elegir misión"></div>
-        <div id="active-mission"></div>
-      </section>
-
-      <section class="card" aria-label="Laboratorio libre">
-        <h2>Laboratorio libre (personalizar)</h2>
-        <div class="row">
-          <label>Potencia del mechero</label>
-          <div class="seg-3" role="group" aria-label="Potencia del mechero">
-            <button class="btn" id="pow-low" type="button" data-power="low" aria-pressed="false">Bajo</button>
-            <button class="btn" id="pow-mid" type="button" data-power="mid" aria-pressed="true">Medio</button>
-            <button class="btn" id="pow-high" type="button" data-power="high" aria-pressed="false">Alto</button>
+        <div class="card-scroll">
+          <div id="active-mission"></div>
+          <div class="actions stage-actions">
+            <button class="btn primary" id="run-stage" type="button">Calentar</button>
+            <button class="btn" id="pause" type="button" disabled title="Disponible durante el experimento">Pausar</button>
+            <button class="btn" id="reset" type="button">Reiniciar</button>
           </div>
+          <section class="free-lab" aria-label="Laboratorio libre">
+            <h2>Laboratorio libre (personalizar)</h2>
+            <div class="row">
+              <label>Potencia del mechero</label>
+              <div class="seg-3" role="group" aria-label="Potencia del mechero">
+                <button class="btn" id="pow-low" type="button" data-power="low" aria-pressed="false">Bajo</button>
+                <button class="btn" id="pow-mid" type="button" data-power="mid" aria-pressed="true">Medio</button>
+                <button class="btn" id="pow-high" type="button" data-power="high" aria-pressed="false">Alto</button>
+              </div>
+            </div>
+            <div class="row">
+              <label for="start-temp">Temperatura inicial <output id="start-temp-out">-20 °C</output></label>
+              <input id="start-temp" type="range" min="-20" max="120" step="5" value="-20">
+            </div>
+            <div class="seg-2">
+              <button class="btn primary" id="custom-heat" type="button">Calentar</button>
+              <button class="btn" id="custom-cool" type="button">Enfriar</button>
+            </div>
+            <p class="note">Modelo simplificado: 100 g de agua a nivel del mar, sin pérdidas de calor.</p>
+          </section>
         </div>
-        <div class="row">
-          <label for="start-temp">Temperatura inicial <output id="start-temp-out">-20 °C</output></label>
-          <input id="start-temp" type="range" min="-20" max="120" step="5" value="-20">
-        </div>
-        <div class="seg-2">
-          <button class="btn primary" id="custom-heat" type="button">Calentar</button>
-          <button class="btn" id="custom-cool" type="button">Enfriar</button>
-        </div>
-        <p class="note">Modelo simplificado: 100 g de agua a nivel del mar, sin pérdidas de calor.</p>
       </section>
     </aside>
   </div>
+
+  <p class="stage-note">Las partículas son un dibujo agrandado millones de veces: su tamaño real es diminuto.</p>
 
   <section class="missions-overview" aria-labelledby="missions-title">
     <div class="missions-head">
@@ -770,8 +883,6 @@ input[type="range"] {
 
   const W_BEAKER = 460;
   const H_BEAKER = 500;
-  const W_GRAPH = 360;
-  const H_GRAPH = 500;
   const W_WIDE = 820;
   const H_WIDE = 480;
 
@@ -802,8 +913,9 @@ input[type="range"] {
   let lastTime = 0;
   let simAcc = 0;
   let idleTick = 0;
-  let scaleSim = 1;
-  let scaleGraph = 1;
+  let simBox;
+  let graphBox;
+  let simCssScale = 1;
   let toastTimer = 0;
 
   const state = {
@@ -1324,6 +1436,7 @@ input[type="range"] {
     const readout = $('readout-main');
     const runBtn = $('run-stage');
     const pauseBtn = $('pause');
+    runBtn.dataset.missionReady = String(state.mode === 'mission' && state.phase === 'ready');
 
     if (state.view === 'beaker') {
       countBadge.textContent = `Partículas: ${PARTICLE_COUNT}`;
@@ -1964,30 +2077,33 @@ input[type="range"] {
   }
 
   // ---------- Canvas Drawing Helpers ----------
+  function fitBackingStore(canvas, dpr) {
+    const { width, height } = canvas.getBoundingClientRect();
+    if (!width || !height) return null;
+    const pixelWidth = Math.round(width * dpr);
+    const pixelHeight = Math.round(height * dpr);
+    if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+    if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
+    return { width, height };
+  }
+
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const sw = sim.clientWidth;
-    if (sw) {
-      const logW = state.view === 'beaker' ? W_BEAKER : W_WIDE;
-      const logH = state.view === 'beaker' ? H_BEAKER : H_WIDE;
-      const sh = Math.round((sw * logH) / logW);
-      sim.style.height = sh + 'px';
-      sim.width = Math.round(sw * dpr);
-      sim.height = Math.round(sh * dpr);
-      scaleSim = sim.width / logW;
-    }
-    if (state.view === 'beaker' && !graph.hidden) {
-      const gw = graph.clientWidth;
-      if (gw) {
-        const gh = sim.clientHeight || Math.round((gw * H_GRAPH) / W_GRAPH);
-        graph.style.height = gh + 'px';
-        graph.width = Math.round(gw * dpr);
-        graph.height = Math.round(gh * dpr);
-        scaleGraph = graph.width / W_GRAPH;
-      }
+    const dpr = window.devicePixelRatio || 1;
+    simBox = fitBackingStore(sim, dpr);
+    graphBox = graph.hidden ? null : fitBackingStore(graph, dpr);
+    if (simBox) {
+      const isBeaker = state.view === 'beaker';
+      simCssScale = Math.min(simBox.width / (isBeaker ? W_BEAKER : W_WIDE),
+        simBox.height / (isBeaker ? H_BEAKER : H_WIDE));
     }
     state.dirty = true;
     draw();
+  }
+
+  function simFont(weight, size, family = fontFamily) {
+    const px = Math.max(11, size * simCssScale);
+    ctx.font = weight + ' ' + (px / simCssScale) + 'px ' + family;
+    return px / simCssScale;
   }
 
   function roundRect(c, x, y, w, h, r) {
@@ -2038,7 +2154,6 @@ input[type="range"] {
   }
 
   function drawBeakerView() {
-    ctx.setTransform(scaleSim, 0, 0, scaleSim, 0, 0);
     ctx.fillStyle = colors['stage-bg'];
     ctx.fillRect(0, 0, W_BEAKER, H_BEAKER);
 
@@ -2054,7 +2169,7 @@ input[type="range"] {
 
     // Top state badge above beaker
     const pillTxt = `Estado: ${info.label}`;
-    ctx.font = '750 14px ' + fontFamily;
+    simFont(750, 14);
     const pw = ctx.measureText(pillTxt).width + 26;
     const px = (BEAKER_BOX.l + BEAKER_BOX.r) / 2 - pw / 2;
     ctx.fillStyle = pillColor;
@@ -2064,8 +2179,9 @@ input[type="range"] {
     ctx.textBaseline = 'middle';
     ctx.fillText(pillTxt, (BEAKER_BOX.l + BEAKER_BOX.r) / 2, 24);
 
-    // Thermometer on left (x = 16..54, cleanly clear of beaker x >= 68)
-    const tx = 34;
+    // Reserve room for three-digit tick labels without entering the beaker.
+    const narrowGauge = simCssScale < 0.9;
+    const tx = narrowGauge ? 56 : 36;
     const tyTop = 76;
     const tyBot = 398;
     const tFrac = clamp((info.tempC + 20) / 140, 0, 1);
@@ -2084,30 +2200,34 @@ input[type="range"] {
     ctx.fill();
 
     // Thermometer ticks
-    ctx.font = '700 10.5px ' + dataFont;
+    const tickSize = simFont(700, 10.5, narrowGauge ? fontFamily : dataFont);
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
+    const tickX = tx - 11;
+    let lastTick = -Infinity;
     for (const mark of [120, 100, 50, 0, -20]) {
       const my = tyBot - ((mark + 20) / 140) * (tyBot - tyTop);
       ctx.strokeStyle = colors.muted;
       ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.moveTo(tx + 9, my);
-      ctx.lineTo(tx + 14, my);
+      ctx.moveTo(tx + 7, my);
+      ctx.lineTo(Math.min(tx + 14, BEAKER_BOX.l - 2), my);
       ctx.stroke();
       ctx.fillStyle = colors.muted;
-      ctx.fillText(String(mark), tx - 11, my);
+      if (my - lastTick < tickSize + 3 || ctx.measureText(String(mark)).width > tickX - 1) continue;
+      ctx.fillText(String(mark), tickX, my);
+      lastTick = my;
     }
 
     // Thermometer readout pill cleanly below bulb (y = 438..462)
     const tStr = `${fmtNum(info.tempC, 1)} °C`;
-    ctx.font = '750 12px ' + dataFont;
+    const tempPillHeight = Math.max(24, simFont(750, 12, dataFont) + 6);
     const tw = Math.max(60, ctx.measureText(tStr).width + 12);
     const pillLeft = Math.max(4, tx - tw / 2 + 4);
     ctx.fillStyle = colors.panel;
     ctx.strokeStyle = colors.temp;
     ctx.lineWidth = 1.6;
-    roundRect(ctx, pillLeft, 438, tw, 24, 8);
+    roundRect(ctx, pillLeft, 450 - tempPillHeight / 2, tw, tempPillHeight, 8);
     ctx.stroke();
     ctx.fillStyle = colors.temp;
     ctx.textAlign = 'center';
@@ -2218,14 +2338,15 @@ input[type="range"] {
 
     // Burner body (sized to fit label cleanly)
     const bTxt = state.direction === 'cool' ? `Enfriador (${POWER_NAMES[state.power]})` : `Mechero: ${POWER_NAMES[state.power]}`;
-    ctx.font = '700 11.5px ' + dataFont;
+    const burnerPillHeight = Math.max(22, simFont(700, 11.5, dataFont) + 6);
     const bw = Math.max(84, ctx.measureText(bTxt).width + 20);
     ctx.fillStyle = colors.line;
-    roundRect(ctx, bx - bw / 2, 464, bw, 22, 6);
+    const burnerX = clamp(bx, pillLeft + tw + 5 + bw / 2, W_BEAKER - bw / 2 - 4);
+    roundRect(ctx, burnerX - bw / 2, 475 - burnerPillHeight / 2, bw, burnerPillHeight, 6);
     ctx.fillStyle = colors.ink;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(bTxt, bx, 475);
+    ctx.fillText(bTxt, burnerX, 475);
 
     // Flame or cold glow when running
     if (state.phase === 'running') {
@@ -2258,80 +2379,111 @@ input[type="range"] {
   }
 
   function drawGraphView() {
-    if (graph.hidden) return;
-    gctx.setTransform(scaleGraph, 0, 0, scaleGraph, 0, 0);
+    if (!graphBox) return;
+    const { width, height } = graphBox;
+    gctx.setTransform(graph.width / width, 0, 0, graph.height / height, 0, 0);
     gctx.fillStyle = colors.panel;
-    gctx.fillRect(0, 0, W_GRAPH, H_GRAPH);
+    gctx.fillRect(0, 0, width, height);
 
-    // Header
+    // Lay out chart text in CSS pixels, independent of the scene transform.
+    const maxQ = state.graphMaxQ;
+    const fontSize = Math.max(11, Math.min(14, width / 26));
+    const row = fontSize + 7;
+    const title = 'Temperatura vs Calor (kJ)';
+    const curTxt = `${fmtNum(temperatureAfter(state.q), 1)} °C`;
+    const inset = 6;
+    gctx.font = '750 ' + fontSize + 'px ' + dataFont;
+    const badgeWidth = gctx.measureText('120,0 °C').width + 10;
+    gctx.font = '750 ' + fontSize + 'px ' + fontFamily;
+    const titleWidth = gctx.measureText(title).width;
+    const splitHeader = titleWidth + badgeWidth + inset * 3 > width;
     gctx.fillStyle = colors.ink;
-    gctx.font = '750 14.5px ' + fontFamily;
     gctx.textAlign = 'left';
     gctx.textBaseline = 'middle';
-    gctx.fillText('Temperatura vs Calor (kJ)', 18, 24);
+    gctx.fillText(title, inset, inset + row / 2);
 
-    const pad = { l: 50, r: 22, t: 54, b: 64 };
-    const pw = W_GRAPH - pad.l - pad.r;
-    const ph = H_GRAPH - pad.t - pad.b;
-    const maxQ = state.graphMaxQ;
+    const badgeX = width - inset - badgeWidth;
+    const badgeY = inset + (splitHeader ? row : 0);
+    gctx.fillStyle = colors.temp;
+    roundRect(gctx, badgeX, badgeY, badgeWidth, row, 5);
+    gctx.font = '750 ' + fontSize + 'px ' + dataFont;
+    gctx.fillStyle = isDarkActive() ? '#08202c' : '#ffffff';
+    gctx.textAlign = 'center';
+    gctx.fillText(curTxt, badgeX + badgeWidth / 2, badgeY + row / 2);
 
+    const qLo = state.qMinVisited;
+    const qHi = state.qMaxVisited;
+    const meltHappened = (state.direction === 'heat' && qHi >= Q_MELT_END - 0.05 && qLo <= Q_MELT_START + 0.5) ||
+      (state.direction === 'cool' && qLo <= Q_MELT_START + 0.05 && qHi >= Q_MELT_END - 0.5);
+    const boilHappened = (state.direction === 'heat' && qHi >= Q_BOIL_END - 0.05 && qLo <= Q_BOIL_START + 0.5) ||
+      (state.direction === 'cool' && qLo <= Q_BOIL_START + 0.05 && qHi >= Q_BOIL_END - 0.5);
+
+    gctx.font = '700 ' + fontSize + 'px ' + dataFont;
+    const pad = {
+      l: Math.ceil(gctx.measureText('120°').width) + 8,
+      r: Math.ceil(gctx.measureText('310').width / 2) + 4,
+      t: badgeY + row + 9,
+      b: (maxQ > 60 ? 4 : 3) * row + inset
+    };
+    const pw = width - pad.l - pad.r;
+    const ph = height - pad.t - pad.b;
+    if (pw <= 0 || ph <= 0) return;
+    const bottom = pad.t + ph;
     const xOf = (q) => pad.l + (clamp(q, 0, maxQ) / maxQ) * pw;
-    const yOf = (t) => pad.t + ph - ((clamp(t, -20, 120) + 20) / 140) * ph;
+    const yOf = (t) => bottom - ((clamp(t, -20, 120) + 20) / 140) * ph;
 
-    // Horizontal grid & temperature ticks (-20 to 120 °C)
-    gctx.font = '700 11px ' + dataFont;
+    // Measure the available gap before showing intermediate tick labels.
+    const tempTicks = ph / 7 >= fontSize + 4
+      ? [-20, 0, 20, 40, 60, 80, 100, 120] : [0, 40, 100];
     gctx.textAlign = 'right';
-    gctx.textBaseline = 'middle';
-    for (const tempMark of [-20, 0, 20, 40, 60, 80, 100, 120]) {
+    for (const tempMark of tempTicks) {
       const yy = yOf(tempMark);
       const isChange = tempMark === 0 || tempMark === 100;
       gctx.save();
       gctx.strokeStyle = isChange ? colors.muted : colors.line;
-      gctx.lineWidth = isChange ? 1.3 : 1;
+      gctx.lineWidth = 1;
       if (isChange) gctx.setLineDash([4, 4]);
       gctx.beginPath();
       gctx.moveTo(pad.l, yy);
       gctx.lineTo(pad.l + pw, yy);
       gctx.stroke();
       gctx.restore();
-
       gctx.fillStyle = isChange ? colors.ink : colors.muted;
-      gctx.fillText(`${tempMark}°`, pad.l - 7, yy);
+      gctx.fillText(`${tempMark}°`, pad.l - 4, yy);
     }
 
-    // X-axis ticks
     const xTicks = maxQ <= 60 ? [0, 15, 30, 45] : [0, 100, 200, 310];
+    const minTickGap = gctx.measureText('310').width + 5;
+    let lastTick = -Infinity;
     gctx.textAlign = 'center';
-    gctx.textBaseline = 'top';
     for (const qt of xTicks) {
       const xx = xOf(qt);
       gctx.strokeStyle = colors.line;
       gctx.lineWidth = 1;
       gctx.beginPath();
       gctx.moveTo(xx, pad.t);
-      gctx.lineTo(xx, pad.t + ph);
+      gctx.lineTo(xx, bottom);
       gctx.stroke();
+      if (xx - lastTick < minTickGap || (qt !== xTicks[0] && qt !== xTicks.at(-1) &&
+          xOf(xTicks.at(-1)) - xx < minTickGap)) continue;
       gctx.fillStyle = colors.muted;
-      gctx.fillText(String(qt), xx, pad.t + ph + 8);
+      gctx.fillText(String(qt), xx, bottom + row / 2 + 2);
+      lastTick = xx;
     }
 
-    // Axis border & X label
     gctx.strokeStyle = colors.muted;
-    gctx.lineWidth = 1.5;
+    gctx.lineWidth = 1;
     gctx.beginPath();
     gctx.moveTo(pad.l, pad.t);
-    gctx.lineTo(pad.l, pad.t + ph);
-    gctx.lineTo(pad.l + pw, pad.t + ph);
+    gctx.lineTo(pad.l, bottom);
+    gctx.lineTo(pad.l + pw, bottom);
     gctx.stroke();
 
     gctx.fillStyle = colors.muted;
-    gctx.font = '650 11.5px ' + fontFamily;
-    gctx.textAlign = 'center';
-    gctx.fillText('Calor (kJ)', pad.l + pw / 2, H_GRAPH - 24);
+    gctx.font = '650 ' + fontSize + 'px ' + fontFamily;
+    gctx.fillText('Calor (kJ)', pad.l + pw / 2, bottom + row * 1.5 + 2);
 
     // Draw visited portion of heating/cooling curve ONLY (never spoil plateaus before they happen)
-    const qLo = state.qMinVisited;
-    const qHi = state.qMaxVisited;
     if (qHi - qLo > 0.05) {
       const segColors = {
         solid: colors.ice,
@@ -2345,7 +2497,7 @@ input[type="range"] {
         const s1 = Math.min(qHi, st.q1);
         if (s1 <= s0) continue;
         gctx.strokeStyle = segColors[st.id];
-        gctx.lineWidth = 4;
+        gctx.lineWidth = 2;
         gctx.lineCap = 'round';
         gctx.beginPath();
         gctx.moveTo(xOf(s0), yOf(temperatureAfter(s0)));
@@ -2354,74 +2506,31 @@ input[type="range"] {
       }
     }
 
-    // Plateau labels ONLY AFTER they happen
-    const meltHappened = (state.direction === 'heat' && qHi >= Q_MELT_END - 0.05 && qLo <= Q_MELT_START + 0.5) ||
-      (state.direction === 'cool' && qLo <= Q_MELT_START + 0.05 && qHi >= Q_MELT_END - 0.5);
+    // Give each revealed plateau its own caption row, away from the axis and marker.
+    gctx.font = '700 ' + fontSize + 'px ' + dataFont;
     if (meltHappened) {
-      const lbl = state.direction === 'cool' ? '0 °C: se congela' : '0 °C: se derrite';
-      gctx.font = '700 11px ' + dataFont;
-      const bw = gctx.measureText(lbl).width + 12;
-      const lx = maxQ > 60
-        ? clamp(xOf(Q_MELT_END) + bw / 2 + 6, pad.l + bw / 2 + 12, pad.l + pw - bw / 2 - 4)
-        : clamp((xOf(Q_MELT_START) + xOf(Q_MELT_END)) / 2, pad.l + bw / 2 + 4, pad.l + pw - bw / 2 - 4);
-      const ly = maxQ > 60 ? yOf(0) + 18 : yOf(0) - 18;
-      gctx.fillStyle = colors.panel;
-      gctx.strokeStyle = colors.frost;
-      gctx.lineWidth = 1.4;
-      roundRect(gctx, lx - bw / 2, ly - 10, bw, 20, 8);
-      gctx.stroke();
       gctx.fillStyle = colors.frost;
-      gctx.textAlign = 'center';
-      gctx.textBaseline = 'middle';
-      gctx.fillText(lbl, lx, ly);
+      gctx.fillText(state.direction === 'cool' ? '0 °C: se congela' : '0 °C: se derrite',
+        width / 2, bottom + row * 2.5 + 2);
     }
-
-    const boilHappened = (state.direction === 'heat' && qHi >= Q_BOIL_END - 0.05 && qLo <= Q_BOIL_START + 0.5) ||
-      (state.direction === 'cool' && qLo <= Q_BOIL_START + 0.05 && qHi >= Q_BOIL_END - 0.5);
     if (boilHappened) {
-      const lbl = state.direction === 'cool' ? '100 °C: se condensa' : '100 °C: hierve';
-      const lx = clamp((xOf(Q_BOIL_START) + xOf(Q_BOIL_END)) / 2, pad.l + 68, pad.l + pw - 68);
-      const ly = yOf(100) + 20;
-      gctx.font = '700 11px ' + dataFont;
-      const bw = gctx.measureText(lbl).width + 12;
-      gctx.fillStyle = colors.panel;
-      gctx.strokeStyle = colors.vapor;
-      gctx.lineWidth = 1.4;
-      roundRect(gctx, lx - bw / 2, ly - 10, bw, 20, 8);
-      gctx.stroke();
       gctx.fillStyle = colors.vapor;
-      gctx.textAlign = 'center';
-      gctx.textBaseline = 'middle';
-      gctx.fillText(lbl, lx, ly);
+      gctx.fillText(state.direction === 'cool' ? '100 °C: se condensa' : '100 °C: hierve',
+        width / 2, bottom + row * 3.5 + 2);
     }
 
-    // Current point marker
     const curX = xOf(state.q);
     const curY = yOf(temperatureAfter(state.q));
     gctx.fillStyle = colors.temp;
     gctx.beginPath();
-    gctx.arc(curX, curY, 6.5, 0, Math.PI * 2);
+    gctx.arc(curX, curY, 4, 0, Math.PI * 2);
     gctx.fill();
     gctx.strokeStyle = colors.panel;
-    gctx.lineWidth = 2;
+    gctx.lineWidth = 1;
     gctx.stroke();
-
-    // Current readout badge cleanly clamped inside chart bounds
-    const curTxt = `${fmtNum(temperatureAfter(state.q), 1)} °C`;
-    gctx.font = '750 11.5px ' + dataFont;
-    const cw = gctx.measureText(curTxt).width + 12;
-    const rx = clamp(curX + 12, pad.l + 4, pad.l + pw - cw - 4);
-    const ry = clamp(curY - 22, pad.t + 4, pad.t + ph - 24);
-    gctx.fillStyle = colors.temp;
-    roundRect(gctx, rx, ry, cw, 20, 6);
-    gctx.fillStyle = isDarkActive() ? '#08202c' : '#ffffff';
-    gctx.textAlign = 'center';
-    gctx.textBaseline = 'middle';
-    gctx.fillText(curTxt, rx + cw / 2, ry + 10);
   }
 
   function drawSyringeView() {
-    ctx.setTransform(scaleSim, 0, 0, scaleSim, 0, 0);
     ctx.fillStyle = colors['stage-bg'];
     ctx.fillRect(0, 0, W_WIDE, H_WIDE);
 
@@ -2438,10 +2547,10 @@ input[type="range"] {
       const chamberH = SYR_BOTTOM - plungerY;
 
       // Title pill cleanly above plunger shaft
-      ctx.font = '750 13.5px ' + fontFamily;
+      const titleHeight = Math.max(26, simFont(750, 13.5) + 6);
       const tw = ctx.measureText(d.title).width + 22;
       ctx.fillStyle = d.badgeBg;
-      roundRect(ctx, cx - tw / 2, 16, tw, 26, 13);
+      roundRect(ctx, cx - tw / 2, 29 - titleHeight / 2, tw, titleHeight, 13);
       ctx.fillStyle = isDarkActive() ? '#08202c' : '#ffffff';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -2507,13 +2616,13 @@ input[type="range"] {
       ctx.restore();
 
       const initTxt = 'Inicio';
-      ctx.font = '700 11px ' + fontFamily;
+      const initHeight = Math.max(18, simFont(700, 11) + 5);
       const initW = ctx.measureText(initTxt).width + 10;
       const initX = Math.max(4, d.l - 5 - initW);
       ctx.fillStyle = colors.panel;
       ctx.strokeStyle = colors.accent;
       ctx.lineWidth = 1.4;
-      roundRect(ctx, initX, d.baseTop - 9, initW, 18, 6);
+      roundRect(ctx, initX, d.baseTop - initHeight / 2, initW, initHeight, 6);
       ctx.stroke();
       ctx.fillStyle = colors.accent;
       ctx.textAlign = 'center';
@@ -2578,14 +2687,14 @@ input[type="range"] {
         ctx.restore();
 
         const travelTxt = `Bajó ${travelPct} %`;
-        ctx.font = '750 12px ' + dataFont;
+        const labelHeight = Math.max(22, simFont(750, 12, dataFont) + 6);
         const lblW = ctx.measureText(travelTxt).width + 12;
         const lblX = Math.min(d.l + d.w - 8 - lblW, arrowX + 10);
         const lblY = span >= 26 ? (y1 + y2) / 2 : y1 - 22;
         ctx.fillStyle = colors.panel;
         ctx.strokeStyle = colors.accent;
         ctx.lineWidth = 1.5;
-        roundRect(ctx, lblX, lblY - 11, lblW, 22, 6);
+        roundRect(ctx, lblX, lblY - labelHeight / 2, lblW, labelHeight, 6);
         ctx.stroke();
         ctx.fillStyle = colors.accent;
         ctx.textAlign = 'center';
@@ -2595,7 +2704,7 @@ input[type="range"] {
 
       // Volume readout cleanly below sealed tip
       ctx.fillStyle = colors.ink;
-      ctx.font = '700 13px ' + dataFont;
+      simFont(700, 13, dataFont);
       ctx.textAlign = 'center';
       ctx.fillText(`Volumen ocupado: ${volPct} %`, cx, 456);
     }
@@ -2620,27 +2729,37 @@ input[type="range"] {
   }
 
   function drawCondensationView() {
-    ctx.setTransform(scaleSim, 0, 0, scaleSim, 0, 0);
     ctx.fillStyle = colors['stage-bg'];
     ctx.fillRect(0, 0, W_WIDE, H_WIDE);
 
-    // Legend bar cleanly at top (y = 14..42)
-    ctx.font = '650 12.5px ' + fontFamily;
+    // Pack the measured legend labels, allowing a second row on narrower canvases.
+    const legendSize = simFont(650, 12.5);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
 
     const items = [
-      { x: 36, col: colors.vapor, label: 'Vapor de agua en el aire' },
-      { x: 256, col: colors.air, label: 'Aire seco' },
-      { x: 378, col: colors.water, label: 'Agua fría con hielo (2 °C)' }
+      { col: colors.vapor, label: 'Vapor de agua en el aire' },
+      { col: colors.air, label: 'Aire seco' },
+      { col: colors.water, label: 'Agua fría con hielo (2 °C)' }
     ];
+    const dot = Math.max(5, 3 / simCssScale);
+    const gap = Math.max(12, 8 / simCssScale);
+    let x = gap;
+    let y = legendSize;
     for (const it of items) {
+      const labelWidth = ctx.measureText(it.label).width;
+      const itemWidth = dot * 2 + gap / 2 + labelWidth;
+      if (x + itemWidth > W_WIDE - gap) {
+        x = gap;
+        y += legendSize + gap / 2;
+      }
       ctx.fillStyle = it.col;
       ctx.beginPath();
-      ctx.arc(it.x, 26, 8, 0, Math.PI * 2);
+      ctx.arc(x + dot, y, dot, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = colors.ink;
-      ctx.fillText(it.label, it.x + 14, 26);
+      ctx.fillText(it.label, x + dot * 2 + gap / 2, y);
+      x += itemWidth + gap;
     }
 
     const glass = CONDENSE_GLASS;
@@ -2743,7 +2862,7 @@ input[type="range"] {
       ctx.save();
       ctx.globalAlpha = Math.max(0, pop.life);
       ctx.fillStyle = colors.vapor;
-      ctx.font = '750 13px ' + dataFont;
+      simFont(750, 13, dataFont);
       ctx.textAlign = pop.side === 'left' ? 'right' : 'left';
       ctx.textBaseline = 'middle';
       ctx.fillText('+1 gota', pop.x, pop.y);
@@ -2752,7 +2871,7 @@ input[type="range"] {
 
     // Bottom droplet counter strip (never overlaps moving particles)
     ctx.fillStyle = colors.ink;
-    ctx.font = '750 14px ' + dataFont;
+    simFont(750, 14, dataFont);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(`Gotas formadas por fuera: ${state.condense.hits} / ${CONDENSE_GOAL}`, W_WIDE / 2, 454);
@@ -2765,7 +2884,7 @@ input[type="range"] {
     ctx.save();
     ctx.fillStyle = colors.ink;
     ctx.globalAlpha = 0.65;
-    ctx.font = '750 28px ' + fontFamily;
+    simFont(750, 28);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('EN PAUSA', w / 2, h / 2);
@@ -2787,7 +2906,10 @@ input[type="range"] {
   }
 
   function draw() {
-    if (!scaleSim) return;
+    if (!simBox) return;
+    const isBeaker = state.view === 'beaker';
+    ctx.setTransform(sim.width / (isBeaker ? W_BEAKER : W_WIDE), 0, 0,
+      sim.height / (isBeaker ? H_BEAKER : H_WIDE), 0, 0);
     if (state.view === 'beaker') {
       drawBeakerView();
       drawGraphView();

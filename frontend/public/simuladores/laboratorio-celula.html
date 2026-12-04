@@ -106,7 +106,7 @@
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; overflow-x: hidden; }
+html, body { margin: 0; overflow-x: clip; }
 body {
   background: var(--bg);
   color: var(--ink);
@@ -125,12 +125,16 @@ body {
 
 header.top {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px 14px;
 }
+header.top > :first-child { min-width: 0; }
 .grade {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font: 650 .72rem var(--font-data);
   text-transform: uppercase;
   letter-spacing: .07em;
@@ -143,7 +147,7 @@ h1 {
 }
 .header-tools {
   display: flex;
-  flex-wrap: wrap;
+  flex: none;
   align-items: center;
   gap: 8px;
 }
@@ -592,6 +596,125 @@ input[type="range"] {
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+/* The compact lab bench keeps the specimens and the mission in the same view. */
+.stage canvas { height: auto; aspect-ratio: 900 / 480; }
+.badge[hidden], .mission-card:has([data-action="setup"]) #stage-reset { display: none; }
+.card-scroll, #active-panel { display: grid; gap: 8px; min-width: 0; }
+.tab { position: relative; display: block; }
+.tab.done-tab::after { position: absolute; right: 3px; top: 3px; }
+
+@media (max-width: 600px), (max-height: 600px) {
+  header.top { gap: 6px; }
+  .grade { display: none; }
+  h1 { font-size: clamp(.9rem, 2.65vw, 1.25rem); line-height: 1.1; }
+  .header-tools { gap: 4px; }
+  .score { padding: 0 2px 0 5px; gap: 3px; font-size: .76rem; white-space: nowrap; }
+  .score svg { width: 14px; height: 14px; }
+  .score button { width: 80px; padding: 2px 4px; line-height: 1.1; white-space: normal; }
+  #theme-toggle { width: 72px; padding: 2px 4px; font-size: .75rem; line-height: 1.1; }
+}
+
+@media (orientation: landscape) and (max-height: 520px),
+       (orientation: portrait) and (max-width: 600px) {
+  body {
+    padding-left: max(8px, env(safe-area-inset-left, 0px));
+    padding-right: max(8px, env(safe-area-inset-right, 0px));
+    padding-block: 4px 16px;
+  }
+  .wrap, .layout { gap: 6px; }
+  .stage { display: flex; flex-direction: column; min-height: 0; }
+  .stage-frame {
+    flex: 1 1 0;
+    min-height: 0;
+    container-type: size;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    background: var(--stage-bg);
+  }
+  .stage canvas { width: min(100%, calc(100cqh * 900 / 480)); }
+  .stagebar, .inspector-strip { flex: none; padding: 3px 6px; gap: 3px 5px; }
+  .stage-status { gap: 3px 5px; }
+  .badge { padding: 2px 5px; font-size: .69rem; }
+  .hint-inline, .inspector-strip { font-size: .72rem; line-height: 1.2; }
+  .inspector-pill { padding: 2px 5px; }
+  .inspector-desc { flex-basis: 155px; }
+
+  .panel { min-height: 0; }
+  .mission-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    padding: 5px 6px;
+    gap: 4px;
+  }
+  .mission-tabs { flex: none; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
+  .tab { padding: 2px; font-size: .7rem; line-height: 1.1; overflow-wrap: normal; }
+  .tab.done-tab::after { width: 4px; height: 4px; }
+  .card-scroll {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    padding: 3px;
+    gap: 5px;
+  }
+  .card-scroll > * { flex: none; }
+  .card-scroll > .btn { align-self: start; }
+  #active-panel { gap: 5px; }
+  .mission-kicker { font-size: .65rem; }
+  .mission-head h3 { font-size: .87rem; line-height: 1.15; }
+  .mission-q { font-size: .79rem; line-height: 1.22; }
+  .opts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .opts > .opt:first-child:nth-last-child(3) { grid-column: 1 / -1; }
+  .opt { font-size: .78rem; line-height: 1.15; padding: 4px 6px; }
+  .actions { gap: 4px; }
+  .actions .btn { font-size: .77rem; line-height: 1.15; padding: 4px 7px; }
+  .ctrl-box { grid-template-columns: minmax(0, 1fr); }
+  .focus-controls input { min-width: 0; margin-inline: 0; }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  body { --mission-width: clamp(300px, 42vw, 360px); }
+  .layout {
+    grid-template-columns: minmax(0, 1fr) var(--mission-width);
+    grid-template-rows: minmax(0, 1fr);
+    height: calc(100dvh - 64px);
+    align-items: stretch;
+  }
+  .panel { grid-template-rows: minmax(0, 1fr); }
+  .score button, #theme-toggle { width: auto; padding: 2px 8px; white-space: nowrap; }
+  .mission-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, .72fr); }
+  .tab { min-height: 34px; font-size: .68rem; }
+  #toast {
+    left: max(8px, env(safe-area-inset-left, 0px));
+    bottom: 6px;
+    max-width: calc(100% - var(--mission-width) - 28px);
+    padding: 5px 10px;
+    border-radius: 9px;
+    font-size: .76rem;
+    line-height: 1.2;
+    transform: translateY(20px);
+  }
+  #toast.show { transform: none; }
+}
+
+@media (orientation: portrait) and (max-width: 600px) {
+  .layout { --stage-height: min(42vh, calc(53.333vw + 50px)); }
+  .stage {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    height: var(--stage-height);
+    background: var(--panel);
+  }
+  .mission-card { max-height: calc(100dvh - var(--stage-height) - 12px); }
+  #active-panel { flex: 1 1 auto; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
@@ -610,18 +733,20 @@ input[type="range"] {
       <h1>Laboratorio del microscopio: la célula</h1>
     </div>
     <div class="header-tools">
-      <button class="btn" id="theme-toggle" type="button">Usar tema oscuro</button>
       <div class="score" aria-live="polite">
         <svg aria-hidden="true"><use href="#star"/></svg>
         <span id="score">0 / 12</span>
         <button id="reset-progress" type="button">Borrar progreso</button>
       </div>
+      <button class="btn" id="theme-toggle" type="button">Usar tema oscuro</button>
     </div>
   </header>
 
   <div class="layout">
     <section class="stage" aria-label="Campo del microscopio">
-      <canvas id="sim" aria-label="Vista circular del microscopio, controles ópticos y bandeja de muestras"></canvas>
+      <div class="stage-frame">
+        <canvas id="sim" width="900" height="480" aria-label="Vista circular del microscopio, controles ópticos y bandeja de muestras"></canvas>
+      </div>
 
       <div class="inspector-strip" id="inspector-strip" aria-live="polite">
         <span class="inspector-pill" id="inspector-pill">
@@ -636,16 +761,18 @@ input[type="range"] {
           <span class="badge" id="stage-sample">Célula de cebolla</span>
           <span class="badge" id="stage-mag">40× (ocular 10× · obj. 4×)</span>
           <span class="badge good" id="stage-focus">Enfocado</span>
-          <span class="hint-inline" id="stage-hint">1 µm es la milésima parte de un milímetro.</span>
         </div>
-        <button class="btn" id="stage-reset" type="button">Preparar muestra</button>
       </div>
     </section>
 
     <aside class="panel">
       <section class="card mission-card" aria-label="Panel de misión y laboratorio">
         <div class="mission-tabs" id="mission-tabs" role="tablist" aria-label="Elegir misión o laboratorio libre"></div>
-        <div id="active-panel"></div>
+        <div class="card-scroll">
+          <div id="active-panel"></div>
+          <span class="hint-inline" id="stage-hint">1 µm es la milésima parte de un milímetro.</span>
+          <button class="btn" id="stage-reset" type="button">Preparar muestra</button>
+        </div>
       </section>
     </aside>
   </div>
@@ -871,7 +998,7 @@ input[type="range"] {
   let rafId = 0;
   let lastTime = 0;
   let simAcc = 0;
-  let scale = 1;
+  let canvasCssScale = 1;
   let toastTimer = 0;
   let hitTargets = [];
 
@@ -1463,16 +1590,60 @@ input[type="range"] {
 
   // ---------- Canvas Drawing Helpers ----------
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = sim.clientWidth;
-    if (!w) return;
-    const h = Math.round((w * H) / W);
-    sim.style.height = h + 'px';
-    sim.width = Math.round(w * dpr);
-    sim.height = Math.round(h * dpr);
-    scale = sim.width / W;
+    const { width, height } = sim.getBoundingClientRect();
+    if (!width || !height) return;
+    const dpr = window.devicePixelRatio || 1;
+    const pixelWidth = Math.round(width * dpr);
+    const pixelHeight = Math.round(height * dpr);
+    if (sim.width !== pixelWidth) sim.width = pixelWidth;
+    if (sim.height !== pixelHeight) sim.height = pixelHeight;
+    canvasCssScale = Math.min(width / W, height / H);
     state.dirty = true;
-    draw();
+    ensureLoop();
+  }
+
+  function setCanvasFont(weight, size, family = fontFamily) {
+    const legibleSize = Math.max(size, 11 / canvasCssScale);
+    ctx.font = weight + ' ' + legibleSize + 'px ' + family;
+    return legibleSize * 1.12;
+  }
+
+  function captionLines(text, maxWidth) {
+    const lines = [];
+    let line = '';
+    for (const word of text.split(' ')) {
+      const next = line ? line + ' ' + word : word;
+      if (line && ctx.measureText(next).width > maxWidth) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = next;
+      }
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  function drawCaption(text, x, y, maxWidth, lineHeight) {
+    const lines = captionLines(text, maxWidth);
+    lines.forEach((line, i) => ctx.fillText(line, x, y + (i - (lines.length - 1) / 2) * lineHeight));
+  }
+
+  function drawLoupeCaption(text, cx, edge, below, border, weight) {
+    const lineHeight = setCanvasFont(weight, 12);
+    const width = ctx.measureText(text).width + 14;
+    const height = lineHeight + 4;
+    const x = clamp(cx - width / 2, 8, W - width - 8);
+    const y = below ? edge + 5 : edge - height - 5;
+    ctx.fillStyle = colors.panel;
+    roundRectFill(x, y, width, height, 6);
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 1;
+    roundRectStroke(x, y, width, height, 6);
+    ctx.fillStyle = colors.ink;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x + width / 2, y + height / 2);
   }
 
   function roundRectFill(x, y, w, h, r) {
@@ -1515,7 +1686,7 @@ input[type="range"] {
     ctx.lineTo(xRight, yBottom + 5);
     ctx.stroke();
 
-    ctx.font = '700 12px ' + dataFont;
+    setCanvasFont(700, 12, dataFont);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
     ctx.fillStyle = bgDark ? '#f8fafc' : colors.ink;
@@ -1878,31 +2049,9 @@ input[type="range"] {
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Label above loupe with clean pill background
-    ctx.font = '700 12px ' + fontFamily;
-    const loupeTitle = 'Lupa digital (ampliada)';
-    const ltw = ctx.measureText(loupeTitle).width + 14;
-    ctx.fillStyle = colors.panel;
-    roundRectFill(cx - ltw / 2, cy - r - 26, ltw, 20, 6);
-    ctx.strokeStyle = colors.line;
-    ctx.lineWidth = 1;
-    roundRectStroke(cx - ltw / 2, cy - r - 26, ltw, 20, 6);
-    ctx.fillStyle = colors.ink;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(loupeTitle, cx, cy - r - 16);
-
+    drawLoupeCaption('Lupa digital (ampliada)', cx, cy - r, false, colors.line, 700);
     if (showPromptHint) {
-      ctx.font = '650 11px ' + fontFamily;
-      const hintTxt = 'Toca el centro de la bacteria';
-      const htw = ctx.measureText(hintTxt).width + 14;
-      ctx.fillStyle = colors.panel;
-      roundRectFill(cx - htw / 2, cy + r + 5, htw, 20, 6);
-      ctx.strokeStyle = colors.accent;
-      ctx.lineWidth = 1;
-      roundRectStroke(cx - htw / 2, cy + r + 5, htw, 20, 6);
-      ctx.fillStyle = colors.ink;
-      ctx.fillText(hintTxt, cx, cy + r + 15);
+      drawLoupeCaption('Toca el centro de la bacteria', cx, cy + r, true, colors.accent, 650);
     }
     ctx.restore();
 
@@ -2105,31 +2254,9 @@ input[type="range"] {
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Label above loupe
-    ctx.font = '700 12px ' + fontFamily;
-    const loupeTitle = 'Lupa digital (ampliada)';
-    const ltw = ctx.measureText(loupeTitle).width + 14;
-    ctx.fillStyle = colors.panel;
-    roundRectFill(cx - ltw / 2, cy - r - 26, ltw, 20, 6);
-    ctx.strokeStyle = colors.line;
-    ctx.lineWidth = 1;
-    roundRectStroke(cx - ltw / 2, cy - r - 26, ltw, 20, 6);
-    ctx.fillStyle = colors.ink;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(loupeTitle, cx, cy - r - 16);
-
+    drawLoupeCaption('Lupa digital (ampliada)', cx, cy - r, false, colors.line, 700);
     if (showPromptHint) {
-      ctx.font = '650 11px ' + fontFamily;
-      const hintTxt = '1 célula de elodea · toca sus partes';
-      const htw = ctx.measureText(hintTxt).width + 14;
-      ctx.fillStyle = colors.panel;
-      roundRectFill(cx - htw / 2, cy + r + 5, htw, 20, 6);
-      ctx.strokeStyle = colors.accent;
-      ctx.lineWidth = 1;
-      roundRectStroke(cx - htw / 2, cy + r + 5, htw, 20, 6);
-      ctx.fillStyle = colors.ink;
-      ctx.fillText(hintTxt, cx, cy + r + 15);
+      drawLoupeCaption('1 célula de elodea · toca sus partes', cx, cy + r, true, colors.accent, 650);
     }
     ctx.restore();
 
@@ -2209,22 +2336,27 @@ input[type="range"] {
     ctx.fill();
 
     // Callout badge kept safely inside stage bounds
-    ctx.font = '700 12px ' + fontFamily;
+    const lineHeight = setCanvasFont(700, 12);
     const label = meta.name;
     const tw = ctx.measureText(label).width + 18;
     const bx = clamp(sx - tw / 2, 12, W - tw - 12);
-    const by = sy > 74 ? sy - 48 : sy + 24;
+    const bh = lineHeight + 6;
+    const captionY = sel.tag === 'm3-loupe' ? 367
+      : sel.tag === 'm2-loupe' ? 281
+      : sel.tag === 'single-loupe' ? 433
+      : sy > 80 ? sy - bh - 24 : sy + 24;
+    const by = clamp(captionY, 6, H - bh - 6);
 
     ctx.fillStyle = colors.panel;
-    roundRectFill(bx, by, tw, 24, 8);
+    roundRectFill(bx, by, tw, bh, 8);
     ctx.strokeStyle = colors.accent;
     ctx.lineWidth = 1.8;
-    roundRectStroke(bx, by, tw, 24, 8);
+    roundRectStroke(bx, by, tw, bh, 8);
 
     ctx.fillStyle = colors.ink;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(label, bx + tw / 2, by + 12);
+    ctx.fillText(label, bx + tw / 2, by + bh / 2);
     ctx.restore();
   }
 
@@ -2241,14 +2373,14 @@ input[type="range"] {
 
     // Stage header labels over stage background
     ctx.fillStyle = colors.ink;
-    ctx.font = '700 14px ' + fontFamily;
+    setCanvasFont(700, 14, fontFamily);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillText(samples[state.sample].name, 20, 18);
 
     ctx.textAlign = 'right';
     ctx.fillStyle = colors.accent;
-    ctx.font = '700 14px ' + dataFont;
+    setCanvasFont(700, 14, dataFont);
     ctx.fillText(`${Math.round(curMag)}×`, cx + fovR, 18);
 
     // Specimen inside round FOV
@@ -2285,6 +2417,10 @@ input[type="range"] {
     const py = 14;
     const pw = 386;
     const ph = 452;
+    const compact = canvasCssScale < 0.7;
+    // Keep the optical drawing as a readout when its controls are in the mission card.
+    const opticsInCard = state.activeTab === 'libre' || (state.activeTab === 'm1' && !prog('m1').done);
+    const slidesInCard = state.activeTab === 'libre';
 
     ctx.save();
     ctx.fillStyle = colors.panel;
@@ -2295,14 +2431,20 @@ input[type="range"] {
 
     // Section 1: Drawn microscope (top half)
     ctx.fillStyle = colors.ink;
-    ctx.font = '700 13px ' + fontFamily;
+    const titleLine = setCanvasFont(700, 13);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText('Microscopio óptico (toca los controles)', px + 16, py + 20);
+    drawCaption('Microscopio óptico (toca los controles)', px + 16, py + (compact ? 24 : 20), pw - 32, titleLine);
 
     // Simple schematic microscope body (black & chrome)
     const mx = px + 88;
     const my = py + 44;
+    ctx.save();
+    if (compact) {
+      ctx.translate(px + 64, py + 151);
+      ctx.scale(0.36, 0.36);
+      ctx.translate(-mx, -my);
+    }
     // Base
     ctx.fillStyle = colors['scope-dark'];
     roundRectFill(mx - 44, my + 150, 110, 16, 6);
@@ -2319,53 +2461,54 @@ input[type="range"] {
     roundRectFill(mx + 8, my + 4, 24, 30, 4);
     ctx.fillStyle = colors['scope-dark'];
     roundRectFill(mx + 4, my + 30, 32, 30, 5);
-    ctx.fillStyle = colors.muted;
-    ctx.font = '650 11px ' + dataFont;
-    ctx.textAlign = 'center';
-    ctx.fillText('Ocular 10×', mx + 20, my - 4);
-
     // Stage platform with slide clip
     ctx.fillStyle = colors['scope-dark'];
     roundRectFill(mx - 36, my + 106, 92, 9, 3);
     ctx.fillStyle = colors.accent;
     roundRectFill(mx - 12, my + 102, 44, 4, 2);
+    ctx.restore();
+    ctx.fillStyle = colors.muted;
+    setCanvasFont(650, 11, dataFont);
+    ctx.textAlign = 'center';
+    // The status bar already names the 10× eyepiece when the panel is compact.
+    if (!compact) ctx.fillText('Ocular 10×', mx + 20, my - 4);
 
     // Tappable Objective Turret (3 buttons next to turret)
     ctx.fillStyle = colors.muted;
-    ctx.font = '700 11px ' + fontFamily;
+    setCanvasFont(700, 11, fontFamily);
     ctx.textAlign = 'left';
-    ctx.fillText('Revólver (objetivos)', px + 188, py + 46);
+    ctx.fillText('Revólver (objetivos)', px + (compact ? 16 : 188), py + (compact ? 65 : 46));
 
     OBJECTIVES.forEach((obj, i) => {
-      const bx = px + 188 + i * 60;
-      const by = py + 58;
-      const bw = 54;
-      const bh = 44;
+      const bx = px + (compact ? 16 + i * 119 : 188 + i * 60);
+      const by = py + (compact ? 80 : 58);
+      const bw = compact ? 110 : 54;
+      const bh = compact ? 54 : 44;
       const active = state.objective === obj;
       ctx.fillStyle = active ? colors.accent : colors['stage-bg'];
       roundRectFill(bx, by, bw, bh, 9);
       ctx.strokeStyle = active ? colors.accent : colors.line;
       ctx.lineWidth = 1.5;
-      roundRectStroke(bx, by, bw, bh, 9);
+      if (!opticsInCard) roundRectStroke(bx, by, bw, bh, 9);
 
       ctx.fillStyle = active ? colors['accent-ink'] : colors.ink;
-      ctx.font = '700 12px ' + dataFont;
+      setCanvasFont(700, 12, dataFont);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(`${obj}×`, bx + bw / 2, by + 16);
-      ctx.font = '600 10px ' + dataFont;
-      ctx.fillText(`(${obj * 10}×)`, bx + bw / 2, by + 31);
+      setCanvasFont(600, 10, dataFont);
+      ctx.fillText(`(${obj * 10}×)`, bx + bw / 2, by + (compact ? 39 : 31));
 
-      addHit({ type: 'obj', value: obj, box: { x: bx, y: by, w: bw, h: bh } });
+      if (!opticsInCard) addHit({ type: 'obj', value: obj, box: { x: bx, y: by, w: bw, h: bh } });
     });
 
     // Tappable Focus Knob (- / dial / +)
     ctx.fillStyle = colors.muted;
-    ctx.font = '700 11px ' + fontFamily;
+    setCanvasFont(700, 11, fontFamily);
     ctx.textAlign = 'left';
-    ctx.fillText('Tornillo de enfoque', px + 188, py + 122);
+    ctx.fillText('Tornillo de enfoque', px + (compact ? 161 : 188), py + (compact ? 149 : 122));
 
-    const knobY = py + 134;
+    const knobY = py + (compact ? 164 : 134);
     const drawKnobBtn = (bx, label, delta) => {
       ctx.fillStyle = colors['stage-bg'];
       roundRectFill(bx, knobY, 44, 44, 9);
@@ -2373,13 +2516,13 @@ input[type="range"] {
       ctx.lineWidth = 1.5;
       roundRectStroke(bx, knobY, 44, 44, 9);
       ctx.fillStyle = colors.ink;
-      ctx.font = '700 18px ' + dataFont;
+      setCanvasFont(700, 18, dataFont);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(label, bx + 22, knobY + 22);
       addHit({ type: 'focus-step', delta, box: { x: bx, y: knobY, w: 44, h: 44 } });
     };
-    drawKnobBtn(px + 188, '−', -4);
+    if (!opticsInCard) drawKnobBtn(px + (compact ? 161 : 188), '−', -4);
 
     // Rotary focus wheel visual
     const dialCx = px + 277;
@@ -2399,29 +2542,31 @@ input[type="range"] {
     ctx.lineTo(dialCx + Math.cos(ang) * 13, dialCy + Math.sin(ang) * 13);
     ctx.stroke();
 
-    drawKnobBtn(px + 322, '+', 4);
+    if (!opticsInCard) drawKnobBtn(px + 322, '+', 4);
 
     // Sharpness readout pill inside microscope panel
     const sharp = focusSharpness(state.focus, state.objective);
     const stText = focusStatus(sharp);
     ctx.fillStyle = sharp >= 0.85 ? colors.good : colors.bad;
-    ctx.font = '700 12px ' + dataFont;
+    setCanvasFont(700, 12, dataFont);
     ctx.textAlign = 'center';
-    ctx.fillText(`Nitidez: ${stText} (${Math.round(sharp * 100)} %)`, px + 277, py + 196);
+    if (compact) ctx.textAlign = 'left';
+    ctx.fillText(`Nitidez: ${stText} (${Math.round(sharp * 100)} %)`, px + (compact ? 16 : 277), py + (compact ? 222 : 196));
 
     // Divider
     ctx.strokeStyle = colors.line;
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(px + 16, py + 220);
-    ctx.lineTo(px + pw - 16, py + 220);
+    const divider = py + (compact ? 236 : 220);
+    ctx.moveTo(px + 16, divider);
+    ctx.lineTo(px + pw - 16, divider);
     ctx.stroke();
 
     // Section 2: Sample slide tray (4 large tappable glass slides)
     ctx.fillStyle = colors.ink;
-    ctx.font = '700 13px ' + fontFamily;
+    const trayLine = setCanvasFont(700, 13);
     ctx.textAlign = 'left';
-    ctx.fillText('Bandeja de portaobjetos (toca una muestra)', px + 16, py + 240);
+    drawCaption('Bandeja de portaobjetos (toca una muestra)', px + 16, py + (compact ? 260 : 240), pw - 32, trayLine);
 
     const slideOrder = ['cebolla', 'elodea', 'mejilla', 'yogur'];
     const stainMap = {
@@ -2435,18 +2580,21 @@ input[type="range"] {
       const col = idx % 2;
       const row = Math.floor(idx / 2);
       const sx = px + 16 + col * 180;
-      const sy = py + 258 + row * 94;
+      const sy = py + (compact ? 288 + row * 82 : 258 + row * 94);
       const sw = 174;
-      const sh = 84;
+      const sh = compact ? 77 : 84;
       const active = state.sample === sid;
 
       ctx.fillStyle = colors['stage-bg'];
       roundRectFill(sx, sy, sw, sh, 10);
       ctx.strokeStyle = active ? colors.accent : colors.line;
       ctx.lineWidth = active ? 2.5 : 1.4;
-      roundRectStroke(sx, sy, sw, sh, 10);
+      if (!slidesInCard || active) roundRectStroke(sx, sy, sw, sh, 10);
 
       // Drawn glass slide + coverslip inside card
+      // Compact slides keep only the name and kind so both stay legible.
+      ctx.save();
+      if (compact) ctx.globalAlpha = 0;
       ctx.fillStyle = colors.panel;
       roundRectFill(sx + 10, sy + 9, sw - 20, 30, 4);
       ctx.strokeStyle = colors['scope-chrome'];
@@ -2458,17 +2606,18 @@ input[type="range"] {
       roundRectFill(sx + sw / 2 - 14, sy + 13, 28, 22, 3);
       ctx.strokeStyle = colors['scope-chrome-hi'];
       ctx.strokeRect(sx + sw / 2 - 16, sy + 12, 32, 24);
+      ctx.restore();
 
       ctx.fillStyle = active ? colors.accent : colors.ink;
-      ctx.font = '700 13px ' + fontFamily;
+      setCanvasFont(700, 13, fontFamily);
       ctx.textAlign = 'center';
-      ctx.fillText(samples[sid].shortName, sx + sw / 2, sy + 55);
+      ctx.fillText(samples[sid].shortName, sx + sw / 2, sy + (compact ? 16 : 55));
 
       ctx.fillStyle = colors.muted;
-      ctx.font = '500 11px ' + fontFamily;
-      ctx.fillText(samples[sid].kind, sx + sw / 2, sy + 71);
+      const kindLine = setCanvasFont(500, 11);
+      drawCaption(samples[sid].kind, sx + sw / 2, sy + (compact ? 51 : 71), sw - 10, kindLine);
 
-      addHit({ type: 'slide', value: sid, box: { x: sx, y: sy, w: sw, h: sh } });
+      if (!slidesInCard) addHit({ type: 'slide', value: sid, box: { x: sx, y: sy, w: sw, h: sh } });
     });
 
     ctx.restore();
@@ -2490,14 +2639,14 @@ input[type="range"] {
 
     // Header title
     ctx.fillStyle = colors.ink;
-    ctx.font = '700 15px ' + fontFamily;
+    const headerLine = setCanvasFont(700, 15);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText(isM2 ? 'Comparación a igual aumento: mejilla vs. bacteria' : 'Comparación a igual aumento: vegetal vs. animal', 22, 20);
+    drawCaption(isM2 ? 'Comparación a igual aumento: mejilla vs. bacteria' : 'Comparación a igual aumento: vegetal vs. animal', 22, 27, W - 112, headerLine);
 
     ctx.textAlign = 'right';
     ctx.fillStyle = colors.accent;
-    ctx.font = '700 14px ' + dataFont;
+    setCanvasFont(700, 14, dataFont);
     ctx.fillText(`${Math.round(curMag)}×`, W - 22, 20);
 
     const leftSample = isM2 ? 'mejilla' : 'elodea';
@@ -2526,17 +2675,18 @@ input[type="range"] {
 
     // Bottom specimen titles (non-spoilery!)
     ctx.fillStyle = colors.ink;
-    ctx.font = '700 14px ' + fontFamily;
+    const specimenLine = setCanvasFont(700, 14);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(isM2 ? 'Célula de la mejilla (~60 µm)' : 'Hoja de elodea (~100 × 30 µm)', leftCx, 430);
-    ctx.fillText(isM2 ? 'Bacteria del yogur (~2 × 0,5 µm)' : 'Célula de la mejilla (~60 µm)', rightCx, 430);
+    const specimenWidth = isM2 ? 428 : 340;
+    drawCaption(isM2 ? 'Célula de la mejilla (~60 µm)' : 'Hoja de elodea (~100 × 30 µm)', leftCx, 416, specimenWidth, specimenLine);
+    drawCaption(isM2 ? 'Bacteria del yogur (~2 × 0,5 µm)' : 'Célula de la mejilla (~60 µm)', rightCx, 416, specimenWidth, specimenLine);
 
     ctx.fillStyle = colors.muted;
-    ctx.font = '600 12px ' + fontFamily;
+    const subtitleLine = setCanvasFont(600, 12);
     if (isM2) {
-      ctx.fillText('Tamaño real a este aumento', leftCx, 452);
-      ctx.fillText('A 400× se ve diminuta: usa la lupa digital', rightCx, 452);
+      drawCaption('Tamaño real a este aumento', leftCx, 455, specimenWidth, subtitleLine);
+      drawCaption('A 400× se ve diminuta: usa la lupa digital', rightCx, 455, specimenWidth, subtitleLine);
     } else {
       ctx.fillText('Célula vegetal', leftCx, 452);
       ctx.fillText('Célula animal', rightCx, 452);
@@ -2544,7 +2694,7 @@ input[type="range"] {
 
     // In Mission 2, once zoomed/ready, show the enlarged Lupa digital inset for the bacterium
     if (isM2 && (ca.ready || ca.active)) {
-      drawBacteriaLoupeInset(776, 146, 80, canTap, 'm2-loupe', canTap && !state.m2Found.bactDna);
+      drawBacteriaLoupeInset(776, 190, 80, canTap, 'm2-loupe', canTap && !state.m2Found.bactDna);
     }
     // In Mission 3, once zoomed/ready, show the enlarged Lupa digital inset for one elodea cell
     if (!isM2 && (ca.ready || ca.active)) {
@@ -2554,13 +2704,13 @@ input[type="range"] {
     // Subtle status badges for M2 DNA taps (only after found, zero spoiler before!)
     if (isM2 && state.m2Found.cheekDna) {
       ctx.fillStyle = colors.good;
-      ctx.font = '700 12px ' + fontFamily;
-      ctx.fillText('✓ ADN dentro del núcleo', leftCx, 48);
+      setCanvasFont(700, 12, fontFamily);
+      ctx.fillText('✓ ADN dentro del núcleo', leftCx, 58);
     }
     if (isM2 && state.m2Found.bactDna) {
       ctx.fillStyle = colors.good;
-      ctx.font = '700 12px ' + fontFamily;
-      ctx.fillText('✓ ADN libre (sin núcleo)', 552, 48);
+      setCanvasFont(700, 12, fontFamily);
+      ctx.fillText('✓ ADN libre (sin núcleo)', 552, 58);
     }
 
     drawSelectedHighlight();
@@ -2576,15 +2726,18 @@ input[type="range"] {
     const oy = 114;
 
     ctx.fillStyle = colors.ink;
-    ctx.font = '700 15px ' + fontFamily;
+    const countLabel = `Bacterias en fila: ${sa.count}`;
+    setCanvasFont(700, 14, dataFont);
+    const headerWidth = W - 64 - ctx.measureText(countLabel).width;
+    const headerLine = setCanvasFont(700, 15);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText('Comparación de escala: célula de cebolla vs. bacteria del yogur', 22, 20);
+    drawCaption('Comparación de escala: célula de cebolla vs. bacteria del yogur', 22, 29, headerWidth, headerLine);
 
     ctx.textAlign = 'right';
     ctx.fillStyle = colors.accent;
-    ctx.font = '700 14px ' + dataFont;
-    ctx.fillText(`Bacterias en fila: ${sa.count}`, W - 22, 20);
+    setCanvasFont(700, 14, dataFont);
+    ctx.fillText(countLabel, W - 22, 20);
 
     // Draw single 200 x 50 um onion cell clearly (pale iodine-amber tones, no green)
     ctx.save();
@@ -2621,7 +2774,7 @@ input[type="range"] {
 
     // Label onion cell above
     ctx.fillStyle = colors.ink;
-    ctx.font = '700 14px ' + fontFamily;
+    setCanvasFont(700, 14, fontFamily);
     ctx.textAlign = 'center';
     ctx.fillText('Célula de cebolla: 200 µm de largo × 50 µm de alto', cx, oy - 22);
 
@@ -2636,7 +2789,7 @@ input[type="range"] {
     ctx.stroke();
 
     ctx.fillStyle = colors.ink;
-    ctx.font = '700 13px ' + dataFont;
+    setCanvasFont(700, 13, dataFont);
     ctx.fillText('200 µm', cx, ry + 16);
 
     // Row of 2 um bacteria lined up along the 200 um ruler (each 2 um = 7 px!)
@@ -2653,7 +2806,7 @@ input[type="range"] {
       ctx.lineWidth = 0.8;
       roundRectStroke(ox, rowY, bactW, bactH, 1.3);
       ctx.fillStyle = colors.muted;
-      ctx.font = '600 12px ' + fontFamily;
+      setCanvasFont(600, 12, fontFamily);
       ctx.textAlign = 'left';
       ctx.fillText('1 bacteria (2 µm) a la misma escala', ox + 14, rowY + 2);
     } else {
@@ -2665,7 +2818,7 @@ input[type="range"] {
       // Magnifying loupe over the growing tip so students see individual 2 um rods!
       const tipX = ox + Math.min(onionPxW - 40, Math.max(40, shownCount * bactW));
       const loupeCx = clamp(tipX, 170, W - 170);
-      const loupeCy = 406;
+      const loupeCy = 389;
       const loupeR = 48;
       ctx.fillStyle = colors['fov-bg'];
       ctx.beginPath();
@@ -2695,28 +2848,28 @@ input[type="range"] {
       ctx.stroke();
 
       ctx.fillStyle = colors.muted;
-      ctx.font = '600 11px ' + fontFamily;
+      const loupeLine = setCanvasFont(600, 11);
       const loupeCap = 'Lupa: cada bastón mide 2 µm';
-      const capW = ctx.measureText(loupeCap).width;
-      if (loupeCx + loupeR + 12 + capW <= W - 16) {
-        ctx.textAlign = 'left';
-        ctx.fillText(loupeCap, loupeCx + loupeR + 12, loupeCy);
-      } else {
-        ctx.textAlign = 'right';
-        ctx.fillText(loupeCap, Math.max(16 + capW, loupeCx - loupeR - 12), loupeCy);
-      }
+      const rightEdge = loupeCx + loupeR + 12;
+      const leftEdge = loupeCx - loupeR - 12;
+      const rightSpace = W - 16 - rightEdge;
+      const leftSpace = leftEdge - 16;
+      const placeRight = rightSpace >= leftSpace;
+      ctx.textAlign = placeRight ? 'left' : 'right';
+      drawCaption(loupeCap, placeRight ? rightEdge : leftEdge, loupeCy,
+        placeRight ? rightSpace : leftSpace, loupeLine);
     }
 
     // Bottom status caption
     ctx.fillStyle = colors.ink;
-    ctx.font = '700 14px ' + fontFamily;
+    const statusLine = setCanvasFont(700, 14);
     ctx.textAlign = 'center';
     if (sa.doneOnce) {
-      ctx.fillText('100 bacterias × 2 µm = 200 µm (el largo de la célula de cebolla)', cx, 466);
+      drawCaption('100 bacterias × 2 µm = 200 µm (el largo de la célula de cebolla)', cx, 454, W - 36, statusLine);
     } else if (sa.active) {
-      ctx.fillText('Alineando bacterias de 2 µm una tras otra…', cx, 466);
+      drawCaption('Alineando bacterias de 2 µm una tras otra…', cx, 454, W - 36, statusLine);
     } else {
-      ctx.fillText('Presiona «Iniciar comparación (6 s)» para alinearlas a la misma escala.', cx, 466);
+      drawCaption('Presiona «Iniciar comparación (6 s)» para alinearlas a la misma escala.', cx, 454, W - 36, statusLine);
     }
 
     ctx.restore();
@@ -2738,7 +2891,7 @@ input[type="range"] {
 
   function draw() {
     hitTargets = [];
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.setTransform(sim.width / W, 0, 0, sim.height / H, 0, 0);
     ctx.fillStyle = colors['stage-bg'];
     ctx.fillRect(0, 0, W, H);
 
@@ -2999,6 +3152,7 @@ input[type="range"] {
 
   function selectTab(id, shouldSetup = true) {
     state.activeTab = id;
+    document.querySelector('.card-scroll').scrollTop = 0;
     if (id === 'libre') {
       if (state.view !== 'single') setupSingleSample(state.sample, state.objective, optimalFocus(state.objective));
       updateInspector(null);
@@ -3308,6 +3462,7 @@ input[type="range"] {
   MISSIONS[0].setup();
   renderMissionUI();
   new ResizeObserver(resize).observe(sim);
+  window.addEventListener('resize', resize);
   resize();
 })();
 </script>

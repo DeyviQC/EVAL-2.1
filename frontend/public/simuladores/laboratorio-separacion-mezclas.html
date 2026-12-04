@@ -113,7 +113,7 @@
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; overflow-x: hidden; }
+html, body { margin: 0; }
 body {
   background: var(--bg);
   color: var(--ink);
@@ -127,12 +127,12 @@ body {
   max-width: 1240px;
   margin: 0 auto;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 
 header.top {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px 14px;
@@ -143,6 +143,7 @@ header.top {
   letter-spacing: .07em;
   color: var(--accent);
 }
+header.top > :first-child { min-width: 0; }
 h1 {
   font: 750 clamp(1.18rem, 2.5vw, 1.65rem)/1.15 var(--font-display);
   margin: 0;
@@ -152,7 +153,7 @@ h1 {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
+  flex: none;
 }
 .score {
   display: flex;
@@ -180,6 +181,7 @@ h1 {
   align-items: center;
   justify-content: center;
 }
+#score { white-space: nowrap; }
 
 .layout {
   display: grid;
@@ -204,6 +206,8 @@ h1 {
 .stage canvas {
   display: block;
   width: 100%;
+  height: auto;
+  aspect-ratio: 860 / 520;
   background: var(--stage-bg);
   touch-action: manipulation;
   cursor: pointer;
@@ -344,6 +348,24 @@ button:focus-visible, input:focus-visible {
 .mission-card {
   border-color: var(--accent);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.card-scroll, #active-mission {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+}
+.free-lab { padding-top: 8px; }
+/* Keep the fallback actions only when the corresponding card control is absent. */
+.card-scroll:has([data-action="setup"]) .stage-shortcuts #stage-prepare,
+.mission-card[data-mode="custom"] #stage-prepare,
+.mission-card[data-mode="custom"]:has(#custom-dissolve:not([hidden])) #stage-action,
+.mission-card[data-mode="mission"]:has(:is([data-action="dissolve"], [data-action="shake"], [data-action="tap"], [data-action="addwater"])) #stage-action {
+  display: none;
+}
+.mission-card[data-mode="mission"]:has([data-action="setup"]):has(#stage-action[hidden], :is([data-action="dissolve"], [data-action="shake"], [data-action="tap"], [data-action="addwater"])) .stage-shortcuts,
+.mission-card[data-mode="custom"]:has(#stage-action[hidden], #custom-dissolve:not([hidden])) .stage-shortcuts {
+  display: none;
 }
 .mission-head {
   display: flex;
@@ -602,6 +624,114 @@ button:focus-visible, input:focus-visible {
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+@media (max-width: 600px), (max-height: 600px) {
+  .grade { display: none; }
+  header.top, .top-tools { gap: 4px; }
+  h1 { font-size: clamp(.86rem, 3.1vw, 1.3rem); line-height: 1.12; }
+  .score { gap: 4px; padding: 0 2px 0 5px; font-size: .73rem; }
+  .score svg { width: 15px; height: 15px; }
+  .score button, button#theme-toggle {
+    font-size: .71rem;
+    line-height: 1.1;
+    padding: 4px 6px;
+    min-width: 44px;
+    max-width: 86px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px),
+       (orientation: portrait) and (max-width: 600px) {
+  body {
+    padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right));
+    padding-block: 4px 16px;
+  }
+  .wrap, .layout { gap: 6px; }
+  .stage { display: flex; flex-direction: column; min-height: 0; }
+  .stage-frame {
+    flex: 1 1 0;
+    min-height: 0;
+    container-type: size;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    background: var(--stage-bg);
+  }
+  .stage canvas { width: min(100%, calc(100cqh * 860 / 520)); }
+  .stagebar { flex: none; padding: 4px 8px; }
+  .stage-status { gap: 3px 6px; }
+  .badge { font-size: .7rem; padding: 2px 6px; }
+  .stage-msg { font-size: .75rem; line-height: 1.2; }
+  .panel { min-height: 0; grid-template-rows: minmax(0, 1fr); }
+  .mission-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    gap: 4px;
+    padding: 5px 6px;
+  }
+  .mission-tabs {
+    flex: none;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .tab {
+    font-size: .71rem;
+    padding: 3px 1px;
+    text-align: center;
+    display: block;
+    overflow-wrap: normal;
+    position: relative;
+  }
+  .tab.done-tab::after { position: absolute; top: 3px; right: 3px; width: 5px; height: 5px; }
+  .card-scroll {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    padding: 3px;
+    gap: 6px;
+  }
+  .card-scroll > * { flex: none; }
+  #active-mission { gap: 5px; }
+  .mission-kicker { font-size: .65rem; }
+  .mission-head h3 { font-size: .87rem; line-height: 1.15; }
+  .mission-q { font-size: .8rem; line-height: 1.23; }
+  .opts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .opts > .opt:last-child:nth-child(3) { grid-column: 1 / -1; }
+  .opt { font-size: .77rem; line-height: 1.18; padding: 4px 6px; }
+  .actions { gap: 5px; }
+  .actions button.btn, .tool-btn { font-size: .77rem; line-height: 1.15; padding: 4px 6px; }
+  .tool-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .dish-pill { padding-inline: 4px; font-size: .73rem; }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .score button, button#theme-toggle { max-width: none; white-space: nowrap; }
+  .layout {
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 43vw, 360px);
+    grid-template-rows: minmax(0, 1fr);
+    height: calc(100dvh - 64px);
+    align-items: stretch;
+  }
+  .pred-opts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pred-opts > .opt:last-child:nth-child(3) { grid-column: auto; }
+}
+
+@media (orientation: portrait) and (max-width: 600px) {
+  .layout { --stage-height: min(42vh, 42dvh, calc((100vw - 18px) * 520 / 860 + 36px)); }
+  .stage {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    height: var(--stage-height);
+  }
+  .mission-card { max-height: calc(100dvh - var(--stage-height) - 64px); }
+  #active-mission { flex: 1 1 auto; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
@@ -631,42 +761,47 @@ button:focus-visible, input:focus-visible {
 
   <div class="layout">
     <section class="stage" aria-label="Escenario de laboratorio">
-      <canvas id="sim" aria-label="Recipiente de mezcla y mesa de herramientas de separación"></canvas>
+      <div class="stage-frame">
+        <canvas id="sim" aria-label="Recipiente de mezcla y mesa de herramientas de separación"></canvas>
+      </div>
       <div class="stagebar">
         <div class="stage-status">
           <span class="badge" id="stage-badge">Misión 1</span>
           <span class="stage-msg" id="stage-msg">Mezcla lista: arena y agua.</span>
         </div>
-        <button class="btn primary" id="stage-action" type="button" hidden></button>
-        <button class="btn" id="stage-prepare" type="button">Preparar mezcla</button>
       </div>
-      <p class="stage-note">Las partículas son un dibujo agrandado; la sal disuelta es tan pequeña que no se ve.</p>
     </section>
 
     <aside class="panel">
       <section class="card mission-card" aria-label="Misión activa">
         <div class="mission-tabs" id="mission-tabs" role="tablist" aria-label="Elegir misión"></div>
-        <div id="active-mission"></div>
-      </section>
-
-      <section class="card" aria-label="Laboratorio libre">
-        <h2>Laboratorio libre</h2>
-        <div class="custom-checks" id="custom-checks">
-          <label class="check-item"><input type="checkbox" value="arena" checked><span class="swatch" style="background:var(--sand);border-color:var(--sand-edge)"></span>Arena</label>
-          <label class="check-item"><input type="checkbox" value="sal"><span class="swatch" style="background:var(--salt);border-color:var(--salt-edge)"></span>Sal</label>
-          <label class="check-item"><input type="checkbox" value="agua" checked><span class="swatch" style="background:var(--water-fill);border-color:var(--water)"></span>Agua</label>
-          <label class="check-item"><input type="checkbox" value="aceite"><span class="swatch" style="background:var(--oil-fill);border-color:var(--oil)"></span>Aceite</label>
-          <label class="check-item"><input type="checkbox" value="hierro"><span class="swatch" style="background:var(--iron);border-color:var(--iron-edge)"></span>Limaduras de hierro</label>
+        <div class="card-scroll">
+          <div id="active-mission"></div>
+          <div class="actions stage-shortcuts">
+            <button class="btn primary" id="stage-action" type="button" hidden></button>
+            <button class="btn" id="stage-prepare" type="button">Preparar mezcla</button>
+          </div>
+          <section class="card free-lab" aria-label="Laboratorio libre">
+            <h2>Laboratorio libre</h2>
+            <div class="custom-checks" id="custom-checks">
+              <label class="check-item"><input type="checkbox" value="arena" checked><span class="swatch" style="background:var(--sand);border-color:var(--sand-edge)"></span>Arena</label>
+              <label class="check-item"><input type="checkbox" value="sal"><span class="swatch" style="background:var(--salt);border-color:var(--salt-edge)"></span>Sal</label>
+              <label class="check-item"><input type="checkbox" value="agua" checked><span class="swatch" style="background:var(--water-fill);border-color:var(--water)"></span>Agua</label>
+              <label class="check-item"><input type="checkbox" value="aceite"><span class="swatch" style="background:var(--oil-fill);border-color:var(--oil)"></span>Aceite</label>
+              <label class="check-item"><input type="checkbox" value="hierro"><span class="swatch" style="background:var(--iron);border-color:var(--iron-edge)"></span>Limaduras de hierro</label>
+            </div>
+            <div class="actions">
+              <button class="btn primary" id="custom-prepare" type="button">Preparar mezcla</button>
+              <button class="btn" id="custom-dissolve" type="button" hidden>Agitar y disolver</button>
+            </div>
+            <div class="tool-grid" id="custom-tools"></div>
+            <p class="note" id="custom-feedback">Elige dos o más componentes, prepara la mezcla y prueba un método.</p>
+          </section>
         </div>
-        <div class="actions">
-          <button class="btn primary" id="custom-prepare" type="button">Preparar mezcla</button>
-          <button class="btn" id="custom-dissolve" type="button" hidden>Agitar y disolver</button>
-        </div>
-        <div class="tool-grid" id="custom-tools"></div>
-        <p class="note" id="custom-feedback">Elige dos o más componentes, prepara la mezcla y prueba un método.</p>
       </section>
     </aside>
   </div>
+  <p class="stage-note">Las partículas son un dibujo agrandado; la sal disuelta es tan pequeña que no se ve.</p>
 
   <section class="missions-overview" aria-labelledby="missions-title">
     <div class="missions-head">
@@ -1112,7 +1247,7 @@ button:focus-visible, input:focus-visible {
   let rafId = 0;
   let lastTime = 0;
   let simAcc = 0;
-  let scaleSim = 1;
+  let cssScale = 1;
   let toastTimer = 0;
 
   const state = {
@@ -2074,16 +2209,48 @@ button:focus-visible, input:focus-visible {
 
   // ---------- Canvas Drawing Helpers ----------
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const sw = sim.clientWidth;
-    if (!sw) return;
-    const sh = Math.round((sw * H) / W);
-    sim.style.height = sh + 'px';
-    sim.width = Math.round(sw * dpr);
-    sim.height = Math.round(sh * dpr);
-    scaleSim = sim.width / W;
+    const { width, height } = sim.getBoundingClientRect();
+    if (!width || !height) return;
+    const dpr = window.devicePixelRatio || 1;
+    const pixelWidth = Math.round(width * dpr);
+    const pixelHeight = Math.round(height * dpr);
+    if (sim.width !== pixelWidth) sim.width = pixelWidth;
+    if (sim.height !== pixelHeight) sim.height = pixelHeight;
+    cssScale = Math.min(width / W, height / H);
     state.dirty = true;
     draw();
+  }
+
+  function canvasFont(weight, size) {
+    const units = Math.max(size, 11 / cssScale);
+    ctx.font = `${weight} ${units}px ${fontFamily}`;
+    return units;
+  }
+
+  function labelLines(text, maxWidth) {
+    const lines = [];
+    let line = '';
+    for (const word of text.split(' ')) {
+      const candidate = line ? line + ' ' + word : word;
+      if (line && ctx.measureText(candidate).width > maxWidth) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = candidate;
+      }
+    }
+    return [...lines, line];
+  }
+
+  function drawLabelLines(lines, x, y, step) {
+    lines.forEach((line, index) => ctx.fillText(line, x, y + (index - (lines.length - 1) / 2) * step));
+  }
+
+  function drawCaption(text, x, y, maxWidth) {
+    const size = canvasFont(700, 13);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    drawLabelLines(labelLines(text, maxWidth), x, y, size * 1.12);
   }
 
   function roundRectFill(x, y, w, h, r) {
@@ -2170,20 +2337,24 @@ button:focus-visible, input:focus-visible {
 
   function drawCallout(text, x, y, align, color) {
     ctx.save();
-    ctx.font = '700 12.5px ' + fontFamily;
-    const w = ctx.measureText(text).width + 16;
+    const size = canvasFont(700, 12.5);
+    const step = size * 1.12;
+    const maxWidth = align === 'left' ? W - x - 12 : align === 'right' ? x - 12 : 260;
+    const lines = labelLines(text, maxWidth - 16);
+    const w = Math.max(...lines.map((line) => ctx.measureText(line).width)) + 16;
+    const h = Math.max(24, lines.length * step + 8);
     const rawBx = align === 'center' ? x - w / 2 : (align === 'left' ? x : x - w);
     const bx = clamp(rawBx, 12, W - w - 12);
     ctx.fillStyle = colors.panel;
     ctx.strokeStyle = color || colors.line;
     ctx.lineWidth = 1.5;
-    roundRectPath(bx, y - 12, w, 24, 8);
+    roundRectPath(bx, y - h / 2, w, h, 8);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = colors.ink;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(text, bx + w / 2, y);
+    drawLabelLines(lines, bx + w / 2, y, step);
     ctx.restore();
   }
 
@@ -2340,22 +2511,21 @@ button:focus-visible, input:focus-visible {
 
     drawBeakerOutline(l, r, t, b);
 
-    // Beaker label below
+    // Keep the two vessel captions in separate lanes.
     ctx.fillStyle = colors.ink;
-    ctx.font = '700 13px ' + fontFamily;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
+    const destShowing = Boolean((state.anim && state.anim.type === 'method') || state.outcome);
     const beakerTitle = displayComps.length
       ? 'Vaso: ' + labelForList(displayComps, state.saltDissolved)
       : 'Vaso vacío';
-    ctx.fillText(beakerTitle, (l + r) / 2, 392, 240);
+    drawCaption(beakerTitle, (l + r) / 2, 389, destShowing ? 270 : 560);
 
     // Side callouts (placed on LEFT if destination is on right, or RIGHT if center is solo)
-    const destShowing = Boolean((state.anim && state.anim.type === 'method') || state.outcome);
     const callX = destShowing ? l - 14 : r + 14;
     const callAlign = destShowing ? 'right' : 'left';
     if (hasWater && state.saltDissolved && !pouring) {
-      drawCallout('sal disuelta (invisible)', callX, (waterSurfaceY + b) / 2 - 18, callAlign, colors.water);
+      const aboveDishes = destShowing && state.mode === 'mission' && state.activeMission === 'm4';
+      const y = aboveDishes ? 76 : (waterSurfaceY + b) / 2 - 18;
+      drawCallout('sal disuelta (invisible)', callX, y, callAlign, colors.water);
     }
     if (hasOil && !pouring) {
       drawCallout('aceite (flota)', callX, oilSurfaceY + 24, callAlign, colors.oil);
@@ -2549,15 +2719,12 @@ button:focus-visible, input:focus-visible {
     drawBeakerOutline(l, r, t, b);
 
     ctx.fillStyle = colors.ink;
-    ctx.font = '700 13px ' + fontFamily;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
     const recvLabel = d.oilEscaped > 0.06
       ? 'agua con aceite'
       : d.drainedWater > 0.05
         ? 'agua'
         : 'vaso receptor';
-    ctx.fillText(recvLabel, cx, 392);
+    drawCaption(recvLabel, cx, 389, 360);
   }
 
   function drawMagnetApparatus(frac, result) {
@@ -2639,11 +2806,8 @@ button:focus-visible, input:focus-visible {
     ctx.restore();
 
     ctx.fillStyle = colors.ink;
-    ctx.font = '700 13px ' + fontFamily;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
     const lbl = result.worked ? (result.labels.magnetDish || 'hierro') : 'Platillo vacío';
-    ctx.fillText(lbl, cx, 392);
+    drawCaption(lbl, cx, 389, 260);
   }
 
   function drawFiltrationApparatus(frac, result) {
@@ -2766,17 +2930,14 @@ button:focus-visible, input:focus-visible {
 
     // Labels cleanly above funnel and below beaker
     ctx.fillStyle = colors.ink;
-    ctx.font = '700 12.5px ' + fontFamily;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
     const topLbl = (!state.anim || frac > 0.35)
       ? 'Papel filtro: ' + (result.labels.filterPaper || 'vacío')
       : 'Filtrando…';
-    ctx.fillText(topLbl, cx, 78);
+    drawCaption(topLbl, cx, 80, 260);
     const botLbl = (!state.anim || frac > 0.45)
       ? (result.labels.filtrateBeaker || 'vaso')
       : 'recibiendo filtrado…';
-    ctx.fillText(botLbl, cx, 392);
+    drawCaption(botLbl, cx, 389, 260);
   }
 
   function drawEvaporationApparatus(frac, result) {
@@ -2873,19 +3034,14 @@ button:focus-visible, input:focus-visible {
 
     if (hasWater && (!state.anim || frac > 0.28)) {
       ctx.fillStyle = colors.muted;
-      ctx.font = '700 12px ' + fontFamily;
-      ctx.textAlign = 'center';
-      ctx.fillText('vapor de agua', cx, 82);
+      drawCaption('vapor de agua', cx, 82, 260);
     }
 
     ctx.fillStyle = colors.ink;
-    ctx.font = '700 13px ' + fontFamily;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
     const dishLbl = (!state.anim || frac > 0.65)
       ? 'Cápsula: ' + (result.labels.evaporatingDish || 'vacía')
       : 'Calentando…';
-    ctx.fillText(dishLbl, cx, 392);
+    drawCaption(dishLbl, cx, 389, 260);
   }
 
   function drawSieveApparatus(frac, result) {
@@ -2961,11 +3117,8 @@ button:focus-visible, input:focus-visible {
     }
 
     ctx.fillStyle = colors.ink;
-    ctx.font = '700 13px ' + fontFamily;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('Tamiz (malla gruesa)', cx, 152);
-    ctx.fillText(result.worked ? (result.labels.collectedBeaker || 'pasa') : 'Pasan juntos', cx, 392);
+    drawCaption('Tamiz (malla gruesa)', cx, 146, 260);
+    drawCaption(result.worked ? (result.labels.collectedBeaker || 'pasa') : 'Pasan juntos', cx, 389, 260);
   }
 
   function drawMission4Dishes() {
@@ -2985,7 +3138,7 @@ button:focus-visible, input:focus-visible {
       ctx.stroke();
 
       ctx.fillStyle = got ? colors.good : colors.muted;
-      ctx.font = '700 12.5px ' + fontFamily;
+      canvasFont(700, 12.5);
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.fillText(got ? `${s.label} ✓` : s.label, 34, s.y + 18);
@@ -3099,7 +3252,7 @@ button:focus-visible, input:focus-visible {
       drawToolIcon(m, bx + SHELF_BTN_W / 2, by + 30);
 
       ctx.fillStyle = isAct ? colors.accent : colors.ink;
-      ctx.font = '700 13.5px ' + fontFamily;
+      canvasFont(700, 13.5);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(m, bx + SHELF_BTN_W / 2, by + 66);
@@ -3121,25 +3274,30 @@ button:focus-visible, input:focus-visible {
   }
 
   function draw() {
-    if (!scaleSim) return;
-    ctx.setTransform(scaleSim, 0, 0, scaleSim, 0, 0);
+    ctx.setTransform(sim.width / W, 0, 0, sim.height / H, 0, 0);
     ctx.fillStyle = colors['stage-bg'];
     ctx.fillRect(0, 0, W, H);
 
     // Top stage banner (uses stage ink color, never overlaps objects or clipped by edge)
     ctx.fillStyle = colors.ink;
-    ctx.font = '750 15px ' + fontFamily;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     const topLabel = state.mode === 'mission'
       ? MISSIONS.find((x) => x.id === state.activeMission).title
       : 'Laboratorio libre';
-    ctx.fillText(topLabel, 22, 24);
+    const hint = 'Toca un método abajo o en la tarjeta';
+    const hintSize = canvasFont(650, 12.5);
+    const hintWidth = ctx.measureText(hint).width;
+    const titleSize = canvasFont(750, 15);
+    const available = W - 56;
+    const split = ctx.measureText(topLabel).width + hintWidth > available;
+    const titleWidth = split ? available * .56 : available - hintWidth;
+    drawLabelLines(labelLines(topLabel, titleWidth), 22, 28, titleSize * 1.12);
 
     ctx.fillStyle = colors.muted;
-    ctx.font = '650 12.5px ' + fontFamily;
+    canvasFont(650, 12.5);
     ctx.textAlign = 'right';
-    ctx.fillText('Toca un método abajo o en la tarjeta', W - 22, 24);
+    drawLabelLines(labelLines(hint, available - titleWidth), W - 22, 28, hintSize * 1.12);
 
     if (state.decant.active) {
       drawDecantationStage();
@@ -3216,6 +3374,7 @@ button:focus-visible, input:focus-visible {
   }
 
   function renderMissionUI() {
+    $('active-mission').closest('.mission-card').dataset.mode = state.mode;
     let totalStars = 0;
     for (const m of MISSIONS) totalStars += starsFor(m).filter(Boolean).length;
     $('score').textContent = `${totalStars} / ${TOTAL_STARS}`;
@@ -3336,6 +3495,7 @@ button:focus-visible, input:focus-visible {
     const m = MISSIONS.find((x) => x.id === id);
     if (m) m.setup();
     renderMissionUI();
+    $('active-mission').parentElement.scrollTop = 0;
     toast(`Misión abierta: ${m.title}`);
   }
 
