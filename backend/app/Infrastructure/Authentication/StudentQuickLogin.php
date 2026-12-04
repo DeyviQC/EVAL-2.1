@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Authentication;
 
+use App\Application\Accounts\StudentAccess\SchoolCardQrResolver;
 use App\Application\Accounts\StudentAccess\StudentQrResolver;
+use App\Infrastructure\Observability\EvalLog;
 use Illuminate\Auth\SessionGuard;
 use Illuminate\Database\Connection;
 use Illuminate\Session\EncryptedStore;
@@ -62,7 +64,9 @@ final class StudentQuickLogin
             return true;
         }
 
-        return $this->db->table('student_access_cards')->where('identity_id', $id)->exists()
+        // Only EVAL cards close password login: a school ID card carries no PIN, so a student who forgets it
+        // still signs in with DNI and password.
+        return $this->db->table('student_access_cards')->where('identity_id', $id)->where('source', 'eval')->exists()
             || $this->db->table('student_access_pins')->where('identity_id', $id)->exists();
     }
 
@@ -132,6 +136,10 @@ final class StudentQuickLogin
             return $this->error('invalid_credentials', 401);
         }
         $this->limits()->release($bucket);
+        if (SchoolCardQrResolver::number($body['code']) !== null) {
+            // The school card number is printed on the card, so every use is traceable to a device and time.
+            EvalLog::audit('school_card_login', ['student_id' => $id, 'client_ip' => $request->getClientIp() ?? 'unknown']);
+        }
 
         return $id;
     }

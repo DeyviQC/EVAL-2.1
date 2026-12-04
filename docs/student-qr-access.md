@@ -24,18 +24,45 @@ API: `GET /student-access/sections`, `GET /student-access/sections/{id}`,
 
 `EVAL_STUDENT_PASSWORD_LOGIN` controls username/password login for students:
 
-- `until_card` (default): a student keeps password login only until a card or PIN is issued to them, so each
-  section migrates when its cards are printed.
+- `until_card` (default): a student keeps password login only until an EVAL card or PIN is issued to them, so each
+  section migrates when its cards are printed. A school ID card (below) does not close it.
 - `off`: no student password login at all (use once every section has cards).
 - `on`: legacy behaviour.
 
-## Using the school's own QR later
+## School ID card
 
-What a QR means is decided by `App\Application\Accounts\StudentAccess\StudentQrResolver`. To accept the school's
-existing student QR, implement that interface (map the scanned text to a student id), register it in
-`StudentQrResolvers::fromConfiguration()` and set `EVAL_STUDENT_QR_SOURCES=school,eval` (both work during the
-transition) or `school`. If the school QR only contains public data (DNI, name, student code) it is as guessable
-as the DNI; in that case keep EVAL's cards or combine the school QR with the PIN.
+The school's own student card has a QR that holds only the roster number (card `ID: 0724` scans as `724`). With
+`EVAL_STUDENT_QR_SOURCES=school,eval` a student signs in by scanning it, with nothing to type
+(`App\Application\Accounts\StudentAccess\SchoolCardQrResolver`; decision and accepted risk in
+`openspec/changes/school-card-pin-login`).
+
+- The number is printed on the card and sequential, so it identifies a student but does not prove who holds the
+  card. The usual limits apply (school LAN only, never through Cloudflare, students only, attempts per device), and
+  every school-card sign-in is written to `audit-YYYY-MM-DD.log` in `EVAL_LOG_DIR` with the student and the device
+  address. Remove `school` from `EVAL_STUDENT_QR_SOURCES` and restart to turn school cards off at once.
+- `0724` and `724` are the same card. A card signs in only while the student is enrolled in the active period.
+  A school card does not close student password login, so a student who forgets the card still signs in with DNI
+  and password.
+- Revoking from **Tarjetas QR** retires that number for good: the card may be in someone else's hands.
+- Known limit: printing an EVAL card for a student replaces the school card, and that school number cannot be
+  registered again (the card table cannot tell a replacement from a lost-card revocation).
+
+Register the cards from the roster export (columns `ID, ALUMNO, GRADO, SECCION, DNI, ESTADO`, saved as CSV with
+`,` or `;`). The whole roster is checked first: a number with two DNIs or a DNI with two numbers is rejected.
+Each selected row is matched by DNI to an active student whose current EVAL class is the roster's grade and section
+(`CUARTO` matches `4.º` or `Cuarto`); a student's previous card stops working, running it again changes nothing,
+and each card issued is audited by its internal id (never the number) after the database commits. Name the database
+you expect, and try it first with `-DryRun`:
+
+```powershell
+.\backend\scripts\manage-dev.ps1 -Command issue-school-cards -RosterCsv C:\EVAL\config\roster.csv -RosterSections "CUARTO:A" -IssuedBy <vice principal login> -ExpectedDatabase eval_institucional -DryRun
+```
+
+The JSON summary names the database and lists rejected roster lines: `invalid_number`, `invalid_dni`,
+`conflicting_number`, `conflicting_dni`, `student_not_found`, `not_a_student`, `not_enrolled`, `wrong_section`,
+`number_in_use` (another student holds it) or `number_revoked`. Errors print only a category and a correlation id
+(details in `EVAL_LOG_DIR`). The server must be started with `EVAL_STUDENT_QR_SOURCES` (and `EVAL_LOG_DIR`) in its
+environment; `manage-dev.ps1 -Command start` passes both to PHP, and on IIS `eval.env` sets them.
 
 ## Deployment
 
