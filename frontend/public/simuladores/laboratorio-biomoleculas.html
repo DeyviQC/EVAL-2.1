@@ -96,7 +96,7 @@
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; overflow-x: hidden; }
+html, body { margin: 0; }
 body {
   background: var(--bg);
   color: var(--ink);
@@ -108,6 +108,7 @@ body {
 
 .wrap {
   max-width: 1240px;
+  grid-template-columns: minmax(0, 1fr);
   margin: 0 auto;
   display: grid;
   gap: 12px;
@@ -184,6 +185,7 @@ h1 {
 .stage canvas {
   display: block;
   width: 100%;
+  aspect-ratio: 900 / 430;
   touch-action: manipulation;
   cursor: pointer;
 }
@@ -357,6 +359,7 @@ button:focus-visible {
   gap: 4px;
   text-align: center;
 }
+.tab-compact { display: none; }
 .tab.active {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 13%, transparent);
@@ -375,6 +378,13 @@ button:focus-visible {
   border-color: var(--accent);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 42%, transparent);
 }
+#active-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 8px;
+}
+#active-panel > * { flex: none; }
 .mission-head {
   display: flex;
   justify-content: space-between;
@@ -600,6 +610,107 @@ button:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+@media (max-width: 600px), (max-height: 600px) {
+  .grade { display: none; }
+  header.top { flex-wrap: nowrap; gap: 6px; min-height: 44px; }
+  header.top > div:first-child { min-width: 0; }
+  h1 { font-size: clamp(.86rem, 2.7vw, 1.32rem); line-height: 1.1; }
+  .header-tools { flex: none; flex-wrap: nowrap; gap: 6px; }
+  #theme-toggle { font-size: .76rem; padding: 4px 10px; white-space: nowrap; }
+  .score { padding: 0 3px 0 9px; gap: 5px; font-size: .85rem; white-space: nowrap; }
+  .score svg { width: 16px; height: 16px; }
+  .score button { font-size: .74rem; padding: 4px 8px; }
+  .score button[data-confirm="1"] { max-width: 96px; white-space: normal; line-height: 1.1; }
+}
+
+@media (max-width: 459px) {
+  header.top, .header-tools { gap: 4px; }
+  #theme-toggle, .score button {
+    max-width: 70px;
+    padding: 3px 6px;
+    font-size: .7rem;
+    line-height: 1.1;
+    white-space: normal;
+  }
+  .score { padding: 0 2px 0 7px; gap: 3px; font-size: .78rem; }
+}
+
+@media (orientation: landscape) and (max-height: 520px), (orientation: portrait) and (max-width: 600px) {
+  body {
+    padding-inline: max(8px, env(safe-area-inset-left, 0px)) max(8px, env(safe-area-inset-right, 0px));
+    padding-block: 4px 16px;
+  }
+  .wrap { gap: 6px; }
+  .stage { display: flex; flex-direction: column; min-height: 0; }
+  .stage-frame {
+    flex: 1 1 0;
+    min-height: 0;
+    display: grid;
+    place-items: center;
+    container-type: size;
+    background: var(--stage-bg);
+  }
+  .stage canvas { width: min(100cqw, calc(100cqh * 900 / 430)); }
+  .result-strip { padding: 2px 4px; }
+  .result-table { font-size: .7rem; line-height: 1.15; }
+  .result-table th, .result-table td { padding: 1px 2px; }
+  .result-table th { font-size: inherit; }
+  .res-pill { min-width: 0; padding: 0 3px; font-size: inherit; }
+  .stagebar { padding: 3px 6px; }
+  .stage-status { gap: 2px 5px; }
+  .badge { font-size: .68rem; padding: 2px 5px; }
+  .hint-inline { flex: 1 0 100%; font-size: .7rem; line-height: 1.15; }
+  .mission-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 6px 8px;
+    gap: 5px;
+    overflow: hidden;
+  }
+  .mission-tabs { flex: none; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .tab { font-size: .75rem; padding: 2px 3px; white-space: nowrap; }
+  .tab-full { display: none; }
+  .tab-compact { display: inline; }
+  #active-panel { min-height: 0; overflow-y: auto; overscroll-behavior: contain; gap: 5px; padding: 3px; }
+  .mission-kicker { font-size: .65rem; }
+  .mission-head h3 { font-size: .86rem; line-height: 1.15; }
+  .mission-q { font-size: .79rem; line-height: 1.24; }
+  .opts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .opts > .opt:first-child:nth-last-child(3) { grid-column: 1 / -1; }
+  .opt, #active-panel .btn { font-size: .78rem; padding: 4px 7px; line-height: 1.15; }
+  .actions { gap: 5px; }
+  .actions:has([data-action="setup"]) {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+  .gate-reason, .goal, .why { font-size: .76rem; }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 42vw, 360px);
+    gap: 10px;
+    height: calc(100dvh - 64px);
+    align-items: stretch;
+  }
+  .panel { min-height: 0; }
+  #active-panel { flex: 1 1 0; }
+}
+
+@media (orientation: portrait) and (max-width: 600px) {
+  .layout { gap: 6px; }
+  .stage {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    height: min(41dvh, calc(47.778vw + 110px));
+    background: var(--panel);
+    box-shadow: 0 -6px 0 var(--bg), 0 4px 12px color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+  .mission-card { max-height: calc(100dvh - min(41dvh, calc(47.778vw + 110px)) - 14px); }
+  #active-panel { flex: 1 1 auto; }
+}
 </style>
 </head>
 <body>
@@ -626,7 +737,9 @@ button:focus-visible {
 
   <div class="layout">
     <section class="stage" aria-label="Mesa de laboratorio">
-      <canvas id="sim" aria-label="Gradilla con 4 tubos de ensayo, goteros de reactivos y baño María"></canvas>
+      <div class="stage-frame">
+        <canvas id="sim" aria-label="Gradilla con 4 tubos de ensayo, goteros de reactivos y baño María"></canvas>
+      </div>
       <div class="result-strip" id="result-strip" aria-live="polite"></div>
       <div class="stagebar">
         <div class="stage-status">
@@ -634,7 +747,6 @@ button:focus-visible {
           <span class="badge" id="stage-temp" hidden>Baño María: 22 °C</span>
           <span class="hint-inline" id="stage-hint">Elige tu predicción y añade el reactivo a los tubos.</span>
         </div>
-        <button class="btn" id="stage-reset" type="button">Preparar experimento</button>
       </div>
     </section>
 
@@ -1013,7 +1125,7 @@ button:focus-visible {
   let rafId = 0;
   let lastTime = 0;
   let simAcc = 0;
-  let scale = 1;
+  let cssScale = 1;
   let toastTimer = 0;
   let hitTargets = [];
 
@@ -1602,16 +1714,20 @@ button:focus-visible {
 
   // ---------- Canvas Drawing Helpers ----------
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = sim.clientWidth;
-    if (!w) return;
-    const h = Math.round((w * H) / W);
-    sim.style.height = h + 'px';
-    sim.width = Math.round(w * dpr);
-    sim.height = Math.round(h * dpr);
-    scale = sim.width / W;
+    const { width, height } = sim.getBoundingClientRect();
+    if (!width || !height) return;
+    const dpr = window.devicePixelRatio || 1;
+    const backingWidth = Math.round(width * dpr);
+    const backingHeight = Math.round(height * dpr);
+    if (sim.width !== backingWidth) sim.width = backingWidth;
+    if (sim.height !== backingHeight) sim.height = backingHeight;
+    cssScale = Math.min(width / W, height / H);
     state.dirty = true;
     draw();
+  }
+
+  function canvasFont(weight, size, family = fontFamily) {
+    return `${weight} ${Math.max(size, 11 / cssScale)}px ${family}`;
   }
 
   function roundRectFill(x, y, w, h, r) {
@@ -1868,19 +1984,23 @@ button:focus-visible {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = colors.ink;
-    ctx.font = '700 13px ' + fontFamily;
-    ctx.fillText(s.shortName, cx, 355);
+    ctx.font = canvasFont(700, 13);
+    const compactLabels = cssScale < .7;
+    ctx.fillText(s.shortName, cx, compactLabels ? 350 : 355);
 
-    ctx.font = '600 11px ' + fontFamily;
+    const reagentY = compactLabels ? 379 : 374;
+    ctx.font = canvasFont(600, 11);
     if (state.activeTab === 'm4' && tube.expectedReagent) {
       ctx.fillStyle = colors.muted;
-      ctx.fillText(`T${tube.index + 1} · ${REAGENTS[tube.expectedReagent].shortName}`, cx, 374);
+      const reagent = REAGENTS[tube.expectedReagent].shortName;
+      const label = `T${tube.index + 1} · ${reagent}`;
+      ctx.fillText(ctx.measureText(label).width <= 118 ? label : reagent, cx, reagentY);
     } else if (tube.reagentId) {
       ctx.fillStyle = colors.muted;
-      ctx.fillText(REAGENTS[tube.reagentId].shortName, cx, 374);
+      ctx.fillText(REAGENTS[tube.reagentId].shortName, cx, reagentY);
     } else {
       ctx.fillStyle = colors.muted;
-      ctx.fillText(`Tubo ${tube.index + 1}`, cx, 374);
+      ctx.fillText(`Tubo ${tube.index + 1}`, cx, reagentY);
     }
 
     // Status pill ONLY after development finishes (never spoils before completion!)
@@ -1903,8 +2023,14 @@ button:focus-visible {
         pillCol = res.positive ? colors.good : colors.muted;
       }
       ctx.fillStyle = pillCol;
-      ctx.font = '700 11px ' + dataFont;
-      ctx.fillText(pillTxt, cx, 396);
+      ctx.font = canvasFont(700, 11, compactLabels ? fontFamily : dataFont);
+      if (ctx.measureText(pillTxt).width > 118) {
+        if (tube.dropWait > 0) pillTxt = '…';
+        else if (tube.reagentId === 'benedict' && !tube.heated) pillTxt = 'Sin calor';
+        else if (!tube.devDone) pillTxt = pillTxt.replace('Reacción ', '');
+        else pillTxt = pillTxt.split(' ')[0];
+      }
+      ctx.fillText(pillTxt, cx, compactLabels ? 409 : 396);
     }
     ctx.restore();
   }
@@ -1978,41 +2104,68 @@ button:focus-visible {
 
     // Bottle silhouette
     const cx = compact ? bx + 28 : bx + bw / 2;
-    const botY = compact ? by + 18 : by + 26;
+    const nameSize = Math.max(13, 11 / cssScale);
+    const hintSize = Math.max(11, 11 / cssScale);
+    const labelBlock = nameSize * 1.3 + (nameSize + hintSize) * 0.65 + hintSize * 0.7;
+    const botY = compact ? by + 18 : by + (bh - labelBlock >= 80 ? 26 : 16);
     const botW = compact ? 22 : 34;
-    const botH = compact ? 34 : 48;
+    const botH = compact ? 34 : Math.max(22, Math.min(48, by + bh - labelBlock - 4 - botY));
+    const stackedLabel = compact && cssScale < .88;
 
-    // Rubber dropper bulb
-    ctx.fillStyle = colors.ink;
-    roundRectFill(cx - botW * 0.22, botY - 11, botW * 0.44, 12, 4);
-    // Bottle glass body
-    ctx.fillStyle = colors.panel;
-    roundRectFill(cx - botW / 2, botY + 2, botW, botH, 6);
-    // Colored reagent liquid inside bottle
-    ctx.fillStyle = r.bottleColor;
-    roundRectFill(cx - botW / 2 + 2, botY + botH * 0.36, botW - 4, botH * 0.62, 4);
-    ctx.strokeStyle = colors.muted;
-    ctx.lineWidth = 1.4;
-    roundRectStroke(cx - botW / 2, botY + 2, botW, botH, 6);
+    if (!stackedLabel) {
+      // Rubber dropper bulb
+      ctx.fillStyle = colors.ink;
+      roundRectFill(cx - botW * 0.22, botY - 11, botW * 0.44, 12, 4);
+      // Bottle glass body
+      ctx.fillStyle = colors.panel;
+      roundRectFill(cx - botW / 2, botY + 2, botW, botH, 6);
+      // Colored reagent liquid inside bottle
+      ctx.fillStyle = r.bottleColor;
+      roundRectFill(cx - botW / 2 + 2, botY + botH * 0.36, botW - 4, botH * 0.62, 4);
+      ctx.strokeStyle = colors.muted;
+      ctx.lineWidth = 1.4;
+      roundRectStroke(cx - botW / 2, botY + 2, botW, botH, 6);
+    } else {
+      ctx.fillStyle = r.bottleColor;
+      roundRectFill(bx + 10, by + 4, bw - 20, 4, 2);
+    }
 
     // Text label
     ctx.fillStyle = colors.ink;
-    if (compact) {
+    if (stackedLabel) {
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const labelX = bx + bw / 2;
+      const lineHeight = 11 / cssScale;
+      ctx.font = canvasFont(700, 12);
+      ctx.fillText(r.shortName, labelX, by + bh / 2 - lineHeight);
+      ctx.fillStyle = colors.muted;
+      ctx.font = canvasFont(600, 10);
+      if (ctx.measureText(r.targetLabel).width <= bw - 8) {
+        ctx.fillText(r.targetLabel, labelX, by + bh / 2 + lineHeight / 2);
+      } else {
+        r.targetLabel.split(' ').forEach((word, index) => {
+          ctx.fillText(word, labelX, by + bh / 2 + lineHeight * index);
+        });
+      }
+    } else if (compact) {
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.font = '700 12px ' + fontFamily;
-      ctx.fillText(r.shortName, bx + 48, by + bh / 2 - 7);
+      ctx.font = canvasFont(700, 12);
+      const compactGap = Math.max(8, 7 / cssScale);
+      ctx.fillText(r.shortName, bx + 48, by + bh / 2 - compactGap);
       ctx.fillStyle = colors.muted;
-      ctx.font = '600 10px ' + fontFamily;
-      ctx.fillText(r.targetLabel, bx + 48, by + bh / 2 + 9);
+      ctx.font = canvasFont(600, 10);
+      ctx.fillText(r.targetLabel, bx + 48, by + bh / 2 + compactGap);
     } else {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = '700 13px ' + fontFamily;
-      ctx.fillText(r.name, cx, botY + botH + 19);
+      ctx.font = canvasFont(700, 13);
+      const nameY = botY + botH + nameSize * 1.3;
+      ctx.fillText(r.name, cx, nameY);
       ctx.fillStyle = colors.muted;
-      ctx.font = '600 11px ' + fontFamily;
-      ctx.fillText('Toca para añadir', cx, botY + botH + 36);
+      ctx.font = canvasFont(600, 11);
+      ctx.fillText('Toca para añadir', cx, nameY + (nameSize + hintSize) * 0.65);
     }
 
     ctx.restore();
@@ -2037,7 +2190,8 @@ button:focus-visible {
 
     // 1) Dropper bottles card
     const dropY = showBath ? 48 : 88;
-    const dropH = showBath ? 196 : 230;
+    const stackedLabels = showAllReagents && cssScale < .88;
+    const dropH = showBath ? (stackedLabels ? 206 : 196) : 230;
     ctx.save();
     ctx.fillStyle = colors.panel;
     roundRectFill(px, dropY, w, dropH, 14);
@@ -2046,25 +2200,32 @@ button:focus-visible {
     roundRectStroke(px, dropY, w, dropH, 14);
 
     ctx.fillStyle = colors.ink;
-    ctx.font = '700 12px ' + fontFamily;
+    ctx.font = canvasFont(700, 12);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText(showAllReagents ? 'Goteros (toca un reactivo)' : 'Reactivo de la misión', px + 14, dropY + 18);
+    const stationTitle = showAllReagents ? 'Goteros (toca un reactivo)' : 'Reactivo de la misión';
+    const shortStationTitle = showAllReagents ? 'Goteros' : 'Reactivo';
+    ctx.fillText(ctx.measureText(stationTitle).width <= w - 28 ? stationTitle : shortStationTitle, px + 14, dropY + 18);
 
     if (showAllReagents) {
       REAGENT_ORDER.forEach((rId, idx) => {
         const col = idx % 2;
         const row = Math.floor(idx / 2);
         const bx = px + 14 + col * 134;
-        const by = dropY + 34 + row * 76;
-        drawDropperBottle(rId, bx, by, 126, 68, state.selectedReagent === rId, true);
+        const by = dropY + (stackedLabels ? 33 + row * 86 : 34 + row * 76);
+        drawDropperBottle(rId, bx, by, 126, stackedLabels ? 82 : 68, state.selectedReagent === rId, true);
       });
     } else if (m && m.reagent) {
       drawDropperBottle(m.reagent, px + 44, dropY + 38, 200, 128, true, false);
       ctx.fillStyle = colors.muted;
-      ctx.font = '600 11px ' + fontFamily;
+      ctx.font = canvasFont(600, 11);
       ctx.textAlign = 'center';
-      ctx.fillText('Compara siempre con el tubo de agua.', px + w / 2, dropY + dropH - 18);
+      const compare = 'Compara siempre con el tubo de agua.';
+      if (!showBath && ctx.measureText(compare).width <= w - 24) {
+        ctx.fillText(compare, px + w / 2, dropY + dropH - 18);
+      } else {
+        ctx.fillText(compare, 303, 64);
+      }
     }
     ctx.restore();
 
@@ -2080,10 +2241,11 @@ button:focus-visible {
       roundRectStroke(px, by, w, bh, 14);
 
       ctx.fillStyle = colors.ink;
-      ctx.font = '700 12px ' + fontFamily;
+      ctx.font = canvasFont(700, 12);
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText('Baño María (calor para Benedict)', px + 14, by + 18);
+      const bathTitle = 'Baño María (calor para Benedict)';
+      ctx.fillText(ctx.measureText(bathTitle).width <= w - 28 ? bathTitle : 'Baño María', px + 14, by + 18);
 
       // Bath vessel illustration
       const vx = px + 18;
@@ -2112,7 +2274,7 @@ button:focus-visible {
 
       // Temperature readout
       ctx.fillStyle = state.bath.active ? colors.bad : colors.ink;
-      ctx.font = '700 16px ' + dataFont;
+      ctx.font = canvasFont(700, 16, dataFont);
       ctx.textAlign = 'center';
       ctx.fillText(`${Math.round(state.bath.temp)} °C`, vx + vw / 2, vy + 46);
 
@@ -2131,10 +2293,19 @@ button:focus-visible {
       roundRectStroke(hbx, hby, hbw, hbh, 10);
 
       ctx.fillStyle = (state.bath.active || hasBenedict) ? colors['accent-ink'] : colors.ink;
-      ctx.font = '700 12px ' + fontFamily;
-      ctx.fillText(state.bath.active ? 'Calentando…' : 'Calentar (5 s)', hbx + hbw / 2, hby + 20);
-      ctx.font = '600 10px ' + fontFamily;
-      ctx.fillText(hasBenedict ? 'Baño a 90 °C' : 'Echa Benedict antes', hbx + hbw / 2, hby + 36);
+      ctx.font = canvasFont(700, 12);
+      const instruction = hasBenedict ? 'Baño a 90 °C' : 'Echa Benedict antes';
+      ctx.font = canvasFont(600, 10);
+      const showInstruction = cssScale >= .65 && ctx.measureText(instruction).width <= hbw - 8;
+      ctx.font = canvasFont(700, 12);
+      const heatLabel = state.bath.active ? 'Calentando…' : 'Calentar (5 s)';
+      const shortHeatLabel = state.bath.active ? 'Calentando' : 'Calentar';
+      ctx.fillText(ctx.measureText(heatLabel).width <= hbw - 8 ? heatLabel : shortHeatLabel,
+        hbx + hbw / 2, hby + (showInstruction ? 18 : hbh / 2));
+      if (showInstruction) {
+        ctx.font = canvasFont(600, 10);
+        ctx.fillText(instruction, hbx + hbw / 2, hby + 36);
+      }
 
       hitTargets.push({ type: 'heat', box: { x: hbx, y: hby, w: hbw, h: hbh } });
       ctx.restore();
@@ -2156,28 +2327,36 @@ button:focus-visible {
 
   function draw() {
     hitTargets = [];
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.setTransform(sim.width / W, 0, 0, sim.height / H, 0, 0);
     ctx.fillStyle = colors['stage-bg'];
     ctx.fillRect(0, 0, W, H);
 
     // Stage header over stage background (uses stage ink color, zero clipping)
     ctx.fillStyle = colors.ink;
-    ctx.font = '700 15px ' + fontFamily;
+    ctx.font = canvasFont(700, 15);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     const titleTxt = state.activeTab === 'libre'
       ? 'Laboratorio libre: combina alimentos y reactivos'
       : (MISSIONS.find((x) => x.id === state.activeTab)?.title || 'Laboratorio de biomoléculas');
-    ctx.fillText(titleTxt, 20, 22);
+    const titleWidth = ctx.measureText(titleTxt).width;
 
     ctx.textAlign = 'right';
     ctx.fillStyle = colors.accent;
-    ctx.font = '700 13px ' + dataFont;
+    ctx.font = canvasFont(700, 13, dataFont);
     const anyDev = state.tubes.find((t) => t.reagentId && !t.devDone && (t.reagentId !== 'benedict' || t.heated));
     const rightStatus = state.bath.active
       ? `Baño María: ${Math.max(0, state.bath.dur - state.bath.elapsed).toFixed(1)} s`
       : (anyDev ? `Desarrollando: ${Math.max(0, anyDev.devDur - anyDev.devElapsed).toFixed(1)} s` : 'Mesa lista');
+    const statusWidth = ctx.measureText(rightStatus).width;
     ctx.fillText(rightStatus, W - 20, 22);
+    // The full mission title is also in the card; never draw it over the readout.
+    if (titleWidth + statusWidth <= W - 56) {
+      ctx.textAlign = 'left';
+      ctx.fillStyle = colors.ink;
+      ctx.font = canvasFont(700, 15);
+      ctx.fillText(titleTxt, 20, 22);
+    }
 
     drawRack();
     drawDrops();
@@ -2406,7 +2585,7 @@ button:focus-visible {
     const tabs = MISSIONS.map((m) => {
       const p = prog(m.id);
       const active = state.activeTab === m.id;
-      return `<button class="tab ${active ? 'active' : ''} ${p.done ? 'done-tab' : ''}" type="button" role="tab" aria-selected="${active}" data-tab="${m.id}">${m.tab}</button>`;
+      return `<button class="tab ${active ? 'active' : ''} ${p.done ? 'done-tab' : ''}" type="button" role="tab" aria-selected="${active}" data-tab="${m.id}" aria-label="${m.tab}"><span class="tab-full">${m.tab}</span><span class="tab-compact" aria-hidden="true">${m.id.toUpperCase()}</span></button>`;
     });
     tabs.push(`<button class="tab ${state.activeTab === 'libre' ? 'active' : ''}" type="button" role="tab" aria-selected="${state.activeTab === 'libre'}" data-tab="libre">Libre</button>`);
     $('mission-tabs').innerHTML = tabs.join('');
@@ -2450,6 +2629,7 @@ button:focus-visible {
 
   function selectTab(id, shouldSetup = true) {
     state.activeTab = id;
+    $('active-panel').scrollTop = 0;
     if (id === 'libre') {
       if (shouldSetup) setupRack(['agua', 'pan', 'mani', 'uva'], 'lugol', null);
       renderMissionUI();
@@ -2586,17 +2766,6 @@ button:focus-visible {
         break;
       }
     }
-  });
-
-  $('stage-reset').addEventListener('click', () => {
-    if (state.activeTab === 'libre') {
-      clearReagentsOnly();
-    } else {
-      const m = MISSIONS.find((x) => x.id === state.activeTab);
-      if (m) m.setup();
-      renderMissionUI();
-    }
-    toast('Experimento preparado');
   });
 
   sim.addEventListener('pointerdown', (e) => {
