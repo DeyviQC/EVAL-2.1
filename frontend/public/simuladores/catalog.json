@@ -107,6 +107,15 @@
       "grade": 1,
       "topic": "Dinámica del ecosistema",
       "minutes": 10
+    },
+    {
+      "file": "laboratorio-biomoleculas.html",
+      "title": "Biomoléculas en los alimentos",
+      "question": "¿Qué alimento tiene almidón?",
+      "course": "Ciencia y Tecnología",
+      "grade": 4,
+      "topic": "Composición de los seres vivos",
+      "minutes": 10
     }
   ]
 }
