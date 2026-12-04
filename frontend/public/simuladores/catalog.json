@@ -125,6 +125,15 @@
       "grade": 4,
       "topic": "La función de nutrición",
       "minutes": 10
+    },
+    {
+      "file": "laboratorio-enzimas.html",
+      "title": "Enzimas digestivas",
+      "question": "¿Qué le pasa al almidón cuando le agregas saliva?",
+      "course": "Ciencia y Tecnología",
+      "grade": 4,
+      "topic": "La función de nutrición",
+      "minutes": 10
     }
   ]
 }
