@@ -143,6 +143,15 @@
       "grade": 4,
       "topic": "Herencia y genética",
       "minutes": 12
+    },
+    {
+      "file": "laboratorio-sistema-nervioso.html",
+      "title": "Sistema nervioso: reflejos y reacción",
+      "question": "¿Retiras la mano antes de sentir el dolor?",
+      "course": "Ciencia y Tecnología",
+      "grade": 4,
+      "topic": "La función de relación",
+      "minutes": 12
     }
   ]
 }
