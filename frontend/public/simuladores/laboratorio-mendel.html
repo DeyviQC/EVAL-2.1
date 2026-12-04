@@ -1,0 +1,3056 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratorio de Mendel</title>
+<style>
+/* Layout: stage-first lab bench; active mission card beside stage on landscape tablets, below stage on narrow screens. */
+:root {
+  --bg: #f1efe8;
+  --panel: #ffffff;
+  --stage-bg: #e8ece3;
+  --tray-bg: #f7f4eb;
+  --ink: #16221b;
+  --muted: #4f6356;
+  --line: #ccd6cd;
+  --accent: #15803d;
+  --accent-ink: #ffffff;
+  --star: #d97706;
+  --good: #15803d;
+  --bad: #b45309;
+  --seed-yellow: #eab308;
+  --seed-yellow-stroke: #9a6700;
+  --seed-green: #658c28;
+  --seed-green-stroke: #3c5912;
+  --plant-green: #2e7d32;
+  --plant-leaf: #4caf50;
+  --pot: #b4653a;
+  --tag-bg: #ffffff;
+  --tag-ink: #14221a;
+  --tag-line: #8fa195;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-body: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-data: ui-monospace, "Cascadia Mono", Consolas, "Roboto Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1612;
+    --panel: #17211b;
+    --stage-bg: #111914;
+    --tray-bg: #1d2821;
+    --ink: #ebf2ed;
+    --muted: #98ad9f;
+    --line: #2a3a30;
+    --accent: #4ade80;
+    --accent-ink: #052e16;
+    --star: #fbbf24;
+    --good: #4ade80;
+    --bad: #fbbf24;
+    --seed-yellow: #facc15;
+    --seed-yellow-stroke: #a16207;
+    --seed-green: #7eb832;
+    --seed-green-stroke: #466e14;
+    --plant-green: #4ade80;
+    --plant-leaf: #22c55e;
+    --pot: #c97a4f;
+    --tag-bg: #ffffff;
+    --tag-ink: #14221a;
+    --tag-line: #6b7d72;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0f1612;
+  --panel: #17211b;
+  --stage-bg: #111914;
+  --tray-bg: #1d2821;
+  --ink: #ebf2ed;
+  --muted: #98ad9f;
+  --line: #2a3a30;
+  --accent: #4ade80;
+  --accent-ink: #052e16;
+  --star: #fbbf24;
+  --good: #4ade80;
+  --bad: #fbbf24;
+  --seed-yellow: #facc15;
+  --seed-yellow-stroke: #a16207;
+  --seed-green: #7eb832;
+  --seed-green-stroke: #466e14;
+  --plant-green: #4ade80;
+  --plant-leaf: #22c55e;
+  --pot: #c97a4f;
+  --tag-bg: #ffffff;
+  --tag-ink: #14221a;
+  --tag-line: #6b7d72;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.45 var(--font-body);
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+  padding-right: max(12px, env(safe-area-inset-right, 0px));
+  padding-block: 10px 26px;
+}
+
+.wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+header.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+header.top > div:first-child { min-width: 0; }
+.grade {
+  font: 650 .72rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--accent);
+}
+h1 {
+  font: 750 clamp(1.22rem, 2.7vw, 1.68rem)/1.15 var(--font-display);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+.header-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+.score {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0 4px 0 12px;
+  font: 700 .95rem var(--font-data);
+  font-variant-numeric: tabular-nums;
+  min-height: 44px;
+}
+.score svg { width: 19px; height: 19px; fill: var(--star); flex: none; }
+.score button {
+  font: 600 .76rem var(--font-body);
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 6px 10px;
+  min-height: 44px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 390px;
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 1100px) and (min-width: 901px) {
+  .layout { grid-template-columns: minmax(0, 1fr) 356px; }
+}
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+.stage {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  min-width: 0;
+}
+.stage-frame {
+  display: grid;
+  place-items: center;
+  background: var(--stage-bg);
+}
+.stage canvas {
+  display: block;
+  width: 100%;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.stagebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+}
+.stage-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-right: auto;
+  min-width: 0;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 650 .79rem var(--font-data);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+.badge.good {
+  background: color-mix(in srgb, var(--good) 14%, transparent);
+  color: var(--good);
+}
+.badge.bad {
+  background: color-mix(in srgb, var(--bad) 14%, transparent);
+  color: var(--bad);
+}
+.hint-inline {
+  font-size: .82rem;
+  color: var(--muted);
+}
+
+.panel {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.card h2 {
+  font: 700 .76rem var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+  margin: 0;
+}
+
+button.btn {
+  font: 650 .86rem var(--font-body);
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+button.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+button.btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+button:disabled {
+  opacity: .52;
+  cursor: not-allowed;
+}
+button:focus-visible, input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.mission-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+@media (max-width: 460px) {
+  .mission-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.tab {
+  min-height: 44px;
+  padding: 4px 5px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: 650 .76rem var(--font-body);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+}
+.tab-compact { display: none; }
+.tab.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  color: var(--accent);
+}
+.tab.done-tab::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--good);
+  flex: none;
+}
+
+.mission-card {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 42%, transparent);
+}
+#active-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+#active-panel > * { flex: none; }
+.mission-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.mission-kicker {
+  font: 650 .7rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--muted);
+}
+.mission-head h3 {
+  margin: 1px 0 0;
+  font: 750 .97rem/1.25 var(--font-display);
+}
+.stars {
+  display: flex;
+  gap: 2px;
+  flex: none;
+  padding-top: 2px;
+}
+.stars svg { width: 18px; height: 18px; fill: var(--line); }
+.stars svg.on { fill: var(--star); }
+
+.mission-q {
+  margin: 0;
+  font-size: .88rem;
+}
+.opts {
+  display: grid;
+  gap: 6px;
+}
+@media (max-width: 900px) and (min-width: 600px) {
+  .opts {
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  }
+}
+.opt {
+  text-align: left;
+  font: 550 .85rem var(--font-body);
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+}
+.opt.picked {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  font-weight: 700;
+}
+.opt.right { border-color: var(--good); }
+.opt.wrong { border-color: var(--bad); }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.gate-reason {
+  font-size: .8rem;
+  color: var(--muted);
+  margin: 0;
+}
+.goal {
+  font: 650 .82rem var(--font-data);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.hint-box {
+  font-size: .83rem;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--bad) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--bad) 40%, var(--line));
+  color: var(--ink);
+}
+.reveal {
+  border-top: 1px dashed var(--line);
+  padding-top: 8px;
+  display: grid;
+  gap: 7px;
+}
+.verdict { font-weight: 700; font-size: .89rem; }
+.verdict.good { color: var(--good); }
+.verdict.bad { color: var(--bad); }
+.why {
+  margin: 0;
+  font-size: .84rem;
+  color: var(--muted);
+}
+
+.ctrl-box {
+  display: grid;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.ctrl-row {
+  display: grid;
+  gap: 5px;
+}
+.ctrl-label {
+  font-size: .8rem;
+  font-weight: 700;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.seg-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.seg-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.seg-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+@media (max-width: 390px) {
+  .seg-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.table-wrap { overflow-x: auto; }
+table.runs {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+}
+table.runs th, table.runs td {
+  text-align: left;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--line);
+}
+table.runs th {
+  color: var(--muted);
+  font-weight: 650;
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+.section-block {
+  display: grid;
+  gap: 10px;
+}
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.section-head h2 { font: 750 1.08rem var(--font-display); margin: 0; }
+.section-head p { margin: 0; color: var(--muted); font-size: .85rem; }
+
+.legend-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .82rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 55%, var(--panel));
+  border: 1px solid var(--line);
+}
+.swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+}
+.allele-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  padding: 0 5px;
+  height: 20px;
+  border-radius: 5px;
+  background: var(--tag-bg);
+  color: var(--tag-ink);
+  border: 1px solid var(--tag-line);
+  font: 500 .78rem var(--font-body);
+}
+.allele-chip.dom { font-weight: 800; }
+
+.mission-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 10px;
+}
+.mini-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+  align-content: space-between;
+}
+.mini-card.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.mini-card.done {
+  border-color: color-mix(in srgb, var(--good) 50%, var(--line));
+}
+.mini-card h4 { margin: 0; font: 700 .94rem var(--font-display); }
+.mini-card p { margin: 0; font-size: .82rem; color: var(--muted); }
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 20px);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-weight: 650;
+  font-size: .9rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s, transform .22s;
+  max-width: calc(100% - 28px);
+  text-align: center;
+  z-index: 30;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+@media (max-width: 600px), (max-height: 600px) {
+  .grade { display: none; }
+  header.top {
+    flex-wrap: nowrap;
+    gap: 6px;
+    min-height: 44px;
+  }
+  header.top > div:first-child { min-width: 0; }
+  h1 {
+    font-size: clamp(.88rem, 2.7vw, 1.32rem);
+    line-height: 1.1;
+  }
+  .header-tools {
+    flex-wrap: nowrap;
+    flex: none;
+    gap: 6px;
+  }
+  #theme-toggle {
+    font-size: .76rem;
+    padding: 4px 10px;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+  .score {
+    padding: 0 3px 0 9px;
+    gap: 5px;
+    font-size: .85rem;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+  .score svg { width: 16px; height: 16px; }
+  .score button {
+    font-size: .74rem;
+    padding: 4px 8px;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+  .score button[data-confirm="1"] {
+    white-space: normal;
+    line-height: 1.08;
+    max-width: 96px;
+    text-align: center;
+    font-size: .68rem;
+  }
+}
+
+@media (max-width: 459px) {
+  header.top { gap: 4px; }
+  h1 { font-size: .86rem; }
+  .header-tools { gap: 4px; }
+  #theme-toggle {
+    font-size: .7rem;
+    padding: 3px 6px;
+    max-width: 78px;
+    white-space: normal;
+    line-height: 1.1;
+    text-align: center;
+  }
+  .score {
+    padding: 0 2px 0 7px;
+    gap: 3px;
+    font-size: .78rem;
+  }
+  .score button {
+    font-size: .7rem;
+    padding: 3px 6px;
+    max-width: 68px;
+    white-space: normal;
+    line-height: 1.1;
+    text-align: center;
+  }
+}
+
+/* Keep the workbench together; only the mission content scrolls on the tablet. */
+@media (orientation: landscape) and (max-height: 520px), (orientation: portrait) and (max-width: 600px) {
+  body {
+    padding-left: max(8px, env(safe-area-inset-left, 0px));
+    padding-right: max(8px, env(safe-area-inset-right, 0px));
+    padding-block: 4px 16px;
+  }
+  .wrap { gap: 6px; }
+  .stage {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .stage-frame {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .stagebar {
+    flex: none;
+    padding: 4px 8px;
+  }
+  .stage-status { gap: 4px 6px; }
+  .badge {
+    font-size: .71rem;
+    padding: 2px 7px;
+  }
+  .hint-inline {
+    font-size: .74rem;
+    line-height: 1.2;
+  }
+  .mission-card {
+    display: flex;
+    flex-direction: column;
+    padding: 6px 8px;
+    gap: 5px;
+    overflow: hidden;
+  }
+  .mission-tabs {
+    flex: none;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .tab {
+    font-size: .68rem;
+    padding: 2px 3px;
+    line-height: 1.05;
+    overflow-wrap: normal;
+  }
+  .tab-full { display: none; }
+  .tab-compact { display: inline; }
+  #active-panel {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    gap: 5px;
+    padding: 2px;
+  }
+  .mission-kicker { font-size: .65rem; }
+  .mission-head h3 {
+    font-size: .86rem;
+    line-height: 1.15;
+  }
+  .mission-q {
+    font-size: .79rem;
+    line-height: 1.24;
+  }
+  .opts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .opts > .opt:first-child:nth-last-child(3) { grid-column: 1 / -1; }
+  .opt {
+    font-size: .78rem;
+    padding: 4px 8px;
+    line-height: 1.15;
+  }
+  .actions { gap: 5px; }
+  .actions button.btn {
+    font-size: .78rem;
+    padding: 4px 8px;
+    line-height: 1.15;
+    min-width: 0;
+  }
+  .actions-samples {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .gate-reason, .goal, .why { font-size: .76rem; }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 42vw, 350px);
+    gap: 10px;
+    height: calc(100dvh - 64px);
+    align-items: stretch;
+  }
+  .panel, .mission-card { min-height: 0; }
+  #active-panel { flex: 1 1 0; }
+}
+
+@media (orientation: portrait) and (max-width: 600px) {
+  .layout { gap: 6px; }
+  .stage {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    height: min(40dvh, calc(53.333vw + 36px));
+    background: var(--panel);
+    box-shadow: 0 -10px 0 var(--bg), 0 4px 12px color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+  .mission-card { max-height: calc(100dvh - 40dvh - 14px); }
+  #active-panel { flex: 1 1 auto; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="grade">Ciencia y Tecnología · 4.º secundaria · Transmisión genética: leyes de Mendel</div>
+      <h1>Laboratorio de Mendel</h1>
+    </div>
+    <div class="header-tools">
+      <button class="btn" id="theme-toggle" type="button">Usar tema oscuro</button>
+      <div class="score" aria-live="polite">
+        <svg aria-hidden="true"><use href="#star"/></svg>
+        <span id="score">0 / 12</span>
+        <button id="reset-progress" type="button">Borrar progreso</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="stage" aria-label="Invernadero de Mendel">
+      <div class="stage-frame" id="stage-frame">
+        <canvas id="sim" aria-label="Plantas de arveja, cuadro de Punnett, bandeja de semillas y gráfico de conteo"></canvas>
+      </div>
+      <div class="stagebar">
+        <div class="stage-status">
+          <span class="badge" id="stage-cross">AA × aa</span>
+          <span class="badge good" id="stage-count">0 semillas</span>
+          <span class="hint-inline" id="stage-hint">Arvejas (Pisum sativum): A domina sobre a.</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <section class="card mission-card" aria-label="Panel de misión y laboratorio">
+        <div class="mission-tabs" id="mission-tabs" role="tablist" aria-label="Elegir misión o laboratorio libre"></div>
+        <div id="active-panel"></div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="section-block" aria-labelledby="legend-title">
+    <div class="section-head">
+      <h2 id="legend-title">Guía de símbolos</h2>
+      <p id="legend-desc">Los alelos dominantes van en negrita y mayúscula; los recesivos en minúscula.</p>
+    </div>
+    <div class="legend-grid" id="legend-grid"></div>
+  </section>
+
+  <section class="section-block" aria-labelledby="missions-title">
+    <div class="section-head">
+      <h2 id="missions-title">Todas las misiones</h2>
+      <p>Primero predice, luego realiza el cruce y compara tus resultados con las leyes de Mendel.</p>
+    </div>
+    <div class="mission-grid" id="mission-grid"></div>
+  </section>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------- Pure Genetics Model (separate from rendering) ----------
+  const MENDEL_F2_HISTORICAL = {
+    amarilla: 6022,
+    verde: 2001,
+    total: 8023,
+    ratio: 6022 / 2001
+  };
+
+  function sortLocus(a, b, domChar) {
+    if (a === b) return a + b;
+    return a === domChar ? a + b : b + a;
+  }
+
+  function normalizeGenotype(raw) {
+    if (typeof raw !== 'string') throw new Error('Genotype must be a string');
+    const s = raw.trim();
+    if (/^[Aa]{2}$/.test(s)) {
+      return sortLocus(s[0], s[1], 'A');
+    }
+    if (/^[Aa]{2}[Rr]{2}$/.test(s)) {
+      return sortLocus(s[0], s[1], 'A') + sortLocus(s[2], s[3], 'R');
+    }
+    throw new Error(`Invalid genotype: "${raw}"`);
+  }
+
+  function gametesOf(genotype) {
+    const g = normalizeGenotype(genotype);
+    if (g.length === 2) {
+      return [g[0], g[1]];
+    }
+    return [
+      g[0] + g[2],
+      g[0] + g[3],
+      g[1] + g[2],
+      g[1] + g[3]
+    ];
+  }
+
+  function combineGametes(gam1, gam2) {
+    if (gam1.length === 1 && gam2.length === 1) {
+      return sortLocus(gam1, gam2, 'A');
+    }
+    if (gam1.length === 2 && gam2.length === 2) {
+      return sortLocus(gam1[0], gam2[0], 'A') + sortLocus(gam1[1], gam2[1], 'R');
+    }
+    throw new Error(`Incompatible gametes: "${gam1}" and "${gam2}"`);
+  }
+
+  function phenotypeOf(genotype) {
+    const g = normalizeGenotype(genotype);
+    const color = g.includes('A') ? 'amarilla' : 'verde';
+    if (g.length === 2) {
+      return {
+        color,
+        shape: null,
+        key: color,
+        label: color === 'amarilla' ? 'Amarilla' : 'Verde'
+      };
+    }
+    const shape = g.includes('R') ? 'lisa' : 'rugosa';
+    return {
+      color,
+      shape,
+      key: `${color} ${shape}`,
+      label: `${color === 'amarilla' ? 'Amarilla' : 'Verde'} ${shape}`
+    };
+  }
+
+  function punnett(genotype1, genotype2) {
+    const p1 = normalizeGenotype(genotype1);
+    const p2 = normalizeGenotype(genotype2);
+    if (p1.length !== p2.length) {
+      throw new Error(`Genotypes must have the same number of traits: ${p1} vs ${p2}`);
+    }
+    const rowGametes = gametesOf(p1);
+    const colGametes = gametesOf(p2);
+    const grid = rowGametes.map((rg) =>
+      colGametes.map((cg) => {
+        const genotype = combineGametes(rg, cg);
+        const ph = phenotypeOf(genotype);
+        return {
+          rowGamete: rg,
+          colGamete: cg,
+          genotype,
+          phenotype: ph.key,
+          color: ph.color,
+          shape: ph.shape
+        };
+      })
+    );
+    return {
+      parents: [p1, p2],
+      traits: p1.length / 2,
+      rowGametes,
+      colGametes,
+      grid
+    };
+  }
+
+  function cross(genotype1, genotype2) {
+    const sq = punnett(genotype1, genotype2);
+    const totalCells = sq.rowGametes.length * sq.colGametes.length;
+    const genotypeCounts = {};
+    const phenotypeCounts = {};
+
+    for (const row of sq.grid) {
+      for (const cell of row) {
+        genotypeCounts[cell.genotype] = (genotypeCounts[cell.genotype] || 0) + 1;
+        phenotypeCounts[cell.phenotype] = (phenotypeCounts[cell.phenotype] || 0) + 1;
+      }
+    }
+
+    const genotypes = {};
+    for (const [k, v] of Object.entries(genotypeCounts)) {
+      genotypes[k] = v / totalCells;
+    }
+
+    const phenotypes = {};
+    for (const [k, v] of Object.entries(phenotypeCounts)) {
+      phenotypes[k] = v / totalCells;
+    }
+
+    return {
+      parents: sq.parents,
+      traits: sq.traits,
+      totalCells,
+      genotypes,
+      genotypeCounts,
+      phenotypes,
+      phenotypeCounts
+    };
+  }
+
+  function createRng(seed) {
+    let s;
+    if (typeof seed === 'number' && Number.isFinite(seed)) {
+      s = seed >>> 0;
+    } else if (typeof seed === 'string' && seed.length > 0) {
+      s = 2166136261 >>> 0;
+      for (let i = 0; i < seed.length; i++) {
+        s ^= seed.charCodeAt(i);
+        s = Math.imul(s, 16777619);
+      }
+      s = s >>> 0;
+    } else {
+      s = Math.floor(Math.random() * 0xffffffff) >>> 0;
+    }
+    const initialSeed = s;
+    const next = () => {
+      s = (s + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    return { seed: initialSeed, next };
+  }
+
+  function offspring(genotype1, genotype2, n = 20, seed) {
+    const count = Math.max(0, Math.floor(Number(n)));
+    const sq = punnett(genotype1, genotype2);
+    const expected = cross(genotype1, genotype2);
+    const flatCells = [];
+    for (const row of sq.grid) {
+      for (const cell of row) flatCells.push(cell);
+    }
+
+    const rng = createRng(seed);
+    const items = [];
+    const genotypes = {};
+    const phenotypes = sq.traits === 1
+      ? { amarilla: 0, verde: 0 }
+      : { 'amarilla lisa': 0, 'amarilla rugosa': 0, 'verde lisa': 0, 'verde rugosa': 0 };
+
+    for (let i = 0; i < count; i++) {
+      const idx = Math.floor(rng.next() * flatCells.length);
+      const cell = flatCells[idx];
+      items.push({
+        genotype: cell.genotype,
+        phenotype: cell.phenotype,
+        color: cell.color,
+        shape: cell.shape
+      });
+      genotypes[cell.genotype] = (genotypes[cell.genotype] || 0) + 1;
+      phenotypes[cell.phenotype] = (phenotypes[cell.phenotype] || 0) + 1;
+    }
+
+    return {
+      parents: sq.parents,
+      traits: sq.traits,
+      n: count,
+      seed: rng.seed,
+      items,
+      genotypes,
+      phenotypes,
+      expected
+    };
+  }
+
+  window.MendelLab = {
+    MENDEL_F2_HISTORICAL,
+    normalizeGenotype,
+    gametesOf,
+    combineGametes,
+    phenotypeOf,
+    punnett,
+    cross,
+    offspring
+  };
+
+  // ---------- Stage Constants & Loop Variables (declared before startup calls) ----------
+  const W = 900;
+  const H = 480;
+  const STEP = 1 / 60;
+  const EVENT_DUR = {
+    m1: 5.0,
+    m2: 5.5,
+    m3Small: 4.2,
+    m3Large: 6.0,
+    m4: 5.5,
+    libreSmall: 4.2,
+    libreMed: 5.0,
+    libreHundred: 5.5,
+    libreLarge: 6.0
+  };
+
+  const sim = document.getElementById('sim');
+  const ctx = sim.getContext('2d');
+  const stageFrame = document.getElementById('stage-frame');
+  const compactStage = matchMedia('(orientation: landscape) and (max-height: 520px), (orientation: portrait) and (max-width: 600px)');
+  const $ = (id) => document.getElementById(id);
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const darkMedia = matchMedia('(prefers-color-scheme: dark)');
+
+  let rafId = 0;
+  let lastTime = 0;
+  let simAcc = 0;
+  let canvasCssWidth = W;
+  let toastTimer = 0;
+  let hitTargets = [];
+
+  const state = {
+    activeTab: 'm1', // 'm1' | 'm2' | 'm3' | 'm4' | 'libre'
+    traits: 1,       // 1 | 2
+    p1: 'AA',
+    p2: 'aa',
+    punnettRevealed: false,
+    hideTrayGenotypes: false,
+    punnettHighlight: null, // { row, col } for wrong-cell gamete hint
+    m2: {
+      selected: { row: 0, col: 0 },
+      filled: [
+        [null, null],
+        [null, null]
+      ],
+      hint: ''
+    },
+    m3: {
+      smallRuns: [], // array of { yellow, green, seed }
+      largeRun: null // { yellow, green, seed }
+    },
+    m4: {
+      mysteryGenotype: 'Aa',
+      crossed: false,
+      revealed: false,
+      hint: ''
+    },
+    libre: {
+      p1Color: 'Aa',
+      p1Shape: 'Rr',
+      p2Color: 'Aa',
+      p2Shape: 'Rr',
+      n: 100,
+      hasRun: false
+    },
+    tray: {
+      items: [],
+      shown: 0,
+      targetN: 20,
+      popAges: [], // age since pop-in for gentle bounce
+      seed: 0
+    },
+    anim: {
+      active: false,
+      kind: null, // 'm1' | 'm2' | 'm3-4' | 'm3-1000' | 'm4' | 'libre'
+      elapsed: 0,
+      dur: 5.0,
+      gametePhase: 1.1 // seconds spent pairing gametes before seeds start popping
+    },
+    confetti: [],
+    dirty: true
+  };
+
+  // ---------- Theme Management ----------
+  const colors = {};
+  const COLOR_KEYS = [
+    'bg', 'panel', 'stage-bg', 'tray-bg', 'ink', 'muted', 'line', 'accent', 'accent-ink',
+    'star', 'good', 'bad', 'seed-yellow', 'seed-yellow-stroke', 'seed-green', 'seed-green-stroke',
+    'plant-green', 'plant-leaf', 'pot', 'tag-bg', 'tag-ink', 'tag-line'
+  ];
+
+  function isDarkEffective() {
+    const attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'dark') return true;
+    if (attr === 'light') return false;
+    return darkMedia.matches;
+  }
+
+  function syncThemeButton() {
+    const btn = $('theme-toggle');
+    if (!btn) return;
+    btn.textContent = isDarkEffective() ? 'Usar tema claro' : 'Usar tema oscuro';
+  }
+
+  function readColors() {
+    const cs = getComputedStyle(document.documentElement);
+    for (const k of COLOR_KEYS) {
+      colors[k] = cs.getPropertyValue('--' + k).trim();
+    }
+    syncThemeButton();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  const THEME_STORAGE_KEY = 'eval-mendel-theme';
+  try {
+    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+    if (savedTheme === 'light' || savedTheme === 'dark') {
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    }
+  } catch { /* storage blocked */ }
+
+  const fontFamily = getComputedStyle(document.body).fontFamily;
+  const dataFont = getComputedStyle(document.documentElement).getPropertyValue('--font-data').trim() || 'monospace';
+
+  readColors();
+  darkMedia.addEventListener('change', readColors);
+  new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // ---------- Missions Definition ----------
+  const STAR = '<svg aria-hidden="true"><use href="#star"/></svg>';
+  const MISSIONS = [
+    {
+      id: 'm1',
+      tab: 'M1 · Uniformidad',
+      compactTab: 'M1 · 1.ª ley',
+      kicker: 'Misión 1 · Primera ley de Mendel',
+      title: 'La ley de uniformidad',
+      ask: 'Si cruzas una planta de semillas amarillas pura (AA) con una verde (aa), ¿de qué color serán los hijos?',
+      options: [
+        'Todos amarillos',
+        'Mitad amarillos y mitad verdes',
+        'Todos verdes'
+      ],
+      correct: 0,
+      actionLabel: 'Cruzar y contar 20 semillas (5 s)',
+      setup() {
+        setupScenario({
+          traits: 1,
+          p1: 'AA',
+          p2: 'aa',
+          targetN: 20,
+          punnettRevealed: false,
+          hideTrayGenotypes: false
+        });
+      },
+      goalText() {
+        const n = shownFor('m1');
+        return `Meta: realiza el cruce y cuenta ${Math.min(n, 20)} / 20 semillas`;
+      },
+      isDone() {
+        return !state.anim.active && state.tray.items.length >= 20 && state.tray.shown >= 20;
+      },
+      explain: 'Primera ley (uniformidad): al cruzar líneas puras AA × aa, todos los hijos F1 reciben A de un padre y a del otro, así que son Aa. El amarillo (A) es dominante y tapa al verde (a), pero el alelo verde sigue ahí sin desaparecer.',
+      follow: {
+        ask: '¿Las semillas F1 tienen el alelo verde?',
+        options: [
+          'Sí: son Aa, lo llevan oculto',
+          'No: el alelo verde desapareció'
+        ],
+        correct: 0,
+        feedback: '¡Exacto! Todas las semillas F1 son heterocigotas (Aa): se ven amarillas porque el alelo A domina, pero conservan el alelo recesivo a.'
+      }
+    },
+    {
+      id: 'm2',
+      tab: 'M2 · Segregación',
+      compactTab: 'M2 · 2.ª ley',
+      kicker: 'Misión 2 · Segunda ley de Mendel',
+      title: 'El cuadro de Punnett',
+      ask: 'Si cruzas dos hijos Aa entre sí, ¿qué proporción saldrá?',
+      options: [
+        '3 amarillas por cada verde',
+        'Todas amarillas',
+        'La mitad de cada color'
+      ],
+      correct: 0,
+      actionLabel: 'Cultivar 100 semillas (5,5 s)',
+      setup() {
+        state.m2.selected = { row: 0, col: 0 };
+        state.m2.filled = [[null, null], [null, null]];
+        state.m2.hint = '';
+        setupScenario({
+          traits: 1,
+          p1: 'Aa',
+          p2: 'Aa',
+          targetN: 100,
+          punnettRevealed: false,
+          hideTrayGenotypes: false
+        });
+      },
+      goalText() {
+        const filled = countM2Filled();
+        const grown = shownFor('m2');
+        return `Meta: 1) Completa el cuadro (${filled}/4) · 2) Cultiva ${Math.min(grown, 100)} / 100 semillas`;
+      },
+      isDone() {
+        return countM2Filled() === 4 && !state.anim.active && state.tray.items.length >= 100 && state.tray.shown >= 100;
+      },
+      explain: 'Segunda ley (segregación): al formar gametos, los dos alelos de cada planta Aa se separan (la mitad lleva A y la mitad a). Al combinarse dan 1 AA : 2 Aa : 1 aa en genotipo, lo que produce 3 amarillas por cada 1 verde.',
+      follow: {
+        ask: 'En el cruce Aa × Aa, ¿qué parte de los hijos es heterocigota (Aa)?',
+        options: [
+          'La mitad (2 de 4 casillas)',
+          'Un cuarto (1 de 4 casillas)',
+          'Tres cuartos (3 de 4 casillas)'
+        ],
+        correct: 0,
+        feedback: '¡Bien! Dos de las cuatro casillas del cuadro de Punnett son Aa (50 %), una es AA (25 %) y una es aa (25 %).'
+      }
+    },
+    {
+      id: 'm3',
+      tab: 'M3 · Azar',
+      kicker: 'Misión 3 · Azar y tamaño de muestra',
+      title: '¿Por qué miles de semillas?',
+      ask: '¿Por qué Mendel contó miles de semillas y no solo 4?',
+      options: [
+        'Con pocas semillas la proporción puede salir muy distinta por azar',
+        'Porque le sobraban arvejas',
+        'Con 4 semillas siempre sale 3 : 1 exacto'
+      ],
+      correct: 0,
+      actionLabel: 'Cultivar 4 semillas (4,2 s)',
+      setup() {
+        state.m3.smallRuns = [];
+        state.m3.largeRun = null;
+        setupScenario({
+          traits: 1,
+          p1: 'Aa',
+          p2: 'Aa',
+          targetN: 4,
+          punnettRevealed: true,
+          hideTrayGenotypes: false
+        });
+      },
+      goalText() {
+        const s = state.m3.smallRuns.length;
+        const l = state.m3.largeRun ? 1 : 0;
+        return `Meta: 3 pruebas de 4 semillas (${Math.min(s, 3)}/3) · 1 prueba de 1000 semillas (${l}/1)`;
+      },
+      isDone() {
+        return !state.anim.active && state.m3.smallRuns.length >= 3 && Boolean(state.m3.largeRun);
+      },
+      explain: 'La proporción 3 : 1 es una probabilidad, no una regla rígida para grupos pequeños. Con 4 semillas el azar puede dar 4 : 0 o 2 : 2, pero con muestras grandes se acerca mucho a 3 : 1 (Mendel contó 6022 amarillas y 2001 verdes: 3,01 : 1).',
+      follow: {
+        ask: 'En un cruce Aa × Aa salen 3 semillas amarillas y 1 verde. Si nace una 5.ª semilla, ¿de qué color será?',
+        options: [
+          'Seguro amarilla, porque ya salió la verde',
+          'Puede ser amarilla (75 %) o verde (25 %): cada semilla tiene azar'
+        ],
+        correct: 1,
+        feedback: '¡Correcto! Cada fecundación es independiente: lo que salió antes no cambia la probabilidad de la siguiente semilla.'
+      }
+    },
+    {
+      id: 'm4',
+      tab: 'M4 · Prueba',
+      kicker: 'Misión 4 · Cruce de prueba',
+      title: 'El genotipo misterioso',
+      ask: 'Tienes una planta amarilla y no sabes si es AA o Aa. ¿Cómo lo averiguas?',
+      options: [
+        'Cruzarla con una verde (aa) y ver si aparece algún hijo verde',
+        'Mirarla con lupa',
+        'Cruzarla con otra amarilla AA'
+      ],
+      correct: 0,
+      actionLabel: 'Hacer cruce de prueba (5,5 s)',
+      setup() {
+        state.m4.mysteryGenotype = Math.random() < 0.5 ? 'AA' : 'Aa';
+        state.m4.crossed = false;
+        state.m4.revealed = false;
+        state.m4.hint = '';
+        setupScenario({
+          traits: 1,
+          p1: state.m4.mysteryGenotype,
+          p2: 'aa',
+          targetN: 40,
+          punnettRevealed: false,
+          hideTrayGenotypes: true
+        });
+      },
+      goalText() {
+        if (!state.m4.crossed) {
+          return 'Meta: realiza el cruce de prueba (40 hijos) y luego decide si la planta es AA o Aa';
+        }
+        if (!state.m4.revealed) {
+          return 'Meta: observa los hijos en la bandeja y elige abajo si la planta misteriosa es AA o Aa';
+        }
+        return 'Meta: ¡genotipo identificado! (1/1)';
+      },
+      isDone() {
+        return !state.anim.active && state.m4.crossed && state.m4.revealed;
+      },
+      explain: 'El cruce de prueba enfrenta la planta amarilla misteriosa con una verde (aa). Si aparece aunque sea un hijo verde (aa), la planta misteriosa tenía un alelo oculto y era Aa; si todos salen amarillos entre muchos hijos, era AA.',
+      follow: {
+        ask: '¿Por qué no sirve cruzar la planta amarilla misteriosa con una planta AA?',
+        options: [
+          'Porque AA siempre entrega A y todos los hijos se verían amarillos',
+          'Porque dos plantas amarillas no producen semillas'
+        ],
+        correct: 0,
+        feedback: '¡Exacto! El alelo A de la planta AA taparía cualquier alelo a de la planta misteriosa y nunca sabrías si lo llevaba.'
+      }
+    }
+  ];
+  const TOTAL_STARS = MISSIONS.length * 3;
+
+  // ---------- Storage (safe when blocked) ----------
+  const STORAGE_KEY = 'eval-mendel-progress';
+  let progress = {};
+  try {
+    progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+  } catch {
+    progress = {};
+  }
+  function saveProgress() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    } catch { /* storage blocked: live only in memory */ }
+  }
+  function prog(id) {
+    if (!progress[id]) {
+      progress[id] = { pred: null, done: false, fol: null };
+    }
+    return progress[id];
+  }
+  function starsFor(m) {
+    const p = prog(m.id);
+    return [
+      p.done,
+      p.done && p.pred === m.correct,
+      p.fol === m.follow.correct
+    ];
+  }
+
+  // ---------- Helpers ----------
+  function clamp(v, lo, hi) {
+    return Math.min(hi, Math.max(lo, v));
+  }
+
+  function easeOutBack(t) {
+    const c1 = 1.70158;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  }
+
+  function countM2Filled() {
+    let n = 0;
+    for (let r = 0; r < 2; r++) {
+      for (let c = 0; c < 2; c++) {
+        if (state.m2.filled[r][c]) n++;
+      }
+    }
+    return n;
+  }
+
+  function firstEmptyM2Cell() {
+    for (let r = 0; r < 2; r++) {
+      for (let c = 0; c < 2; c++) {
+        if (!state.m2.filled[r][c]) return { row: r, col: c };
+      }
+    }
+    return null;
+  }
+
+  function formatPct(count, total) {
+    if (!total) return '0 %';
+    const pct = (count * 100) / total;
+    return (Number.isInteger(pct) ? String(pct) : pct.toFixed(1).replace('.', ',')) + ' %';
+  }
+
+  function formatRatio(yellow, green) {
+    if (yellow > 0 && green > 0) {
+      return `${(yellow / green).toFixed(2).replace('.', ',')} : 1`;
+    }
+    if (yellow > 0) return '100 % amarillas';
+    if (green > 0) return '100 % verdes';
+    return '—';
+  }
+
+  // ---------- Scenario Setup & Simulation Actions ----------
+  function setupScenario({ traits, p1, p2, targetN, punnettRevealed, hideTrayGenotypes }) {
+    state.traits = traits;
+    state.p1 = normalizeGenotype(p1);
+    state.p2 = normalizeGenotype(p2);
+    state.punnettRevealed = punnettRevealed;
+    state.hideTrayGenotypes = hideTrayGenotypes;
+    state.punnettHighlight = null;
+    state.anim.active = false;
+    state.anim.kind = null;
+    state.anim.elapsed = 0;
+    state.tray = {
+      items: [],
+      shown: 0,
+      targetN,
+      popAges: [],
+      seed: 0
+    };
+    updateStageBar();
+    updateLegend();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function startCrossAnimation(kind, dur, n, seed) {
+    const res = offspring(state.p1, state.p2, n, seed);
+    state.tray = {
+      items: res.items,
+      shown: 0,
+      targetN: n,
+      popAges: new Array(res.items.length).fill(0),
+      seed: res.seed
+    };
+    state.anim.active = true;
+    state.anim.kind = kind;
+    state.anim.elapsed = 0;
+    state.anim.dur = dur;
+    state.anim.gametePhase = kind === 'm1' ? 1.2 : (kind === 'm3-4' ? 0.9 : 1.0);
+    updateStageBar();
+    renderActivePanel();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function startMission1Run() {
+    if (state.activeTab !== 'm1') return;
+    if (state.p1 !== 'AA' || state.p2 !== 'aa') MISSIONS[0].setup();
+    state.punnettRevealed = true;
+    startCrossAnimation('m1', EVENT_DUR.m1, 20);
+  }
+
+  function startMission2Run() {
+    if (state.activeTab !== 'm2') return;
+    if (countM2Filled() < 4) {
+      toast('Completa primero las 4 casillas del cuadro de Punnett.');
+      return;
+    }
+    state.punnettRevealed = true;
+    state.punnettHighlight = null;
+    startCrossAnimation('m2', EVENT_DUR.m2, 100);
+  }
+
+  function startMission3Run(n) {
+    if (state.activeTab !== 'm3') return;
+    state.p1 = 'Aa';
+    state.p2 = 'Aa';
+    state.punnettRevealed = true;
+    state.hideTrayGenotypes = false;
+    if (n === 4) {
+      // Pick a distinct seed so repeated n=4 trials show natural sample variation clearly
+      startCrossAnimation('m3-4', EVENT_DUR.m3Small, 4);
+    } else {
+      startCrossAnimation('m3-1000', EVENT_DUR.m3Large, 1000);
+    }
+  }
+
+  function startMission4Run() {
+    if (state.activeTab !== 'm4') return;
+    state.p1 = state.m4.mysteryGenotype;
+    state.p2 = 'aa';
+    state.m4.crossed = false;
+    state.m4.revealed = false;
+    state.m4.hint = '';
+    state.punnettRevealed = false;
+    state.hideTrayGenotypes = true;
+    startCrossAnimation('m4', EVENT_DUR.m4, 40);
+  }
+
+  function startLibreRun() {
+    const p1 = state.traits === 1 ? state.libre.p1Color : state.libre.p1Color + state.libre.p1Shape;
+    const p2 = state.traits === 1 ? state.libre.p2Color : state.libre.p2Color + state.libre.p2Shape;
+    state.p1 = normalizeGenotype(p1);
+    state.p2 = normalizeGenotype(p2);
+    state.punnettRevealed = true;
+    state.hideTrayGenotypes = false;
+    state.libre.hasRun = true;
+    const n = state.libre.n;
+    const dur = n === 4
+      ? EVENT_DUR.libreSmall
+      : (n === 20 ? EVENT_DUR.libreMed : (n === 100 ? EVENT_DUR.libreHundred : EVENT_DUR.libreLarge));
+    startCrossAnimation('libre', dur, n);
+  }
+
+  function syncLibrePreview() {
+    const p1 = state.traits === 1 ? state.libre.p1Color : state.libre.p1Color + state.libre.p1Shape;
+    const p2 = state.traits === 1 ? state.libre.p2Color : state.libre.p2Color + state.libre.p2Shape;
+    state.libre.hasRun = false;
+    setupScenario({
+      traits: state.traits,
+      p1,
+      p2,
+      targetN: state.libre.n,
+      punnettRevealed: true,
+      hideTrayGenotypes: false
+    });
+  }
+
+  function finishAnimation() {
+    const a = state.anim;
+    const kind = a.kind;
+    a.active = false;
+    state.tray.shown = state.tray.items.length;
+
+    if (kind === 'm3-4' || kind === 'm3-1000') {
+      let yellow = 0;
+      let green = 0;
+      for (const it of state.tray.items) {
+        if (it.color === 'amarilla') yellow++;
+        else green++;
+      }
+      if (kind === 'm3-4') {
+        state.m3.smallRuns.push({ yellow, green, seed: state.tray.seed });
+        toast(`Muestra de 4 semillas: ${yellow} amarillas y ${green} verdes`);
+      } else {
+        state.m3.largeRun = { yellow, green, seed: state.tray.seed };
+        toast(`Muestra de 1000 semillas: ${yellow} amarillas y ${green} verdes`);
+      }
+    } else if (kind === 'm4') {
+      state.m4.crossed = true;
+      toast('¡Cruce listo! Observa los 40 hijos y decide si la planta es AA o Aa.');
+    }
+
+    updateStageBar();
+    renderMissionUI();
+    if (state.activeTab !== 'libre') {
+      checkMission(state.activeTab);
+    }
+  }
+
+  function stepSim(dt) {
+    const a = state.anim;
+    if (a.active) {
+      a.elapsed += dt;
+      const gp = a.gametePhase;
+      if (a.elapsed >= gp) {
+        const seedWindow = Math.max(0.5, a.dur - gp);
+        const frac = clamp((a.elapsed - gp) / seedWindow, 0, 1);
+        const targetShown = Math.floor(frac * state.tray.items.length);
+        if (targetShown > state.tray.shown) {
+          state.tray.shown = targetShown;
+          updateStageBar();
+        }
+      }
+      for (let i = 0; i < state.tray.shown; i++) {
+        state.tray.popAges[i] = Math.min(0.45, state.tray.popAges[i] + dt);
+      }
+      if (a.elapsed >= a.dur) {
+        finishAnimation();
+      }
+    } else {
+      // Let already-popped seeds settle cleanly
+      let anySettling = false;
+      for (let i = 0; i < state.tray.shown; i++) {
+        if (state.tray.popAges[i] < 0.45) {
+          state.tray.popAges[i] = Math.min(0.45, state.tray.popAges[i] + dt);
+          anySettling = true;
+        }
+      }
+      if (anySettling) state.dirty = true;
+    }
+  }
+
+  // ---------- Mission Evaluation & Interaction ----------
+  function checkMission(id) {
+    if (state.activeTab !== id) return;
+    const m = MISSIONS.find((x) => x.id === id);
+    if (!m) return;
+    const p = prog(id);
+    const goalEl = document.querySelector('#active-panel .goal');
+    if (goalEl) goalEl.textContent = m.goalText();
+
+    if (!p.done && m.isDone()) {
+      if (p.pred === null) {
+        toast('¡Bien! Elige tu predicción arriba para completar la misión.');
+        return;
+      }
+      p.done = true;
+      saveProgress();
+      toast(`¡Misión cumplida! ${m.title}`);
+      celebrate();
+      renderMissionUI();
+    } else {
+      saveProgress();
+    }
+  }
+
+  function handleM2CellGuess(choice) {
+    if (state.activeTab !== 'm2' || state.anim.active) return;
+    const sel = state.m2.selected;
+    if (!sel) return;
+    const sq = punnett('Aa', 'Aa');
+    const cell = sq.grid[sel.row][sel.col];
+    const normChoice = normalizeGenotype(choice);
+
+    if (normChoice === cell.genotype) {
+      state.m2.filled[sel.row][sel.col] = normChoice;
+      state.m2.hint = '';
+      state.punnettHighlight = null;
+      const next = firstEmptyM2Cell();
+      state.m2.selected = next;
+      if (!next) {
+        state.punnettRevealed = true;
+        toast('¡Cuadro completo! Ahora cultiva las 100 semillas.');
+      } else {
+        toast(`Correcto: ${cell.rowGamete} + ${cell.colGamete} → ${normChoice}`);
+      }
+      renderActivePanel();
+      state.dirty = true;
+      ensureLoop();
+    } else {
+      state.punnettHighlight = { row: sel.row, col: sel.col };
+      if (cell.rowGamete === 'A' && cell.colGamete === 'A') {
+        state.m2.hint = 'Mira los dos gametos que se cruzan en esta casilla: tanto el de la fila como el de la columna llevan el alelo dominante (A). Intenta otra vez.';
+      } else if (cell.rowGamete === 'a' && cell.colGamete === 'a') {
+        state.m2.hint = 'Mira los dos gametos que se cruzan en esta casilla: tanto el de la fila como el de la columna llevan el alelo recesivo (a). Intenta otra vez.';
+      } else {
+        state.m2.hint = `Mira la fila (${cell.rowGamete}) y la columna (${cell.colGamete}) de esta casilla: un gameto aporta el alelo dominante y el otro el recesivo. Intenta otra vez.`;
+      }
+      toast('Revisa los gametos de esa fila y columna.');
+      renderActivePanel();
+      state.dirty = true;
+      ensureLoop();
+    }
+  }
+
+  function handleM4Diagnosis(guess) {
+    if (state.activeTab !== 'm4' || !state.m4.crossed || state.m4.revealed) return;
+    const actual = state.m4.mysteryGenotype;
+    if (guess === actual) {
+      state.m4.revealed = true;
+      state.m4.hint = '';
+      state.punnettRevealed = true;
+      state.hideTrayGenotypes = false;
+      state.dirty = true;
+      ensureLoop();
+      checkMission('m4');
+    } else {
+      if (actual === 'Aa') {
+        state.m4.hint = 'Observa la bandeja: aparecieron semillas verdes (aa). Cada hijo verde necesita recibir un alelo recesivo (a) de cada progenitor. ¿Podría la planta misteriosa tener solo alelos dominantes? Intenta de nuevo.';
+      } else {
+        state.m4.hint = 'Observa la bandeja: entre 40 hijos no apareció ninguna semilla verde. Si la planta misteriosa tuviera un alelo recesivo, cerca de la mitad de los hijos habrían sido verdes. Intenta de nuevo.';
+      }
+      toast('Observa la bandeja de hijos e intenta otra vez.');
+      renderActivePanel();
+    }
+  }
+
+  // ---------- Stagebar & Dynamic Legend ----------
+  function updateStageBar() {
+    const bCross = $('stage-cross');
+    const bCount = $('stage-count');
+    const hint = $('stage-hint');
+
+    if (state.activeTab === 'm4' && !state.m4.revealed) {
+      bCross.textContent = '¿AA o Aa? × aa';
+    } else {
+      bCross.textContent = `${state.p1} × ${state.p2}`;
+    }
+
+    const totalShown = state.tray.shown;
+    const target = state.tray.targetN;
+    if (state.anim.active) {
+      bCount.textContent = `Cultivando: ${totalShown} / ${target}`;
+      bCount.className = 'badge';
+    } else if (totalShown > 0) {
+      bCount.textContent = `${totalShown} semilla${totalShown === 1 ? '' : 's'}`;
+      bCount.className = 'badge good';
+    } else {
+      bCount.textContent = '0 semillas';
+      bCount.className = 'badge';
+    }
+
+    if (state.activeTab === 'm2' && !state.anim.active && countM2Filled() < 4) {
+      hint.textContent = 'Toca una casilla «?» del cuadro de Punnett para completarla.';
+    } else if (state.activeTab === 'm4' && !state.m4.revealed) {
+      hint.textContent = state.m4.crossed
+        ? 'Decide en el panel derecho si la planta misteriosa es AA o Aa.'
+        : 'La letra oculta se revela solo después de tu análisis.';
+    } else if (state.traits === 2) {
+      hint.textContent = 'Cruce dihíbrido: color (A/a) y forma (R/r).';
+    } else {
+      hint.textContent = 'Arvejas (Pisum sativum): A (amarilla) domina sobre a (verde).';
+    }
+
+  }
+
+  function updateLegend() {
+    const grid = $('legend-grid');
+    const desc = $('legend-desc');
+    if (!grid) return;
+    const items = [
+      '<span class="legend-item"><span class="swatch" style="background:var(--seed-yellow)"></span>Semilla amarilla (A)</span>',
+      '<span class="legend-item"><span class="swatch" style="background:var(--seed-green)"></span>Semilla verde (aa)</span>',
+      '<span class="legend-item"><span class="allele-chip dom">A</span>Alelo dominante</span>',
+      '<span class="legend-item"><span class="allele-chip">a</span>Alelo recesivo</span>'
+    ];
+    if (state.traits === 2) {
+      items.push(
+        '<span class="legend-item"><span class="allele-chip dom">R</span>Semilla lisa (dominante)</span>',
+        '<span class="legend-item"><span class="allele-chip">r</span>Semilla rugosa (rr)</span>'
+      );
+      if (desc) desc.textContent = 'En el cruce dihíbrido se combinan dos rasgos independientes: color (A/a) y forma (R/r).';
+    } else if (desc) {
+      desc.textContent = 'Los alelos dominantes van en negrita y mayúscula; los recesivos en minúscula.';
+    }
+    grid.innerHTML = items.join('');
+  }
+
+  // ---------- Canvas Drawing Helpers ----------
+  function canvasFont(weight, size, family = fontFamily) {
+    return `${weight} ${Math.max(size, 11 * W / canvasCssWidth)}px ${family}`;
+  }
+
+  function roundRectPath(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawPanelCard(x, y, w, h, r = 12) {
+    ctx.save();
+    ctx.fillStyle = colors.panel;
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1.5;
+    roundRectPath(x, y, w, h, r);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawGenotypePill(cx, cy, text, w = 68, h = 24, fontPx = 13) {
+    ctx.save();
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+
+    // Measure character-by-character so dominant letters (A, R) render bold and recessive (a, r) regular
+    const chars = Array.from(text);
+    const widths = chars.map((ch) => {
+      const isDom = ch === 'A' || ch === 'R';
+      ctx.font = canvasFont(isDom ? 800 : 500, fontPx);
+      return ctx.measureText(ch).width;
+    });
+    const totalW = widths.reduce((a, b) => a + b, 0);
+    w = Math.max(w, totalW + 10);
+    h = Math.max(h, 11 * W / canvasCssWidth + 2);
+    ctx.fillStyle = colors['tag-bg'];
+    ctx.strokeStyle = colors['tag-line'];
+    ctx.lineWidth = 1.4;
+    roundRectPath(cx - w / 2, cy - h / 2, w, h, 7);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = colors['tag-ink'];
+    let cursorX = cx - totalW / 2;
+    for (let i = 0; i < chars.length; i++) {
+      const ch = chars[i];
+      const isDom = ch === 'A' || ch === 'R';
+      ctx.font = canvasFont(isDom ? 800 : 500, fontPx);
+      ctx.fillText(ch, cursorX, cy + 0.5);
+      cursorX += widths[i];
+    }
+    ctx.restore();
+  }
+
+  function drawSeed(cx, cy, r, color, shape = 'lisa', drawHighlight = true) {
+    const fill = color === 'amarilla' ? colors['seed-yellow'] : colors['seed-green'];
+    const stroke = color === 'amarilla' ? colors['seed-yellow-stroke'] : colors['seed-green-stroke'];
+    ctx.save();
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = Math.max(0.8, r * 0.12);
+
+    ctx.beginPath();
+    if (shape === 'rugosa') {
+      const lobes = 10;
+      const steps = 40;
+      for (let i = 0; i <= steps; i++) {
+        const ang = (i / steps) * Math.PI * 2;
+        const wob = 1 + 0.14 * Math.sin(ang * lobes) + 0.06 * Math.cos(ang * 3);
+        const px = cx + Math.cos(ang) * r * wob;
+        const py = cy + Math.sin(ang) * r * wob;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      if (r >= 6) {
+        ctx.strokeStyle = stroke;
+        ctx.globalAlpha = 0.55;
+        ctx.lineWidth = Math.max(0.8, r * 0.09);
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.42, cy - r * 0.15);
+        ctx.quadraticCurveTo(cx, cy + r * 0.1, cx + r * 0.4, cy - r * 0.25);
+        ctx.moveTo(cx - r * 0.3, cy + r * 0.32);
+        ctx.quadraticCurveTo(cx + r * 0.08, cy + r * 0.12, cx + r * 0.36, cy + r * 0.3);
+        ctx.stroke();
+      }
+    } else {
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      if (drawHighlight && r >= 5) {
+        ctx.fillStyle = 'rgba(255,255,255,0.42)';
+        ctx.beginPath();
+        ctx.ellipse(cx - r * 0.32, cy - r * 0.32, r * 0.28, r * 0.16, -0.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawPlant(cx, baseY, genotype, roleLabel, hideGenotype) {
+    const ph = phenotypeOf(genotype);
+    // Role label safely inside card top
+    ctx.fillStyle = colors.muted;
+    ctx.font = canvasFont(650, 11);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(roleLabel, cx, 56);
+
+    // Stem & leaves
+    ctx.save();
+    ctx.strokeStyle = colors['plant-green'];
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - 10, baseY - 22);
+    ctx.quadraticCurveTo(cx - 14, baseY - 56, cx - 8, baseY - 88);
+    ctx.stroke();
+
+    // Left & right leaves
+    ctx.fillStyle = colors['plant-leaf'];
+    ctx.beginPath();
+    ctx.ellipse(cx - 24, baseY - 46, 13, 6.5, -0.45, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(cx + 6, baseY - 62, 13, 6.5, 0.45, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Pea flower at top of stem
+    ctx.fillStyle = '#f8fafc';
+    ctx.strokeStyle = colors['tag-line'];
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(cx - 8, baseY - 92, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Small green pea pod
+    ctx.fillStyle = colors['plant-green'];
+    ctx.beginPath();
+    ctx.ellipse(cx + 6, baseY - 40, 12, 5, -0.65, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Terracotta pot
+    ctx.fillStyle = colors.pot;
+    ctx.beginPath();
+    ctx.moveTo(cx - 28, baseY - 24);
+    ctx.lineTo(cx + 12, baseY - 24);
+    ctx.lineTo(cx + 6, baseY);
+    ctx.lineTo(cx - 22, baseY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillRect(cx - 31, baseY - 28, 46, 6);
+    ctx.restore();
+
+    // Large visible phenotype seed badge next to plant
+    const seedX = cx + 34;
+    const seedY = baseY - 62;
+    drawSeed(seedX, seedY, 16, ph.color, ph.shape || 'lisa', true);
+    // White genotype tag under pot (masked in Mission 4 until revealed!)
+    const tagText = hideGenotype ? '¿AA o Aa?' : genotype;
+    const tagW = hideGenotype ? 88 : (genotype.length === 4 ? 76 : 56);
+    drawGenotypePill(cx, baseY + 15, tagText, tagW, 24, hideGenotype ? 11.5 : 13);
+
+    ctx.fillStyle = colors.muted;
+    ctx.font = canvasFont(600, 11);
+    ctx.fillText(ph.label, cx, baseY + 38);
+  }
+
+  function drawGameteCircle(cx, cy, r, label, isHighlighted) {
+    ctx.save();
+    ctx.fillStyle = colors['tag-bg'];
+    ctx.strokeStyle = isHighlighted ? colors.bad : colors['tag-line'];
+    ctx.lineWidth = isHighlighted ? 2.8 : 1.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = colors['tag-ink'];
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center';
+    if (label === '?') {
+      ctx.font = canvasFont(700, 14);
+      ctx.fillText('?', cx, cy + 0.5);
+    } else if (label.length === 1) {
+      const isDom = label === 'A' || label === 'R';
+      ctx.font = canvasFont(isDom ? 800 : 500, 14);
+      ctx.fillText(label, cx, cy + 0.5);
+    } else {
+      ctx.font = canvasFont(700, 11.5);
+      ctx.fillText(label, cx, cy + 0.5);
+    }
+    ctx.restore();
+  }
+
+  function drawParentsPanel() {
+    drawPanelCard(16, 42, 408, 174);
+    const hideP1 = state.activeTab === 'm4' && !state.m4.revealed;
+    const label1 = state.activeTab === 'm4' ? 'Planta misteriosa' : 'Progenitor 1';
+    const label2 = state.activeTab === 'm4' ? 'Probador (verde)' : 'Progenitor 2';
+
+    drawPlant(110, 166, state.p1, label1, hideP1);
+    drawPlant(322, 166, state.p2, label2, false);
+
+    ctx.fillStyle = colors.muted;
+    ctx.font = canvasFont(700, 24);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('×', 220, 126);
+  }
+
+  function drawPunnettPanel() {
+    drawPanelCard(16, 226, 408, 240);
+
+    const sq = punnett(state.p1, state.p2);
+    const isM4Hidden = state.activeTab === 'm4' && !state.m4.revealed;
+    const isM2 = state.activeTab === 'm2';
+
+    if (sq.traits === 1) {
+      ctx.fillStyle = colors.muted;
+      ctx.font = canvasFont(700, 12);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Cuadro de Punnett', 28, 242);
+
+      const gx = 138;
+      const colGameteY = 276;
+      const gy = 299;
+      const cw = 118;
+      const ch = 76;
+      const rGam = isM4Hidden ? ['?', '?'] : sq.rowGametes;
+      const cGam = sq.colGametes;
+
+      // Subtle labels for P1 / P2 axes with zero overlap
+      ctx.fillStyle = colors.muted;
+      ctx.font = canvasFont(650, 11);
+      ctx.textAlign = 'center';
+      ctx.fillText('P1', 56, gy + ch);
+      ctx.fillText('P2', gx - 24, colGameteY);
+
+      // Row gamete circles (from P1)
+      for (let r = 0; r < 2; r++) {
+        const cy = gy + r * ch + ch / 2;
+        const hi = state.punnettHighlight && state.punnettHighlight.row === r;
+        drawGameteCircle(94, cy, 17, rGam[r], hi);
+      }
+
+      // Col gamete circles (from P2)
+      for (let c = 0; c < 2; c++) {
+        const cx = gx + c * cw + cw / 2;
+        const hi = state.punnettHighlight && state.punnettHighlight.col === c;
+        drawGameteCircle(cx, colGameteY, 17, cGam[c], hi);
+      }
+
+      // Cells
+      for (let r = 0; r < 2; r++) {
+        for (let c = 0; c < 2; c++) {
+          const x = gx + c * cw;
+          const y = gy + r * ch;
+          const cell = sq.grid[r][c];
+
+          let cellGenotype = null;
+          if (isM2) {
+            cellGenotype = state.m2.filled[r][c];
+          } else if (state.punnettRevealed && !isM4Hidden) {
+            cellGenotype = cell.genotype;
+          }
+
+          const isSelectedM2 = isM2 && !cellGenotype && state.m2.selected && state.m2.selected.row === r && state.m2.selected.col === c;
+
+          ctx.save();
+          ctx.fillStyle = isSelectedM2
+            ? (isDarkEffective() ? '#1d3625' : '#eaf7ee')
+            : colors['tray-bg'];
+          ctx.strokeStyle = isSelectedM2 ? colors.accent : colors.line;
+          ctx.lineWidth = isSelectedM2 ? 2.5 : 1.4;
+          roundRectPath(x + 3, y + 3, cw - 6, ch - 6, 9);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          if (cellGenotype) {
+            const ph = phenotypeOf(cellGenotype);
+            drawSeed(x + 32, y + ch / 2, 15, ph.color, 'lisa', true);
+            drawGenotypePill(x + 80, y + ch / 2, cellGenotype, 48, 24, 13);
+          } else {
+            ctx.fillStyle = isSelectedM2 ? colors.accent : colors.muted;
+            ctx.font = canvasFont(700, 20);
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('?', x + cw / 2, y + ch / 2 - (isSelectedM2 ? 12 : 0));
+            if (isSelectedM2) {
+              ctx.font = canvasFont(650, 10.5);
+              ctx.fillText(canvasCssWidth < 500 ? 'Elige' : 'Elige abajo', x + cw / 2, y + ch / 2 + 17);
+            }
+          }
+
+          if (isM2) {
+            hitTargets.push({ type: 'm2-cell', row: r, col: c, box: { x: x + 3, y: y + 3, w: cw - 6, h: ch - 6 } });
+          }
+        }
+      }
+
+      // Gamete glide indicator during early phase of animation
+      if (state.anim.active && state.anim.elapsed < state.anim.gametePhase) {
+        const t = clamp(state.anim.elapsed / state.anim.gametePhase, 0, 1);
+        for (let r = 0; r < 2; r++) {
+          for (let c = 0; c < 2; c++) {
+            const tx = gx + c * cw + cw / 2;
+            const ty = gy + r * ch + ch / 2;
+            const sx1 = 94 + (tx - 94) * t;
+            const sy1 = gy + r * ch + ch / 2;
+            const sx2 = gx + c * cw + cw / 2;
+            const sy2 = colGameteY + (ty - colGameteY) * t;
+            ctx.save();
+            ctx.globalAlpha = 1 - t * 0.45;
+            drawGameteCircle(sx1, sy1, 10, rGam[r], false);
+            drawGameteCircle(sx2, sy2, 10, cGam[c], false);
+            ctx.restore();
+          }
+        }
+      }
+      return;
+    }
+
+    // 4x4 Dihybrid Punnett Square (Libre mode)
+    ctx.fillStyle = colors.muted;
+    ctx.font = canvasFont(700, 11);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Punnett 4×4', 26, 238);
+
+    const gx = 92;
+    const gy = 276;
+    const cw = 78;
+    const ch = 44;
+
+    for (let r = 0; r < 4; r++) {
+      const cy = gy + r * ch + ch / 2;
+      drawGenotypePill(56, cy, sq.rowGametes[r], 44, 22, 11);
+    }
+    for (let c = 0; c < 4; c++) {
+      const cx = gx + c * cw + cw / 2;
+      drawGenotypePill(cx, 261, sq.colGametes[c], 44, 20, 11);
+    }
+
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) {
+        const x = gx + c * cw;
+        const y = gy + r * ch;
+        const cell = sq.grid[r][c];
+        ctx.save();
+        ctx.fillStyle = colors['tray-bg'];
+        ctx.strokeStyle = colors.line;
+        ctx.lineWidth = 1;
+        roundRectPath(x + 2, y + 2, cw - 4, ch - 4, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        if (canvasCssWidth < 600) {
+          drawSeed(x + cw / 2, y + 9, 5, cell.color, cell.shape || 'lisa', false);
+          drawGenotypePill(x + cw / 2, y + 28, cell.genotype, 46, 20, 10.5);
+        } else {
+          drawSeed(x + 14, y + ch / 2, 7.5, cell.color, cell.shape || 'lisa', false);
+          drawGenotypePill(x + 48, y + ch / 2, cell.genotype, 46, 20, 10.5);
+        }
+      }
+    }
+  }
+
+  function drawTrayPanel() {
+    drawPanelCard(438, 42, 446, 274);
+    ctx.fillStyle = colors.muted;
+    ctx.font = canvasFont(700, 12);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(canvasCssWidth < 600 ? 'Descendencia' : 'Bandeja de semillas (descendencia)', 454, 60);
+
+    ctx.fillStyle = colors.accent;
+    ctx.font = canvasFont(700, 12, dataFont);
+    ctx.textAlign = 'right';
+    ctx.fillText(`${state.tray.shown} / ${state.tray.targetN}`, 868, 60);
+
+    // Tray inner dish
+    const tx = 454;
+    const ty = 78;
+    const tw = 414;
+    const th = 222;
+    ctx.save();
+    ctx.fillStyle = colors['tray-bg'];
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1.4;
+    roundRectPath(tx, ty, tw, th, 10);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    const shown = state.tray.shown;
+    if (shown === 0) {
+      ctx.fillStyle = colors.muted;
+      ctx.font = canvasFont(600, 13);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const msg = state.anim.active
+        ? 'Formando gametos y cruzando…'
+        : 'Presiona el botón de cruce para cultivar semillas';
+      const captions = canvasCssWidth < 600
+        ? (state.anim.active ? ['Formando gametos', 'y cruzando…'] : ['Presiona el botón de cruce', 'para cultivar semillas'])
+        : [msg];
+      captions.forEach((line, i) => ctx.fillText(line, tx + tw / 2, ty + th / 2 + (i - (captions.length - 1) / 2) * 34));
+      return;
+    }
+
+    const total = state.tray.items.length;
+    let cols = 5;
+    let rows = 4;
+    let r = 16;
+    if (total <= 4) {
+      cols = 4; rows = 1; r = 24;
+    } else if (total <= 20) {
+      cols = 5; rows = 4; r = 15.5;
+    } else if (total <= 40) {
+      cols = 8; rows = 5; r = 12.5;
+    } else if (total <= 100) {
+      cols = 10; rows = 10; r = 8.2;
+    } else {
+      cols = 40; rows = 25; r = 3.6;
+    }
+
+    const padX = total > 100 ? 10 : 18;
+    const padY = total > 100 ? 8 : 16;
+    const cellW = (tw - padX * 2) / cols;
+    const cellH = (th - padY * 2) / rows;
+
+    for (let i = 0; i < shown; i++) {
+      const it = state.tray.items[i];
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      const cx = tx + padX + col * cellW + cellW / 2;
+      const cy = ty + padY + row * cellH + cellH / 2 - (total <= 4 ? 10 : 0);
+
+      let popScale = 1;
+      if (!reduceMotion.matches && total <= 100) {
+        const age = state.tray.popAges[i] || 0;
+        const p = clamp(age / 0.3, 0, 1);
+        popScale = p < 1 ? easeOutBack(p) : 1;
+      }
+
+      drawSeed(cx, cy, r * popScale, it.color, it.shape || 'lisa', total <= 100);
+
+      if (total <= 4 && !state.hideTrayGenotypes) {
+        drawGenotypePill(cx, cy + 38, it.genotype, 44, 22, 12);
+      }
+    }
+  }
+
+  function observedCounts() {
+    const counts = state.traits === 1
+      ? { amarilla: 0, verde: 0 }
+      : { 'amarilla lisa': 0, 'amarilla rugosa': 0, 'verde lisa': 0, 'verde rugosa': 0 };
+    for (let i = 0; i < state.tray.shown; i++) {
+      const it = state.tray.items[i];
+      counts[it.phenotype] = (counts[it.phenotype] || 0) + 1;
+    }
+    return counts;
+  }
+
+  function chartTrack(rows, labelX, weight, size, countSize) {
+    ctx.font = canvasFont(weight, size);
+    const labelW = Math.max(...rows.map((row) => ctx.measureText(row.label).width));
+    ctx.font = canvasFont(700, countSize, dataFont);
+    const countW = ctx.measureText('1000 (100 %)').width;
+    const start = labelX + labelW + 10;
+    return [start, Math.max(0, 868 - countW - 10 - start)];
+  }
+
+  function drawChartPanel() {
+    drawPanelCard(438, 326, 446, 140);
+    const counts = observedCounts();
+    const total = state.tray.shown;
+    const isM4Hidden = state.activeTab === 'm4' && !state.m4.revealed;
+
+    ctx.fillStyle = colors.muted;
+    ctx.font = canvasFont(700, 12);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    const compact = canvasCssWidth < 600;
+    ctx.fillText(compact ? 'Conteo' : 'Conteo observado', 454, 344);
+
+    if (total > 0 && state.traits === 1) {
+      ctx.fillStyle = colors.accent;
+      ctx.font = canvasFont(700, 12, dataFont);
+      ctx.textAlign = 'right';
+      const ratio = formatRatio(counts.amarilla, counts.verde);
+      ctx.fillText(compact ? ratio : `Proporción: ${ratio}`, 868, 344);
+    }
+
+    const exp = (!isM4Hidden && (state.punnettRevealed || state.activeTab === 'libre'))
+      ? cross(state.p1, state.p2).phenotypes
+      : null;
+
+    if (state.traits === 1) {
+      const rows = [
+        { key: 'amarilla', label: 'Amarillas', color: colors['seed-yellow'], stroke: colors['seed-yellow-stroke'], y: 376 },
+        { key: 'verde', label: 'Verdes', color: colors['seed-green'], stroke: colors['seed-green-stroke'], y: 422 }
+      ];
+      const [trackX, trackW] = chartTrack(rows, 476, 650, 13, 12);
+      const barH = 22;
+      const maxVal = Math.max(1, total);
+
+      for (const row of rows) {
+        const val = counts[row.key] || 0;
+        drawSeed(462, row.y, 7, row.key === 'amarilla' ? 'amarilla' : 'verde', 'lisa', false);
+        ctx.fillStyle = colors.ink;
+        ctx.font = canvasFont(650, 13);
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(row.label, 476, row.y);
+
+        // Track
+        ctx.fillStyle = colors['tray-bg'];
+        ctx.strokeStyle = colors.line;
+        ctx.lineWidth = 1;
+        roundRectPath(trackX, row.y - barH / 2, trackW, barH, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // Fill
+        const wFill = total > 0 ? Math.max(val > 0 ? 6 : 0, (val / maxVal) * trackW) : 0;
+        if (wFill > 0) {
+          ctx.fillStyle = row.color;
+          roundRectPath(trackX, row.y - barH / 2, wFill, barH, 6);
+          ctx.fill();
+        }
+
+        // Expected dashed marker (only when non-spoilery)
+        if (exp && exp[row.key] !== undefined && total > 0) {
+          const ex = trackX + exp[row.key] * trackW;
+          ctx.save();
+          ctx.strokeStyle = colors.ink;
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([3, 2]);
+          ctx.beginPath();
+          ctx.moveTo(ex, row.y - barH / 2 - 3);
+          ctx.lineTo(ex, row.y + barH / 2 + 3);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.fillStyle = colors.ink;
+        ctx.font = canvasFont(700, 12, dataFont);
+        ctx.textAlign = 'right';
+        ctx.fillText(`${val} (${formatPct(val, total)})`, 868, row.y);
+      }
+      return;
+    }
+
+    // 4 bars for Dihybrid (Libre 2 traits)
+    const rows = [
+      { key: 'amarilla lisa', label: canvasCssWidth < 395 ? 'Amar. lisa' : 'Amarilla lisa', c: 'amarilla', s: 'lisa', y: 368 },
+      { key: 'amarilla rugosa', label: canvasCssWidth < 395 ? 'Amar. rugosa' : 'Amarilla rugosa', c: 'amarilla', s: 'rugosa', y: 394 },
+      { key: 'verde lisa', label: 'Verde lisa', c: 'verde', s: 'lisa', y: 420 },
+      { key: 'verde rugosa', label: 'Verde rugosa', c: 'verde', s: 'rugosa', y: 446 }
+    ];
+    const [trackX, trackW] = chartTrack(rows, 470, 600, 11.5, 11.5);
+    const barH = 16;
+    const maxVal = Math.max(1, total);
+
+    for (const row of rows) {
+      const val = counts[row.key] || 0;
+      drawSeed(458, row.y, 5.5, row.c, row.s, false);
+      ctx.fillStyle = colors.ink;
+      ctx.font = canvasFont(600, 11.5);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(row.label, 470, row.y);
+
+      ctx.fillStyle = colors['tray-bg'];
+      ctx.strokeStyle = colors.line;
+      ctx.lineWidth = 1;
+      roundRectPath(trackX, row.y - barH / 2, trackW, barH, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      const wFill = total > 0 ? Math.max(val > 0 ? 5 : 0, (val / maxVal) * trackW) : 0;
+      if (wFill > 0) {
+        ctx.fillStyle = row.c === 'amarilla' ? colors['seed-yellow'] : colors['seed-green'];
+        roundRectPath(trackX, row.y - barH / 2, wFill, barH, 5);
+        ctx.fill();
+      }
+
+      if (exp && exp[row.key] !== undefined && total > 0) {
+        const ex = trackX + exp[row.key] * trackW;
+        ctx.save();
+        ctx.strokeStyle = colors.ink;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([3, 2]);
+        ctx.beginPath();
+        ctx.moveTo(ex, row.y - barH / 2 - 2);
+        ctx.lineTo(ex, row.y + barH / 2 + 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.fillStyle = colors.ink;
+      ctx.font = canvasFont(700, 11.5, dataFont);
+      ctx.textAlign = 'right';
+      ctx.fillText(`${val} (${formatPct(val, total)})`, 868, row.y);
+    }
+  }
+
+  function drawConfetti() {
+    const palette = [colors.star, colors.accent, colors.good, colors['seed-yellow'], colors['seed-green']];
+    for (const c of state.confetti) {
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.a);
+      ctx.fillStyle = palette[c.colorIdx % palette.length];
+      ctx.globalAlpha = Math.max(0, c.life);
+      ctx.fillRect(-6, -3, 12, 6);
+      ctx.restore();
+    }
+  }
+
+  function draw() {
+    hitTargets = [];
+    ctx.setTransform(sim.width / W, 0, 0, sim.height / H, 0, 0);
+    ctx.fillStyle = colors['stage-bg'];
+    ctx.fillRect(0, 0, W, H);
+
+    // Top stage title & live cross header
+    ctx.fillStyle = colors.ink;
+    ctx.font = canvasFont(700, 14.5);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    const crossText = (state.activeTab === 'm4' && !state.m4.revealed)
+      ? (canvasCssWidth < 680 ? 'Cruce de prueba: ¿AA o Aa? × aa' : 'Cruce de prueba: planta misteriosa (¿AA o Aa?) × planta verde (aa)')
+      : `Cruce actual: ${state.p1} × ${state.p2}`;
+    ctx.fillText(crossText, 20, 21);
+
+    ctx.fillStyle = colors.muted;
+    ctx.font = canvasFont(650, 12);
+    ctx.textAlign = 'right';
+    const rightStatus = state.anim.active
+      ? `Cultivando… (${state.anim.dur.toFixed(1).replace('.', ',')} s)`
+      : (state.traits === 2 ? 'Dihíbrido (4×4)' : 'Monohíbrido (2×2)');
+    ctx.fillText(rightStatus, W - 20, 21);
+
+    drawParentsPanel();
+    drawPunnettPanel();
+    drawTrayPanel();
+    drawChartPanel();
+    drawConfetti();
+  }
+
+  // ---------- Celebration & Toast ----------
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  function celebrate() {
+    if (reduceMotion.matches) return;
+    for (let i = 0; i < 80; i++) {
+      state.confetti.push({
+        x: W / 2 + (Math.random() - 0.5) * 260,
+        y: H * 0.35,
+        vx: (Math.random() - 0.5) * 650,
+        vy: -180 - Math.random() * 420,
+        a: Math.random() * 6,
+        va: (Math.random() - 0.5) * 11,
+        life: 1.5,
+        colorIdx: i
+      });
+    }
+    ensureLoop();
+  }
+
+  function updateConfetti(realDt) {
+    for (const c of state.confetti) {
+      c.vy += 850 * realDt;
+      c.x += c.vx * realDt;
+      c.y += c.vy * realDt;
+      c.a += c.va * realDt;
+      c.life -= realDt * 0.85;
+    }
+    state.confetti = state.confetti.filter((c) => c.life > 0 && c.y < H + 30);
+  }
+
+  // ---------- Animation Loop (fixed step, stops while idle) ----------
+  function isSimAnimating() {
+    if (state.anim.active) return true;
+    for (let i = 0; i < state.tray.shown; i++) {
+      if ((state.tray.popAges[i] || 0) < 0.45) return true;
+    }
+    return false;
+  }
+
+  function needsAnimation() {
+    return isSimAnimating() || state.confetti.length > 0 || state.dirty;
+  }
+
+  function ensureLoop() {
+    if (rafId) return;
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function loop(now) {
+    rafId = 0;
+    const realDt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+    lastTime = now;
+
+    if (isSimAnimating()) {
+      simAcc += realDt;
+      let steps = 0;
+      while (simAcc >= STEP && steps < 12) {
+        stepSim(STEP);
+        simAcc -= STEP;
+        steps++;
+      }
+      if (steps >= 12) simAcc = 0;
+      state.dirty = true;
+    } else {
+      simAcc = 0;
+    }
+
+    if (state.confetti.length > 0) {
+      updateConfetti(realDt);
+      state.dirty = true;
+    }
+
+    if (state.dirty) {
+      draw();
+      state.dirty = false;
+    }
+
+    if (needsAnimation()) {
+      rafId = requestAnimationFrame(loop);
+    }
+  }
+
+  // ---------- UI Rendering (context-specific controls per mission) ----------
+  function renderActivePanel() {
+    if (state.activeTab === 'libre') {
+      renderLibrePanel();
+      return;
+    }
+
+    const m = MISSIONS.find((x) => x.id === state.activeTab) || MISSIONS[0];
+    const p = prog(m.id);
+    const stars = starsFor(m);
+
+    const optHtml = (list, picked, correct, action, reveal) => list.map((o, i) => {
+      let cls = 'opt';
+      if (picked === i) cls += ' picked';
+      if (reveal && picked === i) cls += i === correct ? ' right' : ' wrong';
+      return `<button class="${cls}" type="button" data-action="${action}" data-id="${m.id}" data-i="${i}" ${picked !== null ? 'disabled' : ''}>${o}</button>`;
+    }).join('');
+
+    let body = `<div class="mission-head">
+      <div><div class="mission-kicker">${m.kicker}</div><h3>${m.title}</h3></div>
+      <div class="stars" aria-label="${stars.filter(Boolean).length} de ${stars.length} estrellas">${stars.map((s) => STAR.replace('<svg', `<svg class="${s ? 'on' : ''}"`)).join('')}</div>
+    </div>`;
+
+    body += `<p class="mission-q">${m.ask}</p>`;
+    body += `<div class="opts">${optHtml(m.options, p.pred, m.correct, 'pred', p.done)}</div>`;
+
+    if (!p.done) {
+      const canAct = p.pred !== null;
+      const busy = state.anim.active;
+
+      if (m.id === 'm1') {
+        const label = busy ? 'Cruzando… (5 s)' : m.actionLabel;
+        body += `<div class="actions">
+          <button class="btn" type="button" data-action="setup" data-id="m1">Preparar experimento</button>
+          <button class="btn primary" type="button" data-action="run-m1" data-id="m1" ${canAct && !busy ? '' : 'disabled'}>${label}</button>
+        </div>`;
+        if (!canAct) {
+          body += `<p class="gate-reason">Elige una predicción arriba para activar «${m.actionLabel}».</p>`;
+        }
+      } else if (m.id === 'm2') {
+        const filled = countM2Filled();
+        const sqDone = filled === 4;
+        const sel = state.m2.selected || firstEmptyM2Cell();
+        const sq = punnett('Aa', 'Aa');
+
+        const runLabel = busy ? 'Cultivando… (5,5 s)' : m.actionLabel;
+        body += `<div class="actions">
+          <button class="btn" type="button" data-action="setup" data-id="m2">Preparar experimento</button>
+          <button class="btn primary" type="button" data-action="run-m2" data-id="m2" ${canAct && sqDone && !busy ? '' : 'disabled'}>${runLabel}</button>
+        </div>`;
+
+        if (!sqDone && sel) {
+          const rGam = sq.rowGametes[sel.row];
+          const cGam = sq.colGametes[sel.col];
+          body += `<div class="ctrl-box">
+            <div class="ctrl-label"><span>Casilla ${sel.row + 1},${sel.col + 1} (gametos ${rGam} y ${cGam})</span><span>${filled} / 4</span></div>
+            <div class="seg-3">
+              <button class="btn" type="button" data-action="m2-cell" data-id="m2" data-g="AA" ${canAct ? '' : 'disabled'}>AA</button>
+              <button class="btn" type="button" data-action="m2-cell" data-id="m2" data-g="Aa" ${canAct ? '' : 'disabled'}>Aa</button>
+              <button class="btn" type="button" data-action="m2-cell" data-id="m2" data-g="aa" ${canAct ? '' : 'disabled'}>aa</button>
+            </div>
+          </div>`;
+        }
+        if (state.m2.hint) {
+          body += `<div class="hint-box">${state.m2.hint}</div>`;
+        }
+        if (!canAct) {
+          body += '<p class="gate-reason">Elige una predicción arriba para completar el cuadro y cultivar.</p>';
+        } else if (!sqDone) {
+          body += '<p class="gate-reason">Completa las 4 casillas del cuadro de Punnett para cultivar las 100 semillas.</p>';
+        }
+      } else if (m.id === 'm3') {
+        const sCount = state.m3.smallRuns.length;
+        const smallLabel = busy && state.anim.kind === 'm3-4' ? 'Cultivando 4…' : `Cultivar 4 semillas (${Math.min(sCount, 3)}/3)`;
+        const largeLabel = busy && state.anim.kind === 'm3-1000' ? 'Cultivando 1000…' : 'Cultivar 1000 semillas (6 s)';
+        body += `<div class="actions actions-samples">
+          <button class="btn" type="button" data-action="setup" data-id="m3">Preparar experimento</button>
+          <button class="btn primary" type="button" data-action="run-m3-4" data-id="m3" ${canAct && !busy ? '' : 'disabled'}>${smallLabel}</button>
+          <button class="btn primary" type="button" data-action="run-m3-1000" data-id="m3" ${canAct && !busy ? '' : 'disabled'}>${largeLabel}</button>
+        </div>`;
+        if (!canAct) {
+          body += '<p class="gate-reason">Elige una predicción arriba para cultivar las muestras.</p>';
+        }
+        if (sCount > 0 || state.m3.largeRun) {
+          body += renderM3Table();
+        }
+      } else if (m.id === 'm4') {
+        const runLabel = busy ? 'Cruzando… (5,5 s)' : m.actionLabel;
+        body += `<div class="actions">
+          <button class="btn" type="button" data-action="setup" data-id="m4">Preparar experimento</button>
+          <button class="btn primary" type="button" data-action="run-m4" data-id="m4" ${canAct && !busy ? '' : 'disabled'}>${runLabel}</button>
+        </div>`;
+        if (!canAct) {
+          body += `<p class="gate-reason">Elige una predicción arriba para activar «${m.actionLabel}».</p>`;
+        }
+        if (state.m4.crossed && !state.m4.revealed) {
+          body += `<div class="ctrl-box">
+            <div class="ctrl-label"><span>¿Cuál es el genotipo de la planta amarilla?</span></div>
+            <div class="seg-2">
+              <button class="btn" type="button" data-action="m4-guess" data-id="m4" data-g="AA">Es AA (pura)</button>
+              <button class="btn" type="button" data-action="m4-guess" data-id="m4" data-g="Aa">Es Aa (híbrida)</button>
+            </div>
+          </div>`;
+        }
+        if (state.m4.hint) {
+          body += `<div class="hint-box">${state.m4.hint}</div>`;
+        }
+      }
+
+      body += `<div class="goal">${m.goalText()}</div>`;
+    } else {
+      const ok = p.pred === m.correct;
+      if (m.id === 'm3') {
+        body += renderM3Table();
+      }
+      body += `<div class="reveal">
+        <div class="verdict ${ok ? 'good' : 'bad'}">${ok ? '¡Tu predicción coincidió con el modelo!' : 'El modelo mostró otra cosa: así se aprende.'}</div>
+        <p class="why"><strong>Compara con el modelo:</strong> ${m.explain}</p>`;
+      if (m.follow) {
+        body += `<p class="mission-q"><strong>Pregunta extra:</strong> ${m.follow.ask}</p>
+          <div class="opts">${optHtml(m.follow.options, p.fol, m.follow.correct, 'fol', true)}</div>`;
+        if (p.fol !== null) body += `<p class="why">${m.follow.feedback}</p>`;
+      }
+      const nextIdx = MISSIONS.findIndex((x) => x.id === m.id) + 1;
+      const nextM = MISSIONS[nextIdx];
+      body += `<div class="actions">
+        ${nextM ? `<button class="btn primary" type="button" data-action="goto" data-id="${nextM.id}">Siguiente: ${nextM.tab}</button>` : ''}
+        <button class="btn" type="button" data-action="replay" data-id="${m.id}">Repetir misión</button>
+      </div></div>`;
+    }
+
+    $('active-panel').innerHTML = body;
+  }
+
+  function renderM3Table() {
+    const rows = state.m3.smallRuns.map((r, i) =>
+      `<tr><td>4 semillas (#${i + 1})</td><td>${r.yellow}</td><td>${r.green}</td><td>${formatRatio(r.yellow, r.green)}</td></tr>`
+    );
+    if (state.m3.largeRun) {
+      const lr = state.m3.largeRun;
+      rows.push(`<tr><td><strong>1000 semillas</strong></td><td><strong>${lr.yellow}</strong></td><td><strong>${lr.green}</strong></td><td><strong>${formatRatio(lr.yellow, lr.green)}</strong></td></tr>`);
+      rows.push(`<tr><td>Mendel real (F2)</td><td>6022</td><td>2001</td><td>3,01 : 1</td></tr>`);
+    }
+    return `<div class="table-wrap"><table class="runs"><thead><tr><th>Muestra</th><th>Amar.</th><th>Verd.</th><th>Proporción</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+  }
+
+  function renderLibrePanel() {
+    const busy = state.anim.active;
+    const p1 = state.traits === 1 ? state.libre.p1Color : state.libre.p1Color + state.libre.p1Shape;
+    const p2 = state.traits === 1 ? state.libre.p2Color : state.libre.p2Color + state.libre.p2Shape;
+    const exp = cross(p1, p2);
+    const obs = observedCounts();
+    const shown = state.tray.shown;
+
+    const btnList = (vals, cur, action, extraAttr) => vals.map((v) =>
+      `<button class="btn" type="button" data-action="${action}" data-id="libre" ${extraAttr}="${v}" aria-pressed="${cur === v}" ${busy ? 'disabled' : ''}>${v}</button>`
+    ).join('');
+
+    let shapeControls = '';
+    if (state.traits === 2) {
+      shapeControls = `
+        <div class="ctrl-row">
+          <div class="ctrl-label"><span>Progenitor 1 · Forma (R/r)</span></div>
+          <div class="seg-3">${btnList(['RR', 'Rr', 'rr'], state.libre.p1Shape, 'libre-p1-shape', 'data-g')}</div>
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-label"><span>Progenitor 2 · Forma (R/r)</span></div>
+          <div class="seg-3">${btnList(['RR', 'Rr', 'rr'], state.libre.p2Shape, 'libre-p2-shape', 'data-g')}</div>
+        </div>`;
+    }
+
+    const keys = state.traits === 1
+      ? ['amarilla', 'verde']
+      : ['amarilla lisa', 'amarilla rugosa', 'verde lisa', 'verde rugosa'];
+
+    const compareRows = keys.map((k) => {
+      const expFrac = exp.phenotypes[k] || 0;
+      const expRaw = expFrac * state.libre.n;
+      const expCountStr = Number.isInteger(expRaw) ? String(expRaw) : expRaw.toFixed(1).replace('.', ',');
+      const obsCount = shown > 0 ? (obs[k] || 0) : 0;
+      return `<tr><td>${k}</td><td>${expCountStr} (${formatPct(Math.round(expFrac * 1000), 1000)})</td><td>${shown > 0 ? `${obsCount} (${formatPct(obsCount, shown)})` : '—'}</td></tr>`;
+    }).join('');
+
+    const body = `<div class="mission-head">
+        <div><div class="mission-kicker">Exploración libre</div><h3>Laboratorio libre</h3></div>
+      </div>
+      <p class="mission-q">Elige 1 o 2 rasgos, los genotipos de ambos padres y cuántos hijos cultivar.</p>
+      <div class="actions">
+        <button class="btn" type="button" data-action="libre-clear" data-id="libre">Limpiar bandeja</button>
+        <button class="btn primary" type="button" data-action="run-libre" data-id="libre" ${busy ? 'disabled' : ''}>${busy ? 'Cultivando…' : `Cruzar y cultivar ${state.libre.n}`}</button>
+        ${state.traits === 2 ? `<button class="btn" type="button" data-action="libre-dihybrid" data-id="libre" ${busy ? 'disabled' : ''}>AaRr × AaRr</button>` : ''}
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-label"><span>Rasgos a cruzar</span></div>
+        <div class="seg-2">
+          <button class="btn" type="button" data-action="libre-traits" data-id="libre" data-traits="1" aria-pressed="${state.traits === 1}" ${busy ? 'disabled' : ''}>1 rasgo (2×2)</button>
+          <button class="btn" type="button" data-action="libre-traits" data-id="libre" data-traits="2" aria-pressed="${state.traits === 2}" ${busy ? 'disabled' : ''}>2 rasgos (4×4)</button>
+        </div>
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-label"><span>Progenitor 1 · Color (A/a)</span></div>
+        <div class="seg-3">${btnList(['AA', 'Aa', 'aa'], state.libre.p1Color, 'libre-p1-color', 'data-g')}</div>
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-label"><span>Progenitor 2 · Color (A/a)</span></div>
+        <div class="seg-3">${btnList(['AA', 'Aa', 'aa'], state.libre.p2Color, 'libre-p2-color', 'data-g')}</div>
+      </div>
+      ${shapeControls}
+      <div class="ctrl-row">
+        <div class="ctrl-label"><span>Cantidad de hijos</span></div>
+        <div class="seg-4">${btnList([4, 20, 100, 1000], state.libre.n, 'libre-n', 'data-n')}</div>
+      </div>
+      <div class="table-wrap"><table class="runs"><thead><tr><th>Fenotipo</th><th>Esperado</th><th>Observado</th></tr></thead><tbody>${compareRows}</tbody></table></div>`;
+
+    $('active-panel').innerHTML = body;
+  }
+
+  function renderMissionUI() {
+    let totalStars = 0;
+    for (const m of MISSIONS) {
+      totalStars += starsFor(m).filter(Boolean).length;
+    }
+    $('score').textContent = `${totalStars} / ${TOTAL_STARS}`;
+
+    const tabs = MISSIONS.map((m) => {
+      const p = prog(m.id);
+      const active = state.activeTab === m.id;
+      const compactLabel = (m.compactTab || m.tab).replace(' · ', '&nbsp;· ');
+      return `<button class="tab ${active ? 'active' : ''} ${p.done ? 'done-tab' : ''}" type="button" role="tab" aria-selected="${active}" data-tab="${m.id}"><span class="tab-full">${m.tab}</span><span class="tab-compact">${compactLabel}</span></button>`;
+    });
+    tabs.push(`<button class="tab ${state.activeTab === 'libre' ? 'active' : ''}" type="button" role="tab" aria-selected="${state.activeTab === 'libre'}" data-tab="libre">Libre</button>`);
+    $('mission-tabs').innerHTML = tabs.join('');
+
+    renderActivePanel();
+
+    $('mission-grid').innerHTML = MISSIONS.map((item) => {
+      const ip = prog(item.id);
+      const istars = starsFor(item);
+      const isAct = state.activeTab === item.id;
+      return `<article class="mini-card ${isAct ? 'active' : ''} ${ip.done ? 'done' : ''}">
+        <div>
+          <div class="mission-head">
+            <div><div class="mission-kicker">${item.kicker}</div><h4>${item.title}</h4></div>
+            <div class="stars" aria-label="${istars.filter(Boolean).length} de ${istars.length} estrellas">${istars.map((s) => STAR.replace('<svg', `<svg class="${s ? 'on' : ''}"`)).join('')}</div>
+          </div>
+          <p style="margin-top:6px">${ip.done ? 'Completada' : item.goalText()}</p>
+        </div>
+        <button class="btn ${isAct ? 'primary' : ''}" type="button" data-goto="${item.id}">${isAct ? 'Misión abierta' : 'Abrir misión'}</button>
+      </article>`;
+    }).join('');
+  }
+
+  // Mission-specific counters already live separately. Keep the shared stage
+  // and its animation clock with the tab as well, so a hidden run pauses.
+  const tabStages = new Map();
+
+  function shownFor(id) {
+    return id === state.activeTab ? state.tray.shown : tabStages.get(id)?.tray.shown ?? 0;
+  }
+
+  function captureStage() {
+    const { traits, p1, p2, punnettRevealed, hideTrayGenotypes, punnettHighlight, tray, anim } = state;
+    return { traits, p1, p2, punnettRevealed, hideTrayGenotypes, punnettHighlight, tray, anim: { ...anim } };
+  }
+
+  function selectTab(id) {
+    const m = MISSIONS.find((x) => x.id === id);
+    if (id !== state.activeTab) {
+      tabStages.set(state.activeTab, captureStage());
+      state.activeTab = id;
+      const saved = tabStages.get(id);
+      if (saved) {
+        Object.assign(state, saved);
+        tabStages.delete(id);
+      } else if (id === 'libre') {
+        syncLibrePreview();
+      } else {
+        m.setup();
+      }
+      hitTargets = [];
+      simAcc = 0;
+      lastTime = performance.now();
+      updateStageBar();
+      updateLegend();
+      state.dirty = true;
+      ensureLoop();
+    }
+    renderMissionUI();
+    $('active-panel').scrollTop = 0;
+    toast(m ? `Misión abierta: ${m.title}` : 'Laboratorio libre abierto');
+  }
+
+  function scrollToSimIfNeeded() {
+    const r = sim.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > window.innerHeight) {
+      sim.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'center' });
+    }
+  }
+
+  // ---------- Event Listeners ----------
+  $('theme-toggle').addEventListener('click', () => {
+    const next = isDarkEffective() ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch { /* ignore */ }
+    readColors();
+  });
+
+  $('mission-tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-tab]');
+    if (!b) return;
+    selectTab(b.dataset.tab);
+  });
+
+  $('mission-grid').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-goto]');
+    if (!b) return;
+    selectTab(b.dataset.goto);
+    scrollToSimIfNeeded();
+  });
+
+  $('active-panel').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-action]');
+    if (!b) return;
+    const action = b.dataset.action;
+    const id = b.dataset.id;
+
+    switch (action) {
+      case 'pred': {
+        const m = MISSIONS.find((x) => x.id === id);
+        if (!m) return;
+        prog(id).pred = +b.dataset.i;
+        saveProgress();
+        renderMissionUI();
+        if (m.isDone()) {
+          checkMission(id);
+        } else {
+          toast('Predicción guardada. ¡Ahora haz el experimento!');
+        }
+        break;
+      }
+      case 'setup': {
+        const m = MISSIONS.find((x) => x.id === id);
+        if (m) m.setup();
+        renderMissionUI();
+        toast('Experimento preparado');
+        break;
+      }
+      case 'run-m1':
+        startMission1Run();
+        break;
+      case 'm2-cell':
+        handleM2CellGuess(b.dataset.g);
+        break;
+      case 'run-m2':
+        startMission2Run();
+        break;
+      case 'run-m3-4':
+        startMission3Run(4);
+        break;
+      case 'run-m3-1000':
+        startMission3Run(1000);
+        break;
+      case 'run-m4':
+        startMission4Run();
+        break;
+      case 'm4-guess':
+        handleM4Diagnosis(b.dataset.g);
+        break;
+      case 'libre-traits':
+        state.traits = Number(b.dataset.traits);
+        syncLibrePreview();
+        renderActivePanel();
+        break;
+      case 'libre-p1-color':
+        state.libre.p1Color = b.dataset.g;
+        syncLibrePreview();
+        renderActivePanel();
+        break;
+      case 'libre-p2-color':
+        state.libre.p2Color = b.dataset.g;
+        syncLibrePreview();
+        renderActivePanel();
+        break;
+      case 'libre-p1-shape':
+        state.libre.p1Shape = b.dataset.g;
+        syncLibrePreview();
+        renderActivePanel();
+        break;
+      case 'libre-p2-shape':
+        state.libre.p2Shape = b.dataset.g;
+        syncLibrePreview();
+        renderActivePanel();
+        break;
+      case 'libre-n':
+        state.libre.n = Number(b.dataset.n);
+        syncLibrePreview();
+        renderActivePanel();
+        break;
+      case 'libre-dihybrid':
+        state.traits = 2;
+        state.libre.p1Color = 'Aa';
+        state.libre.p1Shape = 'Rr';
+        state.libre.p2Color = 'Aa';
+        state.libre.p2Shape = 'Rr';
+        syncLibrePreview();
+        renderActivePanel();
+        break;
+      case 'libre-clear':
+        syncLibrePreview();
+        renderActivePanel();
+        toast('Bandeja limpia');
+        break;
+      case 'run-libre':
+        startLibreRun();
+        break;
+      case 'fol': {
+        const m = MISSIONS.find((x) => x.id === id);
+        if (!m) return;
+        const p = prog(id);
+        p.fol = +b.dataset.i;
+        saveProgress();
+        if (p.fol === m.follow.correct) {
+          toast('¡Estrella extra!');
+          celebrate();
+        } else {
+          toast('Lee la explicación abajo para ver por qué.');
+        }
+        renderMissionUI();
+        break;
+      }
+      case 'goto':
+        selectTab(id);
+        break;
+      case 'replay':
+        progress[id] = { pred: null, done: false, fol: null };
+        saveProgress();
+        MISSIONS.find((m) => m.id === id).setup();
+        selectTab(id);
+        break;
+    }
+  });
+
+  // Canvas pointer handling for Mission 2 Punnett cell selection
+  sim.addEventListener('pointerdown', (e) => {
+    const rect = sim.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const x = ((e.clientX - rect.left) * W) / rect.width;
+    const y = ((e.clientY - rect.top) * H) / rect.height;
+
+    for (const t of hitTargets) {
+      if (state.activeTab === 'm2' && t.type === 'm2-cell' && t.box) {
+        if (x >= t.box.x && x <= t.box.x + t.box.w && y >= t.box.y && y <= t.box.y + t.box.h) {
+          if (state.m2.filled[t.row][t.col]) {
+            toast(`Casilla (${t.row + 1},${t.col + 1}) ya completada: ${state.m2.filled[t.row][t.col]}`);
+            return;
+          }
+          state.m2.selected = { row: t.row, col: t.col };
+          state.m2.hint = '';
+          state.punnettHighlight = null;
+          renderActivePanel();
+          state.dirty = true;
+          ensureLoop();
+          if (prog('m2').pred === null) {
+            toast('Elige primero tu predicción en el panel derecho.');
+          }
+          return;
+        }
+      }
+    }
+  });
+
+  $('reset-progress').addEventListener('click', (e) => {
+    const b = e.currentTarget;
+    if (b.dataset.confirm !== '1') {
+      b.dataset.confirm = '1';
+      b.textContent = '¿Seguro? Toca otra vez';
+      setTimeout(() => {
+        b.dataset.confirm = '';
+        b.textContent = 'Borrar progreso';
+      }, 3000);
+      return;
+    }
+    progress = {};
+    saveProgress();
+    b.dataset.confirm = '';
+    b.textContent = 'Borrar progreso';
+    tabStages.clear();
+    state.activeTab = 'm1';
+    MISSIONS[0].setup();
+    selectTab('m1');
+    toast('Progreso borrado');
+  });
+
+  // ---------- Resize & Startup ----------
+  function resize() {
+    const frame = stageFrame.getBoundingClientRect();
+    const width = compactStage.matches ? Math.min(frame.width, frame.height * W / H) : frame.width;
+    if (width <= 0) return;
+
+    sim.style.width = width + 'px';
+    sim.style.height = (width * H / W) + 'px';
+    const rect = sim.getBoundingClientRect();
+    canvasCssWidth = rect.width;
+    const dpr = window.devicePixelRatio || 1;
+    const pixelWidth = Math.round(rect.width * dpr);
+    const pixelHeight = Math.round(rect.height * dpr);
+    if (sim.width !== pixelWidth) sim.width = pixelWidth;
+    if (sim.height !== pixelHeight) sim.height = pixelHeight;
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  MISSIONS[0].setup();
+  renderMissionUI();
+  new ResizeObserver(resize).observe(stageFrame);
+  window.addEventListener('resize', resize);
+  resize();
+})();
+</script>
+</body>
+</html>

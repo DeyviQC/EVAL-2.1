@@ -134,6 +134,15 @@
       "grade": 4,
       "topic": "La función de nutrición",
       "minutes": 10
+    },
+    {
+      "file": "laboratorio-mendel.html",
+      "title": "Leyes de Mendel",
+      "question": "¿De qué color serán los hijos de una arveja amarilla y una verde?",
+      "course": "Ciencia y Tecnología",
+      "grade": 4,
+      "topic": "Herencia y genética",
+      "minutes": 12
     }
   ]
 }
