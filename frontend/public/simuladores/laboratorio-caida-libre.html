@@ -104,7 +104,7 @@
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; overflow-x: hidden; }
+html, body { margin: 0; }
 body {
   background: var(--bg);
   color: var(--ink);
@@ -118,6 +118,7 @@ body {
   max-width: 1220px;
   margin: 0 auto;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 
@@ -192,6 +193,8 @@ h1 {
 .stage canvas {
   display: block;
   width: 100%;
+  height: auto;
+  aspect-ratio: 9 / 5;
   touch-action: manipulation;
 }
 .stage canvas.pick-trail {
@@ -318,8 +321,19 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 
 .mission-card {
+  display: flex;
+  flex-direction: column;
   border-color: var(--accent);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.mission-content { min-width: 0; }
+#active-mission { display: grid; gap: 9px; }
+.free-controls {
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  display: grid;
+  gap: 8px;
 }
 .mission-head {
   display: flex;
@@ -532,6 +546,80 @@ input[type="range"] {
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+/* Compact lab bench: keep the experiment and its controls in the same view. */
+@media (max-width: 600px), (max-height: 600px) {
+  body {
+    padding-inline: max(8px, env(safe-area-inset-left, 0px)) max(8px, env(safe-area-inset-right, 0px));
+    padding-block: 4px 16px;
+  }
+  .wrap { gap: 6px; }
+  header.top, .top-tools { flex-wrap: nowrap; }
+  header.top { gap: 6px; }
+  header.top > div:first-child { min-width: 0; }
+  .top-tools { flex: none; }
+  .grade { display: none; }
+  h1 { font-size: clamp(.95rem, 3vw, 1.35rem); }
+  .score { padding: 0 3px 0 8px; gap: 4px; font-size: .8rem; white-space: nowrap; }
+  .score svg { width: 15px; height: 15px; }
+  .score button { width: 6.25rem; padding: 2px 4px; line-height: 1.15; white-space: normal; }
+}
+
+@media (orientation: landscape) and (max-height: 520px), (orientation: portrait) and (max-width: 600px) {
+  .stage { display: flex; flex-direction: column; min-height: 0; }
+  .stage-frame {
+    flex: 1 1 0;
+    min-height: 0;
+    container-type: size;
+    display: grid;
+    place-items: center;
+  }
+  .stage canvas { width: min(100%, 180cqh); }
+  .stagebar { flex: none; padding: 4px 8px; gap: 4px; }
+  .stage-status { gap: 3px 6px; }
+  .badge { font-size: .72rem; padding: 2px 6px; }
+  .clock { font-size: .78rem; }
+  .stagebar .btn { padding-inline: 8px; font-size: .78rem; }
+
+  .mission-card { gap: 0; padding: 0; }
+  .mission-tabs { padding: 6px 8px; gap: 4px; flex: none; }
+  .tab { position: relative; padding: 4px 2px; font-size: .74rem; white-space: nowrap; }
+  .tab.done-tab::after { position: absolute; top: 3px; right: 3px; }
+  .mission-content { min-height: 0; padding: 3px 8px 8px; }
+  #active-mission { display: grid; gap: 5px; }
+  .mission-head h3 { font-size: .94rem; line-height: 1.15; }
+  .mission-kicker { font-size: .66rem; }
+  .stars svg { width: 15px; height: 15px; }
+  .mission-q { font-size: .84rem; line-height: 1.25; }
+  .opts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .opt { padding: 4px 6px; font-size: .8rem; line-height: 1.2; overflow-wrap: break-word; }
+  .actions { gap: 4px; }
+  .actions .btn { padding: 4px 8px; font-size: .82rem; }
+  .selects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 42vw, 360px);
+    align-items: stretch;
+    gap: 10px;
+    height: calc(100dvh - 64px);
+  }
+  .panel, .mission-card { min-height: 0; }
+  .mission-content { flex: 1 1 0; overflow-y: auto; }
+}
+
+@media (orientation: portrait) and (max-width: 600px) {
+  .layout { gap: 6px; }
+  .stage {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    height: min(42vh, calc(55.555vw + 42px));
+    background: var(--panel);
+  }
+  .mission-content { flex: 1 1 auto; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
@@ -560,13 +648,14 @@ input[type="range"] {
 
   <div class="layout">
     <section class="stage" aria-label="Escenario de caída libre">
-      <canvas id="sim" aria-label="Dos columnas de caída con regla de altura en metros y suelo"></canvas>
+      <div class="stage-frame">
+        <canvas id="sim" aria-label="Dos columnas de caída con regla de altura en metros y suelo"></canvas>
+      </div>
       <div class="stagebar">
         <div class="stage-status">
           <span class="badge" id="speed-badge">Cámara lenta ×0,17</span>
           <span class="clock" id="clock-main">t = 0,00 s</span>
         </div>
-        <button class="btn primary" id="drop-stage" type="button">Soltar</button>
         <button class="btn" id="pause" type="button" disabled title="Disponible mientras caen">Pausar</button>
         <button class="btn" id="reset" type="button">Reiniciar</button>
       </div>
@@ -575,36 +664,41 @@ input[type="range"] {
     <aside class="panel">
       <section class="card mission-card" aria-label="Misión activa">
         <div class="mission-tabs" id="mission-tabs" role="tablist" aria-label="Elegir misión"></div>
-        <div id="active-mission"></div>
-      </section>
-
-      <section class="card" aria-label="Controles libres del laboratorio">
-        <h2>Laboratorio libre (personalizar)</h2>
-        <div class="selects">
-          <div class="field">
-            <label for="obj-a">Objeto A</label>
-            <select id="obj-a"></select>
-          </div>
-          <div class="field">
-            <label for="obj-b">Objeto B</label>
-            <select id="obj-b"></select>
-          </div>
+        <div class="mission-content">
+          <div id="active-mission"></div>
+          <section class="free-controls" aria-label="Controles libres del laboratorio" aria-describedby="model-note">
+            <h2>Laboratorio libre (personalizar)</h2>
+            <div class="selects">
+              <div class="field">
+                <label for="obj-a">Objeto A</label>
+                <select id="obj-a"></select>
+              </div>
+              <div class="field">
+                <label for="obj-b">Objeto B</label>
+                <select id="obj-b"></select>
+              </div>
+            </div>
+            <div class="row">
+              <label for="height">Altura de caída <output id="height-out">5 m</output></label>
+              <input id="height" type="range" min="1" max="20" step="1" value="5">
+            </div>
+            <label class="switch" for="vacuum">
+              <span>
+                <span id="air-label">Vacío (cámara sin aire)</span>
+                <small>En el vacío no hay aire que frene. Así lo hizo un astronauta en la Luna en 1971 con un martillo y una pluma.</small>
+              </span>
+              <input id="vacuum" type="checkbox">
+            </label>
+            <div class="actions">
+              <button class="btn primary" id="drop-stage" type="button">Soltar</button>
+            </div>
+          </section>
         </div>
-        <div class="row">
-          <label for="height">Altura de caída <output id="height-out">5 m</output></label>
-          <input id="height" type="range" min="1" max="20" step="1" value="5">
-        </div>
-        <label class="switch" for="vacuum">
-          <span>
-            <span id="air-label">Vacío (cámara sin aire)</span>
-            <small>En el vacío no hay aire que frene. Así lo hizo un astronauta en la Luna en 1971 con un martillo y una pluma.</small>
-          </span>
-          <input id="vacuum" type="checkbox">
-        </label>
-        <p class="note">Modelo simplificado: el aire frena más a los objetos livianos y anchos.</p>
       </section>
     </aside>
   </div>
+
+  <p class="note" id="model-note">Modelo simplificado: el aire frena más a los objetos livianos y anchos.</p>
 
   <section class="missions-overview" aria-labelledby="missions-title">
     <div class="missions-head">
@@ -1186,18 +1280,38 @@ input[type="range"] {
   }
 
   // ---------- Canvas Drawing ----------
-  let scale = 1;
+  let cssScale = 1;
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = sim.clientWidth;
-    if (!w) return;
-    const h = Math.round(w * H_CANVAS / W);
-    sim.style.height = h + 'px';
-    sim.width = Math.round(w * dpr);
-    sim.height = Math.round(h * dpr);
-    scale = sim.width / W;
+    const { width, height } = sim.getBoundingClientRect();
+    if (!width || !height) return;
+    const dpr = window.devicePixelRatio || 1;
+    const pixelWidth = Math.round(width * dpr);
+    const pixelHeight = Math.round(height * dpr);
+    cssScale = width / W;
+    if (sim.width !== pixelWidth) sim.width = pixelWidth;
+    if (sim.height !== pixelHeight) sim.height = pixelHeight;
     state.dirty = true;
     draw();
+  }
+
+  function labelSize(size) {
+    return Math.max(size, 11 / cssScale);
+  }
+
+  function wrapLabel(text, maxWidth) {
+    const lines = [];
+    let line = '';
+    for (const word of text.split(' ')) {
+      const candidate = line ? line + ' ' + word : word;
+      if (line && ctx.measureText(candidate).width > maxWidth) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = candidate;
+      }
+    }
+    if (line) lines.push(line);
+    return lines;
   }
 
   function maxDisplayHeight() {
@@ -1348,25 +1462,27 @@ input[type="range"] {
 
   function drawRuler() {
     const maxH = maxDisplayHeight();
-    const rx = RULER_X;
+    const stepM = maxH <= 2 ? 0.5 : maxH <= 6 ? 1 : maxH <= 12 ? 2 : 5;
+    const size = labelSize(12);
+    const ticks = [];
+    ctx.font = '700 ' + size + 'px ' + dataFont;
+    for (let m = 0; m <= maxH + 1e-6; m += stepM) {
+      ticks.push({ y: meterToY(m), label: (Number.isInteger(m) ? m : fmtNum(m, 1)) + ' m' });
+    }
+    const rx = Math.max(RULER_X, 28 + Math.max(...ticks.map(({ label }) => ctx.measureText(label).width)));
     ctx.fillStyle = colors.ruler;
     roundRect(rx - 18, TOP_Y - 6, 36, SPAN_Y + 12, 6);
-
-    const stepM = maxH <= 2 ? 0.5 : maxH <= 6 ? 1 : maxH <= 12 ? 2 : 5;
     ctx.strokeStyle = colors['ruler-ink'];
-    ctx.fillStyle = colors['ruler-ink'];
-    ctx.font = '700 12px ' + dataFont;
+    ctx.fillStyle = colors.ink;
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
 
-    for (let m = 0; m <= maxH + 1e-6; m += stepM) {
-      const y = meterToY(m);
+    const labelEvery = Math.ceil((size + 3 / cssScale) / (SPAN_Y * stepM / maxH));
+    ticks.forEach(({ y, label }, i) => {
       ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(rx + 4, y); ctx.lineTo(rx + 18, y); ctx.stroke();
-      // Labels sit beside the ruler, on the stage background, so they use the stage ink color.
-      ctx.fillStyle = colors.ink;
-      ctx.fillText((Number.isInteger(m) ? m : fmtNum(m, 1)) + ' m', rx - 24, y);
-    }
+      if (i % labelEvery === 0) ctx.fillText(label, rx - 24, y);
+    });
 
     // Guide lines across chamber for key heights
     ctx.save();
@@ -1381,32 +1497,34 @@ input[type="range"] {
   }
 
   function drawColumnHeaders() {
-    ctx.font = '700 14px ' + fontFamily;
+    const size = labelSize(14);
+    ctx.font = '700 ' + size + 'px ' + fontFamily;
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'center';
-
-    const b0 = state.bodies[0];
-    const b1 = state.bodies[1];
-
-    const massA = b0.massKg != null ? ` (${fmtMass(b0.massKg)})` : '';
     ctx.fillStyle = colors.ink;
-    ctx.fillText(`A · ${b0.label}${massA}`, COL_A_X, 24);
 
-    if (state.mruMode) {
-      ctx.fillText('B · Carrito (velocidad constante)', COL_B_X, 24);
-    } else {
-      const massB = b1.massKg != null ? ` (${fmtMass(b1.massKg)})` : '';
-      ctx.fillText(`B · ${b1.label}${massB}`, COL_B_X, 24);
+    const [b0, b1] = state.bodies;
+    const mass = (body) => body.massKg != null ? ` (${fmtMass(body.massKg)})` : '';
+    const titleA = `A · ${b0.label}${mass(b0)}`;
+    const titleB = state.mruMode ? 'B · Carrito (velocidad constante)' : `B · ${b1.label}${mass(b1)}`;
+    const titleY = Math.max(26, size * 1.05 + 3);
+    for (const [title, x] of [[titleA, COL_A_X], [titleB, COL_B_X]]) {
+      const lines = wrapLabel(title, 350);
+      lines.forEach((line, i) => ctx.fillText(line, x, titleY + (i - (lines.length - 1) / 2) * size * 1.1));
     }
 
     // Air / Vacuum pill at top center of chamber
     const badgeText = state.air ? 'CON AIRE' : 'EN VACÍO (SIN AIRE)';
-    ctx.font = '700 12px ' + dataFont;
+    const badgeSize = labelSize(12);
+    ctx.font = '700 ' + badgeSize + 'px ' + dataFont;
     const tw = ctx.measureText(badgeText).width + 20;
+    const th = Math.max(24, badgeSize + 8);
     ctx.fillStyle = state.air ? colors.panel : colors.accent;
-    roundRect(487 - tw / 2, 52, tw, 24, 12);
+    const badgeY = Math.max(68, titleY + size * 1.05 + th / 2 + 3);
+    roundRect(487 - tw / 2, badgeY - th / 2, tw, th, th / 2);
     ctx.fillStyle = state.air ? colors.ink : '#ffffff';
-    ctx.fillText(badgeText, 487, 64);
+    ctx.fillText(badgeText, 487, badgeY);
+    return badgeY + th / 2;
   }
 
   function drawStrobes() {
@@ -1456,10 +1574,12 @@ input[type="range"] {
     ctx.stroke();
 
     ctx.fillStyle = colors.muted;
-    ctx.font = '650 12px ' + dataFont;
+    ctx.font = '650 ' + labelSize(12) + 'px ' + dataFont;
     ctx.textAlign = 'center';
-    ctx.fillText('0 m', tb.x0, tb.y + 20);
-    ctx.fillText('5 m (MRU)', tb.x1, tb.y + 20);
+    ctx.textBaseline = 'middle';
+    ctx.fillText('0 m', tb.x0, tb.y + 22);
+    const end = '5 m (MRU)';
+    ctx.fillText(end, Math.min(tb.x1, W - 8 - ctx.measureText(end).width / 2), tb.y + 22);
   }
 
   function drawBodies() {
@@ -1479,18 +1599,20 @@ input[type="range"] {
 
       if (b.landed) {
         const tag = `¡Llegó! ${fmtNum(b.landTime, 2)} s`;
-        ctx.font = '700 13px ' + dataFont;
+        const size = labelSize(13);
+        ctx.font = '700 ' + size + 'px ' + dataFont;
         const tw = ctx.measureText(tag).width + 18;
+        const th = Math.max(28, size + 8);
         const tx = clamp(cx, 130 + tw / 2, W - 24 - tw / 2);
         const ty = b.kind === 'fall' ? FLOOR_Y + 26 : FLOOR_Y - 78;
         ctx.fillStyle = colors.good;
-        roundRect(tx - tw / 2, ty - 14, tw, 28, 14);
+        roundRect(tx - tw / 2, ty - th / 2, tw, th, th / 2);
         ctx.fillStyle = '#ffffff';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(tag, tx, ty);
       } else {
-        ctx.font = '700 13px ' + dataFont;
+        ctx.font = '700 ' + labelSize(13) + 'px ' + dataFont;
         ctx.fillStyle = colors.ink;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -1525,20 +1647,26 @@ input[type="range"] {
     }
   }
 
-  function drawTrailPrompt() {
+  function drawTrailPrompt(badgeBottom) {
     const showPrompt = state.mode === 'mission' && state.activeMission === 'm3'
       && state.phase === 'landed' && prog('m3').runs >= 1 && !prog('m3').pickedTrail;
     if (!showPrompt) return;
 
     const msg = 'Toca el rastro que tiene marcas igual de separadas';
-    ctx.font = '700 14px ' + fontFamily;
-    const tw = ctx.measureText(msg).width + 28;
+    const size = labelSize(14);
+    const x = 487;
+    ctx.font = '700 ' + size + 'px ' + fontFamily;
+    const lines = wrapLabel(msg, 2 * (W - x - 18) - 28);
+    const tw = Math.max(...lines.map((line) => ctx.measureText(line).width)) + 28;
+    const lineHeight = size * 1.1;
+    const th = Math.max(30, lines.length * lineHeight + 8);
+    const y = Math.max(113, badgeBottom + 3 + th / 2);
     ctx.fillStyle = colors.accent;
-    roundRect(487 - tw / 2, 86, tw, 30, 15);
+    roundRect(x - tw / 2, y - th / 2, tw, th, 15);
     ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(msg, 487, 101);
+    lines.forEach((line, i) => ctx.fillText(line, x, y + (i - (lines.length - 1) / 2) * lineHeight));
 
     if (state.tapHint) {
       ctx.save();
@@ -1554,7 +1682,7 @@ input[type="range"] {
     if (state.phase !== 'paused') return;
     ctx.fillStyle = colors.ink;
     ctx.globalAlpha = 0.65;
-    ctx.font = '750 28px ' + fontFamily;
+    ctx.font = '750 ' + labelSize(28) + 'px ' + fontFamily;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('EN PAUSA', 487, 260);
@@ -1562,16 +1690,16 @@ input[type="range"] {
   }
 
   function draw() {
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.setTransform(sim.width / W, 0, 0, sim.height / H_CANVAS, 0, 0);
     ctx.clearRect(0, 0, W, H_CANVAS);
     drawBackdrop();
     drawRuler();
     drawMruTrack();
-    drawColumnHeaders();
+    const badgeBottom = drawColumnHeaders();
     drawStrobes();
     drawDust();
     drawBodies();
-    drawTrailPrompt();
+    drawTrailPrompt(badgeBottom);
     drawPausedOverlay();
     drawConfetti();
   }
@@ -1965,6 +2093,7 @@ input[type="range"] {
   MISSIONS[0].setup();
   renderMissionUI();
   new ResizeObserver(resize).observe(sim);
+  window.addEventListener('resize', resize);
   resize();
 })();
 </script>
