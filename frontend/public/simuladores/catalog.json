@@ -170,6 +170,15 @@
       "grade": 4,
       "topic": "Herencia y genética",
       "minutes": 12
+    },
+    {
+      "file": "laboratorio-herencia-ligada.html",
+      "title": "Herencia ligada al sexo: el daltonismo",
+      "question": "¿Por qué hay más hombres daltónicos que mujeres?",
+      "course": "Ciencia y Tecnología",
+      "grade": 4,
+      "topic": "Herencia y genética",
+      "minutes": 12
     }
   ]
 }
