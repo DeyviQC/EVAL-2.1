@@ -10,7 +10,8 @@ export type Lab = {
   topic: string;
   minutes: number;
 };
-export type LabGroup = { course: string; grade: number; topics: { topic: string; labs: Lab[] }[] };
+/** `own` marks a grade and course the user studies or teaches; the rest are other grades to explore. */
+export type LabGroup = { course: string; grade: number; own: boolean; topics: { topic: string; labs: Lab[] }[] };
 
 const fields = ['file', 'title', 'question', 'course', 'grade', 'topic', 'minutes'] as const;
 
@@ -53,20 +54,22 @@ export function gradeNumber(label: string): number | null {
 }
 
 /**
- * Labs for the grades and courses the user already has: a student's enrolled courses or a teacher's
- * assignments. It only organizes what is shown; it grants no academic permission.
+ * Every lab, grouped by grade and course. The grades and courses the user already has (a student's
+ * enrolled courses or a teacher's assignments) come first; every other grade follows in grade order.
+ * It only organizes what is shown; it grants no academic permission.
  */
 export function labsFor(catalog: readonly Lab[], courses: readonly { subject: string; grade: string }[]): LabGroup[] {
   const owned = new Set(courses.map((c) => `${gradeNumber(c.grade)}|${courseKey(c.subject)}`));
   const groups = new Map<string, LabGroup>();
   for (const lab of catalog) {
     const key = `${lab.grade}|${courseKey(lab.course)}`;
-    if (!owned.has(key)) continue;
     let group = groups.get(key);
-    if (!group) groups.set(key, (group = { course: lab.course, grade: lab.grade, topics: [] }));
+    if (!group) groups.set(key, (group = { course: lab.course, grade: lab.grade, own: owned.has(key), topics: [] }));
     let topic = group.topics.find((t) => t.topic === lab.topic);
     if (!topic) group.topics.push((topic = { topic: lab.topic, labs: [] }));
     topic.labs.push(lab);
   }
-  return [...groups.values()];
+  const all = [...groups.values()];
+  const others = all.filter((g) => !g.own).sort((a, b) => a.grade - b.grade);
+  return [...all.filter((g) => g.own), ...others];
 }

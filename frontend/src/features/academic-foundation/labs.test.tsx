@@ -64,24 +64,36 @@ export const labCases: readonly Case[] = [
     },
   ],
   [
-    'a student sees only the labs of their own grade and courses, grouped by course and topic',
+    'a student sees their own grade and courses first, then every other grade, grouped by course and topic',
     () => {
       const groups = labsFor(catalog, [course('CIENCIA Y TECNOLOGIA', '1.º'), course('Comunicación', '1.º')]);
-      assert(groups.length === 1 && groups[0]!.course === 'Ciencia y Tecnología' && groups[0]!.grade === 1);
+      assert(
+        groups.map((g) => `${g.own}|${g.grade}|${g.course}`).join(';') ===
+          'true|1|Ciencia y Tecnología;false|2|Matemática',
+      );
       assert(groups[0]!.topics.map((t) => t.topic).join('|') === 'Movimiento y fuerza|Organización de los seres vivos');
       assert(groups[0]!.topics[0]!.labs.length === 2);
-      assert(!JSON.stringify(groups).includes('fracciones'), 'no other grade');
+      assert(groups[1]!.topics[0]!.labs[0]!.file === 'laboratorio-fracciones.html', 'other grade still listed');
     },
   ],
   [
-    'a student in a grade without labs gets no labs',
+    'a student in a grade without labs sees every grade as other grades, in grade order',
     () => {
-      assert(labsFor(catalog, [course('Ciencia y Tecnología', '3.º')]).length === 0);
-      assert(labsFor(catalog, []).length === 0);
+      const unordered = labCatalog({
+        labs: [
+          entry('laboratorio-b.html', 'T', 4),
+          entry('laboratorio-a.html', 'T', 1),
+          entry('laboratorio-c.html', 'T', 2, 'Matemática'),
+        ],
+      });
+      const groups = labsFor(unordered, [course('Ciencia y Tecnología', '3.º')]);
+      assert(groups.map((g) => `${g.own}|${g.grade}`).join(';') === 'false|1;false|2;false|4');
+      assert(labsFor(catalog, []).every((g) => !g.own) && labsFor(catalog, []).length === 2);
+      assert(labsFor([], [course('Ciencia y Tecnología', '1.º')]).length === 0, 'empty catalog, no labs');
     },
   ],
   [
-    'a teacher sees each grade of their assignments once, without other courses',
+    'a teacher sees each grade of their assignments once, then the other grades',
     () => {
       const groups = labsFor(catalog, [
         course('Ciencia y Tecnología', '1.º'),
@@ -89,8 +101,26 @@ export const labCases: readonly Case[] = [
         course('Matemática', '2.º'),
         course('Arte y Cultura', '1.º'),
       ]);
-      assert(groups.map((g) => g.course + g.grade).join('|') === 'Ciencia y Tecnología1|Matemática2');
+      assert(
+        groups.map((g) => `${g.own}|${g.course}${g.grade}`).join(';') === 'true|Ciencia y Tecnología1;true|Matemática2',
+      );
       assert(groups[0]!.topics.flatMap((t) => t.labs).length === 3, 'no duplicate labs');
+    },
+  ],
+  [
+    'the catalog lists the user labs first and the other grades under their own heading',
+    () => {
+      const html = renderToStaticMarkup(
+        <LabCatalogList groups={labsFor(catalog, [course('Ciencia y Tecnología', '1.º')])} onOpen={() => {}} />,
+      );
+      const own = html.indexOf('Ciencia y Tecnología · 1.º secundaria');
+      const others = html.indexOf('Otros grados');
+      assert(own >= 0 && others > own && html.indexOf('Matemática · 2.º secundaria') > others);
+      const none = renderToStaticMarkup(
+        <LabCatalogList groups={labsFor(catalog, [course('Ciencia y Tecnología', '3.º')])} onOpen={() => {}} />,
+      );
+      assert(none.includes('Tu grado todavía no tiene laboratorios. Puedes explorar los de otros grados.'));
+      assert(none.includes('Otros grados') && (none.match(/<button/g) ?? []).length === 4);
     },
   ],
   [
@@ -150,7 +180,7 @@ export const labCases: readonly Case[] = [
       assert(html.includes('Práctica libre: nada se envía al docente.'));
       assert(html.includes('Ciencia y Tecnología · 1.º secundaria'));
       assert(html.includes('Movimiento y fuerza') && html.includes('¿Qué pasa?') && html.includes('~10 min'));
-      assert((html.match(/<button/g) ?? []).length === 3, 'one button per lab');
+      assert((html.match(/<button/g) ?? []).length === 4, 'one button per lab, own and other grades');
     },
   ],
   [

@@ -123,7 +123,7 @@ export const studentRegressionCases: readonly Case[] = [
       assert(labsMenuVisible({ phase: 'unavailable' }), 'labs entry disappears on failure');
       assert(!labsMenuVisible({ phase: 'loading' }));
       assert(!labsMenuVisible({ phase: 'ready', groups: [] }));
-      assert(labsMenuVisible({ phase: 'ready', groups: [{ course: 'Ciencia', grade: 1, topics: [] }] }));
+      assert(labsMenuVisible({ phase: 'ready', groups: [{ course: 'Ciencia', grade: 1, own: false, topics: [] }] }));
     },
   ],
 ];
