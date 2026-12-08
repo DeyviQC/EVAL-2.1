@@ -222,6 +222,205 @@ final class StudentQuickLoginTest extends TestCase
         $this->assertSame(count($items), count(array_unique(array_column($items, 'id'))), 'each section once');
     }
 
+    private function withSchoolCards(): void
+    {
+        $this->app = new LocalSessionAuthentication($this->db, new Encrypter(random_bytes(32), 'AES-256-CBC'), 'https://eval.test,https://docentes.test', 5, 3, 60, new BcryptHasher(['rounds' => 4]),
+            new StudentQuickLogin($this->db, StudentQrResolvers::fromConfiguration($this->db, 'school,eval'), ['https://eval.test'], fn () => $this->now));
+        $this->cookie = null;
+        $this->csrf = null;
+    }
+
+    private function schoolNumber(): string
+    {
+        return (string) random_int(100000, 999999);
+    }
+
+    private function issueSchoolCard(string $number, ?string $dni = null, bool $dryRun = false): array
+    {
+        return (new StudentAccessService($this->db))->issueSchoolCards($this->actor($this->vice),
+            [['line' => 2, 'number' => $number, 'dni' => $dni ?? $this->dni, 'name' => 'Roster name', 'grade' => 'PRIMERO', 'section' => 'A']], $dryRun);
+    }
+
+    private function signInWithCard(string $scanned, array $server = []): Response
+    {
+        $this->cookie = null;
+        $this->csrf = null;
+        $this->request('/auth/session', 'GET', [], 'eval.test', $server);
+
+        return $this->request('/auth/qr-login', 'POST', ['code' => $scanned], 'eval.test', $server);
+    }
+
+    public function test_school_card_signs_in_the_student_with_or_without_leading_zeros(): void
+    {
+        $number = $this->schoolNumber();
+        $result = $this->issueSchoolCard($number);
+        $this->assertSame([['line' => 2, 'number' => $number, 'student_id' => $this->student, 'name' => 'Student '.$this->student]], $result['issued']);
+        $this->assertSame([], $result['rejected']);
+        $this->assertTrue($this->db->table('student_access_cards')->where('identity_id', $this->student)->whereNull('revoked_at')
+            ->where('source', 'school')->where('token_hash', hash('sha256', 'school:'.$number))->exists());
+        $this->withSchoolCards();
+        foreach ([$number, '0'.$number] as $scanned) {
+            $this->assertSame(200, $this->signInWithCard($scanned)->getStatusCode(), $scanned);
+            $this->assertSame($this->student, json_decode((string) $this->request('/protected')->getContent(), true)['id']);
+        }
+    }
+
+    public function test_school_card_sign_in_is_audited(): void
+    {
+        $dir = sys_get_temp_dir().DIRECTORY_SEPARATOR.'eval-card-audit-'.bin2hex(random_bytes(4));
+        mkdir($dir);
+        putenv('EVAL_LOG_DIR='.$dir);
+        try {
+            $number = $this->schoolNumber();
+            $this->issueSchoolCard($number);
+            $this->withSchoolCards();
+            $this->assertSame(200, $this->signInWithCard($number, ['REMOTE_ADDR' => '192.168.100.151'])->getStatusCode());
+            $events = array_map(fn ($l) => json_decode($l, true), file($dir.DIRECTORY_SEPARATOR.'audit-'.gmdate('Y-m-d').'.log', FILE_IGNORE_NEW_LINES) ?: []);
+            $logins = array_values(array_filter($events, fn ($e) => $e['event'] === 'school_card_login'));
+            $this->assertCount(1, $logins);
+            $this->assertSame($this->student, $logins[0]['student_id']);
+            $this->assertSame('192.168.100.151', $logins[0]['client_ip']);
+            $this->assertCount(1, array_filter($events, fn ($e) => $e['event'] === 'school_card_issued' && $e['student_id'] === $this->student));
+        } finally {
+            array_map('unlink', glob($dir.DIRECTORY_SEPARATOR.'*') ?: []);
+            rmdir($dir);
+            putenv('EVAL_LOG_DIR');
+        }
+    }
+
+    public function test_school_cards_work_only_when_the_source_is_enabled(): void
+    {
+        $number = $this->schoolNumber();
+        $this->issueSchoolCard($number);
+        $this->assertSame(401, $this->signInWithCard($number)->getStatusCode(), 'default sources accept EVAL cards only');
+        $this->withSchoolCards();
+        $this->assertSame(200, $this->signInWithCard($number)->getStatusCode());
+    }
+
+    public function test_unknown_or_revoked_school_cards_are_refused(): void
+    {
+        $number = $this->schoolNumber();
+        $this->issueSchoolCard($number);
+        $this->withSchoolCards();
+        $this->assertSame(401, $this->signInWithCard((string) ((int) $number + 1))->getStatusCode());
+        (new StudentAccessService($this->db))->revoke($this->actor($this->vice), $this->student);
+        $this->assertSame(401, $this->signInWithCard($number)->getStatusCode());
+    }
+
+    public function test_school_card_is_refused_outside_the_school_network(): void
+    {
+        $number = $this->schoolNumber();
+        $this->issueSchoolCard($number);
+        $this->withSchoolCards();
+        $this->assertSame(403, $this->signInWithCard($number, ['HTTP_CF_RAY' => 'abc'])->getStatusCode());
+    }
+
+    public function test_school_card_keeps_student_password_login_open(): void
+    {
+        $this->issueSchoolCard($this->schoolNumber());
+        $this->request('/auth/session');
+        $this->assertSame(200, $this->request('/auth/login', 'POST', ['login' => $this->dni, 'password' => $this->dni])->getStatusCode());
+    }
+
+    public function test_school_card_issue_dry_run_writes_nothing(): void
+    {
+        $result = $this->issueSchoolCard($this->schoolNumber(), null, true);
+        $this->assertCount(1, $result['issued']);
+        $this->assertFalse($this->db->table('student_access_cards')->where('identity_id', $this->student)->exists());
+    }
+
+    public function test_school_card_issue_rejects_unknown_staff_and_taken_numbers(): void
+    {
+        $number = $this->schoolNumber();
+        $this->issueSchoolCard($number);
+        $other = (string) random_int(10000000, 99999999);
+        $otherId = (string) $this->migration->table('retained_identities')->insertGetId(['credential_status' => 'active']);
+        $this->migration->table('local_credentials')->insert(['id' => $otherId, 'login' => $other, 'password' => 'x']);
+        $this->migration->table('local_role_grants')->insert(['identity_id' => $otherId, 'role' => 'student']);
+        $this->migration->table('student_enrollments')->insert(['student_id' => $otherId, 'academic_period_id' => $this->db->table('academic_periods')->where('state', 'active')->value('id'),
+            'grade_id' => $this->db->table('sections')->where('id', $this->section)->value('grade_id'), 'section_id' => $this->section, 'state' => 'active',
+            'effective_from' => '2026-01-01', 'operational_start_key' => random_int(1, PHP_INT_MAX)]);
+        $teacherDni = (string) random_int(10000000, 99999999);
+        $teacherId = (string) $this->migration->table('retained_identities')->insertGetId(['credential_status' => 'active']);
+        $this->migration->table('local_credentials')->insert(['id' => $teacherId, 'login' => $teacherDni, 'password' => 'x']);
+        $this->migration->table('local_role_grants')->insert(['identity_id' => $teacherId, 'role' => 'teacher']);
+        $result = (new StudentAccessService($this->db))->issueSchoolCards($this->actor($this->vice), [
+            ['line' => 2, 'number' => $this->schoolNumber(), 'dni' => '00000001', 'name' => 'Nobody', 'grade' => 'PRIMERO', 'section' => 'A'],
+            ['line' => 3, 'number' => $this->schoolNumber(), 'dni' => $teacherDni, 'name' => 'Teacher', 'grade' => 'PRIMERO', 'section' => 'A'],
+            ['line' => 4, 'number' => $number, 'dni' => $other, 'name' => 'Other student', 'grade' => 'PRIMERO', 'section' => 'A'],
+        ]);
+        $this->assertSame([], $result['issued']);
+        $this->assertSame([['line' => 2, 'reason' => 'student_not_found'], ['line' => 3, 'reason' => 'not_a_student'], ['line' => 4, 'reason' => 'number_in_use']], $result['rejected']);
+    }
+
+    public function test_school_card_replaces_an_eval_card_and_reissuing_is_idempotent(): void
+    {
+        $card = $this->issue();
+        $number = $this->schoolNumber();
+        $this->issueSchoolCard($number);
+        $this->assertCount(1, $this->issueSchoolCard($number)['issued'], 'running the roster again keeps the same card');
+        $this->withSchoolCards();
+        $this->assertSame(401, $this->signInWithCard($card['code'])->getStatusCode(), 'the EVAL card was replaced');
+        $this->assertSame(200, $this->signInWithCard($number)->getStatusCode());
+    }
+
+    public function test_a_revoked_school_card_number_cannot_be_issued_again(): void
+    {
+        $number = $this->schoolNumber();
+        $this->issueSchoolCard($number);
+        (new StudentAccessService($this->db))->revoke($this->actor($this->vice), $this->student);
+        $this->assertSame([['line' => 2, 'reason' => 'number_revoked']], $this->issueSchoolCard($number)['rejected']);
+        $this->withSchoolCards();
+        $this->assertSame(401, $this->signInWithCard($number)->getStatusCode());
+    }
+
+    public function test_school_card_issue_requires_the_roster_class_to_match_the_current_enrollment(): void
+    {
+        $result = (new StudentAccessService($this->db))->issueSchoolCards($this->actor($this->vice),
+            [['line' => 9, 'number' => $this->schoolNumber(), 'dni' => $this->dni, 'name' => 'Moved', 'grade' => 'SEGUNDO', 'section' => 'A']]);
+        $this->assertSame([['line' => 9, 'reason' => 'wrong_section']], $result['rejected']);
+        $this->assertFalse($this->db->table('student_access_cards')->where('identity_id', $this->student)->exists());
+    }
+
+    public function test_school_card_stops_working_when_the_enrollment_ends(): void
+    {
+        $number = $this->schoolNumber();
+        $this->issueSchoolCard($number);
+        $this->migration->table('student_enrollments')->where('student_id', $this->student)->update(['state' => 'closed', 'effective_until' => '2026-06-30', 'operational_end_key' => $this->migration->raw('operational_start_key + 1')]);
+        $this->withSchoolCards();
+        $this->assertSame(401, $this->signInWithCard($number)->getStatusCode());
+    }
+
+    public function test_school_card_audit_never_records_the_card_number(): void
+    {
+        $dir = sys_get_temp_dir().DIRECTORY_SEPARATOR.'eval-card-audit-'.bin2hex(random_bytes(4));
+        mkdir($dir);
+        putenv('EVAL_LOG_DIR='.$dir);
+        try {
+            $number = $this->schoolNumber();
+            $this->issueSchoolCard($number, null, true);
+            $this->assertFileDoesNotExist($dir.DIRECTORY_SEPARATOR.'audit-'.gmdate('Y-m-d').'.log', 'a dry run writes no audit');
+            $this->issueSchoolCard($number);
+            $this->withSchoolCards();
+            $this->signInWithCard($number);
+            $log = (string) file_get_contents($dir.DIRECTORY_SEPARATOR.'audit-'.gmdate('Y-m-d').'.log');
+            $this->assertStringNotContainsString($number, $log);
+            $this->assertStringNotContainsString($this->dni, $log);
+            $issued = json_decode(explode(PHP_EOL, trim($log))[0], true);
+            $this->assertSame((string) $this->db->table('student_access_cards')->where('identity_id', $this->student)->whereNull('revoked_at')->value('id'), $issued['card_id']);
+        } finally {
+            array_map('unlink', glob($dir.DIRECTORY_SEPARATOR.'*') ?: []);
+            rmdir($dir);
+            putenv('EVAL_LOG_DIR');
+        }
+    }
+
+    public function test_only_vice_principals_issue_school_cards(): void
+    {
+        $this->expectException(AcademicCommandFailure::class);
+        (new StudentAccessService($this->db))->issueSchoolCards($this->actor($this->teacher), [['line' => 2, 'number' => '1', 'dni' => $this->dni, 'name' => 'x', 'grade' => 'PRIMERO', 'section' => 'A']]);
+    }
+
     public function test_resolver_can_be_swapped_for_another_qr_source(): void
     {
         $school = new class($this->student) implements StudentQrResolver
