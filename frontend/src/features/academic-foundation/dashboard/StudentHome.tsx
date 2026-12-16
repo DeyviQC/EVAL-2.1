@@ -15,6 +15,7 @@ import {
   StatCardSkeleton,
 } from '../ui/index.js';
 import type { TaskItemProps } from '../ui/TaskItem.js';
+import { formatPersonName, formatShortDate, givenName } from '../display-format.js';
 
 type Props = {
   name: string;
@@ -69,7 +70,7 @@ export function StudentHome({ name, onSelect, onCourseSelect, onActivitySelect, 
 
   // Greeting by hour
   const hour = new Date().getHours();
-  const firstName = name.split(/\s+/).filter(Boolean)[0] ?? 'Estudiante';
+  const firstName = givenName(name) || 'Estudiante';
   const greeting =
     hour >= 5 && hour < 12
       ? `Buenos días, ${firstName}`
@@ -115,7 +116,7 @@ export function StudentHome({ name, onSelect, onCourseSelect, onActivitySelect, 
         <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 pb-1 border-b border-border/40">
           <div>
             <h2 className="font-editorial text-2xl sm:text-3xl font-medium tracking-tight text-text">{greeting}</h2>
-            <p className="text-xs text-text-muted mt-0.5">Bienvenida a tu espacio de aprendizaje en EVAL.</p>
+            <p className="text-xs text-text-muted mt-0.5">Este es tu espacio de aprendizaje en EVAL.</p>
           </div>
           <span className="text-xs font-medium text-text-muted">{todayFormatted}</span>
           <span className="sr-only">¿Qué quieres hacer hoy?</span>
@@ -177,7 +178,7 @@ export function StudentHome({ name, onSelect, onCourseSelect, onActivitySelect, 
         <EmptyState
           icon={<AlertCircle className="w-6 h-6" />}
           title="No se pudo cargar tu panel"
-          description="Hubo un problema al consultar tu información académica. Volvé a intentarlo en unos segundos."
+          description="Hubo un problema al consultar tu información académica. Vuelve a intentarlo en unos segundos."
           actionLabel="Reintentar"
           onAction={() => {
             setLoading(true);
@@ -217,7 +218,7 @@ export function StudentHome({ name, onSelect, onCourseSelect, onActivitySelect, 
       <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 pb-1 border-b border-border/40">
         <div>
           <h2 className="font-editorial text-2xl sm:text-3xl font-medium tracking-tight text-text">{greeting}</h2>
-          <p className="text-xs text-text-muted mt-0.5">Bienvenida a tu espacio de aprendizaje en EVAL.</p>
+          <p className="text-xs text-text-muted mt-0.5">Este es tu espacio de aprendizaje en EVAL.</p>
         </div>
         <span className="text-xs font-medium text-text-muted">{todayFormatted}</span>
         <span className="sr-only">¿Qué quieres hacer hoy?</span>
@@ -235,7 +236,7 @@ export function StudentHome({ name, onSelect, onCourseSelect, onActivitySelect, 
               onClick={() => onSelect('activities', 'pending')}
               className="text-xs font-semibold text-primary hover:text-primary-hover transition-colors"
             >
-              Ver todas →
+              Ver todas
             </button>
           </div>
 
@@ -271,7 +272,7 @@ export function StudentHome({ name, onSelect, onCourseSelect, onActivitySelect, 
           <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-2 max-w-xl">
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-accent/20 text-accent border border-accent/30">
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-accent/20 text-accent border border-accent/30">
                   Continúa donde lo dejaste
                 </span>
                 <span className="text-xs text-slate-300">· {resume.course}</span>
@@ -310,15 +311,15 @@ export function StudentHome({ name, onSelect, onCourseSelect, onActivitySelect, 
           <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-2 max-w-xl">
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-accent/20 text-accent border border-accent/30">
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-accent/20 text-accent border border-accent/30">
                   ¡Estás al día!
                 </span>
               </div>
               <h3 className="text-lg sm:text-xl font-semibold !text-white tracking-tight leading-snug">
-                No tenés actividades pendientes
+                No tienes actividades pendientes
               </h3>
               <p className="text-sm text-slate-200 max-w-xl">
-                Revisá tus cursos o consultá el calendario para ver las próximas semanas.
+                Revisa tus cursos o consulta el calendario para ver las próximas semanas.
               </p>
             </div>
 
@@ -375,7 +376,7 @@ export function StudentHome({ name, onSelect, onCourseSelect, onActivitySelect, 
                   onClick={() => onSelect('my_enrollments')}
                   className="text-xs font-semibold text-primary hover:text-primary-hover transition-colors"
                 >
-                  Ver todos ({courses.length}) →
+                  Ver todos ({courses.length})
                 </button>
               )}
             </div>
@@ -387,13 +388,13 @@ export function StudentHome({ name, onSelect, onCourseSelect, onActivitySelect, 
                 description="Cuando tus docentes asignen tus cursos, aparecerán aquí."
               />
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {courses.map((course) => (
                   <CourseCard
                     key={course.id}
                     title={course.subject}
                     gradeAndSection={`${course.grade} · ${course.section}`}
-                    teacherName={course.teacher}
+                    teacherName={formatPersonName(course.teacher)}
                     subjectColor={course.subject_color}
                     progress={course.progress}
                     onOpen={() => onSelect('my_enrollments')}
@@ -408,20 +409,11 @@ export function StudentHome({ name, onSelect, onCourseSelect, onActivitySelect, 
         <div className="space-y-6">
           {/* Avisos de tus docentes */}
           <Card className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
-              <div className="flex items-center gap-2">
-                <MessageSquare className="w-4 h-4 text-accent" />
-                <h4 className="font-semibold text-sm text-text">Avisos de tus docentes</h4>
+            <div className="flex items-center justify-between gap-2 border-b border-border pb-2">
+              <div className="flex min-w-0 items-center gap-2">
+                <MessageSquare className="w-4 h-4 shrink-0 text-accent" aria-hidden="true" />
+                <h4 className="truncate font-semibold text-sm text-text">Avisos de tus docentes</h4>
               </div>
-              {notices.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => onSelect('notifications')}
-                  className="whitespace-nowrap text-[11px] font-semibold text-primary hover:text-primary-hover transition-colors"
-                >
-                  Ver todos
-                </button>
-              )}
             </div>
 
             {notices.length === 0 ? (
@@ -431,26 +423,31 @@ export function StudentHome({ name, onSelect, onCourseSelect, onActivitySelect, 
                 description="Tus docentes aún no publicaron novedades."
               />
             ) : (
-              <div className="space-y-3 text-xs">
+              // A plain list: the message (with the task name) leads, course and date follow quietly.
+              <ul className="eval-notice-list -mt-1">
                 {notices.map((notice) => (
-                  <div key={notice.id} className="p-3 rounded-xl bg-surface-2/60 border border-border/60 space-y-1">
-                    <div className="flex justify-between items-center text-text-muted text-[11px]">
-                      <strong className="text-text font-semibold">
-                        {notice.event === 'activity_published'
-                          ? 'Nueva actividad'
-                          : notice.event === 'delivery_assessed'
-                            ? 'Calificación'
-                            : 'Aviso'}
-                      </strong>
-                      <span>{new Date(notice.created_at).toLocaleDateString('es-PE')}</span>
+                  <li key={notice.id} className="flex gap-3 py-3" data-event={notice.event}>
+                    <span
+                      aria-hidden="true"
+                      className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
+                        notice.event === 'activity_published' ? 'bg-accent' : 'bg-success'
+                      }`}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm leading-snug text-text break-words">{notice.message}</p>
+                      <p className="mt-1 flex flex-wrap gap-x-2 text-xs text-text-muted">
+                        {notice.course && <span>{notice.course}</span>}
+                        <time dateTime={notice.created_at}>{formatShortDate(notice.created_at)}</time>
+                      </p>
                     </div>
-                    <p className="text-text leading-relaxed">{notice.message}</p>
-                    {notice.course && (
-                      <span className="inline-block text-[10px] text-primary font-medium">{notice.course}</span>
-                    )}
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
+            )}
+            {notices.length > 0 && (
+              <button type="button" onClick={() => onSelect('notifications')} className="w-full">
+                Ver todos los avisos
+              </button>
             )}
           </Card>
 
@@ -483,7 +480,7 @@ export function StudentHome({ name, onSelect, onCourseSelect, onActivitySelect, 
                     key={`${slot.date}-${index}`}
                     className={`flex items-center gap-3 p-2 rounded-xl text-xs transition-colors ${
                       slot.active
-                        ? 'bg-primary-soft text-primary font-medium border border-primary/20'
+                        ? 'bg-primary-soft text-primary dark:text-text font-medium border border-primary/20'
                         : 'hover:bg-surface-2 text-text'
                     }`}
                   >

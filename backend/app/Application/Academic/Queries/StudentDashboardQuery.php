@@ -1,11 +1,13 @@
 <?php
+
 declare(strict_types=1);
+
 namespace App\Application\Academic\Queries;
 
-use Illuminate\Database\Connection;
-use App\Infrastructure\Authentication\AuthenticatedActor;
 use App\Application\Academic\AcademicCommandFailure;
 use App\Application\Academic\Commands\FoundationCommandChecks;
+use App\Infrastructure\Authentication\AuthenticatedActor;
+use Illuminate\Database\Connection;
 
 final class StudentDashboardQuery
 {
@@ -17,7 +19,7 @@ final class StudentDashboardQuery
         if ($this->db->table('retained_identities')->where('id', $actor->identityId)->value('credential_status') !== 'active') {
             throw new AcademicCommandFailure('forbidden');
         }
-        if (!$this->db->table('local_role_grants')->where('identity_id', $actor->identityId)->where('role', 'student')->exists()) {
+        if (! $this->db->table('local_role_grants')->where('identity_id', $actor->identityId)->where('role', 'student')->exists()) {
             throw new AcademicCommandFailure('forbidden');
         }
 
@@ -183,11 +185,12 @@ final class StudentDashboardQuery
             return null;
         }
         $activity = $activities[0];
+
         return [
             'kind' => 'activity',
             'id' => (string) $activity['id'],
             'assignment_id' => (string) $activity['teaching_assignment_id'],
-            'course' => $activity['subject'] . ' · ' . $activity['grade'] . ' ' . $activity['section'],
+            'course' => $activity['subject'].' · '.$activity['grade'].' '.$activity['section'],
             'classroom' => [
                 'grade_id' => (string) $activity['grade_id'],
                 'grade' => $activity['grade'],
@@ -216,11 +219,12 @@ final class StudentDashboardQuery
                 'id' => (string) $activity['id'],
                 'assignment_id' => (string) $activity['teaching_assignment_id'],
                 'title' => $activity['title'],
-                'course' => $activity['subject'] . ' · ' . $activity['grade'] . ' ' . $activity['section'],
+                'course' => $activity['subject'].' · '.$activity['grade'].' '.$activity['section'],
                 'due_on' => $activity['due_on'],
                 'category' => $this->dueCategory($activity['due_on']),
             ];
         }
+
         return $items;
     }
 
@@ -240,6 +244,7 @@ final class StudentDashboardQuery
         if ($due === $tomorrow) {
             return 'tomorrow';
         }
+
         return 'later';
     }
 
@@ -266,6 +271,7 @@ final class StudentDashboardQuery
             return 0;
         }
         $elapsed = $today->getTimestamp() - $start->getTimestamp();
+
         return (int) round(min(100, max(0, ($elapsed / $total) * 100)));
     }
 
@@ -280,6 +286,7 @@ final class StudentDashboardQuery
             ->where('r.teaching_assignment_id', $assignmentId)
             ->where('d.student_id', $studentId)
             ->count();
+
         return $published === 0 ? 0 : (int) round(($delivered / $published) * 100);
     }
 
@@ -288,7 +295,7 @@ final class StudentDashboardQuery
         $metrics = [];
         foreach ($activities as $activity) {
             $assignmentId = (string) $activity['teaching_assignment_id'];
-            if (!isset($metrics[$assignmentId])) {
+            if (! isset($metrics[$assignmentId])) {
                 $metrics[$assignmentId] = ['pending_count' => 0, 'next_due' => null];
             }
 
@@ -304,6 +311,7 @@ final class StudentDashboardQuery
                 ];
             }
         }
+
         return $metrics;
     }
 
@@ -327,6 +335,7 @@ final class StudentDashboardQuery
             $assignmentId = (string) $row->teaching_assignment_id;
             $dates[$assignmentId] = $row->published_at !== null ? substr((string) $row->published_at, 0, 10) : null;
         }
+
         return $dates;
     }
 
@@ -350,6 +359,7 @@ final class StudentDashboardQuery
                 'latest_published_at' => $latestPublished[$assignmentId] ?? null,
             ];
         }
+
         return $items;
     }
 
@@ -366,30 +376,35 @@ final class StudentDashboardQuery
             'Religión' => '#14B8A6',
             'Tutoría' => '#64748B',
         ];
+
         return $colors[$subject] ?? '#3B82F6';
     }
 
     private function notices(AuthenticatedActor $actor): array
     {
+        // Grade notices point at the student's own submission; its activity names the task and course.
         $rows = $this->db->table('academic_notifications as n')
+            ->leftJoin('submission_references as sr', 'sr.id', '=', 'n.submission_id')
             ->where('n.recipient_id', $actor->identityId)
             ->orderByDesc('n.id')
             ->limit(5)
-            ->get(['n.id', 'n.event', 'n.created_at', 'n.activity_id'])
+            ->get(['n.id', 'n.event', 'n.created_at', 'n.activity_id', 'sr.activity_id as submission_activity_id'])
             ->all();
 
         $items = [];
         foreach ($rows as $row) {
+            $activityId = $row->activity_id ?? $row->submission_activity_id;
+            $title = $activityId !== null ? $this->activityTitle((string) $activityId) : null;
             $message = match ($row->event) {
-                'activity_published' => 'Hay una nueva actividad disponible.',
+                'activity_published' => $title !== null ? 'Nueva tarea: '.$title.'.' : 'Hay una nueva actividad disponible.',
                 'delivery_accepted' => 'Has recibido una nueva entrega.',
                 'delivery_updated' => 'Una entrega recibida fue actualizada.',
-                'delivery_assessed' => 'Hay una calificación disponible.',
-                'assessment_corrected' => 'Una calificación fue actualizada.',
+                'delivery_assessed' => $title !== null ? 'Ya está la calificación de '.$title.'.' : 'Hay una calificación disponible.',
+                'assessment_corrected' => $title !== null ? 'Se actualizó la calificación de '.$title.'.' : 'Una calificación fue actualizada.',
             };
             $course = null;
-            if ($row->activity_id !== null) {
-                $course = $this->courseForActivity((string) $row->activity_id);
+            if ($activityId !== null) {
+                $course = $this->courseForActivity((string) $activityId);
             }
             $items[] = [
                 'id' => (string) $row->id,
@@ -399,7 +414,15 @@ final class StudentDashboardQuery
                 'course' => $course,
             ];
         }
+
         return $items;
+    }
+
+    private function activityTitle(string $activityId): ?string
+    {
+        $title = $this->db->table('activity_contents')->where('activity_id', $activityId)->value('title');
+
+        return is_string($title) && trim($title) !== '' ? trim($title) : null;
     }
 
     private function courseForActivity(string $activityId): ?string
@@ -411,10 +434,11 @@ final class StudentDashboardQuery
             ->join('sections as s', 's.id', '=', 'a.section_id')
             ->where('r.id', $activityId)
             ->first(['i.name as subject', 'g.name as grade', 's.name as section']);
-        if (!$row) {
+        if (! $row) {
             return null;
         }
-        return $row->subject . ' · ' . $row->grade . ' ' . $row->section;
+
+        return $row->subject.' · '.$row->grade.' '.$row->section;
     }
 
     private function agenda(object $enrollment): array
@@ -428,12 +452,12 @@ final class StudentDashboardQuery
         }
 
         $revision = $this->db->table('school_calendar_revisions')->where('id', $revisionId)->first();
-        if (!$revision) {
+        if (! $revision) {
             return ['current_week' => null, 'slots' => []];
         }
 
         $blocks = json_decode((string) $revision->blocks, true, flags: JSON_THROW_ON_ERROR);
-        if (!is_array($blocks)) {
+        if (! is_array($blocks)) {
             return ['current_week' => null, 'slots' => []];
         }
 
@@ -466,7 +490,7 @@ final class StudentDashboardQuery
         $slots = [];
         for ($offset = 0; $offset < 5; $offset++) {
             $index = $currentIndex + $offset;
-            if (!isset($weeks[$index])) {
+            if (! isset($weeks[$index])) {
                 break;
             }
             $week = $weeks[$index];
@@ -475,7 +499,7 @@ final class StudentDashboardQuery
             $slot = [
                 'day' => $this->dayAbbreviation($start->format('N')),
                 'date' => $week['start_on'],
-                'label' => 'Semana ' . ($week['number'] ?? ''),
+                'label' => 'Semana '.($week['number'] ?? ''),
                 'active' => $active,
             ];
             if ($active) {

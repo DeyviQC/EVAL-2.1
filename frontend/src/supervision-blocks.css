@@ -1,0 +1,215 @@
+/* Soft tinted blocks that tell apart who wrote what (vice principal, teacher, material). */
+.eval-note-panel {
+  --note-amber-bg: #fdf6e7;
+  --note-amber-line: #e3b553;
+  --note-amber-text: #6b470c;
+  --note-blue-bg: #eef3fb;
+  --note-blue-line: #8fabdc;
+  --note-blue-text: #1c3a72;
+  --note-green-bg: #eaf6ef;
+  --note-green-line: #9fd4b4;
+  --note-green-text: #11603a;
+  display: grid;
+  gap: 12px;
+  margin: 16px 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.dark .eval-note-panel {
+  --note-amber-bg: #2b2311;
+  --note-amber-line: #8a6a24;
+  --note-amber-text: #f3d892;
+  --note-blue-bg: #14254a;
+  --note-blue-line: #3f5f9e;
+  --note-blue-text: #c5d6f5;
+  --note-green-bg: #12301f;
+  --note-green-line: #2f6b47;
+  --note-green-text: #a9e3c1;
+}
+.eval-note-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.eval-note-toolbar > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.eval-note-panel button,
+.eval-note-card button {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.eval-note-panel button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.eval-note-panel button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.eval-note-panel .eval-note-send {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #3d2a00;
+}
+.eval-note-panel [role='status']:empty {
+  display: none;
+}
+.eval-note-block {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 0 10px 10px 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.eval-note-block > .eval-note-heading {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.eval-note-block p {
+  margin: 2px 0;
+}
+.eval-note-block a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.eval-note-own {
+  border-left: 4px solid var(--note-amber-line);
+  background: var(--note-amber-bg);
+  color: var(--note-amber-text);
+}
+.eval-note-reply {
+  border-left: 4px solid var(--note-blue-line);
+  background: var(--note-blue-bg);
+  color: var(--note-blue-text);
+}
+.eval-note-material {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+}
+.eval-note-material > .eval-note-heading {
+  color: var(--text-muted);
+}
+.eval-note-form {
+  padding: 12px 14px;
+  border: 1px dashed var(--note-amber-line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.eval-note-form fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.eval-note-form label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--note-amber-text);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.eval-note-form textarea {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.eval-note-form-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+.eval-note-form-footer p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+}
+.eval-note-card {
+  display: grid;
+  gap: 9px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.eval-note-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.eval-note-card-head h6 {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+.eval-note-badge {
+  padding: 3px 10px;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.eval-note-badge[data-state='observada'] {
+  border-color: var(--note-amber-line);
+  background: var(--note-amber-bg);
+  color: var(--note-amber-text);
+}
+.eval-note-badge[data-state='respondida'] {
+  border-color: var(--note-blue-line);
+  background: var(--note-blue-bg);
+  color: var(--note-blue-text);
+}
+.eval-note-badge[data-state='revisada'] {
+  border-color: var(--note-green-line);
+  background: var(--note-green-bg);
+  color: var(--note-green-text);
+}
+.eval-note-meta {
+  font-size: 0.76rem;
+  opacity: 0.85;
+}
+.eval-note-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.eval-note-muted {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+@media (max-width: 640px) {
+  .eval-note-panel button,
+  .eval-note-card button {
+    width: 100%;
+    min-height: 44px;
+  }
+}

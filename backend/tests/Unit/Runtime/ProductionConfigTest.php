@@ -35,6 +35,14 @@ final class ProductionConfigTest extends TestCase
         }
     }
 
+    public function test_passes_the_student_sign_in_settings_through(): void
+    {
+        $env = evalProductionEnvironment($this->config(['EVAL_STUDENT_QR_SOURCES' => 'school,eval', 'EVAL_STUDENT_PASSWORD_LOGIN' => 'until_card']));
+        $this->assertSame('school,eval', $env['EVAL_STUDENT_QR_SOURCES']);
+        $this->assertSame('until_card', $env['EVAL_STUDENT_PASSWORD_LOGIN']);
+        $this->assertArrayNotHasKey('EVAL_STUDENT_QR_SOURCES', evalProductionEnvironment($this->config()));
+    }
+
     public function test_passes_the_teacher_subdomain_access_settings_through(): void
     {
         $env = evalProductionEnvironment($this->config(['EVAL_EXTERNAL_HOSTS' => 'docentes.example.org',

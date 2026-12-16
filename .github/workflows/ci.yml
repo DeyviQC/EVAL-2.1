@@ -70,10 +70,10 @@ jobs:
           (cd backend && composer install --no-interaction --prefer-dist --no-progress --ignore-platform-reqs)
           (cd frontend && npm install --no-audit)
 
-      - name: Test the gate script and the permission matrix coverage
+      - name: Test the gate script, the permission matrix coverage and the EVAL Lab file policy
         env:
           EVAL_PHP: php
-        run: node --test scripts/ci/gates.test.mjs backend/dev-runtime/tests/permission-matrix.test.mjs
+        run: node --test scripts/ci/gates.test.mjs backend/dev-runtime/tests/permission-matrix.test.mjs backend/dev-runtime/tests/lab-assets.test.mjs
 
       - name: Pint, Prettier and oxlint on the files this change adds or modifies
         env:

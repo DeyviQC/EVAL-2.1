@@ -1,3 +1,4 @@
+import { formatDate, formatPersonName } from './display-format.js';
 import { consultationMatch } from './consultation-search.js';
 import { useVicePrincipalTask } from './VicePrincipalWorkspace.js';
 import { useEffect, useRef, useState } from 'react';
@@ -7,6 +8,22 @@ import { assignmentPage, assignmentRow } from './assignments.js';
 type Kind = 'enrollments' | 'assignments';
 type Row = ReturnType<typeof enrollmentRow> | ReturnType<typeof assignmentRow>;
 const labels = { active: 'Activo', planned: 'Planificado', closed: 'Cerrado', transferred: 'Trasladado' };
+const kindText: Record<Kind, { name: string; hint: string; search: string; example: string; unit: string }> = {
+  assignments: {
+    name: 'Cursos y docentes',
+    hint: 'Qué docente dicta cada curso y en qué aula',
+    search: 'Buscar curso, docente o aula',
+    example: 'Ej.: Matemática o apellido del docente',
+    unit: 'cursos',
+  },
+  enrollments: {
+    name: 'Estudiantes por aula',
+    hint: 'En qué grado y sección estuvo cada estudiante',
+    search: 'Buscar estudiante o aula',
+    example: 'Ej.: apellido del estudiante o 2.º A',
+    unit: 'matrículas',
+  },
+};
 export function HistoryWorkspace({
   client,
   kinds,
@@ -78,68 +95,51 @@ export function HistoryWorkspace({
   return (
     <section aria-label={studentView ? 'Mi historial' : 'Historial académico'} aria-busy={busy} className="space-y-6">
       <header className="border-b border-border/80 pb-5">
-        <div className="flex items-center gap-2 mb-1.5">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-accent bg-accent-soft/60 px-2.5 py-0.5 rounded-full">
-            TRAYECTORIA ESCOLAR
-          </span>
-        </div>
         <h2 className="font-serif text-2xl sm:text-3xl font-normal text-text tracking-tight">
           {studentView ? 'Mi historial' : 'Historial académico'}
         </h2>
         <p className="text-xs sm:text-sm text-text-muted mt-1">
           {studentView
             ? 'Consulta tus matrículas por período y aula.'
-            : 'Encuentra cursos, docentes y aulas; conserva el contexto de cada registro.'}
+            : 'Elige qué quieres revisar y luego filtra por nombre, período o estado.'}
         </p>
       </header>
 
-      {!studentView && (
-        <div className="bg-surface border border-border rounded-xl p-4 shadow-xs flex flex-wrap items-end gap-3 max-w-lg">
-          {task === null && (
-            <div className="flex-1 min-w-[200px]">
-              <label
-                className="block text-xs font-semibold text-text uppercase tracking-wider mb-1"
-                htmlFor="history-kind"
-              >
-                Tipo de historial
-              </label>
-              <select
-                id="history-kind"
-                className="w-full rounded-xl border border-border bg-surface text-text p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-primary"
-                value={kind}
-                disabled={busy}
-                onChange={(e) => setKind(e.target.value as Kind)}
-              >
-                {kinds.map((k) => (
-                  <option key={k} value={k}>
-                    {k === 'enrollments' ? 'Matrículas' : 'Asignaciones'}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-          <button
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface-2 hover:bg-surface text-text px-4 py-2.5 text-xs font-semibold shadow-xs transition-all cursor-pointer disabled:opacity-50"
-            disabled={busy}
-            onClick={() => void load()}
-          >
-            Consultar historial
-          </button>
-        </div>
-      )}
-
       <div className="eval-find-panel">
+        {!studentView && task === null && kinds.length > 1 && (
+          <div role="radiogroup" aria-label="¿Qué quieres revisar?" className="eval-history-kinds">
+            <p className="eval-history-kinds-title" aria-hidden="true">
+              ¿Qué quieres revisar?
+            </p>
+            {kinds.map((k) => (
+              <label key={k} className={'eval-history-kind' + (kind === k ? ' is-selected' : '')}>
+                <input
+                  type="radio"
+                  name="history-kind"
+                  value={k}
+                  checked={kind === k}
+                  disabled={busy}
+                  onChange={() => setKind(k)}
+                />
+                <span>
+                  <strong>{kindText[k].name}</strong>
+                  <small>{kindText[k].hint}</small>
+                </span>
+              </label>
+            ))}
+          </div>
+        )}
         <label>
-          {studentView ? 'Buscar período o aula' : 'Buscar curso, docente, estudiante o aula'}
+          {studentView ? 'Buscar período o aula' : kindText[kind].search}
           <input
             value={search}
             maxLength={100}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder={studentView ? 'Ej.: 2026 o 2.º A' : 'Ej.: Matemática o nombre del docente'}
+            placeholder={studentView ? 'Ej.: 2026 o 2.º A' : kindText[kind].example}
           />
         </label>
         <label>
-          Período en esta página
+          Período
           <select value={periodFilter} onChange={(e) => setPeriodFilter(e.target.value)}>
             <option value="">Todos</option>
             {[...new Map(rows.map((r) => [r.academic_period_id, r.period_name])).entries()].map(([id, name]) => (
@@ -170,7 +170,10 @@ export function HistoryWorkspace({
           Limpiar filtros
         </button>
         <p role="status">
-          {shown.length} de {rows.length} registros de esta página. Los filtros se aplican a la página visible.
+          {studentView
+            ? `${shown.length} de ${rows.length} registros de esta página.`
+            : `Mostrando ${shown.length} de ${rows.length} ${kindText[kind].unit} de esta página.`}{' '}
+          Los filtros se aplican a la página visible.
         </p>
       </div>
       {!busy && !error && rows.length > 0 && shown.length === 0 && (
@@ -208,33 +211,40 @@ export function HistoryWorkspace({
           const isStateActive = r.state === 'active';
           return (
             <article
-              aria-label={'Registro ' + r.id}
+              aria-label={studentView ? r.period_name : 'Registro ' + r.id}
               key={r.id}
               className="rounded-2xl border border-border bg-surface p-5 shadow-xs hover:border-primary/40 transition-all flex flex-col gap-2"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-bold text-base text-text">{'student_name' in r ? r.student_name : r.entry_name}</h3>
+                <h3 className="font-bold text-base text-text">
+                  {studentView ? r.period_name : 'student_name' in r ? formatPersonName(r.student_name) : r.entry_name}
+                </h3>
                 <span
                   className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${isStateActive ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20' : 'bg-surface-2 text-text-muted border-border'}`}
                 >
                   Estado: {stateLabel}
                 </span>
               </div>
-              <p className="text-xs text-text font-medium">
-                {r.period_name} · {r.grade_name} · {r.section_name}
+              <p className="text-sm text-text font-semibold">
+                {studentView
+                  ? `${r.grade_name} · ${r.section_name}`
+                  : `${r.grade_name} · ${r.section_name} · ${r.period_name}`}
               </p>
-              {'teacher_name' in r && <p className="text-xs text-text-muted">Docente original: {r.teacher_name}</p>}
+              {'teacher_name' in r && (
+                <p className="text-xs text-text-muted">Docente original: {formatPersonName(r.teacher_name)}</p>
+              )}
               <p className="hidden">Estado: {labels[r.state]}</p>
               {'period_state' in r && <p className="text-xs text-text-muted">Período: {labels[r.period_state]}</p>}
               <p className="text-xs text-text-muted">
-                Desde: {r.effective_from} · Hasta: {r.effective_until ?? 'Sin cierre registrado'}
+                Desde: {formatDate(r.effective_from) || r.effective_from} · Hasta:{' '}
+                {r.effective_until ? formatDate(r.effective_until) || r.effective_until : 'Sin cierre registrado'}
               </p>
               {'replaces_assignment_id' in r && r.replaces_assignment_id && (
                 <p className="text-xs text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 px-3 py-1.5 rounded-lg inline-block">
                   Reemplaza la asignación {r.replaces_assignment_id}. El contexto anterior se conserva.
                 </p>
               )}
-              <p className="text-[11px] text-text-muted font-mono pt-1">Registro {r.id}</p>
+              {!studentView && <p className="text-[11px] text-text-muted font-mono pt-1">Registro {r.id}</p>}
             </article>
           );
         })}

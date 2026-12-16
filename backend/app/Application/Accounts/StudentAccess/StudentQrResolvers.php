@@ -17,14 +17,14 @@ final class StudentQrResolvers implements StudentQrResolver
         }
     }
 
-    /** @param string $sources comma separated, e.g. "eval" (default) or later "school,eval". */
+    /** @param string $sources comma separated: "eval" (default) or "school,eval" to also accept the school's ID card. */
     public static function fromConfiguration(Connection $db, string $sources = 'eval'): self
     {
         $resolvers = [];
         foreach (array_filter(array_map('trim', explode(',', $sources))) as $source) {
             $resolvers[] = match ($source) {
                 'eval' => new EvalCardQrResolver($db),
-                // 'school'=>new SchoolQrResolver($db), // pending: format of the school's own student QR.
+                'school' => new SchoolCardQrResolver($db),
                 default => throw new \InvalidArgumentException('Unknown student QR source.'),
             };
         }

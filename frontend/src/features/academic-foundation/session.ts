@@ -221,7 +221,7 @@ export function createSessionController(client: SessionClient) {
       run(
         () => client.qrLogin(code),
         'login',
-        'No reconocimos esa tarjeta. Pide al docente que la revise o ingresa con tu DNI y PIN.',
+        'No reconocimos esa tarjeta. Pide a Subdirección que la revise o ingresa con tu DNI y PIN.',
       ),
     pinLogin: (input: { dni: string; pin: string }) =>
       run(() => client.pinLogin(input), 'login', 'Revisa tu DNI y tu PIN de 4 dígitos.'),

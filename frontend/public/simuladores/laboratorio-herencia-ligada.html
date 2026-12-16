@@ -1,0 +1,3314 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratorio de herencia ligada al sexo</title>
+<style>
+/* Layout: stage-first genetics bench; active mission card beside stage on landscape tablets, below stage on narrow screens. */
+:root {
+  --bg: #f3f1eb;
+  --panel: #ffffff;
+  --stage-bg: #eae6dc;
+  --card-bg: #faf8f2;
+  --ink: #172126;
+  --muted: #506068;
+  --line: #cfd6d2;
+  --accent: #0f766e;
+  --accent-ink: #ffffff;
+  --star: #d97706;
+  --good: #15803d;
+  --bad: #b45309;
+  /* Subject palette: X violet, Y teal, allele d orange */
+  --chr-x: #7e22ce;
+  --chr-y: #0d9488;
+  --allele-d: #ea580c;
+  --allele-D: #16a34a;
+  --affected-bg: #fed7aa;
+  --normal-bg: #f8fafc;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-body: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-data: ui-monospace, "Cascadia Mono", Consolas, "Roboto Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101518;
+    --panel: #182026;
+    --stage-bg: #131a1f;
+    --card-bg: #1d262d;
+    --ink: #ecf1f4;
+    --muted: #98a8b2;
+    --line: #2a3740;
+    --accent: #2dd4bf;
+    --accent-ink: #042f2e;
+    --star: #fbbf24;
+    --good: #4ade80;
+    --bad: #fbbf24;
+    --chr-x: #c084fc;
+    --chr-y: #2dd4bf;
+    --allele-d: #fb923c;
+    --allele-D: #4ade80;
+    --affected-bg: #7c2d12;
+    --normal-bg: #222c34;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #101518;
+  --panel: #182026;
+  --stage-bg: #131a1f;
+  --card-bg: #1d262d;
+  --ink: #ecf1f4;
+  --muted: #98a8b2;
+  --line: #2a3740;
+  --accent: #2dd4bf;
+  --accent-ink: #042f2e;
+  --star: #fbbf24;
+  --good: #4ade80;
+  --bad: #fbbf24;
+  --chr-x: #c084fc;
+  --chr-y: #2dd4bf;
+  --allele-d: #fb923c;
+  --allele-D: #4ade80;
+  --affected-bg: #7c2d12;
+  --normal-bg: #222c34;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.45 var(--font-body);
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+  padding-right: max(12px, env(safe-area-inset-right, 0px));
+  padding-block: 10px 26px;
+}
+
+.wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: grid;
+  gap: 12px;
+}
+
+header.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+.grade {
+  font: 650 .72rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--accent);
+}
+h1 {
+  font: 750 clamp(1.18rem, 2.5vw, 1.62rem)/1.15 var(--font-display);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+.header-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.score {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 4px 2px 12px;
+  font: 700 .95rem var(--font-data);
+  font-variant-numeric: tabular-nums;
+  min-height: 44px;
+}
+.score svg { width: 19px; height: 19px; fill: var(--star); flex: none; }
+.score button {
+  font: 600 .76rem var(--font-body);
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 6px 10px;
+  min-height: 44px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 390px;
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+.stage {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  min-width: 0;
+}
+.stage-frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 900 / 480;
+  background: var(--stage-bg);
+  overflow: hidden;
+}
+.stage canvas {
+  position: absolute;
+  display: block;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.inspector-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 45%, var(--panel));
+  font-size: .84rem;
+}
+.inspector-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+  border: 1px solid rgba(0, 0, 0, 0.22);
+}
+.swatch.sq { border-radius: 2px; }
+.inspector-desc {
+  color: var(--muted);
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.stagebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+}
+.stage-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-right: auto;
+  min-width: 0;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 650 .79rem var(--font-body);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+.badge.good {
+  background: color-mix(in srgb, var(--good) 14%, transparent);
+  color: var(--good);
+}
+.badge.bad {
+  background: color-mix(in srgb, var(--bad) 14%, transparent);
+  color: var(--bad);
+}
+.hint-inline {
+  font-size: .82rem;
+  color: var(--muted);
+}
+
+.panel {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+button.btn {
+  font: 650 .85rem var(--font-body);
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+button.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+button.btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+button:disabled {
+  opacity: .52;
+  cursor: not-allowed;
+}
+button:focus-visible, input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.mission-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+.tab {
+  min-height: 44px;
+  padding: 4px 5px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: 650 .76rem var(--font-body);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+}
+.tab.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  color: var(--accent);
+}
+.tab-compact, .theme-icon { display: none; }
+.tab.done-tab::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--good);
+  flex: none;
+}
+
+.mission-card {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 42%, transparent);
+}
+.mission-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.mission-kicker {
+  font: 650 .7rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--muted);
+}
+.mission-head h3 {
+  margin: 1px 0 0;
+  font: 750 .97rem/1.25 var(--font-display);
+}
+.stars {
+  display: flex;
+  gap: 2px;
+  flex: none;
+  padding-top: 2px;
+}
+.stars svg { width: 18px; height: 18px; fill: var(--line); }
+.stars svg.on { fill: var(--star); }
+
+.mission-q {
+  margin: 0;
+  font-size: .87rem;
+}
+.opts {
+  display: grid;
+  gap: 6px;
+}
+@media (max-width: 900px) and (min-width: 600px) {
+  .opts {
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  }
+}
+.opt {
+  text-align: left;
+  font: 550 .84rem var(--font-body);
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+}
+.opt.picked {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  font-weight: 700;
+}
+.opt.right { border-color: var(--good); }
+.opt.wrong { border-color: var(--bad); }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.gate-reason {
+  font-size: .8rem;
+  color: var(--muted);
+  margin: 0;
+}
+.goal {
+  font: 650 .82rem var(--font-body);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.reveal {
+  border-top: 1px dashed var(--line);
+  padding-top: 8px;
+  display: grid;
+  gap: 7px;
+}
+.verdict { font-weight: 700; font-size: .89rem; }
+.verdict.good { color: var(--good); }
+.verdict.bad { color: var(--bad); }
+.why {
+  margin: 0;
+  font-size: .83rem;
+  color: var(--muted);
+}
+
+.ctrl-box {
+  display: grid;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.ctrl-label {
+  font-size: .82rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+@media (max-width: 420px) {
+  .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.hint-box {
+  font-size: .82rem;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--bad) 12%, transparent);
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--bad) 35%, transparent);
+}
+
+.section-block {
+  display: grid;
+  gap: 10px;
+}
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.section-head h2 { font: 750 1.08rem var(--font-display); margin: 0; }
+.section-head p { margin: 0; color: var(--muted); font-size: .85rem; }
+
+.legend-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .82rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 55%, var(--panel));
+  border: 1px solid var(--line);
+}
+.sym-dot-carrier {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.sym-dot-carrier::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--allele-d);
+}
+
+.mission-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 10px;
+}
+.mini-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+  align-content: space-between;
+}
+.mini-card.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.mini-card.done {
+  border-color: color-mix(in srgb, var(--good) 50%, var(--line));
+}
+.mini-card h4 { margin: 0; font: 700 .94rem var(--font-display); }
+.mini-card p { margin: 0; font-size: .82rem; color: var(--muted); }
+
+#stage-cross { display: inline-block; white-space: nowrap; }
+
+sup {
+  font-size: .72em;
+  line-height: 0;
+  vertical-align: super;
+}
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 20px);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-weight: 650;
+  font-size: .9rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s, transform .22s;
+  max-width: calc(100% - 28px);
+  text-align: center;
+  z-index: 30;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+
+@media (max-width: 600px), (max-height: 600px) {
+  body { padding-block-start: 4px; }
+  .wrap { gap: 6px; }
+  header.top { flex-wrap: nowrap; min-height: 50px; gap: 6px; }
+  header.top > :first-child { min-width: 0; }
+  header.top .grade, #theme-label { display: none; }
+  header.top h1 { font-size: clamp(.78rem, 2.4vw, 1.1rem); line-height: 1.1; }
+  .header-tools { flex: none; flex-wrap: nowrap; gap: 4px; }
+  .score { padding: 0 2px 0 7px; gap: 4px; font-size: .76rem; white-space: nowrap; }
+  .score svg { width: 15px; height: 15px; }
+  .score button { padding: 4px 6px; font-size: .71rem; min-width: 44px; }
+  #reset-progress { width: 80px; white-space: normal; }
+  .theme-icon { display: block; }
+  button#theme-toggle { width: 44px; padding: 0; }
+}
+
+@media (orientation: landscape) and (max-height: 520px), (orientation: portrait) and (max-width: 600px) {
+  body {
+    padding-left: max(8px, env(safe-area-inset-left, 0px));
+    padding-right: max(8px, env(safe-area-inset-right, 0px));
+    padding-block-end: 16px;
+  }
+  .stage { display: flex; flex-direction: column; min-height: 0; }
+  .stage-frame { flex: 1 1 0; min-height: 0; aspect-ratio: auto; }
+  .stagebar, .inspector-strip { flex: none; padding: 3px 8px; gap: 3px 6px; }
+  .stage-status { gap: 3px 5px; }
+  .badge, .hint-inline, .inspector-strip { font-size: .72rem; line-height: 1.18; }
+  .badge { padding: 2px 6px; }
+  .inspector-pill { padding: 2px 5px; }
+  .inspector-desc { flex-basis: 180px; }
+  .hint-inline { flex: 1 0 100%; }
+  .mission-card { display: flex; flex-direction: column; padding: 6px 8px; gap: 5px; overflow: hidden; }
+  .mission-tabs { flex: none; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .tab { font-size: .71rem; padding: 2px; line-height: 1.1; white-space: nowrap; gap: 2px; }
+  .tab.done-tab::after { width: 5px; height: 5px; }
+  .tab-full { display: none; }
+  .tab-compact { display: inline; }
+  #active-panel { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px; }
+  #active-panel > * + * { margin-block-start: 5px; }
+  .mission-kicker { font-size: .65rem; }
+  .mission-head h3 { font-size: .86rem; line-height: 1.15; }
+  .mission-q { font-size: .79rem; line-height: 1.24; }
+  .opts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .opts > .opt:first-child:nth-last-child(3) { grid-column: 1 / -1; }
+  .opt { font-size: .78rem; padding: 4px 8px; line-height: 1.15; }
+  .actions { gap: 5px; }
+  .actions button.btn { font-size: .78rem; padding: 4px 8px; line-height: 1.15; }
+  .gate-reason, .goal, .why { font-size: .76rem; line-height: 1.2; }
+  .ctrl-box { padding-top: 4px; gap: 5px; }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 42vw, 350px);
+    gap: 10px;
+    height: calc(100dvh - 64px);
+    align-items: stretch;
+  }
+  .panel, .mission-card { min-height: 0; }
+  #active-panel { flex: 1 1 0; }
+}
+
+@media (orientation: portrait) and (max-width: 600px) {
+  .layout { gap: 6px; }
+  .stage {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    height: min(40vh, 40dvh, calc(53.333vw + 58px));
+    box-shadow: 0 -6px 0 var(--bg);
+  }
+  .mission-card { max-height: calc(100dvh - 40dvh - 64px); }
+  #active-panel { flex: 1 1 auto; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="grade">Ciencia y Tecnología · 4.º secundaria · Genética y biotecnología</div>
+      <h1>Laboratorio de herencia ligada al sexo: el daltonismo</h1>
+    </div>
+    <div class="header-tools">
+      <button class="btn" id="theme-toggle" type="button" aria-label="Usar tema oscuro"><span id="theme-label">Usar tema oscuro</span><svg class="theme-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 6 6 0 0 1-9-9Z"/></svg></button>
+      <div class="score" aria-live="polite">
+        <svg aria-hidden="true"><use href="#star"/></svg>
+        <span id="score">0 / 12</span>
+        <button id="reset-progress" type="button">Borrar progreso</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="stage" aria-label="Escenario de genética ligada al cromosoma X">
+      <div class="stage-frame" id="stage-frame">
+        <canvas id="sim" aria-label="Pares de cromosomas sexuales, cuadro de Punnett, descendencia y árbol familiar"></canvas>
+      </div>
+
+      <div class="inspector-strip" id="inspector-strip" aria-live="polite">
+        <span class="inspector-pill" id="inspector-pill">
+          <span class="swatch" id="inspector-swatch" style="background:var(--accent)"></span>
+          <span id="inspector-name">Misión 1 lista</span>
+        </span>
+        <span class="inspector-desc" id="inspector-desc">Elige tu predicción y presiona «Comparar cromosomas (5 s)».</span>
+      </div>
+
+      <div class="stagebar">
+        <div class="stage-status">
+          <span class="badge" id="stage-mode">Comparación X vs Y</span>
+          <span class="badge" id="stage-cross">X<sup>d</sup>Y vs X<sup>D</sup>X<sup>d</sup></span>
+          <span class="hint-inline" id="stage-hint">El alelo X<sup>d</sup> es recesivo y está en el cromosoma X.</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <section class="card mission-card" aria-label="Panel de misión y laboratorio">
+        <div class="mission-tabs" id="mission-tabs" role="tablist" aria-label="Elegir misión o laboratorio libre"></div>
+        <div id="active-panel"></div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="section-block" aria-labelledby="legend-title">
+    <div class="section-head">
+      <h2 id="legend-title">Guía de símbolos y cromosomas</h2>
+      <p>Frecuencia aproximada del daltonismo rojo-verde: alrededor de 1 de cada 12 hombres y 1 de cada 200 mujeres.</p>
+    </div>
+    <div class="legend-grid">
+      <span class="legend-item"><span class="swatch" style="background:var(--chr-x)"></span>Cromosoma X (largo)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--chr-y)"></span>Cromosoma Y (corto)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--allele-d)"></span>Alelo d (daltonismo)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--allele-D)"></span>Alelo D (normal)</span>
+      <span class="legend-item"><span class="swatch sq" style="background:var(--normal-bg)"></span>Cuadrado = hombre</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--normal-bg)"></span>Círculo = mujer</span>
+      <span class="legend-item"><span class="swatch sq" style="background:var(--allele-d)"></span>Relleno = daltónico/a</span>
+      <span class="legend-item"><span class="sym-dot-carrier" aria-hidden="true"></span>Punto = portadora</span>
+    </div>
+  </section>
+
+  <section class="section-block" aria-labelledby="missions-title">
+    <div class="section-head">
+      <h2 id="missions-title">Todas las misiones</h2>
+      <p>Predice primero, observa el modelo genético y compara tus resultados.</p>
+    </div>
+    <div class="mission-grid" id="mission-grid"></div>
+  </section>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------- Pure X-Linked Inheritance Model (separate from rendering) ----------
+  const ALLELES = { D: 'D', d: 'd' };
+  const POPULATION_FREQUENCY = {
+    menRate: 1 / 12,
+    womenRate: 1 / 200,
+    text: 'alrededor de 1 de cada 12 hombres y 1 de cada 200 mujeres'
+  };
+  const MOTHER_GENOTYPES = ['XDXD', 'XDXd', 'XdXd'];
+  const FATHER_GENOTYPES = ['XDY', 'XdY'];
+
+  const GENOTYPE_INFO = {
+    XDXD: {
+      genotype: 'XDXD',
+      sex: 'F',
+      alleles: ['XD', 'XD'],
+      phenotype: 'normal',
+      carrier: false,
+      label: 'Mujer con visión normal',
+      shortLabel: 'XDXD'
+    },
+    XDXd: {
+      genotype: 'XDXd',
+      sex: 'F',
+      alleles: ['XD', 'Xd'],
+      phenotype: 'normal',
+      carrier: true,
+      label: 'Mujer portadora (visión normal)',
+      shortLabel: 'XDXd'
+    },
+    XdXd: {
+      genotype: 'XdXd',
+      sex: 'F',
+      alleles: ['Xd', 'Xd'],
+      phenotype: 'daltonico',
+      carrier: false,
+      label: 'Mujer daltónica',
+      shortLabel: 'XdXd'
+    },
+    XDY: {
+      genotype: 'XDY',
+      sex: 'M',
+      alleles: ['XD', 'Y'],
+      phenotype: 'normal',
+      carrier: false,
+      label: 'Hombre con visión normal',
+      shortLabel: 'XDY'
+    },
+    XdY: {
+      genotype: 'XdY',
+      sex: 'M',
+      alleles: ['Xd', 'Y'],
+      phenotype: 'daltonico',
+      carrier: false,
+      label: 'Hombre daltónico',
+      shortLabel: 'XdY'
+    }
+  };
+
+  function describeGenotype(genotype) {
+    const info = GENOTYPE_INFO[genotype];
+    if (!info) throw new Error(`Unknown genotype: ${genotype}`);
+    return { ...info, alleles: [...info.alleles] };
+  }
+
+  function gametesFor(genotype) {
+    return [...describeGenotype(genotype).alleles];
+  }
+
+  function combineGametes(motherGamete, fatherGamete) {
+    if (fatherGamete === 'Y') {
+      return motherGamete === 'XD' ? 'XDY' : 'XdY';
+    }
+    if (motherGamete === 'XD' && fatherGamete === 'XD') return 'XDXD';
+    if (motherGamete === 'Xd' && fatherGamete === 'Xd') return 'XdXd';
+    return 'XDXd';
+  }
+
+  function formatFraction(val) {
+    if (Math.abs(val) < 1e-9) return '0';
+    if (Math.abs(val - 1) < 1e-9) return '1';
+    if (Math.abs(val - 0.5) < 1e-9) return '1/2';
+    if (Math.abs(val - 0.25) < 1e-9) return '1/4';
+    if (Math.abs(val - 0.75) < 1e-9) return '3/4';
+    return `${Math.round(val * 100)}%`;
+  }
+
+  function cross(mother, father) {
+    if (!MOTHER_GENOTYPES.includes(mother)) throw new Error(`Invalid mother genotype: ${mother}`);
+    if (!FATHER_GENOTYPES.includes(father)) throw new Error(`Invalid father genotype: ${father}`);
+    const motherGametes = gametesFor(mother);
+    const fatherGametes = gametesFor(father);
+
+    const cells = [];
+    const daughtersByGeno = { XDXD: 0, XDXd: 0, XdXd: 0 };
+    const sonsByGeno = { XDY: 0, XdY: 0 };
+    let daughterCount = 0;
+    let sonCount = 0;
+
+    for (let r = 0; r < 2; r++) {
+      for (let c = 0; c < 2; c++) {
+        const mg = motherGametes[r];
+        const fg = fatherGametes[c];
+        const g = combineGametes(mg, fg);
+        const desc = describeGenotype(g);
+        cells.push({
+          row: r,
+          col: c,
+          motherGamete: mg,
+          fatherGamete: fg,
+          genotype: g,
+          sex: desc.sex,
+          phenotype: desc.phenotype,
+          carrier: desc.carrier
+        });
+        if (desc.sex === 'F') {
+          daughterCount++;
+          daughtersByGeno[g]++;
+        } else {
+          sonCount++;
+          sonsByGeno[g]++;
+        }
+      }
+    }
+
+    const daughters = {
+      byGenotype: {
+        XDXD: daughtersByGeno.XDXD / daughterCount,
+        XDXd: daughtersByGeno.XDXd / daughterCount,
+        XdXd: daughtersByGeno.XdXd / daughterCount
+      },
+      normal: (daughtersByGeno.XDXD + daughtersByGeno.XDXd) / daughterCount,
+      carrier: daughtersByGeno.XDXd / daughterCount,
+      colorBlind: daughtersByGeno.XdXd / daughterCount
+    };
+
+    const sons = {
+      byGenotype: {
+        XDY: sonsByGeno.XDY / sonCount,
+        XdY: sonsByGeno.XdY / sonCount
+      },
+      normal: sonsByGeno.XDY / sonCount,
+      colorBlind: sonsByGeno.XdY / sonCount
+    };
+
+    const overall = {
+      normal: (daughters.normal + sons.normal) / 2,
+      carrier: daughters.carrier / 2,
+      colorBlind: (daughters.colorBlind + sons.colorBlind) / 2
+    };
+
+    return {
+      mother,
+      father,
+      motherGametes,
+      fatherGametes,
+      cells,
+      daughters,
+      sons,
+      overall
+    };
+  }
+
+  function createRng(seed) {
+    let a = (Number(seed) || 1) >>> 0;
+    return function next() {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function offspring(mother, father, n = 40, seed = 1) {
+    const cr = cross(mother, father);
+    const total = Math.max(1, Math.floor(Number(n) || 40));
+    const rng = createRng(seed);
+    const children = [];
+    const summary = {
+      total,
+      daughters: 0,
+      sons: 0,
+      normalDaughters: 0,
+      carrierDaughters: 0,
+      colorBlindDaughters: 0,
+      normalSons: 0,
+      colorBlindSons: 0
+    };
+
+    for (let i = 0; i < total; i++) {
+      const row = rng() < 0.5 ? 0 : 1;
+      const col = rng() < 0.5 ? 0 : 1;
+      const cell = cr.cells[row * 2 + col];
+      children.push({
+        index: i,
+        ...cell
+      });
+      if (cell.sex === 'F') {
+        summary.daughters++;
+        if (cell.phenotype === 'daltonico') summary.colorBlindDaughters++;
+        else summary.normalDaughters++;
+        if (cell.carrier) summary.carrierDaughters++;
+      } else {
+        summary.sons++;
+        if (cell.phenotype === 'daltonico') summary.colorBlindSons++;
+        else summary.normalSons++;
+      }
+    }
+
+    return { mother, father, n: total, seed, children, summary };
+  }
+
+  // Exact Mendelian pedigree solver for 3-generation X-linked trees
+  function createDefaultPedigree(maternalGrandfatherStatus = 'unknown') {
+    return [
+      { id: 'I-1', gen: 1, label: 'Abuelo materno', short: 'Abuelo mat.', sex: 'M', status: maternalGrandfatherStatus, parents: null },
+      { id: 'I-2', gen: 1, label: 'Abuela materna', short: 'Abuela mat.', sex: 'F', status: 'normal', parents: null },
+      { id: 'I-3', gen: 1, label: 'Abuelo paterno', short: 'Abuelo pat.', sex: 'M', status: 'normal', parents: null },
+      { id: 'I-4', gen: 1, label: 'Abuela paterna', short: 'Abuela pat.', sex: 'F', status: 'normal', parents: null },
+      { id: 'II-1', gen: 2, label: 'Madre', short: 'Madre', sex: 'F', status: 'normal', parents: ['I-1', 'I-2'] },
+      { id: 'II-2', gen: 2, label: 'Padre', short: 'Padre', sex: 'M', status: 'normal', parents: ['I-3', 'I-4'] },
+      { id: 'III-1', gen: 3, label: 'Nieto', short: 'Nieto', sex: 'M', status: 'daltonico', parents: ['II-2', 'II-1'] },
+      { id: 'III-2', gen: 3, label: 'Nieta', short: 'Nieta', sex: 'F', status: 'normal', parents: ['II-2', 'II-1'] }
+    ];
+  }
+
+  const DEFAULT_PEDIGREE = createDefaultPedigree('unknown');
+
+  function candidateGenotypes(sex, status) {
+    if (sex === 'M') {
+      if (status === 'normal') return ['XDY'];
+      if (status === 'daltonico') return ['XdY'];
+      return ['XDY', 'XdY'];
+    }
+    if (status === 'normal') return ['XDXD', 'XDXd'];
+    if (status === 'daltonico') return ['XdXd'];
+    return ['XDXD', 'XDXd', 'XdXd'];
+  }
+
+  function solvePedigree(pedigree = DEFAULT_PEDIGREE) {
+    const nodes = pedigree.map((n) => ({ ...n }));
+    const idxById = Object.fromEntries(nodes.map((n, i) => [n.id, i]));
+    const pools = nodes.map((n) => candidateGenotypes(n.sex, n.status));
+    const validAssignments = [];
+    const current = new Array(nodes.length);
+
+    function isConsistent(i) {
+      const node = nodes[i];
+      if (!node.parents) return true;
+      const [fatherId, motherId] = node.parents;
+      const fi = idxById[fatherId];
+      const mi = idxById[motherId];
+      if (fi > i || mi > i) return true;
+      const fg = current[fi];
+      const mg = current[mi];
+      const cr = cross(mg, fg);
+      return cr.cells.some((cell) => cell.genotype === current[i]);
+    }
+
+    function backtrack(i) {
+      if (i === nodes.length) {
+        validAssignments.push([...current]);
+        return;
+      }
+      for (const g of pools[i]) {
+        current[i] = g;
+        if (isConsistent(i)) backtrack(i + 1);
+      }
+    }
+    backtrack(0);
+
+    const byNode = {};
+    for (let i = 0; i < nodes.length; i++) {
+      const set = new Set(validAssignments.map((a) => a[i]));
+      const arr = [...set];
+      byNode[nodes[i].id] = {
+        possibleGenotypes: arr,
+        mustBeCarrier: arr.length > 0 && arr.every((g) => g === 'XDXd'),
+        canBeCarrier: arr.some((g) => g === 'XDXd')
+      };
+    }
+
+    // Identify which maternal grandparents could have supplied the Xd allele to the mother (II-1)
+    const grandSet = new Set();
+    const i1Idx = idxById['I-1'];
+    const i2Idx = idxById['I-2'];
+    const ii1Idx = idxById['II-1'];
+    if (i1Idx !== undefined && i2Idx !== undefined && ii1Idx !== undefined) {
+      for (const a of validAssignments) {
+        const g1 = a[i1Idx];
+        const g2 = a[i2Idx];
+        const gm = a[ii1Idx];
+        if (gm !== 'XDXd') continue;
+        // If I-1 is XdY, he MUST pass Xd to his daughter II-1; normal II-1 got XD from I-2.
+        if (g1 === 'XdY') grandSet.add('I-1');
+        // If I-1 is XDY, he passed XD to II-1, so Xd MUST come from carrier grandmother I-2.
+        else if (g1 === 'XDY' && (g2 === 'XDXd' || g2 === 'XdXd')) grandSet.add('I-2');
+      }
+    }
+
+    const originGrandparents = [...grandSet];
+    const mustBeCarrierIds = nodes.filter((n) => byNode[n.id].mustBeCarrier).map((n) => n.id);
+    const ambiguous = originGrandparents.length > 1;
+
+    return {
+      pedigree: nodes,
+      validCount: validAssignments.length,
+      byNode,
+      mustBeCarrierIds,
+      originGrandparents,
+      ambiguous
+    };
+  }
+
+  // Approximate deuteranopia-like color transform (M-cone loss simulation) for illustrative food plate
+  function simulateDeuteranopiaRgb(r, g, b) {
+    const toLin = (c) => {
+      const v = c / 255;
+      return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    };
+    const toSrgb = (v) => {
+      const clamped = Math.max(0, Math.min(1, v));
+      const s = clamped <= 0.0031308 ? clamped * 12.92 : 1.055 * Math.pow(clamped, 1 / 2.4) - 0.055;
+      return Math.round(s * 255);
+    };
+    const lr = toLin(r), lg = toLin(g), lb = toLin(b);
+    // Viénot-inspired deuteranopia projection in linear sRGB
+    const dr = 0.367 * lr + 0.861 * lg - 0.228 * lb;
+    const dg = 0.280 * lr + 0.673 * lg + 0.047 * lb;
+    const db = -0.012 * lr + 0.043 * lg + 0.969 * lb;
+    return [toSrgb(dr), toSrgb(dg), toSrgb(db)];
+  }
+
+  window.XLinkLab = {
+    ALLELES,
+    POPULATION_FREQUENCY,
+    MOTHER_GENOTYPES,
+    FATHER_GENOTYPES,
+    describeGenotype,
+    gametesFor,
+    cross,
+    offspring,
+    formatFraction,
+    DEFAULT_PEDIGREE,
+    createDefaultPedigree,
+    solvePedigree,
+    simulateDeuteranopiaRgb
+  };
+
+  // ---------- Stage Constants & Loop Variables (declared before any startup calls) ----------
+  const W = 900;
+  const H = 480;
+  const STEP = 1 / 60;
+  const M1_ANIM_DUR = 5.0;  // Compare XdY vs XDXd (4-8 s)
+  const M2_ANIM_DUR = 6.0;  // Raise 40 offspring (4-8 s)
+  const M3_ANIM_DUR = 4.5;  // Trace pedigree allele (4-8 s)
+  const M4_ANIM_DUR = 5.5;  // Cross XDXD x XdY (4-8 s)
+  const LIBRE_ANIM_DUR = 5.5;
+
+  const sim = document.getElementById('sim');
+  const ctx = sim.getContext('2d');
+  const $ = (id) => document.getElementById(id);
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const darkMedia = matchMedia('(prefers-color-scheme: dark)');
+
+  let rafId = 0;
+  let lastTime = 0;
+  let simAcc = 0;
+  let cssScale = 1;
+  let compactCanvas = false;
+  let toastTimer = 0;
+  let hitTargets = [];
+
+  const state = {
+    activeTab: 'm1',     // 'm1' | 'm2' | 'm3' | 'm4' | 'libre'
+    view: 'm1',          // 'm1' | 'cross' | 'pedigree' | 'vision'
+    libreMode: 'cross',  // 'cross' | 'pedigree' | 'vision'
+    mother: 'XDXd',
+    father: 'XDY',
+    offspringCount: 40,
+    seed: 42,
+    punnett: {
+      filled: [false, false, false, false],
+      selectedCell: 0,
+      warnIncomplete: false,
+      hint: ''
+    },
+    m1Anim: {
+      active: false,
+      elapsed: 0,
+      dur: M1_ANIM_DUR,
+      progress: 0,
+      ready: false
+    },
+    crossAnim: {
+      active: false,
+      elapsed: 0,
+      dur: M2_ANIM_DUR,
+      shownCount: 0,
+      offspringData: null,
+      ready: false
+    },
+    pedigreeState: {
+      grandfatherStatus: 'unknown', // 'unknown' | 'normal' | 'daltonico'
+      carrierPicked: null,
+      grandparentPicked: null,
+      hint: '',
+      anim: {
+        active: false,
+        elapsed: 0,
+        dur: M3_ANIM_DUR,
+        progress: 0,
+        ready: false
+      }
+    },
+    confetti: [],
+    dirty: true
+  };
+
+  // ---------- Theme Management ----------
+  const colors = {};
+  const COLOR_KEYS = [
+    'bg', 'panel', 'stage-bg', 'card-bg', 'ink', 'muted', 'line', 'accent', 'accent-ink',
+    'star', 'good', 'bad', 'chr-x', 'chr-y', 'allele-d', 'allele-D', 'affected-bg', 'normal-bg'
+  ];
+
+  function isDarkEffective() {
+    const attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'dark') return true;
+    if (attr === 'light') return false;
+    return darkMedia.matches;
+  }
+
+  function syncThemeButton() {
+    const btn = $('theme-toggle');
+    if (!btn) return;
+    const label = isDarkEffective() ? 'Usar tema claro' : 'Usar tema oscuro';
+    $('theme-label').textContent = label;
+    btn.setAttribute('aria-label', label);
+  }
+
+  function readColors() {
+    const cs = getComputedStyle(document.documentElement);
+    for (const k of COLOR_KEYS) {
+      colors[k] = cs.getPropertyValue('--' + k).trim();
+    }
+    syncThemeButton();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  const THEME_STORAGE_KEY = 'eval-herencia-ligada-theme';
+  try {
+    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+    if (savedTheme === 'light' || savedTheme === 'dark') {
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    }
+  } catch { /* storage blocked */ }
+
+  const fontFamily = getComputedStyle(document.body).fontFamily;
+  const dataFont = getComputedStyle(document.documentElement).getPropertyValue('--font-data').trim() || 'monospace';
+
+  readColors();
+  darkMedia.addEventListener('change', readColors);
+  new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // ---------- Missions Definition ----------
+  const STAR = '<svg aria-hidden="true"><use href="#star"/></svg>';
+  const MISSIONS = [
+    {
+      id: 'm1',
+      compactTab: 'X/Y',
+      tab: 'M1 · X vs Y',
+      kicker: 'Misión 1 · Cromosomas sexuales',
+      title: '¿Por qué hay más hombres daltónicos que mujeres?',
+      ask: 'Compara a un hombre y a una mujer que tienen un alelo d. ¿Por qué el daltonismo es mucho más frecuente en hombres (~1 de cada 12) que en mujeres (~1 de cada 200)?',
+      options: [
+        'Porque los hombres tienen un solo cromosoma X',
+        'Porque los hombres ven menos colores por naturaleza',
+        'Por casualidad'
+      ],
+      correct: 0,
+      actionLabel: 'Comparar cromosomas (5 s)',
+      setup() {
+        setupM1();
+      },
+      goalText() {
+        if (state.m1Anim.ready) return 'Meta: comparación X<sup>d</sup>Y vs X<sup>D</sup>X<sup>d</sup> completada ✓';
+        if (state.m1Anim.active) return 'Meta: observando cromosomas y visión… (5 s)';
+        return 'Meta: compara X<sup>d</sup>Y con X<sup>D</sup>X<sup>d</sup> para ver quién expresa el daltonismo';
+      },
+      isDone() {
+        return state.m1Anim.ready;
+      },
+      explain: 'Un solo alelo recesivo en el X basta en el hombre (X<sup>d</sup>Y), porque el cromosoma Y es más corto y no tiene copia de este gen. La mujer (XX) necesita dos alelos X<sup>d</sup> para ser daltónica; si es X<sup>D</sup>X<sup>d</sup>, el alelo X<sup>D</sup> compensa y su visión es normal.',
+      follow: {
+        ask: '¿Una mujer portadora ve los colores normalmente?',
+        options: ['Sí', 'No, distingue menos el rojo y el verde'],
+        correct: 0,
+        feedback: '¡Exacto! El daltonismo rojo-verde es recesivo: en una portadora (X<sup>D</sup>X<sup>d</sup>), el alelo normal X<sup>D</sup> compensa por completo.'
+      }
+    },
+    {
+      id: 'm2',
+      compactTab: 'Punnett',
+      tab: 'M2 · Punnett',
+      kicker: 'Misión 2 · Madre portadora',
+      title: 'Madre portadora y padre con visión normal: ¿qué pasa con sus hijos varones?',
+      ask: 'Cruza una madre portadora (X<sup>D</sup>X<sup>d</sup>) con un padre normal (X<sup>D</sup>Y). ¿Qué puede ocurrir con sus hijos varones?',
+      options: [
+        'La mitad podría ser daltónica',
+        'Ninguno',
+        'Todos'
+      ],
+      correct: 0,
+      actionLabel: 'Criar 40 hijos (6 s)',
+      setup() {
+        setupCrossMission('XDXd', 'XDY', 40, M2_ANIM_DUR, false, 42);
+      },
+      goalText() {
+        const filled = state.punnett.filled.filter(Boolean).length;
+        const n = state.crossAnim.shownCount;
+        return `Meta: cuadro ${filled}/4 · descendencia ${n}/40 hijos`;
+      },
+      isDone() {
+        return state.punnett.filled.every(Boolean) && state.crossAnim.ready && state.crossAnim.shownCount >= 40;
+      },
+      explain: 'Los hijos varones reciben su cromosoma Y del padre y su único cromosoma X de la madre. Como la madre portadora (X<sup>D</sup>X<sup>d</sup>) pasa X<sup>D</sup> o X<sup>d</sup> con igual probabilidad (1/2), la mitad de los hijos varones puede ser daltónica (X<sup>d</sup>Y).',
+      follow: {
+        ask: 'En este cruce (X<sup>D</sup>X<sup>d</sup> × X<sup>D</sup>Y), ¿cuántas de sus hijas tendrán daltonismo?',
+        options: ['Ninguna (0): el padre les pasa su X<sup>D</sup> normal', 'La mitad (1/2) será daltónica'],
+        correct: 0,
+        feedback: '¡Correcto! Todas las hijas reciben el X<sup>D</sup> normal de su padre, así que ninguna es daltónica (la mitad es X<sup>D</sup>X<sup>D</sup> y la otra mitad X<sup>D</sup>X<sup>d</sup> portadora).'
+      }
+    },
+    {
+      id: 'm3',
+      compactTab: 'Árbol',
+      tab: 'M3 · Árbol',
+      kicker: 'Misión 3 · Árbol familiar',
+      title: 'Árbol familiar: ¿quién tiene que ser portadora?',
+      ask: 'Un nieto es daltónico (cuadrado relleno), aunque su madre y su padre tienen visión normal. ¿Quién tiene que ser portadora del alelo X<sup>d</sup>?',
+      options: [
+        'Su madre',
+        'Su padre',
+        'Nadie: apareció sin causa'
+      ],
+      correct: 0,
+      actionLabel: 'Trazar herencia (4,5 s)',
+      setup() {
+        setupPedigreeMission('unknown');
+      },
+      goalText() {
+        const ps = state.pedigreeState;
+        const cOk = ps.carrierPicked === 'II-1';
+        const gOk = ps.grandparentPicked === 'I-1' || ps.grandparentPicked === 'I-2';
+        return `Meta: 1) Portadora ${cOk ? '✓' : '○'} · 2) Abuelo/a de origen ${gOk ? '✓' : '○'}`;
+      },
+      isDone() {
+        const ps = state.pedigreeState;
+        return ps.carrierPicked === 'II-1' && (ps.grandparentPicked === 'I-1' || ps.grandparentPicked === 'I-2') && ps.anim.ready;
+      },
+      explain: 'El X del hijo varón viene de la madre (el padre le pasó el Y). Como el padre (X<sup>D</sup>Y) ve normal, no tiene X<sup>d</sup>; por eso la madre debe ser portadora (X<sup>D</sup>X<sup>d</sup>). El alelo vino de la rama materna: o de la abuela materna portadora o del abuelo materno (si era daltónico, ya que su visión no se registró).',
+      follow: {
+        ask: '¿Puede un padre daltónico transmitir el daltonismo directamente a su hijo varón?',
+        options: ['No: al hijo varón solo le pasa el cromosoma Y', 'Sí, si el abuelo también lo tenía'],
+        correct: 0,
+        feedback: '¡Así es! Un padre pasa su Y a los hijos varones y su X solo a las hijas; por eso este rasgo nunca salta de padre a hijo varón.'
+      }
+    },
+    {
+      id: 'm4',
+      compactTab: 'Padre',
+      tab: 'M4 · Padre X<sup>d</sup>Y',
+      kicker: 'Misión 4 · Transmisión del padre',
+      title: 'Si el padre es daltónico y la madre no tiene el alelo, ¿sus hijos serán daltónicos?',
+      ask: 'Cruza una madre sin el alelo d (X<sup>D</sup>X<sup>D</sup>) con un padre daltónico (X<sup>d</sup>Y). ¿Alguno de sus hijos o hijas será daltónico?',
+      options: [
+        'No; pero todas las hijas serán portadoras',
+        'Sí, todos',
+        'Solo los varones'
+      ],
+      correct: 0,
+      actionLabel: 'Cruzar X<sup>D</sup>X<sup>D</sup> × X<sup>d</sup>Y (5,5 s)',
+      setup() {
+        setupCrossMission('XDXD', 'XdY', 24, M4_ANIM_DUR, false, 108);
+      },
+      goalText() {
+        if (state.crossAnim.ready) return 'Meta: cruce X<sup>D</sup>X<sup>D</sup> × X<sup>d</sup>Y observado ✓';
+        if (state.crossAnim.active) return 'Meta: formando gametos y descendencia… (5,5 s)';
+        return 'Meta: realiza el cruce para comprobar qué hereda cada hijo e hija';
+      },
+      isDone() {
+        return state.crossAnim.ready;
+      },
+      explain: 'El padre (X<sup>d</sup>Y) pasa su cromosoma X<sup>d</sup> solo a las hijas y su cromosoma Y a los hijos varones. Como la madre (X<sup>D</sup>X<sup>D</sup>) siempre aporta un X<sup>D</sup> normal, todos los hijos varones son X<sup>D</sup>Y (visión normal) y todas las hijas son portadoras (X<sup>D</sup>X<sup>d</sup>, visión normal).',
+      follow: {
+        ask: '¿Qué porcentaje de las hijas de un padre daltónico recibe su alelo X<sup>d</sup>?',
+        options: ['El 100 % (todas las hijas)', 'El 50 % (la mitad)'],
+        correct: 0,
+        feedback: '¡Exacto! El padre tiene un único cromosoma X (X<sup>d</sup>) y se lo entrega a todas sus hijas.'
+      }
+    }
+  ];
+  const TOTAL_STARS = MISSIONS.length * 3;
+
+  // ---------- Storage (safe when blocked) ----------
+  const STORAGE_KEY = 'eval-herencia-ligada-progress';
+  let progress = {};
+  try {
+    progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+  } catch {
+    progress = {};
+  }
+  function saveProgress() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    } catch { /* storage blocked: lives in memory only */ }
+  }
+  function prog(id) {
+    if (!progress[id]) {
+      progress[id] = { pred: null, done: false, fol: null };
+    }
+    return progress[id];
+  }
+  function starsFor(m) {
+    const p = prog(m.id);
+    return [
+      p.done,
+      p.done && p.pred === m.correct,
+      p.fol === m.follow.correct
+    ];
+  }
+
+  // ---------- Scenario Setup & Actions ----------
+  function setupM1() {
+    state.view = 'm1';
+    state.m1Anim.active = false;
+    state.m1Anim.elapsed = 0;
+    state.m1Anim.dur = M1_ANIM_DUR;
+    state.m1Anim.progress = 0;
+    state.m1Anim.ready = false;
+    state.crossAnim.active = false;
+    state.pedigreeState.anim.active = false;
+    updateInspector(colors.accent, 'Misión 1 lista', 'Elige tu predicción y presiona «Comparar cromosomas (5 s)».');
+    updateStageBar();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function setupCrossMission(mother, father, n, dur, prefillPunnett, seed = 42) {
+    state.view = 'cross';
+    state.mother = mother;
+    state.father = father;
+    state.offspringCount = n;
+    state.seed = seed;
+    state.m1Anim.active = false;
+    state.pedigreeState.anim.active = false;
+    state.punnett = {
+      filled: prefillPunnett ? [true, true, true, true] : [false, false, false, false],
+      selectedCell: 0,
+      warnIncomplete: false,
+      hint: ''
+    };
+    state.crossAnim = {
+      active: false,
+      elapsed: 0,
+      dur,
+      shownCount: 0,
+      offspringData: null,
+      ready: false
+    };
+    if (prefillPunnett) {
+      updateInspector(colors.accent, 'Cruce listo', 'Elige tu predicción y ejecuta el cruce para ver el resultado.');
+    } else {
+      updateInspector(colors.accent, 'Cuadro de Punnett', 'Toca una casilla del cuadro (o elige un genotipo) para completarlo.');
+    }
+    updateStageBar();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function setupPedigreeMission(grandfatherStatus = 'unknown') {
+    state.view = 'pedigree';
+    state.m1Anim.active = false;
+    state.crossAnim.active = false;
+    state.pedigreeState = {
+      grandfatherStatus,
+      carrierPicked: null,
+      grandparentPicked: null,
+      hint: '',
+      anim: {
+        active: false,
+        elapsed: 0,
+        dur: M3_ANIM_DUR,
+        progress: 0,
+        ready: false
+      }
+    };
+    updateInspector(colors.accent, 'Árbol familiar (3 generaciones)', 'Paso 1: toca en el árbol quién tiene que ser portadora.');
+    updateStageBar();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function startM1Animation() {
+    const a = state.m1Anim;
+    a.elapsed = 0;
+    a.dur = M1_ANIM_DUR;
+    a.active = true;
+    a.progress = 0;
+    a.ready = false;
+    updateStageBar();
+    renderActivePanel();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function startCrossAnimation() {
+    const ca = state.crossAnim;
+    state.punnett.filled = [true, true, true, true];
+    state.punnett.hint = '';
+    ca.offspringData = offspring(state.mother, state.father, state.offspringCount, state.seed);
+    ca.elapsed = 0;
+    ca.ready = false;
+    ca.active = true;
+    ca.shownCount = 0;
+    updateStageBar();
+    renderActivePanel();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function startPedigreeAnimation() {
+    const anim = state.pedigreeState.anim;
+    anim.elapsed = 0;
+    anim.dur = M3_ANIM_DUR;
+    anim.active = true;
+    anim.progress = 0;
+    anim.ready = false;
+    updateStageBar();
+    renderActivePanel();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function punnettWarning() {
+    const filled = state.punnett.filled.filter(Boolean).length;
+    return `Primero completa el cuadro (${filled}/4)`;
+  }
+
+  function fillPunnettCell(cellIdx, chosenGenotype) {
+    const cr = cross(state.mother, state.father);
+    const expected = cr.cells[cellIdx];
+    if (!expected) return;
+    if (chosenGenotype === expected.genotype) {
+      state.punnett.filled[cellIdx] = true;
+      state.punnett.hint = '';
+      const nextEmpty = state.punnett.filled.findIndex((v) => !v);
+      state.punnett.selectedCell = nextEmpty >= 0 ? nextEmpty : cellIdx;
+      const doneCount = state.punnett.filled.filter(Boolean).length;
+      if (doneCount === 4) {
+        updateInspector(colors.good, '¡Cuadro completo (4/4)!', 'Ahora presiona «Criar 40 hijos (6 s)» para observar la descendencia.');
+        toast('¡Cuadro de Punnett completo! Ahora cría 40 hijos.');
+      } else {
+        updateInspector(colors.good, `Casilla ${cellIdx + 1} correcta`, `Faltan ${4 - doneCount} casillas del cuadro.`);
+      }
+      state.dirty = true;
+      ensureLoop();
+      renderActivePanel();
+      return;
+    }
+
+    // Wrong cell choice: helpful hint without giving the answer directly
+    const mgTxt = htmlGenotype(expected.motherGamete);
+    const fgTxt = htmlGenotype(expected.fatherGamete);
+    const chosenSex = chosenGenotype.endsWith('Y') ? 'M' : 'F';
+    let hint;
+    if (chosenSex !== expected.sex) {
+      hint = expected.sex === 'M'
+        ? `Pista: esta columna recibe el gameto ${fgTxt} del padre, así que es un hijo varón (XY).`
+        : `Pista: esta columna recibe el cromosoma ${fgTxt} del padre, así que es una hija (XX).`;
+    } else {
+      hint = `Pista: junta el gameto de la madre (${mgTxt}) en esa fila con el gameto del padre (${fgTxt}) en esa columna.`;
+    }
+    state.punnett.hint = hint;
+    updateInspector(colors.bad, 'Revisa esa casilla', hint);
+    toast('Revisa la fila y la columna de esa casilla.');
+    state.dirty = true;
+    ensureLoop();
+    renderActivePanel();
+  }
+
+  function handlePedigreeTap(nodeId) {
+    const ps = state.pedigreeState;
+    const ped = createDefaultPedigree(ps.grandfatherStatus);
+    const solved = solvePedigree(ped);
+    const node = ped.find((n) => n.id === nodeId);
+    if (!node) return;
+
+    if (state.activeTab === 'libre') {
+      const info = solved.byNode[nodeId];
+      const genos = info.possibleGenotypes.map(htmlGenotype).join(' o ');
+      const msg = `${node.label}: posibles genotipos → ${genos}.`;
+      ps.hint = msg;
+      updateInspector(colors.accent, node.label, msg);
+      state.dirty = true;
+      ensureLoop();
+      renderActivePanel();
+      return;
+    }
+
+    if (state.activeTab === 'm3' && prog('m3').pred === null) {
+      toast('Primero elige tu predicción en la tarjeta de la misión.');
+      return;
+    }
+
+    if (ps.anim.active) return;
+
+    // Step 1: Identify who MUST be a carrier (II-1)
+    if (ps.carrierPicked !== 'II-1') {
+      if (nodeId === 'II-1') {
+        ps.carrierPicked = 'II-1';
+        ps.hint = '¡Correcto! La madre tiene que ser portadora (X<sup>D</sup>X<sup>d</sup>). Paso 2: toca al abuelo o abuela de donde probablemente vino el alelo X<sup>d</sup>.';
+        updateInspector(colors.good, 'Portadora: Madre (X<sup>D</sup>X<sup>d</sup>)', 'Ahora toca en los abuelos de dónde vino el alelo X<sup>d</sup>.');
+        toast('¡Bien! Ahora toca al abuelo o abuela de origen.');
+      } else if (nodeId === 'II-2') {
+        ps.hint = 'El padre tiene visión normal (X<sup>D</sup>Y) y al hijo varón solo le dio el cromosoma Y. Busca quién le dio su cromosoma X al nieto.';
+        updateInspector(colors.bad, 'Revisa al padre', ps.hint);
+      } else if (nodeId === 'III-1') {
+        ps.hint = 'El nieto expresa el daltonismo (X<sup>d</sup>Y), no es portador sano. Toca en la generación de sus padres quién pudo pasarle X<sup>d</sup>.';
+        updateInspector(colors.bad, 'Nieto (X<sup>d</sup>Y)', ps.hint);
+      } else if (nodeId === 'III-2') {
+        ps.hint = 'La nieta podría ser portadora o no serlo; necesitamos a la persona que SÍ o SÍ le dio el X<sup>d</sup> al nieto.';
+        updateInspector(colors.bad, 'Nieta', ps.hint);
+      } else {
+        ps.hint = 'Primero toca en la generación II (los padres) quién tiene que ser portadora.';
+        updateInspector(colors.bad, 'Paso 1: Padres', ps.hint);
+      }
+      state.dirty = true;
+      ensureLoop();
+      renderActivePanel();
+      return;
+    }
+
+    // Step 2: Tap grandparent origin
+    if (solved.originGrandparents.includes(nodeId)) {
+      ps.grandparentPicked = nodeId;
+      if (solved.ambiguous) {
+        ps.hint = '¡Bien! Como la visión del abuelo materno no se registró, hay dos opciones igualmente posibles: la abuela materna es portadora (X<sup>D</sup>X<sup>d</sup>, visión normal) o el abuelo materno era daltónico (X<sup>d</sup>Y).';
+      } else if (nodeId === 'I-2') {
+        ps.hint = '¡Exacto! El abuelo materno tiene visión normal (X<sup>D</sup>Y), así que el alelo X<sup>d</sup> vino de la abuela materna portadora (X<sup>D</sup>X<sup>d</sup>).';
+      } else {
+        ps.hint = '¡Exacto! El abuelo materno daltónico (X<sup>d</sup>Y) pasó su único X<sup>d</sup> a su hija.';
+      }
+      updateInspector(colors.good, 'Origen materno identificado', 'Trazando herencia del alelo X<sup>d</sup>…');
+      if (prog('m3').pred !== null) {
+        startPedigreeAnimation();
+      } else {
+        toast('Elige tu predicción arriba y toca «Trazar herencia (4,5 s)».');
+        renderActivePanel();
+      }
+    } else if (nodeId === 'I-3' || nodeId === 'I-4') {
+      ps.hint = 'Los abuelos paternos pasan genes al padre (X<sup>D</sup>Y), quien tiene visión normal y solo entregó el cromosoma Y al nieto. Mira la rama de la madre.';
+      updateInspector(colors.bad, 'Rama paterna descartada', ps.hint);
+      renderActivePanel();
+    } else if (nodeId === 'I-1' && ps.grandfatherStatus === 'normal') {
+      ps.hint = 'El abuelo materno tiene visión normal (X<sup>D</sup>Y): solo tiene un X y es normal, no puede ocultar X<sup>d</sup>. Mira a su pareja.';
+      updateInspector(colors.bad, 'Revisa al abuelo materno', ps.hint);
+      renderActivePanel();
+    } else {
+      ps.hint = 'Toca uno de los cuatro abuelos (generación I) de donde pudo venir el alelo X<sup>d</sup>.';
+      updateInspector(colors.accent, 'Paso 2: Abuelos', ps.hint);
+      renderActivePanel();
+    }
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function checkMission(id) {
+    if (state.activeTab !== id) return;
+    const m = MISSIONS.find((x) => x.id === id);
+    if (!m) return;
+    const p = prog(id);
+    const goalEl = document.querySelector('#active-panel .goal');
+    if (goalEl) goalEl.innerHTML = m.goalText();
+
+    if (!p.done && m.isDone()) {
+      if (p.pred === null) {
+        toast('¡Bien! Elige tu predicción arriba para completar la misión.');
+        return;
+      }
+      p.done = true;
+      saveProgress();
+      toast(`¡Misión cumplida! ${m.title}`);
+      celebrate();
+      renderMissionUI();
+    } else {
+      saveProgress();
+    }
+  }
+
+  // ---------- Inspector & Stagebar ----------
+  function htmlGenotype(g) {
+    return g
+      .replace(/XD/g, 'X<sup>D</sup>')
+      .replace(/Xd/g, 'X<sup>d</sup>');
+  }
+
+  function updateInspector(swatchColor, name, desc) {
+    const sw = $('inspector-swatch');
+    const nm = $('inspector-name');
+    const ds = $('inspector-desc');
+    if (sw) sw.style.background = swatchColor || colors.accent;
+    if (nm) nm.innerHTML = name;
+    if (ds) ds.innerHTML = desc;
+  }
+
+  function updateStageBar() {
+    const bMode = $('stage-mode');
+    const bCross = $('stage-cross');
+    const hint = $('stage-hint');
+
+    if (state.view === 'm1') {
+      bMode.textContent = 'Comparación X vs Y';
+      bCross.innerHTML = 'X<sup>d</sup>Y vs X<sup>D</sup>X<sup>d</sup>';
+      bCross.className = 'badge ' + (state.m1Anim.ready ? 'good' : '');
+      hint.innerHTML = state.m1Anim.active
+        ? 'Animación ilustrativa · 5 s'
+        : 'Observa cuántos cromosomas X tiene cada persona.';
+    } else if (state.view === 'cross') {
+      bMode.textContent = state.activeTab === 'libre' ? 'Cruce libre' : 'Cuadro de Punnett';
+      bCross.innerHTML = `${htmlGenotype(state.mother)} × ${htmlGenotype(state.father)}`;
+      bCross.className = 'badge ' + (state.crossAnim.ready ? 'good' : '');
+      hint.textContent = state.crossAnim.active
+        ? `Animación ilustrativa · ${state.crossAnim.dur.toFixed(1).replace('.', ',')} s`
+        : 'Las hijas reciben X de ambos padres; los hijos varones reciben X de la madre e Y del padre.';
+    } else if (state.view === 'pedigree') {
+      bMode.textContent = 'Árbol familiar (3 gen.)';
+      bCross.innerHTML = state.pedigreeState.anim.ready ? 'Ruta trazada' : 'Rastreo de X<sup>d</sup>';
+      bCross.className = 'badge ' + (state.pedigreeState.anim.ready ? 'good' : '');
+      hint.textContent = state.pedigreeState.anim.active
+        ? 'Animación ilustrativa · 4,5 s'
+        : 'Cuadrados = hombres · Círculos = mujeres · Relleno = daltónico.';
+    } else {
+      bMode.textContent = 'Simulación de visión';
+      bCross.textContent = 'Visión normal vs daltonismo';
+      bCross.className = 'badge';
+      hint.textContent = 'Simulación aproximada de daltonismo rojo-verde (deuteranopía).';
+    }
+  }
+
+  // ---------- Fixed-Step Simulation ----------
+  function clamp(v, lo, hi) {
+    return Math.min(hi, Math.max(lo, v));
+  }
+
+  function easeInOut(t) {
+    return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  }
+
+  function stepSim(dt) {
+    if (state.m1Anim.active) {
+      const a = state.m1Anim;
+      a.elapsed += dt;
+      a.progress = clamp(a.elapsed / a.dur, 0, 1);
+      if (a.progress >= 1) {
+        a.active = false;
+        a.progress = 1;
+        a.ready = true;
+        updateStageBar();
+        updateInspector(colors['allele-d'], 'Resultado: X<sup>d</sup>Y vs X<sup>D</sup>X<sup>d</sup>', 'Un solo X<sup>d</sup> en el hombre causa daltonismo; en X<sup>D</sup>X<sup>d</sup> la visión es normal.');
+        checkMission('m1');
+        renderActivePanel();
+      }
+    }
+
+    if (state.crossAnim.active) {
+      const ca = state.crossAnim;
+      ca.elapsed += dt;
+      const t = clamp(ca.elapsed / ca.dur, 0, 1);
+      // Reveal Punnett cells sequentially during the first ~1 s when running M4
+      if (state.activeTab === 'm4') {
+        for (let i = 0; i < 4; i++) {
+          if (ca.elapsed >= i * 0.24) state.punnett.filled[i] = true;
+        }
+      }
+      // First 15% highlights gametes & Punnett cells, remaining 85% spawns offspring cleanly
+      const spawnT = clamp((t - 0.14) / 0.84, 0, 1);
+      ca.shownCount = Math.min(state.offspringCount, Math.floor(spawnT * state.offspringCount));
+      const goalEl = document.querySelector('#active-panel .goal');
+      if (goalEl) {
+        const m = MISSIONS.find((x) => x.id === state.activeTab);
+        if (m) {
+          const goal = m.goalText();
+          if (goalEl.innerHTML !== goal) goalEl.innerHTML = goal;
+        }
+      }
+      if (t >= 1) {
+        ca.active = false;
+        ca.shownCount = state.offspringCount;
+        ca.ready = true;
+        updateStageBar();
+        const s = ca.offspringData.summary;
+        updateInspector(
+          colors.good,
+          `Resultado (${s.total} hijos)`,
+          `Hijas: ${s.normalDaughters} normal (${s.carrierDaughters} port.) · Hijos: ${s.normalSons} normal, ${s.colorBlindSons} dalt.`
+        );
+        if (state.activeTab === 'm2') checkMission('m2');
+        else if (state.activeTab === 'm4') checkMission('m4');
+        else renderActivePanel();
+      }
+    }
+
+    if (state.pedigreeState.anim.active) {
+      const anim = state.pedigreeState.anim;
+      anim.elapsed += dt;
+      anim.progress = clamp(anim.elapsed / anim.dur, 0, 1);
+      if (anim.progress >= 1) {
+        anim.active = false;
+        anim.progress = 1;
+        anim.ready = true;
+        updateStageBar();
+        updateInspector(colors.good, 'Ruta completada', 'El nieto recibió su X<sup>d</sup> de su madre portadora (X<sup>D</sup>X<sup>d</sup>), y el Y de su padre.');
+        if (state.activeTab === 'm3') checkMission('m3');
+        else renderActivePanel();
+      }
+    }
+  }
+
+  // ---------- Canvas Drawing Helpers ----------
+  function resize() {
+    const frame = $('stage-frame').getBoundingClientRect();
+    const width = Math.min(frame.width, frame.height * W / H);
+    if (!width) return;
+    sim.style.width = width + 'px';
+    sim.style.height = (width * H / W) + 'px';
+
+    const rect = sim.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    sim.width = Math.round(rect.width * dpr);
+    sim.height = Math.round(rect.height * dpr);
+    cssScale = rect.width / W;
+    compactCanvas = rect.width < 660;
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function canvasFont(size) {
+    return Math.max(size, 11 / cssScale);
+  }
+
+  function roundRectFill(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function roundRectStroke(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    ctx.stroke();
+  }
+
+  function addHit(target) {
+    hitTargets.push(target);
+  }
+
+  // HTML and canvas share the notation; the canvas renders the superscript as a raised glyph.
+  function canvasLabel(label, x, y, paint = true) {
+    const parts = label.split(/<sup>([Dd])<\/sup>/);
+    if (parts.length === 1) {
+      if (paint) ctx.fillText(label, x, y);
+      return ctx.measureText(label).width;
+    }
+
+    const font = ctx.font;
+    const size = parseFloat(font.match(/[\d.]+(?=px)/)[0]);
+    const supFont = font.replace(/[\d.]+px/, canvasFont(size * 0.72) + 'px');
+    const widths = parts.map((part, i) => {
+      ctx.font = i % 2 ? supFont : font;
+      return ctx.measureText(part).width;
+    });
+    const width = widths.reduce((sum, w) => sum + w, 0);
+    ctx.font = font;
+    if (!paint) return width;
+
+    ctx.save();
+    const align = ctx.textAlign;
+    ctx.textAlign = 'left';
+    let left = x - (align === 'center' ? width / 2 : (align === 'right' ? width : 0));
+    parts.forEach((part, i) => {
+      const raised = i % 2;
+      ctx.font = raised ? supFont : font;
+      ctx.fillText(part, left, y - (raised ? size * 0.28 : 0));
+      left += widths[i];
+    });
+    ctx.restore();
+    return width;
+  }
+
+  function drawGenotypeText(text, x, y, fontSize, color, align = 'center', weight = '700') {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.textAlign = align;
+    ctx.textBaseline = 'middle';
+    ctx.font = weight + ' ' + Math.max(fontSize, canvasFont(11) / 0.8) + 'px ' + fontFamily;
+    canvasLabel(htmlGenotype(text), x, y);
+    ctx.restore();
+  }
+
+  function drawPersonShape(cx, cy, r, sex, affected, carrier, highlightColor = null) {
+    ctx.save();
+    const fill = affected ? colors['allele-d'] : colors['normal-bg'];
+    const stroke = highlightColor || colors.ink;
+    ctx.lineWidth = highlightColor ? 3.2 : 2.2;
+
+    if (sex === 'M') {
+      ctx.fillStyle = fill;
+      roundRectFill(cx - r, cy - r, r * 2, r * 2, 5);
+      ctx.strokeStyle = stroke;
+      roundRectStroke(cx - r, cy - r, r * 2, r * 2, 5);
+    } else {
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = stroke;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      if (carrier && !affected) {
+        ctx.fillStyle = colors['allele-d'];
+        ctx.beginPath();
+        ctx.arc(cx, cy, Math.max(4, r * 0.34), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawVisionIcon(cx, cy, radius, mode) {
+    // mode: 'normal' | 'daltonico' | 'unknown'
+    ctx.save();
+    const w = radius * 1.9;
+    const h = radius * 1.05;
+    ctx.fillStyle = colors.panel;
+    ctx.strokeStyle = mode === 'daltonico' ? colors['allele-d'] : (mode === 'normal' ? colors.good : colors.muted);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx - w, cy);
+    ctx.quadraticCurveTo(cx, cy - h, cx + w, cy);
+    ctx.quadraticCurveTo(cx, cy + h, cx - w, cy);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    if (mode === 'unknown') {
+      ctx.fillStyle = colors.muted;
+      ctx.font = `700 ${canvasFont(radius * 1.15)}px ${fontFamily}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('?', cx, cy + 1);
+    } else {
+      ctx.fillStyle = mode === 'daltonico' ? colors['allele-d'] : colors.good;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius * 0.48, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = colors.ink;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius * 0.22, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawChromosome(cx, topY, type, allele, revealAllele = true) {
+    // X long violet (108 px), Y short teal (44 px), allele band on X only
+    const isX = type === 'X';
+    const w = 22;
+    const h = isX ? 108 : 44;
+    const y = isX ? topY : topY + 64; // Align bottom centromere region so height difference is unmistakable
+    const color = isX ? colors['chr-x'] : colors['chr-y'];
+
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.globalAlpha = 0.22;
+    roundRectFill(cx - w / 2, y, w, h, w / 2);
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.6;
+    roundRectStroke(cx - w / 2, y, w, h, w / 2);
+
+    // Centromere pinch line
+    const centY = isX ? y + 40 : y + 18;
+    ctx.beginPath();
+    ctx.moveTo(cx - w / 2 + 2, centY);
+    ctx.lineTo(cx + w / 2 - 2, centY);
+    ctx.stroke();
+
+    // Chromosome letter at top
+    ctx.fillStyle = color;
+    ctx.font = `700 ${canvasFont(13)}px ${fontFamily}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(type, cx, topY - 4);
+
+    if (isX) {
+      const bandY = y + 72;
+      if (revealAllele && allele) {
+        const isD = allele === 'd';
+        ctx.fillStyle = isD ? colors['allele-d'] : colors['allele-D'];
+        roundRectFill(cx - w / 2 - 2, bandY - 7, w + 4, 14, 5);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `700 ${canvasFont(11)}px ${fontFamily}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(allele, cx, bandY);
+      } else {
+        ctx.fillStyle = colors.panel;
+        roundRectFill(cx - w / 2 - 2, bandY - 7, w + 4, 14, 5);
+        ctx.strokeStyle = colors.muted;
+        ctx.lineWidth = 1.4;
+        roundRectStroke(cx - w / 2 - 2, bandY - 7, w + 4, 14, 5);
+        ctx.fillStyle = colors.muted;
+        ctx.font = `700 ${canvasFont(11)}px ${fontFamily}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('?', cx, bandY);
+      }
+    } else if (revealAllele) {
+      // Missing locus dashed slot above Y to highlight why Y has no backup copy
+      const slotY = topY + 26;
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = colors.muted;
+      ctx.lineWidth = 1.4;
+      roundRectStroke(cx - w / 2, slotY, w, 28, 6);
+      ctx.setLineDash([]);
+      ctx.fillStyle = colors.muted;
+      ctx.font = `600 ${canvasFont(10)}px ${fontFamily}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      if (!compactCanvas) {
+        ctx.fillText('sin', cx, slotY + 6);
+        ctx.fillText('gen', cx, slotY + 23);
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawTomatoPlate(x, y, w, h, deuteranopia, title, subtitle) {
+    const mapColor = (r, g, b) => {
+      const [rr, gg, bb] = deuteranopia ? simulateDeuteranopiaRgb(r, g, b) : [r, g, b];
+      return `rgb(${rr}, ${gg}, ${bb})`;
+    };
+
+    ctx.save();
+    ctx.fillStyle = colors.panel;
+    roundRectFill(x, y, w, h, 10);
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1.5;
+    roundRectStroke(x, y, w, h, 10);
+
+    // Plate area on the left of the box
+    const px = x + 10;
+    const py = y + 10;
+    const pw = Math.min(compactCanvas ? 82 : 116, w * 0.34);
+    const ph = h - 20;
+
+    // Lettuce bed
+    ctx.fillStyle = mapColor(34, 139, 54);
+    roundRectFill(px, py, pw, ph, 10);
+
+    // Lettuce leaf ripples
+    ctx.fillStyle = mapColor(68, 178, 86);
+    const leaves = [
+      [0.25, 0.32, 0.22],
+      [0.55, 0.28, 0.24],
+      [0.76, 0.55, 0.22],
+      [0.34, 0.72, 0.24],
+      [0.62, 0.74, 0.20]
+    ];
+    for (const [lx, ly, lr] of leaves) {
+      ctx.beginPath();
+      ctx.arc(px + lx * pw, py + ly * ph, lr * ph, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Ripe tomatoes on lettuce
+    const tomatoes = [
+      [0.30, 0.44, 0.16],
+      [0.64, 0.42, 0.17],
+      [0.48, 0.70, 0.15]
+    ];
+    for (const [tx, ty, tr] of tomatoes) {
+      const cx = px + tx * pw;
+      const cy = py + ty * ph;
+      const r = tr * ph;
+      ctx.fillStyle = mapColor(220, 38, 38);
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = mapColor(250, 140, 135);
+      ctx.beginPath();
+      ctx.arc(cx - r * 0.28, cy - r * 0.28, r * 0.28, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Text description on the right of the plate
+    const tx = px + pw + 12;
+    const maxTw = x + w - tx - 10;
+    ctx.fillStyle = colors.ink;
+    ctx.font = `700 ${canvasFont(12)}px ${fontFamily}`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    wrapCanvasText(title, tx, y + 14, maxTw, 16);
+
+    if (subtitle) {
+      ctx.fillStyle = colors.muted;
+      ctx.font = `500 ${canvasFont(11)}px ${fontFamily}`;
+      wrapCanvasText(subtitle, tx, y + (compactCanvas ? 83 : 58), maxTw, 15);
+    }
+
+    ctx.restore();
+  }
+
+  function wrapCanvasText(text, x, y, maxW, lineH) {
+    const words = text.split(' ');
+    let line = '';
+    let curY = y;
+    lineH = Math.max(lineH, canvasFont(11) * 1.2);
+    for (const w of words) {
+      const test = line ? line + ' ' + w : w;
+      if (canvasLabel(test, 0, 0, false) > maxW && line) {
+        canvasLabel(line, x, curY);
+        line = w;
+        curY += lineH;
+      } else {
+        line = test;
+      }
+    }
+    if (line) canvasLabel(line, x, curY);
+  }
+
+  // ---------- View 1: M1 X vs Y Comparison ----------
+  function drawM1View() {
+    const a = state.m1Anim;
+    const t = a.ready ? 1 : (a.active ? a.progress : 0);
+    const revealChromo = a.ready || t >= 0.22;
+    const revealVision = a.ready || t >= 0.56;
+    const revealStats = a.ready || t >= 0.84;
+
+    // Header
+    ctx.fillStyle = colors.ink;
+    ctx.font = `700 ${canvasFont(15)}px ${fontFamily}`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText((compactCanvas ? 'Un alelo d: hombre y mujer' : 'Comparación: un alelo d en el hombre vs. en la mujer'), 24, 22);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = revealStats ? colors.good : colors.accent;
+    ctx.font = `700 ${canvasFont(13)}px ${fontFamily}`;
+    ctx.fillText(
+      a.active ? `Comparando… ${Math.round(t * 100)} %` : (a.ready ? 'Comparación completa' : 'Listo para comparar'),
+      W - 24,
+      22
+    );
+
+    const cards = [
+      {
+        x: 24,
+        title: 'Hombre con un alelo d',
+        geno: 'XdY',
+        sex: 'M',
+        affected: true,
+        carrier: false,
+        chrLeft: { type: 'X', allele: 'd' },
+        chrRight: { type: 'Y', allele: null },
+        visionMode: revealVision ? 'daltonico' : 'unknown',
+        visionLabel: revealVision ? 'Daltónico (1 alelo d basta)' : 'Visión: ¿?',
+        deut: true,
+        plateTitle: 'Así lo ve una persona con daltonismo rojo-verde (simulación)',
+        plateSub: 'El rojo y el verde se confunden en tonos marrón-oliva.'
+      },
+      {
+        x: 468,
+        title: 'Mujer con un alelo d',
+        geno: 'XDXd',
+        sex: 'F',
+        affected: false,
+        carrier: true,
+        chrLeft: { type: 'X', allele: 'D' },
+        chrRight: { type: 'X', allele: 'd' },
+        visionMode: revealVision ? 'normal' : 'unknown',
+        visionLabel: revealVision ? 'Visión normal (portadora)' : 'Visión: ¿?',
+        deut: false,
+        plateTitle: 'Así lo ve una persona con visión normal',
+        plateSub: 'El alelo normal D compensa: distingue bien rojo y verde.'
+      }
+    ];
+
+    for (const c of cards) {
+      const cw = 408;
+      const cy = 44;
+      const ch = 264;
+
+      ctx.fillStyle = colors['card-bg'];
+      roundRectFill(c.x, cy, cw, ch, 14);
+      ctx.strokeStyle = revealVision && c.affected ? colors['allele-d'] : colors.line;
+      ctx.lineWidth = revealVision && c.affected ? 2.2 : 1.5;
+      roundRectStroke(c.x, cy, cw, ch, 14);
+
+      ctx.fillStyle = colors.ink;
+      ctx.font = `700 ${canvasFont(14)}px ${fontFamily}`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(c.title, c.x + 16, cy + 22);
+
+      if (revealChromo) {
+        drawGenotypeText(c.geno, c.x + cw - 16, cy + 22, 14, colors.accent, 'right');
+      } else {
+        ctx.fillStyle = colors.muted;
+        ctx.font = `700 ${canvasFont(13)}px ${fontFamily}`;
+        ctx.textAlign = 'right';
+        ctx.fillText((compactCanvas ? '¿?' : 'Genotipo: ¿?'), c.x + cw - 16, cy + 22);
+      }
+
+      // Person symbol + vision icon on left side of card
+      const px = c.x + 92;
+      drawPersonShape(px, cy + 102, 28, c.sex, revealVision && c.affected, revealChromo && c.carrier);
+      drawVisionIcon(px, cy + 178, 18, c.visionMode);
+
+      ctx.fillStyle = revealVision ? (c.affected ? colors['allele-d'] : colors.good) : colors.muted;
+      ctx.font = `700 ${canvasFont(12)}px ${fontFamily}`;
+      ctx.textAlign = 'center';
+      ctx.fillText(compactCanvas ? (revealVision ? (c.affected ? 'Daltónico' : 'Visión normal') : 'Visión: ¿?') : c.visionLabel, compactCanvas ? c.x + cw / 2 : px, cy + (compactCanvas ? 214 : 224));
+
+      // Chromosome pair on right side of card
+      const chrBaseX = c.x + 266;
+      const chrTopY = cy + 72;
+      drawChromosome(chrBaseX, chrTopY, c.chrLeft.type, c.chrLeft.allele, revealChromo);
+      drawChromosome(chrBaseX + 64, chrTopY, c.chrRight.type, c.chrRight.allele, revealChromo);
+
+      if (revealChromo && c.chrRight.type === 'Y') {
+        ctx.fillStyle = colors.muted;
+        ctx.font = `600 ${canvasFont(11)}px ${fontFamily}`;
+        ctx.textAlign = 'center';
+        ctx.fillText('Y no tiene copia de este gen', compactCanvas ? c.x + cw / 2 : chrBaseX + 32, cy + (compactCanvas ? 245 : 224));
+      } else if (revealChromo) {
+        ctx.fillStyle = colors.good;
+        ctx.font = `600 ${canvasFont(11)}px ${fontFamily}`;
+        ctx.textAlign = 'center';
+        ctx.fillText('La otra X aporta el alelo D', compactCanvas ? c.x + cw / 2 : chrBaseX + 32, cy + (compactCanvas ? 245 : 224));
+      }
+    }
+
+    // Bottom section: tomato plates (neutral before reveal, side-by-side simulation after reveal)
+    if (!revealVision) {
+      drawTomatoPlate(
+        24,
+        322,
+        408,
+        106,
+        false,
+        compactCanvas ? 'Referencia: tomates sobre lechuga' : 'Referencia: tomates rojos sobre lechuga verde',
+        compactCanvas ? null : 'Visión normal. ¿Qué verá cada uno al comparar los cromosomas?'
+      );
+      ctx.fillStyle = colors['card-bg'];
+      roundRectFill(468, 322, 408, 106, 10);
+      ctx.strokeStyle = colors.line;
+      ctx.lineWidth = 1.5;
+      roundRectStroke(468, 322, 408, 106, 10);
+      ctx.fillStyle = colors.muted;
+      ctx.font = `650 ${canvasFont(13)}px ${fontFamily}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Elige tu predicción y presiona', 672, 364);
+      ctx.fillStyle = colors.accent;
+      ctx.fillText('«Comparar cromosomas (5 s)»', 672, 388);
+    } else {
+      drawTomatoPlate(24, 322, 408, 106, true, compactCanvas ? 'Daltonismo rojo-verde' : cards[0].plateTitle, compactCanvas ? null : cards[0].plateSub);
+      drawTomatoPlate(468, 322, 408, 106, false, compactCanvas ? 'Visión normal' : cards[1].plateTitle, compactCanvas ? null : cards[1].plateSub);
+    }
+
+    // Bottom frequency bar (only shown at end of comparison)
+    ctx.fillStyle = revealStats ? colors.ink : colors.muted;
+    ctx.font = `650 ${canvasFont(12)}px ${fontFamily}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    if (revealStats) {
+      ctx.fillText(
+        (compactCanvas ? 'Frecuencia aprox.: 1 de 12 hombres y 1 de 200 mujeres.' : 'Frecuencia aproximada (varía según la población): alrededor de 1 de cada 12 hombres y 1 de cada 200 mujeres.'),
+        W / 2,
+        456
+      );
+    } else {
+      ctx.fillText((compactCanvas ? 'Daltonismo rojo-verde: rasgo recesivo ligado al X.' : 'Nota: el daltonismo rojo-verde es un rasgo recesivo ligado al cromosoma X.'), W / 2, 456);
+    }
+  }
+
+  // ---------- View 2: Cross / Punnett + Offspring ----------
+  function drawCrossView() {
+    const cr = cross(state.mother, state.father);
+    const ca = state.crossAnim;
+    const punnettComplete = state.punnett.filled.every(Boolean);
+
+    // Header
+    ctx.fillStyle = colors.ink;
+    ctx.font = `700 ${canvasFont(15)}px ${fontFamily}`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText((compactCanvas ? 'Cuadro de Punnett' : 'Cruce genético y cuadro de Punnett'), 22, 22);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = ca.ready ? colors.good : colors.accent;
+    ctx.font = `700 ${canvasFont(13)}px ${fontFamily}`;
+    ctx.fillText(`Descendencia: ${ca.shownCount} / ${state.offspringCount}`, W - 22, 22);
+
+    // Parents card (top left)
+    ctx.fillStyle = colors['card-bg'];
+    roundRectFill(22, 44, 398, 92, 12);
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1.4;
+    roundRectStroke(22, 44, 398, 92, 12);
+
+    const mDesc = describeGenotype(state.mother);
+    const fDesc = describeGenotype(state.father);
+    drawPersonShape(64, 78, 17, 'F', mDesc.phenotype === 'daltonico', mDesc.carrier);
+    ctx.fillStyle = colors.ink;
+    ctx.font = `700 ${canvasFont(12)}px ${fontFamily}`;
+    ctx.textAlign = 'left';
+    ctx.fillText('Madre', 90, compactCanvas ? 57 : 68);
+    drawGenotypeText(state.mother, 90, 88, 14, colors['chr-x'], 'left');
+    ctx.fillStyle = colors.muted;
+    ctx.font = `600 ${canvasFont(11)}px ${fontFamily}`;
+    ctx.fillText(mDesc.carrier ? 'portadora' : (mDesc.phenotype === 'daltonico' ? 'daltónica' : 'normal'), 90, 119);
+
+    ctx.fillStyle = colors.muted;
+    ctx.font = `700 ${canvasFont(18)}px ${fontFamily}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('×', 221, 86);
+
+    drawPersonShape(264, 78, 17, 'M', fDesc.phenotype === 'daltonico', false);
+    ctx.fillStyle = colors.ink;
+    ctx.font = `700 ${canvasFont(12)}px ${fontFamily}`;
+    ctx.textAlign = 'left';
+    ctx.fillText('Padre', 290, compactCanvas ? 57 : 68);
+    drawGenotypeText(state.father, 290, 88, 14, colors['chr-y'], 'left');
+    ctx.fillStyle = colors.muted;
+    ctx.font = `600 ${canvasFont(11)}px ${fontFamily}`;
+    ctx.fillText(fDesc.phenotype === 'daltonico' ? 'daltónico' : compactCanvas ? 'normal' : 'visión normal', 290, 119);
+
+    // Punnett Square (left bottom)
+    const sqX = 104;
+    const sqY = compactCanvas ? 204 : 194;
+    const cellW = 152;
+    const cellH = compactCanvas ? 88 : 92;
+
+    // Column headers (Father gametes -> Daughters / Sons)
+    cr.fatherGametes.forEach((fg, c) => {
+      const cx = sqX + c * cellW + cellW / 2;
+      drawGenotypeText(fg, cx, compactCanvas ? 156 : 158, 15, fg === 'Y' ? colors['chr-y'] : colors['chr-x'], 'center');
+      ctx.fillStyle = colors.muted;
+      ctx.font = `650 ${canvasFont(11)}px ${fontFamily}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(c === 0 ? 'Hijas (XX)' : 'Hijos (XY)', cx, compactCanvas ? 188 : 178);
+    });
+
+    // Row headers (Mother gametes)
+    cr.motherGametes.forEach((mg, r) => {
+      const cy = sqY + r * cellH + cellH / 2;
+      drawGenotypeText(mg, 62, cy, 15, colors['chr-x'], 'center');
+    });
+    ctx.fillStyle = colors.muted;
+    ctx.font = `600 ${canvasFont(11)}px ${fontFamily}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('Madre', 62, 178);
+
+    // 4 Punnett cells
+    const isInteractivePunnett = (state.activeTab === 'm2' || (state.activeTab === 'libre' && state.libreMode === 'cross')) && !ca.active;
+    cr.cells.forEach((cell, idx) => {
+      const cx = sqX + cell.col * cellW;
+      const cy = sqY + cell.row * cellH;
+      const filled = state.punnett.filled[idx];
+      const isSelected = isInteractivePunnett && !filled && state.punnett.selectedCell === idx;
+
+      ctx.fillStyle = isSelected ? colors['stage-bg'] : (filled ? colors['card-bg'] : colors.panel);
+      roundRectFill(cx + 3, cy + 3, cellW - 6, cellH - 6, 10);
+      ctx.strokeStyle = isSelected ? colors.accent : (filled ? colors.line : colors.muted);
+      ctx.lineWidth = isSelected ? 5 : 1.5;
+      if (!filled && !isSelected) ctx.setLineDash([5, 4]);
+      roundRectStroke(cx + 3, cy + 3, cellW - 6, cellH - 6, 10);
+      ctx.setLineDash([]);
+
+      if (filled) {
+        drawPersonShape(cx + (compactCanvas ? 27 : 42), cy + (compactCanvas ? 34 : cellH / 2), 16, cell.sex, cell.phenotype === 'daltonico', cell.carrier);
+        drawGenotypeText(cell.genotype, cx + (compactCanvas ? 94 : 102), cy + 33, 15, colors.ink, 'center');
+        ctx.fillStyle = cell.phenotype === 'daltonico' ? colors['allele-d'] : (cell.carrier ? colors.accent : colors.good);
+        ctx.font = `650 ${canvasFont(11)}px ${fontFamily}`;
+        ctx.textAlign = 'center';
+        const phenTxt = cell.phenotype === 'daltonico' ? 'daltónico/a' : (cell.carrier ? 'portadora' : 'normal');
+        ctx.fillText(phenTxt, cx + (compactCanvas ? cellW / 2 : 102), cy + (compactCanvas ? 70 : 56));
+      } else {
+        ctx.fillStyle = isSelected ? colors.accent : colors.muted;
+        ctx.font = `700 ${canvasFont(18)}px ${fontFamily}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('?', cx + cellW / 2, cy + cellH / 2 - (compactCanvas ? 16 : 8));
+        ctx.font = `600 ${canvasFont(11)}px ${fontFamily}`;
+        ctx.fillText(isSelected ? 'Elegida' : 'Toca aquí', cx + cellW / 2, cy + cellH / 2 + (compactCanvas ? 18 : 15));
+      }
+
+      if (isInteractivePunnett && !filled) {
+        addHit({ type: 'punnett-cell', index: idx, box: { x: cx + 3, y: cy + 3, w: cellW - 6, h: cellH - 6 } });
+      }
+    });
+
+    // Exact fractions summary box under Punnett (only shown once filled AND for M4 only after running!)
+    const showFractions = punnettComplete && (state.activeTab !== 'm4' || ca.ready || ca.active);
+    ctx.fillStyle = colors['card-bg'];
+    roundRectFill(22, 392, 398, 72, 10);
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1.4;
+    roundRectStroke(22, 392, 398, 72, 10);
+
+    if (showFractions) {
+      ctx.fillStyle = colors.ink;
+      ctx.font = `700 ${canvasFont(11.5)}px ${fontFamily}`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      const dTxt = `Hijas (XX): ${formatFraction(cr.daughters.normal)} normal` +
+        (cr.daughters.carrier > 0 ? ` (${formatFraction(cr.daughters.carrier)} port.)` : '') +
+        (cr.daughters.colorBlind > 0 ? ` · ${formatFraction(cr.daughters.colorBlind)} dalt.` : '');
+      const sTxt = `Hijos (XY): ${formatFraction(cr.sons.normal)} normal · ${formatFraction(cr.sons.colorBlind)} daltónicos`;
+      ctx.fillText(compactCanvas ? `Hijas: ${formatFraction(cr.daughters.normal)} norm. · ${formatFraction(cr.daughters.carrier)} port. · ${formatFraction(cr.daughters.colorBlind)} dalt.` : dTxt, 34, 410);
+      ctx.fillText(compactCanvas ? `Hijos: ${formatFraction(cr.sons.colorBlind)} daltónicos` : sTxt, 34, 443);
+    } else {
+      ctx.fillStyle = colors.muted;
+      ctx.font = `600 ${canvasFont(12)}px ${fontFamily}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(
+        state.activeTab === 'm4'
+          ? (compactCanvas ? 'Realiza el cruce' : 'Elige tu predicción y realiza el cruce para ver las proporciones.')
+          : (compactCanvas ? 'Completa las 4 casillas' : 'Completa las 4 casillas del cuadro para ver las proporciones exactas.'),
+        221,
+        428
+      );
+    }
+
+    // Right panel: Simulated offspring grid
+    const rx = 438;
+    const ry = 44;
+    const rw = 440;
+    const rh = 420;
+    ctx.fillStyle = colors['card-bg'];
+    roundRectFill(rx, ry, rw, rh, 14);
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1.5;
+    roundRectStroke(rx, ry, rw, rh, 14);
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = `700 ${canvasFont(13)}px ${fontFamily}`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(compactCanvas ? 'Descendencia simulada' : `Descendencia simulada (n = ${state.offspringCount})`, rx + 16, ry + 20);
+
+    if (ca.offspringData && ca.shownCount > 0) {
+      const list = ca.offspringData.children.slice(0, ca.shownCount);
+      let dNorm = 0, dCarr = 0, dDalt = 0, sNorm = 0, sDalt = 0;
+      for (const ch of list) {
+        if (ch.sex === 'F') {
+          if (ch.phenotype === 'daltonico') dDalt++;
+          else if (ch.carrier) dCarr++;
+          else dNorm++;
+        } else {
+          if (ch.phenotype === 'daltonico') sDalt++;
+          else sNorm++;
+        }
+      }
+
+      ctx.fillStyle = colors.muted;
+      ctx.font = `650 ${canvasFont(11)}px ${fontFamily}`;
+      if (compactCanvas) {
+        ctx.fillText(`Hijas: ${dNorm + dCarr} normal · ${dCarr} port. · ${dDalt} dalt.`, rx + 16, ry + 54);
+        ctx.fillText(`Hijos: ${sNorm} normal · ${sDalt} dalt.`, rx + 16, ry + 86);
+      } else {
+        ctx.fillText(`Hijas: ${dNorm + dCarr} normal (${dCarr} port.), ${dDalt} dalt. · Hijos: ${sNorm} normal, ${sDalt} dalt.`, rx + 16, ry + 40);
+      }
+
+      const cols = state.offspringCount > 40 ? 10 : 8;
+      const rows = Math.ceil(state.offspringCount / cols);
+      const gx0 = rx + 14;
+      const gy0 = ry + (compactCanvas ? 105 : 58);
+      const gw = rw - 28;
+      const gh = compactCanvas ? 216 : 252;
+      const cellCw = gw / cols;
+      const cellCh = gh / rows;
+      const shapeR = state.offspringCount > 40 ? 7 : 9;
+
+      for (let i = 0; i < list.length; i++) {
+        const ch = list[i];
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+        const cx = gx0 + col * cellCw + cellCw / 2;
+        const cy = gy0 + row * cellCh + cellCh / 2 - 4;
+        drawPersonShape(cx, cy, shapeR, ch.sex, ch.phenotype === 'daltonico', ch.carrier);
+        drawVisionIcon(cx + shapeR + 6, cy, 4.5, ch.phenotype === 'daltonico' ? 'daltonico' : 'normal');
+        if (cssScale >= 860 / W && state.offspringCount <= 40) {
+          drawGenotypeText(ch.genotype, cx, cy + shapeR + 9, 10, colors.muted, 'center', '600');
+        }
+      }
+    } else {
+      ctx.fillStyle = colors.muted;
+      ctx.font = `600 ${canvasFont(13)}px ${fontFamily}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(
+        punnettComplete
+          ? (compactCanvas ? 'Ejecuta el cruce en la tarjeta' : 'Presiona el botón de la misión para criar la descendencia.')
+          : (compactCanvas ? 'Primero completa el cuadro' : 'Primero completa el cuadro de Punnett de la izquierda.'),
+        rx + rw / 2,
+        ry + 185
+      );
+    }
+
+    // Small tomato plate inset at bottom right
+    drawTomatoPlate(
+      rx + 14,
+      ry + 332,
+      rw - 28,
+      76,
+      state.father === 'XdY' && (ca.ready || state.activeTab === 'libre'),
+      state.father === 'XdY' && (ca.ready || state.activeTab === 'libre')
+        ? (compactCanvas ? 'Daltonismo rojo-verde' : 'Simulación: así ve tomates en lechuga alguien con daltonismo rojo-verde')
+        : (compactCanvas ? 'Referencia: visión normal' : 'Referencia: visión normal de tomates sobre lechuga'),
+      null
+    );
+  }
+
+  // ---------- View 3: Pedigree (Mission 3 & Libre) ----------
+  function drawPedigreeView() {
+    const ps = state.pedigreeState;
+    const ped = createDefaultPedigree(ps.grandfatherStatus);
+    const solved = solvePedigree(ped);
+    const anim = ps.anim;
+    const showSolution = anim.ready || anim.active;
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = `700 ${canvasFont(15)}px ${fontFamily}`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(compactCanvas ? 'Árbol familiar' : 'Árbol familiar (3 generaciones)', 22, 22);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = anim.ready ? colors.good : colors.accent;
+    ctx.font = `700 ${canvasFont(13)}px ${fontFamily}`;
+    const stepStatus = anim.active
+      ? 'Trazando herencia…'
+      : (anim.ready ? 'Herencia trazada' : (ps.carrierPicked === 'II-1' ? 'Paso 2: toca un abuelo/a' : 'Paso 1: toca a la portadora'));
+    ctx.fillText(stepStatus, W - 22, 22);
+
+    // Main pedigree board
+    ctx.fillStyle = colors['card-bg'];
+    roundRectFill(22, 44, 586, 420, 14);
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1.5;
+    roundRectStroke(22, 44, 586, 420, 14);
+
+    // Generation Roman numerals
+    ctx.fillStyle = colors.muted;
+    ctx.font = `700 ${canvasFont(13)}px ${dataFont}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('I', 44, 102);
+    ctx.fillText('II', 44, 238);
+    ctx.fillText('III', 44, 376);
+
+    const coords = {
+      'I-1': { x: 130, y: 102 },
+      'I-2': { x: 246, y: 102 },
+      'I-3': { x: 392, y: 102 },
+      'I-4': { x: 508, y: 102 },
+      'II-1': { x: 188, y: 238 },
+      'II-2': { x: 450, y: 238 },
+      'III-1': { x: 256, y: 376 },
+      'III-2': { x: 382, y: 376 }
+    };
+
+    // Connecting lines
+    ctx.strokeStyle = colors.muted;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    // I-1 -- I-2 -> II-1
+    ctx.moveTo(130, 102); ctx.lineTo(246, 102);
+    ctx.moveTo(188, 102); ctx.lineTo(188, 214);
+    // I-3 -- I-4 -> II-2
+    ctx.moveTo(392, 102); ctx.lineTo(508, 102);
+    ctx.moveTo(450, 102); ctx.lineTo(450, 214);
+    // II-1 -- II-2 -> III-1, III-2
+    ctx.moveTo(188, 238); ctx.lineTo(450, 238);
+    ctx.moveTo(319, 238); ctx.lineTo(319, 306);
+    ctx.moveTo(256, 306); ctx.lineTo(382, 306);
+    ctx.moveTo(256, 306); ctx.lineTo(256, 352);
+    ctx.moveTo(382, 306); ctx.lineTo(382, 352);
+    ctx.stroke();
+
+    // Animated Xd trace along maternal branch when active or ready
+    if (showSolution && ps.grandparentPicked) {
+      const gp = coords[ps.grandparentPicked];
+      const mPos = coords['II-1'];
+      const sPos = coords['III-1'];
+      const p = anim.ready ? 1 : anim.progress;
+
+      ctx.save();
+      ctx.strokeStyle = colors['allele-d'];
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      if (p <= 0.5) {
+        const k = p / 0.5;
+        const midX = mPos.x;
+        const midY = gp.y;
+        const curX = gp.x + (midX - gp.x) * Math.min(1, k * 2);
+        const curY = k < 0.5 ? gp.y : gp.y + (mPos.y - gp.y) * ((k - 0.5) * 2);
+        ctx.moveTo(gp.x, gp.y);
+        ctx.lineTo(curX, gp.y);
+        if (k >= 0.5) ctx.lineTo(midX, curY);
+      } else {
+        const k = (p - 0.5) / 0.5;
+        ctx.moveTo(gp.x, gp.y);
+        ctx.lineTo(mPos.x, gp.y);
+        ctx.lineTo(mPos.x, mPos.y);
+        const splitX = 319;
+        const splitY = 306;
+        if (k < 0.35) {
+          const u = k / 0.35;
+          ctx.lineTo(mPos.x + (splitX - mPos.x) * u, mPos.y);
+        } else if (k < 0.65) {
+          const u = (k - 0.35) / 0.3;
+          ctx.lineTo(splitX, mPos.y);
+          ctx.lineTo(splitX, mPos.y + (splitY - mPos.y) * u);
+        } else {
+          const u = (k - 0.65) / 0.35;
+          ctx.lineTo(splitX, mPos.y);
+          ctx.lineTo(splitX, splitY);
+          ctx.lineTo(splitX + (sPos.x - splitX) * Math.min(1, u * 1.4), splitY);
+          if (u > 0.5) ctx.lineTo(sPos.x, splitY + (sPos.y - splitY) * ((u - 0.5) * 2));
+        }
+      }
+      ctx.stroke();
+
+      // Also show father's Y contribution cleanly in teal
+      if (p > 0.55) {
+        ctx.strokeStyle = colors['chr-y'];
+        ctx.lineWidth = 3;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(coords['II-2'].x, coords['II-2'].y);
+        ctx.lineTo(319, coords['II-2'].y);
+        ctx.lineTo(319, 306);
+        ctx.lineTo(sPos.x, 306);
+        ctx.lineTo(sPos.x, sPos.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.restore();
+    }
+
+    // Draw nodes (>= 50 px touch targets)
+    for (const node of ped) {
+      const pos = coords[node.id];
+      const r = 24;
+      const isPickedCarrier = ps.carrierPicked === node.id;
+      const isPickedGrand = ps.grandparentPicked === node.id;
+      const revealCarrierDot = (node.id === 'II-1' && (isPickedCarrier || showSolution || state.activeTab === 'libre')) ||
+        (showSolution && node.id === 'I-2' && ps.grandparentPicked === 'I-2');
+      const hl = (isPickedCarrier || isPickedGrand) ? colors.accent : null;
+
+      drawPersonShape(pos.x, pos.y, r, node.sex, node.status === 'daltonico', revealCarrierDot, hl);
+
+      if (node.status === 'unknown') {
+        ctx.fillStyle = colors.muted;
+        ctx.font = `700 ${canvasFont(18)}px ${fontFamily}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('?', pos.x, pos.y + 1);
+      }
+
+      // Label below node (clear of lines)
+      ctx.fillStyle = colors.ink;
+      ctx.font = `650 ${canvasFont(11)}px ${fontFamily}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      const [role, branch] = node.short.split(' ');
+      ctx.fillText(compactCanvas ? role : node.short, pos.x, pos.y + r + 7);
+      if (compactCanvas && branch) ctx.fillText(branch, pos.x, pos.y + r + 35);
+
+      if (node.status === 'unknown' && !compactCanvas) {
+        ctx.fillStyle = colors.muted;
+        ctx.font = `500 ${canvasFont(10)}px ${fontFamily}`;
+        ctx.fillText('(sin dato)', pos.x, pos.y + r + 24);
+      } else if (node.id === 'III-1') {
+        drawGenotypeText('XdY', pos.x, pos.y + r + (compactCanvas ? 55 : 31), 11, colors['allele-d'], 'center');
+      } else if (showSolution && node.id === 'II-1') {
+        drawGenotypeText('XDXd', pos.x, pos.y + r + (compactCanvas ? 55 : 31), 11, colors.accent, 'center');
+      } else if (showSolution && node.id === 'II-2') {
+        drawGenotypeText('XDY', pos.x, pos.y + r + (compactCanvas ? 55 : 31), 11, colors['chr-y'], 'center');
+      }
+
+      const hitRadius = clamp(22 / cssScale, 27, 57);
+      addHit({ type: 'pedigree-node', id: node.id, box: { x: pos.x - hitRadius, y: pos.y - hitRadius, w: hitRadius * 2, h: hitRadius * 2 } });
+    }
+
+    // Right side explanation/key box
+    const rx = 624;
+    const ry = 44;
+    const rw = 254;
+    const rh = 420;
+    ctx.fillStyle = colors['card-bg'];
+    roundRectFill(rx, ry, rw, rh, 14);
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1.5;
+    roundRectStroke(rx, ry, rw, rh, 14);
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = `700 ${canvasFont(13)}px ${fontFamily}`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Lectura del árbol', rx + 16, ry + 22);
+
+    const keyItems = [
+      { sex: 'M', aff: false, car: false, text: 'Hombre (visión normal)' },
+      { sex: 'M', aff: true, car: false, text: 'Hombre daltónico (X<sup>d</sup>Y)' },
+      { sex: 'F', aff: false, car: false, text: 'Mujer (visión normal)' },
+      { sex: 'F', aff: false, car: true, text: 'Mujer portadora (X<sup>D</sup>X<sup>d</sup>)' }
+    ];
+    keyItems.forEach((it, idx) => {
+      const ky = ry + 58 + idx * 34;
+      drawPersonShape(rx + 28, ky, 10, it.sex, it.aff, it.car);
+      ctx.fillStyle = colors.muted;
+      ctx.font = `600 ${canvasFont(11)}px ${fontFamily}`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      canvasLabel(compactCanvas ? ['Hombre', 'Daltónico', 'Mujer', 'Portadora'][idx] : it.text, rx + 48, ky);
+    });
+
+    ctx.strokeStyle = colors.line;
+    ctx.beginPath();
+    ctx.moveTo(rx + 16, ry + 196);
+    ctx.lineTo(rx + rw - 16, ry + 196);
+    ctx.stroke();
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = `700 ${canvasFont(12)}px ${fontFamily}`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText('Pista activa:', rx + 16, ry + 210);
+
+    ctx.fillStyle = colors.muted;
+    ctx.font = `500 ${canvasFont(12)}px ${fontFamily}`;
+    const noteText = ps.hint || (
+      state.activeTab === 'libre'
+        ? 'Toca cualquier persona del árbol para ver sus genotipos posibles.'
+        : 'Toca en el árbol quién tiene que ser portadora (Paso 1).'
+    );
+    wrapCanvasText(compactCanvas ? 'Consulta la pista bajo el árbol.' : noteText, rx + 16, ry + 232, rw - 32, 17);
+
+    if (showSolution) {
+      ctx.fillStyle = colors['allele-d'];
+      ctx.font = `700 ${canvasFont(11)}px ${fontFamily}`;
+      canvasLabel(compactCanvas ? 'Naranja: X<sup>d</sup>' : 'Naranja: ruta del alelo X<sup>d</sup>', rx + 16, ry + (compactCanvas ? 351 : 372));
+      ctx.fillStyle = colors['chr-y'];
+      ctx.fillText(compactCanvas ? 'Turquesa: Y' : 'Turquesa: cromosoma Y del padre', rx + 16, ry + 392);
+    }
+  }
+
+  // ---------- View 4: Vision Simulator (Libre) ----------
+  function drawVisionView() {
+    ctx.fillStyle = colors.ink;
+    ctx.font = `700 ${canvasFont(15)}px ${fontFamily}`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText((compactCanvas ? 'Simulador de visión' : 'Simulador de visión: tomates sobre lechuga'), 24, 22);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = colors.muted;
+    ctx.font = `600 ${canvasFont(12)}px ${fontFamily}`;
+    ctx.fillText((compactCanvas ? 'Daltonismo rojo-verde' : 'Simulación ilustrativa de daltonismo rojo-verde'), W - 24, 22);
+
+    drawTomatoPlate(
+      24,
+      54,
+      412,
+      250,
+      false,
+      compactCanvas ? 'Visión normal' : 'Así lo ve una persona con visión normal',
+      compactCanvas ? 'El rojo del tomate se distingue del verde de la lechuga.' : 'Genotipos: X<sup>D</sup>X<sup>D</sup>, X<sup>D</sup>X<sup>d</sup> (portadora) o X<sup>D</sup>Y. Los conos L y M distinguen bien el rojo del tomate sobre el verde de la lechuga.'
+    );
+    drawTomatoPlate(
+      464,
+      54,
+      412,
+      250,
+      true,
+      compactCanvas ? 'Daltonismo rojo-verde' : 'Así lo ve una persona con daltonismo rojo-verde (simulación)',
+      compactCanvas ? 'El rojo y el verde se ven parecidos.' : 'Genotipos: X<sup>d</sup>Y o X<sup>d</sup>X<sup>d</sup>. Al faltar la respuesta normal del cono verde (deuteranopía), ambos tonos se ven parecidos.'
+    );
+
+    // Summary card underneath
+    ctx.fillStyle = colors['card-bg'];
+    roundRectFill(24, 326, 852, 134, 14);
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1.5;
+    roundRectStroke(24, 326, 852, 134, 14);
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = `700 ${canvasFont(13)}px ${fontFamily}`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Genotipos y visión en el ser humano:', 44, 354);
+
+    const items = [
+      { g: 'XDY', s: 'M', a: false, c: false, t: 'Hombre normal' },
+      { g: 'XdY', s: 'M', a: true, c: false, t: 'Hombre daltónico' },
+      { g: 'XDXD', s: 'F', a: false, c: false, t: 'Mujer normal' },
+      { g: 'XDXd', s: 'F', a: false, c: true, t: 'Portadora (normal)' },
+      { g: 'XdXd', s: 'F', a: true, c: false, t: 'Mujer daltónica' }
+    ];
+    items.forEach((it, i) => {
+      const ix = 46 + i * 168;
+      drawPersonShape(ix + 16, 404, 14, it.s, it.a, it.c);
+      drawGenotypeText(it.g, ix + 40, 396, 13, colors.ink, 'left');
+      ctx.fillStyle = colors.muted;
+      ctx.font = `600 ${canvasFont(11)}px ${fontFamily}`;
+      ctx.textAlign = 'left';
+      if (compactCanvas) {
+        ctx.textAlign = 'center';
+        ctx.fillText(['Normal', 'Daltónico', 'Normal', 'Portadora', 'Daltónica'][i], ix + 66, 435);
+      } else ctx.fillText(it.t, ix + 40, 421);
+    });
+  }
+
+  // ---------- Confetti & Main Draw ----------
+  function drawConfetti() {
+    const palette = [colors.star, colors.accent, colors.good, colors['chr-x'], colors['allele-d']];
+    for (const c of state.confetti) {
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.a);
+      ctx.fillStyle = palette[c.colorIdx % palette.length];
+      ctx.globalAlpha = Math.max(0, c.life);
+      ctx.fillRect(-6, -3, 12, 6);
+      ctx.restore();
+    }
+  }
+
+  function draw() {
+    hitTargets = [];
+    ctx.setTransform(sim.width / W, 0, 0, sim.height / H, 0, 0);
+    ctx.fillStyle = colors['stage-bg'];
+    ctx.fillRect(0, 0, W, H);
+
+    if (state.view === 'm1') drawM1View();
+    else if (state.view === 'cross') drawCrossView();
+    else if (state.view === 'pedigree') drawPedigreeView();
+    else if (state.view === 'vision') drawVisionView();
+
+    drawConfetti();
+  }
+
+  // ---------- Celebration & Toast ----------
+  function toast(msg) {
+    const el = $('toast');
+    el.innerHTML = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  function celebrate() {
+    if (reduceMotion.matches) return;
+    for (let i = 0; i < 80; i++) {
+      state.confetti.push({
+        x: W / 2 + (Math.random() - 0.5) * 260,
+        y: H * 0.35,
+        vx: (Math.random() - 0.5) * 650,
+        vy: -180 - Math.random() * 420,
+        a: Math.random() * 6,
+        va: (Math.random() - 0.5) * 11,
+        life: 1.5,
+        colorIdx: i
+      });
+    }
+    ensureLoop();
+  }
+
+  function updateConfetti(realDt) {
+    for (const c of state.confetti) {
+      c.vy += 850 * realDt;
+      c.x += c.vx * realDt;
+      c.y += c.vy * realDt;
+      c.a += c.va * realDt;
+      c.life -= realDt * 0.85;
+    }
+    state.confetti = state.confetti.filter((c) => c.life > 0 && c.y < H + 30);
+  }
+
+  // ---------- Animation Loop (stops when idle) ----------
+  function isSimAnimating() {
+    return state.m1Anim.active || state.crossAnim.active || state.pedigreeState.anim.active;
+  }
+
+  function needsAnimation() {
+    return isSimAnimating() || state.confetti.length > 0 || state.dirty;
+  }
+
+  function ensureLoop() {
+    if (rafId) return;
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function loop(now) {
+    rafId = 0;
+    const realDt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+    lastTime = now;
+
+    if (isSimAnimating()) {
+      simAcc += realDt;
+      let steps = 0;
+      while (simAcc >= STEP && steps < 12) {
+        stepSim(STEP);
+        simAcc -= STEP;
+        steps++;
+      }
+      if (steps >= 12) simAcc = 0;
+      state.dirty = true;
+    } else {
+      simAcc = 0;
+    }
+
+    if (state.confetti.length > 0) {
+      updateConfetti(realDt);
+      state.dirty = true;
+    }
+
+    if (state.dirty) {
+      draw();
+      state.dirty = false;
+    }
+
+    if (needsAnimation()) {
+      rafId = requestAnimationFrame(loop);
+    }
+  }
+
+  // ---------- UI Rendering ----------
+  function renderActivePanel() {
+    if (state.activeTab === 'libre') {
+      renderLibrePanel();
+      return;
+    }
+
+    const m = MISSIONS.find((x) => x.id === state.activeTab) || MISSIONS[0];
+    const p = prog(m.id);
+    const stars = starsFor(m);
+
+    const optHtml = (list, picked, correct, action, reveal) => list.map((o, i) => {
+      let cls = 'opt';
+      if (picked === i) cls += ' picked';
+      if (reveal && picked === i) cls += i === correct ? ' right' : ' wrong';
+      return `<button class="${cls}" type="button" data-action="${action}" data-id="${m.id}" data-i="${i}" ${picked !== null ? 'disabled' : ''}>${o}</button>`;
+    }).join('');
+
+    let body = `<div class="mission-head">
+      <div><div class="mission-kicker">${m.kicker}</div><h3>${m.title}</h3></div>
+      <div class="stars" aria-label="${stars.filter(Boolean).length} de ${stars.length} estrellas">${stars.map((s) => STAR.replace('<svg', `<svg class="${s ? 'on' : ''}"`)).join('')}</div>
+    </div>`;
+
+    body += `<p class="mission-q">${m.ask}</p>`;
+    body += `<div class="opts">${optHtml(m.options, p.pred, m.correct, 'pred', p.done)}</div>`;
+
+    if (!p.done) {
+      const canPred = p.pred !== null;
+      const isRunning = (m.id === 'm1' && state.m1Anim.active) ||
+        ((m.id === 'm2' || m.id === 'm4') && state.crossAnim.active) ||
+        (m.id === 'm3' && state.pedigreeState.anim.active);
+
+      let runReady = canPred && !isRunning;
+      let gateMsg = '';
+      if (!canPred) {
+        gateMsg = `Elige una predicción arriba para activar «${m.actionLabel}».`;
+      } else if (m.id === 'm2' && !state.punnett.filled.every(Boolean)) {
+        gateMsg = state.punnett.warnIncomplete ? punnettWarning() : 'Completa las 4 casillas del cuadro de Punnett.';
+      } else if (m.id === 'm3') {
+        const ps = state.pedigreeState;
+        const readySteps = ps.carrierPicked === 'II-1' && (ps.grandparentPicked === 'I-1' || ps.grandparentPicked === 'I-2');
+        if (!readySteps) {
+          runReady = false;
+          gateMsg = ps.carrierPicked === 'II-1'
+            ? 'Paso 2: toca en el árbol el abuelo o abuela de donde vino el alelo.'
+            : 'Paso 1: toca en el árbol quién tiene que ser portadora.';
+        }
+      }
+
+      body += `<div class="actions">
+        <button class="btn primary" type="button" data-action="run" data-id="${m.id}" ${runReady ? '' : 'disabled'}><span>${isRunning ? 'En curso…' : m.actionLabel}</span></button>
+        <button class="btn" type="button" data-action="setup" data-id="${m.id}">Preparar experimento</button>
+      </div>`;
+      if (gateMsg) {
+        body += `<p class="gate-reason" role="status">${gateMsg}</p>`;
+      }
+
+      // Context-specific controls ONLY for the missions that use them
+      if (m.id === 'm2' && canPred && !state.punnett.filled.every(Boolean) && !state.crossAnim.active) {
+        const sel = state.punnett.selectedCell;
+        body += `<div class="ctrl-box">
+          <div class="ctrl-label">Casilla ${sel + 1}: elige su genotipo</div>
+          <div class="grid-4">
+            ${['XDXD', 'XDXd', 'XDY', 'XdY'].map((g) => `<button class="btn" type="button" data-action="punnett-pick" data-id="m2" data-geno="${g}"><span>${htmlGenotype(g)}</span></button>`).join('')}
+          </div>
+          ${state.punnett.hint ? `<div class="hint-box">${state.punnett.hint}</div>` : ''}
+        </div>`;
+      }
+
+      if (m.id === 'm3' && state.pedigreeState.hint) {
+        body += `<div class="hint-box">${state.pedigreeState.hint}</div>`;
+      }
+
+      body += `<div class="goal">${m.goalText()}</div>`;
+    } else {
+      const ok = p.pred === m.correct;
+      body += `<div class="reveal">
+        <div class="verdict ${ok ? 'good' : 'bad'}">${ok ? '¡Tu predicción coincidió con el modelo!' : 'El modelo mostró otra cosa: así se aprende.'}</div>
+        <p class="why"><strong>Compara con el modelo:</strong> ${m.explain}</p>`;
+      if (m.follow) {
+        body += `<p class="mission-q"><strong>Pregunta extra:</strong> ${m.follow.ask}</p>
+          <div class="opts">${optHtml(m.follow.options, p.fol, m.follow.correct, 'fol', true)}</div>`;
+        if (p.fol !== null) body += `<p class="why">${m.follow.feedback}</p>`;
+      }
+      const nextIdx = MISSIONS.findIndex((x) => x.id === m.id) + 1;
+      const nextM = MISSIONS[nextIdx];
+      body += `<div class="actions">
+        ${nextM ? `<button class="btn primary" type="button" data-action="goto" data-id="${nextM.id}"><span>Siguiente: ${nextM.tab}</span></button>` : ''}
+        <button class="btn" type="button" data-action="replay" data-id="${m.id}">Repetir misión</button>
+      </div></div>`;
+    }
+
+    $('active-panel').innerHTML = body;
+  }
+
+  function renderLibrePanel() {
+    let body = `<div class="mission-head">
+      <div><div class="mission-kicker">Exploración libre</div><h3>Laboratorio libre</h3></div>
+    </div>
+    <p class="mission-q">Prueba cualquier cruce, explora el árbol familiar o compara la simulación de visión.</p>
+    <div class="grid-3">
+      <button class="btn" type="button" data-action="libre-mode" data-id="libre" data-mode="cross" aria-pressed="${state.libreMode === 'cross'}">Cruces</button>
+      <button class="btn" type="button" data-action="libre-mode" data-id="libre" data-mode="pedigree" aria-pressed="${state.libreMode === 'pedigree'}">Árbol</button>
+      <button class="btn" type="button" data-action="libre-mode" data-id="libre" data-mode="vision" aria-pressed="${state.libreMode === 'vision'}">Visión</button>
+    </div>`;
+
+    if (state.libreMode === 'cross') {
+      body += `<div class="ctrl-box">
+        <div class="ctrl-label">Genotipo de la madre</div>
+        <div class="grid-3">
+          ${MOTHER_GENOTYPES.map((g) => `<button class="btn" type="button" data-action="libre-mother" data-id="libre" data-geno="${g}" aria-pressed="${state.mother === g}"><span>${htmlGenotype(g)}</span></button>`).join('')}
+        </div>
+        <div class="ctrl-label">Genotipo del padre</div>
+        <div class="grid-2">
+          ${FATHER_GENOTYPES.map((g) => `<button class="btn" type="button" data-action="libre-father" data-id="libre" data-geno="${g}" aria-pressed="${state.father === g}"><span>${htmlGenotype(g)}</span></button>`).join('')}
+        </div>
+        <div class="ctrl-label">Tamaño de muestra</div>
+        <div class="grid-3">
+          ${[16, 40, 80].map((n) => `<button class="btn" type="button" data-action="libre-count" data-id="libre" data-n="${n}" aria-pressed="${state.offspringCount === n}">${n} hijos</button>`).join('')}
+        </div>
+        <div class="actions">
+          <button class="btn primary" type="button" data-action="libre-run" data-id="libre" ${state.crossAnim.active ? 'disabled' : ''}>${state.crossAnim.active ? 'Cruzando…' : `Cruzar y criar ${state.offspringCount} (5,5 s)`}</button>
+        </div>
+      </div>`;
+    } else if (state.libreMode === 'pedigree') {
+      const st = state.pedigreeState.grandfatherStatus;
+      body += `<div class="ctrl-box">
+        <div class="ctrl-label">Visión del abuelo materno (I-1)</div>
+        <div class="grid-3">
+          <button class="btn" type="button" data-action="libre-gf" data-id="libre" data-status="unknown" aria-pressed="${st === 'unknown'}">Sin dato (?)</button>
+          <button class="btn" type="button" data-action="libre-gf" data-id="libre" data-status="normal" aria-pressed="${st === 'normal'}"><span>Normal (X<sup>D</sup>Y)</span></button>
+          <button class="btn" type="button" data-action="libre-gf" data-id="libre" data-status="daltonico" aria-pressed="${st === 'daltonico'}">Daltónico</button>
+        </div>
+        <p class="why">Toca cualquier persona del árbol para ver los genotipos compatibles con este caso.</p>
+        ${state.pedigreeState.hint ? `<div class="hint-box">${state.pedigreeState.hint}</div>` : ''}
+      </div>`;
+    } else {
+      body += `<div class="ctrl-box">
+        <p class="why">Comparación ilustrativa entre visión normal y daltonismo rojo-verde (deuteranopía). Al faltar la respuesta normal del cono verde, los tonos rojos y verdes se confunden.</p>
+      </div>`;
+    }
+
+    const resetLabel = { cross: 'Reiniciar cruce', pedigree: 'Reiniciar árbol', vision: 'Reiniciar vista' }[state.libreMode];
+    body += `<div class="actions"><button class="btn" type="button" data-action="libre-reset" data-id="libre">${resetLabel}</button></div>`;
+    $('active-panel').innerHTML = body;
+  }
+
+  function renderMissionUI() {
+    let totalStars = 0;
+    for (const m of MISSIONS) {
+      totalStars += starsFor(m).filter(Boolean).length;
+    }
+    $('score').textContent = `${totalStars} / ${TOTAL_STARS}`;
+
+    const tabs = MISSIONS.map((m) => {
+      const p = prog(m.id);
+      const active = state.activeTab === m.id;
+      return `<button class="tab ${active ? 'active' : ''} ${p.done ? 'done-tab' : ''}" type="button" role="tab" aria-selected="${active}" data-tab="${m.id}" aria-label="${m.tab.replace(/<\/?sup>/g, '')}"><span class="tab-full">${m.tab}</span><span class="tab-compact">${m.compactTab}</span></button>`;
+    });
+    tabs.push(`<button class="tab ${state.activeTab === 'libre' ? 'active' : ''}" type="button" role="tab" aria-selected="${state.activeTab === 'libre'}" data-tab="libre">Libre</button>`);
+    $('mission-tabs').innerHTML = tabs.join('');
+
+    renderActivePanel();
+
+    $('mission-grid').innerHTML = MISSIONS.map((item) => {
+      const ip = prog(item.id);
+      const istars = starsFor(item);
+      const isAct = state.activeTab === item.id;
+      return `<article class="mini-card ${isAct ? 'active' : ''} ${ip.done ? 'done' : ''}">
+        <div>
+          <div class="mission-head">
+            <div><div class="mission-kicker">${item.kicker}</div><h4>${item.title}</h4></div>
+            <div class="stars" aria-label="${istars.filter(Boolean).length} de ${istars.length} estrellas">${istars.map((s) => STAR.replace('<svg', `<svg class="${s ? 'on' : ''}"`)).join('')}</div>
+          </div>
+          <p style="margin-top:6px">${ip.done ? 'Completada' : item.goalText()}</p>
+        </div>
+        <button class="btn ${isAct ? 'primary' : ''}" type="button" data-goto="${item.id}">${isAct ? 'Misión abierta' : 'Abrir misión'}</button>
+      </article>`;
+    }).join('');
+  }
+
+  function selectTab(id, shouldSetup = true) {
+    $('active-panel').scrollTop = 0;
+    state.activeTab = id;
+    if (id === 'libre') {
+      if (state.libreMode === 'cross') {
+        setupCrossMission(state.mother, state.father, state.offspringCount, LIBRE_ANIM_DUR, true, state.seed);
+      } else if (state.libreMode === 'pedigree') {
+        setupPedigreeMission(state.pedigreeState.grandfatherStatus);
+      } else {
+        state.view = 'vision';
+        updateInspector(colors.accent, 'Simulador de visión', 'Comparación ilustrativa de visión normal vs. daltonismo rojo-verde.');
+        updateStageBar();
+        state.dirty = true;
+        ensureLoop();
+      }
+      renderMissionUI();
+      toast('Laboratorio libre abierto');
+      return;
+    }
+    const m = MISSIONS.find((x) => x.id === id);
+    if (m && shouldSetup) m.setup();
+    renderMissionUI();
+    if (m) toast(`Misión abierta: ${m.title}`);
+  }
+
+  function scrollToSimIfNeeded() {
+    const r = sim.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > window.innerHeight) {
+      sim.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'center' });
+    }
+  }
+
+  // ---------- Event Listeners ----------
+  $('theme-toggle').addEventListener('click', () => {
+    const next = isDarkEffective() ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch { /* ignore */ }
+    readColors();
+  });
+
+  $('mission-tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-tab]');
+    if (!b) return;
+    selectTab(b.dataset.tab, true);
+  });
+
+  $('mission-grid').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-goto]');
+    if (!b) return;
+    selectTab(b.dataset.goto, true);
+    scrollToSimIfNeeded();
+  });
+
+  $('active-panel').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-action]');
+    if (!b) return;
+    const action = b.dataset.action;
+    const id = b.dataset.id;
+
+    switch (action) {
+      case 'pred': {
+        const m = MISSIONS.find((x) => x.id === id);
+        if (!m) return;
+        prog(id).pred = +b.dataset.i;
+        saveProgress();
+        renderMissionUI();
+        if (m.isDone()) {
+          checkMission(id);
+        } else {
+          toast(`Predicción guardada. Toca «${m.actionLabel}» o sigue los pasos.`);
+        }
+        break;
+      }
+      case 'setup': {
+        const m = MISSIONS.find((x) => x.id === id);
+        if (m) m.setup();
+        renderMissionUI();
+        toast('Experimento preparado');
+        break;
+      }
+      case 'run': {
+        if (id === 'm1') {
+          startM1Animation();
+          toast('Comparando X<sup>d</sup>Y y X<sup>D</sup>X<sup>d</sup>…');
+        } else if (id === 'm2' || id === 'm4') {
+          if (id === 'm2' && !state.punnett.filled.every(Boolean)) {
+            state.punnett.warnIncomplete = true;
+            renderActivePanel();
+            toast(punnettWarning());
+            return;
+          }
+          startCrossAnimation();
+          toast('Cruzando y observando descendencia…');
+        } else if (id === 'm3') {
+          startPedigreeAnimation();
+          toast('Trazando ruta del alelo X<sup>d</sup>…');
+        }
+        break;
+      }
+      case 'punnett-pick': {
+        fillPunnettCell(state.punnett.selectedCell, b.dataset.geno);
+        break;
+      }
+      case 'fol': {
+        const m = MISSIONS.find((x) => x.id === id);
+        if (!m) return;
+        const p = prog(id);
+        p.fol = +b.dataset.i;
+        saveProgress();
+        if (p.fol === m.follow.correct) {
+          toast('¡Estrella extra!');
+          celebrate();
+        } else {
+          toast('Lee la explicación abajo para ver por qué.');
+        }
+        renderMissionUI();
+        break;
+      }
+      case 'goto': {
+        selectTab(id, true);
+        break;
+      }
+      case 'replay': {
+        progress[id] = { pred: null, done: false, fol: null };
+        saveProgress();
+        selectTab(id, true);
+        break;
+      }
+      case 'libre-reset': {
+        selectTab('libre', true);
+        toast('Experimento preparado');
+        break;
+      }
+      case 'libre-mode': {
+        state.libreMode = b.dataset.mode;
+        selectTab('libre', true);
+        break;
+      }
+      case 'libre-mother': {
+        state.mother = b.dataset.geno;
+        setupCrossMission(state.mother, state.father, state.offspringCount, LIBRE_ANIM_DUR, true, state.seed + 1);
+        renderActivePanel();
+        break;
+      }
+      case 'libre-father': {
+        state.father = b.dataset.geno;
+        setupCrossMission(state.mother, state.father, state.offspringCount, LIBRE_ANIM_DUR, true, state.seed + 1);
+        renderActivePanel();
+        break;
+      }
+      case 'libre-count': {
+        state.offspringCount = +b.dataset.n;
+        setupCrossMission(state.mother, state.father, state.offspringCount, LIBRE_ANIM_DUR, true, state.seed + 1);
+        renderActivePanel();
+        break;
+      }
+      case 'libre-run': {
+        state.seed += 7;
+        setupCrossMission(state.mother, state.father, state.offspringCount, LIBRE_ANIM_DUR, true, state.seed);
+        startCrossAnimation();
+        break;
+      }
+      case 'libre-gf': {
+        setupPedigreeMission(b.dataset.status);
+        renderActivePanel();
+        break;
+      }
+    }
+  });
+
+  // Canvas pointer handling (>= 44 px targets)
+  sim.addEventListener('pointerdown', (e) => {
+    const rect = sim.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const x = ((e.clientX - rect.left) * W) / rect.width;
+    const y = ((e.clientY - rect.top) * H) / rect.height;
+
+    for (const t of hitTargets) {
+      if (!t.box) continue;
+      if (x >= t.box.x && x <= t.box.x + t.box.w && y >= t.box.y && y <= t.box.y + t.box.h) {
+        if (t.type === 'punnett-cell') {
+          if (state.activeTab === 'm2' && prog('m2').pred === null) {
+            toast('Primero elige tu predicción en la tarjeta de la misión.');
+            return;
+          }
+          state.punnett.selectedCell = t.index;
+          state.dirty = true;
+          ensureLoop();
+          renderActivePanel();
+          toast(`Casilla ${t.index + 1} seleccionada: elige su genotipo.`);
+          return;
+        }
+        if (t.type === 'pedigree-node') {
+          handlePedigreeTap(t.id);
+          return;
+        }
+      }
+    }
+  });
+
+  $('reset-progress').addEventListener('click', (e) => {
+    const b = e.currentTarget;
+    if (b.dataset.confirm !== '1') {
+      b.dataset.confirm = '1';
+      b.textContent = '¿Seguro? Toca otra vez';
+      setTimeout(() => {
+        b.dataset.confirm = '';
+        b.textContent = 'Borrar progreso';
+      }, 3000);
+      return;
+    }
+    progress = {};
+    saveProgress();
+    b.dataset.confirm = '';
+    b.textContent = 'Borrar progreso';
+    selectTab('m1', true);
+    toast('Progreso borrado');
+  });
+
+  // ---------- Init (opens with Mission 1 ready) ----------
+  MISSIONS[0].setup();
+  renderMissionUI();
+  new ResizeObserver(resize).observe($('stage-frame'));
+  resize();
+})();
+</script>
+</body>
+</html>

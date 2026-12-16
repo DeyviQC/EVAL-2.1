@@ -34,6 +34,8 @@ type Props = {
   studentSnapshot?: StudentDashboard | null;
   onCourseSearch?: (id: string) => void;
   onActivitySearch?: (id: string) => void;
+  /** Shows «Laboratorios» in the navigation when the user's courses have simulators. */
+  showLabs?: boolean;
 };
 
 export function resolveInitialDarkMode(storage: Pick<Storage, 'getItem'>, media: { matches: boolean } | null): boolean {
@@ -67,6 +69,7 @@ export function SessionPanel({
   studentSnapshot,
   onCourseSearch,
   onActivitySearch,
+  showLabs = false,
 }: Props) {
   // On the teacher subdomain only password sign-in works: the QR and PIN routes answer 404 there.
   const external = view.channel === 'external';
@@ -206,6 +209,7 @@ export function SessionPanel({
           collapsed={collapsed}
           onToggleCollapsed={() => setCollapsed((v) => !v)}
           onPrivacy={() => setPrivacyOpen(true)}
+          showLabs={showLabs}
         />
 
         {/* Content area with floating header */}
@@ -240,6 +244,7 @@ export function SessionPanel({
             selected={selected}
             onSelect={onSelect}
             pendingCount={role === 'student' ? (pendingTasks ?? null) : unread}
+            showLabs={showLabs}
           />
         </div>
 

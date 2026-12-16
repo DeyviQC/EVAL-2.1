@@ -1,0 +1,3341 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratorio de enzimas digestivas</title>
+<style>
+/* Layout: stage-first lab bench; active mission card beside stage on landscape tablets, below stage on narrow screens. */
+:root {
+  --bg: #f1efe9;
+  --panel: #ffffff;
+  --stage-bg: #e7e4dc;
+  --ink: #172126;
+  --muted: #506068;
+  --line: #cfd6d2;
+  --accent: #0f766e;
+  --accent-ink: #ffffff;
+  --star: #d97706;
+  --good: #15803d;
+  --bad: #b45309;
+  /* Subject palette */
+  --glass: #cfd8e3;
+  --glass-rim: #94a3b8;
+  --bath-water: #bae6fd;
+  --bath-surface: #7dd3fc;
+  --enzyme: #0d9488;
+  --enzyme-denat: #64748b;
+  --starch: #e6cf9f;
+  --starch-stroke: #b59457;
+  --protein: #fdfbf2;
+  --protein-stroke: #b9b29d;
+  --plate: #f8fafc;
+  --plate-edge: #cbd5e1;
+  --lugol-blue: #1b1f4b;
+  --lugol-brown: #6e3c1e;
+  --lugol-amber: #d99b26;
+  --thermo-red: #dc2626;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-body: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-data: ui-monospace, "Cascadia Mono", Consolas, "Roboto Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101518;
+    --panel: #182026;
+    --stage-bg: #131a1f;
+    --ink: #ecf1f4;
+    --muted: #98a8b2;
+    --line: #2a3740;
+    --accent: #2dd4bf;
+    --accent-ink: #042f2e;
+    --star: #fbbf24;
+    --good: #4ade80;
+    --bad: #fbbf24;
+    --glass: #475569;
+    --glass-rim: #64748b;
+    --bath-water: #123548;
+    --bath-surface: #0e7490;
+    --enzyme: #2dd4bf;
+    --enzyme-denat: #94a3b8;
+    --starch: #d6bc84;
+    --starch-stroke: #9e8147;
+    --protein: #e7e2d3;
+    --protein-stroke: #8c8573;
+    --plate: #eef2f6;
+    --plate-edge: #94a3b8;
+    --lugol-blue: #181c45;
+    --lugol-brown: #754120;
+    --lugol-amber: #e0a32a;
+    --thermo-red: #ef4444;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #101518;
+  --panel: #182026;
+  --stage-bg: #131a1f;
+  --ink: #ecf1f4;
+  --muted: #98a8b2;
+  --line: #2a3740;
+  --accent: #2dd4bf;
+  --accent-ink: #042f2e;
+  --star: #fbbf24;
+  --good: #4ade80;
+  --bad: #fbbf24;
+  --glass: #475569;
+  --glass-rim: #64748b;
+  --bath-water: #123548;
+  --bath-surface: #0e7490;
+  --enzyme: #2dd4bf;
+  --enzyme-denat: #94a3b8;
+  --starch: #d6bc84;
+  --starch-stroke: #9e8147;
+  --protein: #e7e2d3;
+  --protein-stroke: #8c8573;
+  --plate: #eef2f6;
+  --plate-edge: #94a3b8;
+  --lugol-blue: #181c45;
+  --lugol-brown: #754120;
+  --lugol-amber: #e0a32a;
+  --thermo-red: #ef4444;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; max-width: 100%; overflow-x: clip; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.42 var(--font-body);
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+  padding-right: max(12px, env(safe-area-inset-right, 0px));
+  padding-block: 10px 24px;
+}
+
+.wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+header.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  min-width: 0;
+}
+header.top > div:first-child {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.grade {
+  font: 650 .72rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--accent);
+}
+h1 {
+  font: 750 clamp(1.2rem, 2.6vw, 1.64rem)/1.15 var(--font-display);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+.header-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+.score {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0 2px 0 12px;
+  font: 700 .95rem var(--font-data);
+  font-variant-numeric: tabular-nums;
+  min-height: 44px;
+}
+.score svg { width: 19px; height: 19px; fill: var(--star); flex: none; }
+.score button {
+  font: 600 .76rem var(--font-body);
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 4px 10px;
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 390px;
+  gap: 14px;
+  align-items: start;
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+.stage {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  min-width: 0;
+}
+.stage canvas {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  touch-action: manipulation;
+}
+
+.stagebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+}
+.stage-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-right: auto;
+  min-width: 0;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 650 .78rem var(--font-data);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+.badge.good {
+  background: color-mix(in srgb, var(--good) 14%, transparent);
+  color: var(--good);
+}
+.badge.bad {
+  background: color-mix(in srgb, var(--bad) 14%, transparent);
+  color: var(--bad);
+}
+.hint-inline {
+  font-size: .81rem;
+  color: var(--muted);
+}
+
+.panel {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+#active-panel {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+button.btn {
+  font: 650 .85rem var(--font-body);
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+}
+button.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+button.btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+button:disabled {
+  opacity: .52;
+  cursor: not-allowed;
+}
+button:focus-visible, input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.mission-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  min-width: 0;
+}
+@media (max-width: 460px) {
+  .mission-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.tab {
+  min-height: 44px;
+  min-width: 0;
+  padding: 4px 4px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: 650 .75rem var(--font-body);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+}
+.tab.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  color: var(--accent);
+}
+.tab.done-tab::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--good);
+  flex: none;
+}
+
+.mission-card {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 42%, transparent);
+}
+.mission-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.mission-head > div:first-child { min-width: 0; }
+.mission-kicker {
+  font: 650 .7rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--muted);
+}
+.mission-head h3 {
+  margin: 1px 0 0;
+  font: 750 .96rem/1.22 var(--font-display);
+}
+.stars {
+  display: flex;
+  gap: 2px;
+  flex: none;
+  padding-top: 2px;
+}
+.stars svg { width: 18px; height: 18px; fill: var(--line); }
+.stars svg.on { fill: var(--star); }
+
+.mission-q {
+  margin: 0;
+  font-size: .86rem;
+}
+.opts {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+@media (max-width: 900px) and (min-width: 600px) {
+  .opts {
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  }
+}
+.opt {
+  text-align: left;
+  font: 550 .84rem/1.28 var(--font-body);
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+  min-width: 0;
+}
+.opt.picked {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  font-weight: 700;
+}
+.opt.right { border-color: var(--good); }
+.opt.wrong { border-color: var(--bad); }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.gate-reason {
+  font-size: .79rem;
+  color: var(--muted);
+  margin: 0;
+}
+.goal {
+  font: 650 .81rem var(--font-data);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.reveal {
+  border-top: 1px dashed var(--line);
+  padding-top: 8px;
+  display: grid;
+  gap: 7px;
+}
+.verdict { font-weight: 700; font-size: .88rem; }
+.verdict.good { color: var(--good); }
+.verdict.bad { color: var(--bad); }
+.why {
+  margin: 0;
+  font-size: .83rem;
+  color: var(--muted);
+}
+
+.ctrl-box {
+  display: grid;
+  gap: 7px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+.ctrl-label {
+  font: 700 .76rem var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--muted);
+}
+.btn-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(54px, 1fr));
+  gap: 5px;
+  min-width: 0;
+}
+.btn-row button, .btn-row-2 button, .btn-row-3 button { min-width: 0; }
+.btn-row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.btn-row-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.table-wrap { overflow-x: auto; min-width: 0; }
+.runs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.runs-clear {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 600 .74rem var(--font-body);
+  cursor: pointer;
+  padding: 4px 8px;
+  min-height: 32px;
+  border-radius: 6px;
+}
+.runs-clear:hover { color: var(--ink); }
+.run-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.run-meta {
+  color: var(--muted);
+  font-size: .74rem;
+}
+table.runs {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .81rem;
+  font-variant-numeric: tabular-nums;
+}
+table.runs th, table.runs td {
+  text-align: left;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--line);
+}
+table.runs th {
+  color: var(--muted);
+  font-weight: 650;
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+.section-block {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  min-width: 0;
+}
+.section-head h2 { font: 750 1.06rem var(--font-display); margin: 0; }
+.section-head p { margin: 0; color: var(--muted); font-size: .84rem; }
+
+.mission-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 10px;
+  min-width: 0;
+}
+.mini-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+  align-content: space-between;
+  min-width: 0;
+}
+.mini-card.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.mini-card.done {
+  border-color: color-mix(in srgb, var(--good) 50%, var(--line));
+}
+.mini-card h4 { margin: 0; font: 700 .93rem var(--font-display); }
+.mini-card p { margin: 0; font-size: .81rem; color: var(--muted); }
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 20px);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-weight: 650;
+  font-size: .9rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s, transform .22s;
+  max-width: calc(100% - 28px);
+  text-align: center;
+  z-index: 30;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+
+/* ---------- Target tablet & narrow viewports ---------- */
+@media (max-width: 600px), (max-height: 600px) {
+  body {
+    padding-left: max(8px, env(safe-area-inset-left, 0px));
+    padding-right: max(8px, env(safe-area-inset-right, 0px));
+    padding-block: 4px 16px;
+  }
+  .wrap { gap: 6px; }
+  header.top {
+    flex-wrap: nowrap;
+    gap: 6px;
+    min-height: 44px;
+    max-height: 56px;
+  }
+  .grade { display: none; }
+  h1 {
+    font-size: clamp(.82rem, 3.2vw, 1.15rem);
+    line-height: 1.1;
+  }
+  .header-tools {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  #theme-toggle {
+    font-size: .74rem;
+    line-height: 1.12;
+    padding: 4px 8px;
+  }
+  .score {
+    padding: 0 2px 0 8px;
+    gap: 4px;
+    font-size: .84rem;
+  }
+  .score svg { width: 16px; height: 16px; }
+  .score button {
+    font-size: .72rem;
+    line-height: 1.12;
+    padding: 4px 8px;
+  }
+}
+
+@media (max-width: 440px) {
+  .header-tools { gap: 4px; }
+  #theme-toggle {
+    font-size: .7rem;
+    padding: 4px 6px;
+    max-width: 78px;
+    white-space: normal;
+  }
+  .score {
+    padding: 0 1px 0 7px;
+    font-size: .78rem;
+  }
+  .score button {
+    font-size: .69rem;
+    padding: 4px 6px;
+    max-width: 66px;
+    white-space: normal;
+  }
+}
+
+/* Tablet landscape (e.g. 808x387) */
+@media (orientation: landscape) and (max-height: 520px) {
+  body {
+    padding-block: 4px 14px;
+  }
+  .wrap { gap: 4px; }
+  header.top {
+    height: 46px;
+    max-height: 56px;
+  }
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 336px;
+    gap: 10px;
+    height: calc(100dvh - 64px);
+    min-height: 0;
+    align-items: stretch;
+  }
+  .stage {
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: var(--panel);
+  }
+  .stage canvas {
+    margin: auto;
+    width: auto;
+    max-width: 100%;
+  }
+  .stagebar {
+    flex: none;
+    padding: 4px 10px;
+    gap: 3px 6px;
+  }
+  .badge {
+    font-size: .71rem;
+    padding: 2px 7px;
+  }
+  .hint-inline {
+    font-size: .73rem;
+    line-height: 1.2;
+  }
+  .panel {
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .mission-card {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    align-content: start;
+    overscroll-behavior: contain;
+    padding: 0 10px 8px;
+    gap: 6px;
+  }
+  .mission-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--panel);
+    padding: 8px 0 2px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .tab {
+    font-size: .68rem;
+    line-height: 1.08;
+    padding: 2px 3px;
+  }
+  #active-panel { gap: 5px; }
+  .mission-kicker { font-size: .64rem; line-height: 1.1; }
+  .mission-head h3 { font-size: .84rem; line-height: 1.14; }
+  .stars svg { width: 15px; height: 15px; }
+  .mission-q { font-size: .76rem; line-height: 1.18; }
+  .opts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .opt {
+    font-size: .73rem;
+    line-height: 1.14;
+    padding: 4px 7px;
+    min-height: 44px;
+  }
+  .opt:nth-child(3):last-child { grid-column: 1 / -1; }
+  .actions { gap: 5px; }
+  .actions .btn {
+    font-size: .78rem;
+    padding: 5px 9px;
+  }
+  .gate-reason { font-size: .74rem; }
+  .goal { font-size: .75rem; }
+}
+
+/* Tablet & phone portrait (e.g. 505x690, 375x812) */
+@media (orientation: portrait) and (max-width: 600px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .stage {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    max-height: 42dvh;
+    background: var(--panel);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+  }
+  .stage canvas {
+    margin: 0 auto;
+    width: auto;
+    max-width: 100%;
+  }
+  .stagebar {
+    flex: none;
+    padding: 4px 10px;
+    gap: 3px 6px;
+  }
+  .badge {
+    font-size: .71rem;
+    padding: 2px 7px;
+  }
+  .hint-inline {
+    font-size: .72rem;
+    line-height: 1.2;
+  }
+  .mission-card {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  #active-panel { gap: 6px; }
+  .mission-tabs { gap: 4px; }
+  .tab {
+    font-size: .71rem;
+    line-height: 1.1;
+    padding: 3px 3px;
+  }
+  .mission-kicker { font-size: .66rem; }
+  .mission-head h3 { font-size: .9rem; line-height: 1.16; }
+  .mission-q { font-size: .8rem; line-height: 1.22; }
+  .actions { gap: 6px; }
+  .actions .btn {
+    font-size: .8rem;
+    padding: 5px 10px;
+  }
+}
+
+@media (orientation: portrait) and (min-width: 421px) and (max-width: 600px) {
+  .opts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .opt {
+    font-size: .78rem;
+    line-height: 1.18;
+    padding: 5px 8px;
+    min-height: 44px;
+  }
+  .opt:nth-child(3):last-child { grid-column: 1 / -1; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="grade">Ciencia y Tecnología · 4.º secundaria · La función de nutrición</div>
+      <h1>Laboratorio de enzimas digestivas</h1>
+    </div>
+    <div class="header-tools">
+      <button class="btn" id="theme-toggle" type="button">Usar tema oscuro</button>
+      <div class="score" aria-live="polite">
+        <svg aria-hidden="true"><use href="#star"/></svg>
+        <span id="score">0 / 12</span>
+        <button id="reset-progress" type="button">Borrar progreso</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="stage" aria-label="Mesa de laboratorio">
+      <canvas id="sim" aria-label="Tubos en baño maría con termómetro, placa de toque con lugol, vista molecular y gráfico"></canvas>
+      <div class="stagebar">
+        <div class="stage-status">
+          <span class="badge" id="stage-enzyme">Amilasa salival</span>
+          <span class="badge" id="stage-cond">37 °C · pH 7</span>
+          <span class="badge" id="stage-time">0,0 / 10,0 min</span>
+          <span class="hint-inline" id="stage-hint">El tiempo va acelerado · 10 min simulados en 6 s.</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <section class="card mission-card" aria-label="Panel de misión y laboratorio">
+        <div class="mission-tabs" id="mission-tabs" role="tablist" aria-label="Elegir misión o laboratorio libre"></div>
+        <div id="active-panel"></div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="section-block" aria-labelledby="missions-title">
+    <div class="section-head">
+      <h2 id="missions-title">Todas las misiones</h2>
+      <p>Predice primero, observa la placa de toque o el cubo de proteína y compara tus ideas con el modelo.</p>
+    </div>
+    <div class="mission-grid" id="mission-grid"></div>
+  </section>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------- Pure Enzyme Model (separate from rendering) ----------
+  const TEMPERATURES = [0, 20, 37, 60, 90];
+  const PHS = [2, 7, 9];
+  const STARCH_DONE_PCT = 5;
+  const RUN_MINUTES = 10;
+  const RUN_DURATION_S = 6.0;
+  const BASE_DIGEST_MIN = 3.95;
+  const DECAY_K = -Math.log(STARCH_DONE_PCT / 100) / BASE_DIGEST_MIN;
+
+  function normalizeEnzyme(enzyme) {
+    if (!enzyme || enzyme === 'control' || enzyme === 'none' || enzyme === 'agua') return 'control';
+    if (enzyme === 'pepsin' || enzyme === 'pepsina') return 'pepsin';
+    return 'amylase';
+  }
+
+  function tempFactor(tempC, wasBoiled = false) {
+    const t = Number(tempC);
+    if (wasBoiled || t >= 60) return 0;
+    if (t <= 37) {
+      return 0.15 + 0.85 * Math.exp(-Math.pow((37 - t) / 18, 2));
+    }
+    if (t <= 50) {
+      return 1 - 0.35 * Math.pow((t - 37) / 13, 2);
+    }
+    return 0.65 * Math.pow((60 - t) / 10, 1.5);
+  }
+
+  function pHFactor(enzyme, pH) {
+    const enz = normalizeEnzyme(enzyme);
+    if (enz === 'control') return 0;
+    const p = Number(pH);
+    if (enz === 'amylase') {
+      const opt = 6.9;
+      const sigma = p < opt ? 1.55 : 2.35;
+      const val = Math.exp(-Math.pow((p - opt) / sigma, 2));
+      return val < 0.01 ? 0 : val;
+    }
+    if (enz === 'pepsin') {
+      const opt = 2.0;
+      const val = Math.exp(-Math.pow((p - opt) / 1.5, 2));
+      return val < 0.01 ? 0 : val;
+    }
+    return 0;
+  }
+
+  function activity(enzyme, tempC = 37, pH = 7, wasBoiled = false) {
+    const enz = normalizeEnzyme(enzyme);
+    if (enz === 'control') return 0;
+    const act = tempFactor(tempC, Boolean(wasBoiled)) * pHFactor(enz, pH);
+    return Number(act.toFixed(4));
+  }
+
+  function minutesToDigest(enzyme, tempC = 37, pH = 7, wasBoiled = false) {
+    const act = activity(enzyme, tempC, pH, wasBoiled);
+    if (act <= 0) return Infinity;
+    return Number((BASE_DIGEST_MIN / act).toFixed(2));
+  }
+
+  function starchAt(minute, enzyme = 'amylase', tempC = 37, pH = 7, wasBoiled = false) {
+    const m = Math.max(0, Number(minute));
+    const enz = normalizeEnzyme(enzyme);
+    if (enz !== 'amylase') return 100;
+    const act = activity(enz, tempC, pH, wasBoiled);
+    return Number((100 * Math.exp(-DECAY_K * act * m)).toFixed(2));
+  }
+
+  function proteinAt(minute, enzyme = 'pepsin', tempC = 37, pH = 2, wasBoiled = false) {
+    const m = Math.max(0, Number(minute));
+    const enz = normalizeEnzyme(enzyme);
+    if (enz !== 'pepsin') return 100;
+    const act = activity(enz, tempC, pH, wasBoiled);
+    return Number((100 * Math.exp(-DECAY_K * act * m)).toFixed(2));
+  }
+
+  function lugolStage(starchPct) {
+    if (starchPct > 18) return 'azul-negro';
+    if (starchPct > STARCH_DONE_PCT) return 'marron';
+    return 'ambar';
+  }
+
+  window.EnzymeLab = {
+    TEMPERATURES,
+    PHS,
+    STARCH_DONE_PCT,
+    RUN_MINUTES,
+    RUN_DURATION_S,
+    tempFactor,
+    pHFactor,
+    activity,
+    minutesToDigest,
+    starchAt,
+    proteinAt,
+    lugolStage
+  };
+
+  // ---------- Stage Constants & Loop Variables (declared before startup calls) ----------
+  const W = 900;
+  const H = 480;
+  const STEP = 1 / 60;
+  const THEME_STORAGE_KEY = 'eval-enzimas-theme';
+  const PROGRESS_STORAGE_KEY = 'eval-enzimas-progress';
+
+  const sim = document.getElementById('sim');
+  const ctx = sim.getContext('2d');
+  const stageEl = document.querySelector('.stage');
+  const stagebarEl = document.querySelector('.stagebar');
+  const layoutEl = document.querySelector('.layout');
+  const $ = (id) => document.getElementById(id);
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const darkMedia = matchMedia('(prefers-color-scheme: dark)');
+
+  let rafId = 0;
+  let lastTime = 0;
+  let simAcc = 0;
+  let scale = 1;
+  let cssW = W;
+  let cssScale = 1;
+  let lastCanvasCssW = 0;
+  let lastCanvasCssH = 0;
+  let lastCanvasDpr = 0;
+  let toastTimer = 0;
+
+  function fontPx(minCss, baseLogical = minCss) {
+    const s = Math.max(cssScale, 0.35);
+    return Math.max(baseLogical, Math.ceil((minCss / s) * 10) / 10);
+  }
+
+  function isCompactCanvas() {
+    return cssScale < 0.72;
+  }
+
+  const state = {
+    activeTab: 'm1',      // 'm1' | 'm2' | 'm3' | 'm4' | 'libre'
+    mode: 'compare',      // 'compare' (2 tubes: saliva + control) | 'single'
+    enzyme: 'amylase',    // 'amylase' | 'pepsin' | 'control'
+    temp: 37,             // 0 | 20 | 37 | 60 | 90
+    pH: 7,                // 2 | 7 | 9
+    wasBoiled: false,
+    running: false,
+    finished: false,
+    simMin: 0,            // 0 .. 10 simulated minutes
+    realElapsed: 0,       // 0 .. 6.0 s
+    clock: 0,             // ambient bubble/enzyme motion clock while running or boiling
+    history: [],          // [{ min, primary, control }]
+    m2Tested: {},         // { [temp]: digestTime }
+    m2Runs: [],           // [{ key, enzyme, temp, pH, wasBoiled, tDig, endPct, history }] in order tested
+    m2LatestTemp: null,
+    libreRuns: [],
+    libreLatestKey: null,
+    m3Track: { boiled: false, cooled: false, ranBoiledCooled: false },
+    m4Track: { amyPh2: false, pepPh2: false },
+    confetti: [],
+    dirty: true
+  };
+
+  // ---------- Theme Management ----------
+  const colors = {};
+  const COLOR_KEYS = [
+    'bg', 'panel', 'stage-bg', 'ink', 'muted', 'line', 'accent', 'accent-ink',
+    'star', 'good', 'bad', 'glass', 'glass-rim', 'bath-water', 'bath-surface',
+    'enzyme', 'enzyme-denat', 'starch', 'starch-stroke', 'protein', 'protein-stroke',
+    'plate', 'plate-edge', 'lugol-blue', 'lugol-brown', 'lugol-amber', 'thermo-red'
+  ];
+
+  function isDarkEffective() {
+    const attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'dark') return true;
+    if (attr === 'light') return false;
+    return darkMedia.matches;
+  }
+
+  function syncThemeButton() {
+    const btn = $('theme-toggle');
+    if (!btn) return;
+    btn.textContent = isDarkEffective() ? 'Usar tema claro' : 'Usar tema oscuro';
+  }
+
+  function readColors() {
+    const cs = getComputedStyle(document.documentElement);
+    for (const k of COLOR_KEYS) {
+      colors[k] = cs.getPropertyValue('--' + k).trim();
+    }
+    syncThemeButton();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  try {
+    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+    if (savedTheme === 'light' || savedTheme === 'dark') {
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    }
+  } catch { /* storage blocked */ }
+
+  readColors();
+  darkMedia.addEventListener('change', readColors);
+  new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  const fontFamily = getComputedStyle(document.body).fontFamily;
+  const dataFont = getComputedStyle(document.documentElement).getPropertyValue('--font-data').trim() || 'monospace';
+
+  // ---------- Formatting Helpers ----------
+  function fmtNum(val, decimals = 1) {
+    if (!Number.isFinite(val)) return '∞';
+    return val.toFixed(decimals).replace('.', ',');
+  }
+
+  function fmtDigest(val) {
+    if (!Number.isFinite(val)) return 'No digiere (∞)';
+    return `${fmtNum(val, 1)} min`;
+  }
+
+  function clamp(v, lo, hi) {
+    return Math.min(hi, Math.max(lo, v));
+  }
+
+  // ---------- Missions Definition ----------
+  const STAR = '<svg aria-hidden="true"><use href="#star"/></svg>';
+  const MISSIONS = [
+    {
+      id: 'm1',
+      tab: 'M1 · Saliva',
+      kicker: 'Misión 1 · Digestión química',
+      title: '¿Qué le pasa al almidón cuando le agregas saliva?',
+      ask: 'Dos tubos a 37 °C (pH 7): uno con almidón + saliva y otro con almidón + agua (control). ¿Qué pasará?',
+      options: [
+        'La saliva lo descompone: el lugol deja de ponerse azul',
+        'No pasa nada',
+        'El almidón aumenta'
+      ],
+      correct: 0,
+      actionLabel: 'Iniciar comparación (6 s)',
+      setup() {
+        resetExperiment({ mode: 'compare', enzyme: 'amylase', temp: 37, pH: 7, wasBoiled: false });
+      },
+      goalText() {
+        if (state.activeTab === 'm1' && state.running) {
+          return `Meta: compara ambas filas de la placa (${fmtNum(state.simMin, 1)} / 10,0 min)`;
+        }
+        return state.finished && state.mode === 'compare'
+          ? 'Meta: ambos tubos ejecutados y comparados ✓'
+          : 'Meta: ejecuta ambos tubos a la vez y compara las filas de la placa';
+      },
+      isDone() {
+        return state.activeTab === 'm1' && state.finished && state.mode === 'compare';
+      },
+      explain: 'La amilasa salival rompe el almidón en azúcares más pequeños (maltosa). Al acabarse el almidón, el lugol deja de teñirse azul-negro y queda ámbar; por eso el pan sabe dulce si lo masticas mucho.',
+      follow: {
+        ask: '¿La enzima se gasta al trabajar?',
+        options: [
+          'Sí, cada enzima se consume al romper el almidón',
+          'No: se reutiliza una y otra vez'
+        ],
+        correct: 1,
+        feedback: '¡Exacto! Las enzimas aceleran la reacción sin gastarse: la misma amilasa suelta la maltosa y queda libre para actuar otra vez.',
+        wrongHint: 'Mira la vista molecular: la enzima suelta los azúcares pequeños y conserva su forma intacta para recibir más almidón.'
+      }
+    },
+    {
+      id: 'm2',
+      tab: 'M2 · Temp.',
+      kicker: 'Misión 2 · Temperatura',
+      title: '¿A qué temperatura trabaja mejor la amilasa?',
+      ask: 'Probaremos almidón + saliva (pH 7) en distintos baños de temperatura. ¿A cuál digiere más rápido?',
+      options: [
+        'A 37 °C, la de tu cuerpo',
+        'A 90 °C, mientras más calor mejor',
+        'A 0 °C'
+      ],
+      correct: 0,
+      actionLabel: 'Probar temperatura (6 s)',
+      setup() {
+        resetExperiment({ mode: 'single', enzyme: 'amylase', temp: 37, pH: 7, wasBoiled: false });
+      },
+      goalText() {
+        const count = Object.keys(state.m2Tested).length;
+        return `Meta: prueba al menos 4 temperaturas y lee sus tiempos (${Math.min(count, 4)} / 4)`;
+      },
+      isDone() {
+        return Object.keys(state.m2Tested).length >= 4;
+      },
+      explain: 'Cada enzima tiene una temperatura óptima: en la amilasa humana es 37 °C (~4 min). El frío la vuelve muy lenta (~24 min a 0 °C) y desde 60 °C el calor la desnaturaliza por completo.',
+      follow: {
+        ask: 'A 0 °C, el lugol sigue azul-negro a los 10 minutos. ¿La enzima murió?',
+        options: [
+          'Sí, el frío la destruyó igual que el calor',
+          'No: trabaja muy lento, pero sigue viva'
+        ],
+        correct: 1,
+        feedback: '¡Correcto! Mira el gráfico a 0 °C: la línea de almidón baja despacio (~100 % a 29 %). El frío frena el movimiento sin dañar la enzima.',
+        wrongHint: 'Fíjate en el gráfico a 0 °C: la curva sí baja lentamente (no queda plana en 100 %), porque la enzima sigue activa.'
+      }
+    },
+    {
+      id: 'm3',
+      tab: 'M3 · Hervido',
+      kicker: 'Misión 3 · Desnaturalización',
+      title: 'Si hierves la saliva y luego la enfrías a 37 °C, ¿vuelve a funcionar?',
+      ask: 'Herviremos la saliva a 90 °C, luego la enfriaremos a 37 °C y la mezclaremos con almidón (pH 7). ¿Digerirá?',
+      options: [
+        'No: el calor la dañó para siempre',
+        'Sí, vuelve a funcionar igual',
+        'Funciona mejor'
+      ],
+      correct: 0,
+      actionLabel: 'Iniciar experimento (6 s)',
+      setup() {
+        state.m3Track = { boiled: false, cooled: false, ranBoiledCooled: false };
+        resetExperiment({ mode: 'single', enzyme: 'amylase', temp: 37, pH: 7, wasBoiled: false });
+      },
+      goalText() {
+        const t = state.m3Track;
+        return `Meta: 1) Hierve 90 °C ${t.boiled ? '✓' : '○'} · 2) Enfría 37 °C ${t.cooled ? '✓' : '○'} · 3) Inicia ${t.ranBoiledCooled ? '✓' : '○'}`;
+      },
+      isDone() {
+        return state.m3Track.ranBoiledCooled;
+      },
+      explain: 'La desnaturalización cambia la forma de la proteína; su sitio activo se deforma y ya no encaja con el almidón (modelo llave-cerradura), aunque la enfríes de nuevo a 37 °C.',
+      follow: {
+        ask: 'Cuando una enzima se desnaturaliza por calor, ¿qué es lo que pierde?',
+        options: [
+          'La forma de su sitio activo',
+          'La cantidad de agua del tubo'
+        ],
+        correct: 0,
+        feedback: '¡Exacto! El calor altera la estructura de la proteína y deforma su sitio activo; sin esa forma, la llave ya no entra en la cerradura.',
+        wrongHint: 'Observa el dibujo llave-cerradura: al hervir, la pieza verde azulada pierde su hendidura y el almidón ya no puede encajar.'
+      }
+    },
+    {
+      id: 'm4',
+      tab: 'M4 · Estómago',
+      kicker: 'Misión 4 · Efecto del pH',
+      title: '¿Por qué la amilasa deja de actuar en el estómago?',
+      ask: 'En la boca el pH es ~7, pero el estómago es muy ácido (pH 2). ¿Qué pasa cuando la amilasa llega al estómago?',
+      options: [
+        'El estómago es muy ácido y la amilasa no funciona ahí',
+        'En el estómago no hay almidón',
+        'La amilasa se convierte en pepsina'
+      ],
+      correct: 0,
+      actionLabel: 'Iniciar experimento (6 s)',
+      setup() {
+        resetExperiment({ mode: 'single', enzyme: 'amylase', temp: 37, pH: 2, wasBoiled: false });
+      },
+      goalText() {
+        const t = state.m4Track;
+        return `Meta: 1) Amilasa a pH 2 ${t.amyPh2 ? '✓' : '○'} · 2) Pepsina a pH 2 ${t.pepPh2 ? '✓' : '○'}`;
+      },
+      isDone() {
+        return state.m4Track.amyPh2 && state.m4Track.pepPh2;
+      },
+      explain: 'Cada enzima tiene un pH óptimo: la amilasa trabaja cerca de pH 7 y se detiene a pH 2; en cambio, la pepsina del estómago trabaja en medio ácido (pH 2) y digiere proteínas como la clara de huevo.',
+      follow: {
+        ask: '¿La pepsina digeriría la proteína si el estómago tuviera pH 7 (neutro)?',
+        options: [
+          'Sí, digiere a cualquier pH',
+          'No: necesita medio ácido (pH ~2) para actuar'
+        ],
+        correct: 1,
+        feedback: '¡Bien! Igual que la amilasa falla en medio ácido, la pepsina queda inactiva a pH neutro.',
+        wrongHint: 'Prueba la pepsina a pH 7 y mira el cubo de clara de huevo: no se encoge porque su sitio activo requiere medio ácido.'
+      }
+    }
+  ];
+  const TOTAL_STARS = MISSIONS.length * 3;
+
+  // ---------- Storage (safe when blocked) ----------
+  let progress = {};
+  try {
+    progress = JSON.parse(localStorage.getItem(PROGRESS_STORAGE_KEY) || '{}') || {};
+  } catch {
+    progress = {};
+  }
+  function saveProgress() {
+    try {
+      localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(progress));
+    } catch { /* storage blocked: progress stays in memory */ }
+  }
+  function prog(id) {
+    if (!progress[id]) {
+      progress[id] = { pred: null, done: false, fol: null };
+    }
+    return progress[id];
+  }
+  function starsFor(m) {
+    const p = prog(m.id);
+    return [
+      p.done,
+      p.done && p.pred === m.correct,
+      p.fol === m.follow.correct
+    ];
+  }
+
+  // ---------- Experiment Control ----------
+  function resetExperiment({ mode, enzyme, temp, pH, wasBoiled }) {
+    state.mode = mode;
+    state.enzyme = enzyme;
+    state.temp = temp;
+    state.pH = pH;
+    state.wasBoiled = Boolean(wasBoiled);
+    state.running = false;
+    state.finished = false;
+    state.simMin = 0;
+    state.realElapsed = 0;
+    state.history = [{
+      min: 0,
+      primary: enzyme === 'pepsin' ? 100 : starchAt(0, enzyme, temp, pH, state.wasBoiled),
+      control: 100
+    }];
+    updateStageBar();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function makeRunKey(enzyme, temp, pH, wasBoiled) {
+    return `${enzyme}|${temp}|${pH}|${wasBoiled ? 1 : 0}`;
+  }
+
+  function recordRun(list, entry) {
+    const idx = list.findIndex((r) => r.key === entry.key);
+    if (idx >= 0) list[idx] = entry;
+    else list.push(entry);
+  }
+
+  function formatMeasurementResult(run) {
+    if (run.enzyme === 'control') {
+      return 'No terminó en 10 min (sigue azul)';
+    }
+    if (run.wasBoiled || run.temp >= 60) {
+      return 'Enzima desnaturalizada';
+    }
+    if (!Number.isFinite(run.tDig)) {
+      return run.enzyme === 'pepsin'
+        ? 'No terminó en 10 min (inactiva por pH)'
+        : 'No terminó en 10 min (sigue azul)';
+    }
+    if (run.tDig <= RUN_MINUTES) {
+      return `≈ ${Math.round(run.tDig)} min`;
+    }
+    return `No terminó en 10 min: muy lenta (≈ ${Math.round(run.tDig)} min)`;
+  }
+
+  function runChartLabel(run, allRuns) {
+    const sameEnzyme = allRuns.every((r) => r.enzyme === run.enzyme);
+    const samePh = allRuns.every((r) => r.pH === run.pH);
+    const anyBoiled = allRuns.some((r) => r.wasBoiled && r.temp < 60);
+    const parts = [];
+    if (!sameEnzyme && run.enzyme === 'control') parts.push('Ctrl');
+    parts.push(`${run.temp} °C`);
+    if (!samePh) parts.push(`pH${run.pH}`);
+    if (anyBoiled && run.wasBoiled && run.temp < 60) parts.push('herv.');
+    return parts.join(' ');
+  }
+
+  function getRunColor(run, index, isLatest, useTempColor) {
+    if (isLatest) return colors.accent;
+    const dark = isDarkEffective();
+    if (useTempColor) {
+      const map = dark
+        ? { 0: '#60a5fa', 20: '#fbbf24', 37: '#a78bfa', 60: '#f87171', 90: '#f472b6' }
+        : { 0: '#2563eb', 20: '#d97706', 37: '#7c3aed', 60: '#dc2626', 90: '#db2777' };
+      return map[run.temp] || (dark ? '#94a3b8' : '#475569');
+    }
+    const palette = dark
+      ? ['#60a5fa', '#fbbf24', '#a78bfa', '#f87171', '#f472b6']
+      : ['#2563eb', '#d97706', '#7c3aed', '#dc2626', '#db2777'];
+    return palette[index % palette.length];
+  }
+
+  function getChartSeries() {
+    if (state.activeTab !== 'm2' && state.activeTab !== 'libre') return [];
+    const isM2 = state.activeTab === 'm2';
+    const isProtein = state.enzyme === 'pepsin' && state.mode === 'single';
+    const stored = isM2
+      ? state.m2Runs
+      : state.libreRuns.filter((r) => (isProtein ? r.enzyme === 'pepsin' : r.enzyme !== 'pepsin'));
+
+    const activeEffEnzyme = state.mode === 'compare' ? 'amylase' : state.enzyme;
+    const activeKey = isM2 ? String(state.temp) : makeRunKey(activeEffEnzyme, state.temp, state.pH, state.wasBoiled);
+    const latestKey = isM2
+      ? (state.m2LatestTemp !== null ? String(state.m2LatestTemp) : null)
+      : state.libreLatestKey;
+
+    let series = [];
+    if (state.running || state.finished) {
+      for (const r of stored) {
+        if (r.key !== activeKey) series.push({ ...r, isLatest: false });
+      }
+      series.push({
+        key: activeKey,
+        enzyme: activeEffEnzyme,
+        temp: state.temp,
+        pH: state.pH,
+        wasBoiled: state.wasBoiled,
+        history: state.history,
+        isLatest: true
+      });
+    } else {
+      let latestEntry = null;
+      for (const r of stored) {
+        if (r.key === latestKey) latestEntry = { ...r, isLatest: true };
+        else series.push({ ...r, isLatest: false });
+      }
+      if (latestEntry) series.push(latestEntry);
+      else if (series.length > 0) series[series.length - 1].isLatest = true;
+    }
+
+    if (series.length > 5) series = series.slice(-5);
+    return series;
+  }
+
+  function startRun() {
+    state.simMin = 0;
+    state.realElapsed = 0;
+    state.finished = false;
+    state.running = true;
+    if (state.activeTab === 'm2' && state.enzyme === 'amylase' && state.pH === 7 && !state.wasBoiled) {
+      state.m2LatestTemp = state.temp;
+    } else if (state.activeTab === 'libre') {
+      const effEnzyme = state.mode === 'compare' ? 'amylase' : state.enzyme;
+      state.libreLatestKey = makeRunKey(effEnzyme, state.temp, state.pH, state.wasBoiled);
+    }
+    state.history = [{
+      min: 0,
+      primary: state.enzyme === 'pepsin' ? 100 : starchAt(0, state.enzyme, state.temp, state.pH, state.wasBoiled),
+      control: 100
+    }];
+    updateStageBar();
+    renderActivePanel();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function finishRun() {
+    state.running = false;
+    state.finished = true;
+    state.simMin = RUN_MINUTES;
+    state.realElapsed = RUN_DURATION_S;
+
+    // Record mission-specific observations ONLY after animation finishes
+    if (state.activeTab === 'm2' && state.enzyme === 'amylase' && state.pH === 7 && !state.wasBoiled) {
+      const tDig = minutesToDigest('amylase', state.temp, 7, false);
+      state.m2Tested[state.temp] = tDig;
+      recordRun(state.m2Runs, {
+        key: String(state.temp),
+        enzyme: 'amylase',
+        temp: state.temp,
+        pH: 7,
+        wasBoiled: false,
+        tDig,
+        endPct: starchAt(RUN_MINUTES, 'amylase', state.temp, 7, false),
+        history: state.history.slice()
+      });
+      state.m2LatestTemp = state.temp;
+    }
+
+    if (state.activeTab === 'libre') {
+      const effEnzyme = state.mode === 'compare' ? 'amylase' : state.enzyme;
+      const tDig = minutesToDigest(effEnzyme, state.temp, state.pH, state.wasBoiled);
+      const endPct = effEnzyme === 'pepsin'
+        ? proteinAt(RUN_MINUTES, 'pepsin', state.temp, state.pH, state.wasBoiled)
+        : starchAt(RUN_MINUTES, effEnzyme, state.temp, state.pH, state.wasBoiled);
+      const key = makeRunKey(effEnzyme, state.temp, state.pH, state.wasBoiled);
+      recordRun(state.libreRuns, {
+        key,
+        enzyme: effEnzyme,
+        temp: state.temp,
+        pH: state.pH,
+        wasBoiled: state.wasBoiled,
+        tDig,
+        endPct,
+        history: state.history.slice()
+      });
+      state.libreLatestKey = key;
+    }
+
+    if (state.activeTab === 'm3') {
+      if (state.wasBoiled && state.temp === 37 && state.enzyme === 'amylase') {
+        state.m3Track.ranBoiledCooled = true;
+      } else if (!state.wasBoiled) {
+        toast('Sin hervir sí digirió. Ahora sigue los pasos 1 (Hervir) y 2 (Enfriar a 37 °C).');
+      } else if (state.temp !== 37) {
+        toast('Primero enfría el tubo a 37 °C (paso 2) y luego inicia.');
+      }
+    }
+
+    if (state.activeTab === 'm4') {
+      if (state.enzyme === 'amylase' && state.pH === 2 && !state.wasBoiled) {
+        state.m4Track.amyPh2 = true;
+        if (!state.m4Track.pepPh2) {
+          toast('Amilasa a pH 2 registrada. Ahora selecciona «Pepsina» a pH 2.');
+        }
+      } else if (state.enzyme === 'pepsin' && state.pH === 2 && !state.wasBoiled) {
+        state.m4Track.pepPh2 = true;
+        if (!state.m4Track.amyPh2) {
+          toast('Pepsina a pH 2 registrada. Ahora prueba «Amilasa» a pH 2.');
+        }
+      } else if (state.pH !== 2) {
+        toast('A pH 7 observaste la referencia. Para la meta, prueba ambos a pH 2.');
+      }
+    }
+
+    updateStageBar();
+    checkMission(state.activeTab);
+    renderActivePanel();
+    state.dirty = true;
+  }
+
+  function checkMission(id) {
+    if (state.activeTab !== id) return;
+    const m = MISSIONS.find((x) => x.id === id);
+    if (!m) return;
+    const p = prog(id);
+    const goalEl = document.querySelector('#active-panel .goal');
+    if (goalEl) goalEl.textContent = m.goalText();
+
+    if (!p.done && m.isDone()) {
+      if (p.pred === null) {
+        toast('¡Bien! Elige tu predicción arriba para completar la misión.');
+        return;
+      }
+      p.done = true;
+      saveProgress();
+      toast(`¡Misión cumplida! ${m.title}`);
+      celebrate();
+      renderMissionUI();
+    } else {
+      saveProgress();
+    }
+  }
+
+  // ---------- Stagebar ----------
+  function updateStageBar() {
+    const bEnz = $('stage-enzyme');
+    const bCond = $('stage-cond');
+    const bTime = $('stage-time');
+    const hint = $('stage-hint');
+
+    if (state.mode === 'compare') {
+      bEnz.textContent = 'Saliva vs. control';
+    } else if (state.enzyme === 'pepsin') {
+      bEnz.textContent = 'Pepsina (proteína)';
+    } else if (state.enzyme === 'control') {
+      bEnz.textContent = 'Control (sin enzima)';
+    } else {
+      bEnz.textContent = state.wasBoiled ? 'Amilasa (hervida)' : 'Amilasa salival';
+    }
+
+    const boiledTag = state.wasBoiled && state.temp < 60 ? ' · hervida' : '';
+    bCond.textContent = `${state.temp} °C · pH ${state.pH}${boiledTag}`;
+    bCond.className = 'badge ' + ((state.wasBoiled || state.temp >= 60) ? 'bad' : '');
+
+    bTime.textContent = `${fmtNum(state.simMin, 1)} / 10,0 min`;
+    bTime.className = 'badge ' + (state.finished ? 'good' : '');
+
+    if (state.running) {
+      hint.textContent = 'El tiempo va acelerado · tomando 1 gota por minuto…';
+    } else if (state.finished) {
+      hint.textContent = 'Experimento completado (10 min en 6 s).';
+    } else {
+      hint.textContent = 'El tiempo va acelerado · 10 min simulados en 6 s.';
+    }
+  }
+
+  // ---------- Simulation Step ----------
+  function stepSim(dt) {
+    if (state.running) {
+      state.realElapsed = Math.min(RUN_DURATION_S, state.realElapsed + dt);
+      state.simMin = (state.realElapsed / RUN_DURATION_S) * RUN_MINUTES;
+      state.clock += dt;
+
+      const lastSampleMin = state.history.length ? state.history[state.history.length - 1].min : -1;
+      if (state.simMin - lastSampleMin >= 0.1 || state.realElapsed >= RUN_DURATION_S) {
+        const primary = state.enzyme === 'pepsin'
+          ? proteinAt(state.simMin, 'pepsin', state.temp, state.pH, state.wasBoiled)
+          : starchAt(state.simMin, state.enzyme, state.temp, state.pH, state.wasBoiled);
+        state.history.push({ min: state.simMin, primary, control: 100 });
+      }
+
+      updateStageBar();
+      const goalEl = document.querySelector('#active-panel .goal');
+      if (goalEl && state.activeTab === 'm1') {
+        goalEl.textContent = MISSIONS[0].goalText();
+      }
+
+      if (state.realElapsed >= RUN_DURATION_S) {
+        finishRun();
+      }
+    } else if (state.temp >= 85 && !reduceMotion.matches) {
+      state.clock += dt;
+    }
+  }
+
+  // ---------- Canvas Drawing Helpers ----------
+  function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    const availW = Math.floor(stageEl.clientWidth);
+    if (!availW) return;
+
+    let maxH = Infinity;
+    const isLandCompact = matchMedia('(orientation: landscape) and (max-height: 520px)').matches;
+    const isPortCompact = matchMedia('(orientation: portrait) and (max-width: 600px)').matches;
+    const barH = stagebarEl ? stagebarEl.offsetHeight : 0;
+
+    if (isLandCompact && layoutEl) {
+      maxH = Math.max(120, Math.floor(layoutEl.clientHeight - barH - 2));
+    } else if (isPortCompact) {
+      const maxStageH = Math.floor(window.innerHeight * 0.42);
+      maxH = Math.max(120, maxStageH - barH - 2);
+    }
+
+    let w = availW;
+    let h = Math.floor((w * H) / W);
+    if (h > maxH) {
+      h = maxH;
+      w = Math.floor((h * W) / H);
+    }
+    w = Math.max(1, Math.min(availW, w));
+    h = Math.max(1, h);
+
+    if (w !== lastCanvasCssW || h !== lastCanvasCssH || dpr !== lastCanvasDpr) {
+      sim.style.width = w + 'px';
+      sim.style.height = h + 'px';
+      const rect = sim.getBoundingClientRect();
+      const rw = rect.width || w;
+      const rh = rect.height || h;
+      sim.width = Math.round(rw * dpr);
+      sim.height = Math.round(rh * dpr);
+      cssW = rw;
+      cssScale = cssW / W;
+      scale = sim.width / W;
+      lastCanvasCssW = w;
+      lastCanvasCssH = h;
+      lastCanvasDpr = dpr;
+    }
+
+    state.dirty = true;
+    draw();
+  }
+
+  function roundRectFill(x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function roundRectStroke(x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+    ctx.stroke();
+  }
+
+  function hexToRgb(hex) {
+    const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex.trim());
+    if (!m) return [30, 35, 75];
+    return [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)];
+  }
+
+  function lerpColor(hexA, hexB, t) {
+    const a = hexToRgb(hexA);
+    const b = hexToRgb(hexB);
+    const k = clamp(t, 0, 1);
+    const r = Math.round(a[0] + (b[0] - a[0]) * k);
+    const g = Math.round(a[1] + (b[1] - a[1]) * k);
+    const bl = Math.round(a[2] + (b[2] - a[2]) * k);
+    return `rgb(${r},${g},${bl})`;
+  }
+
+  function lugolColorForPct(pct) {
+    if (pct > 18) {
+      const k = clamp((100 - pct) / 82, 0, 0.35);
+      return lerpColor(colors['lugol-blue'], colors['lugol-brown'], k);
+    }
+    if (pct > STARCH_DONE_PCT) {
+      const k = clamp((18 - pct) / (18 - STARCH_DONE_PCT), 0, 1);
+      return lerpColor(colors['lugol-brown'], colors['lugol-amber'], k * 0.55);
+    }
+    return colors['lugol-amber'];
+  }
+
+  function drawEnzymeIcon(cx, cy, size, denatured, rot = 0, colorOverride = null) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+    ctx.fillStyle = colorOverride || (denatured ? colors['enzyme-denat'] : colors.enzyme);
+    if (!denatured) {
+      // Pac-man / C-shaped enzyme with clean active-site notch
+      ctx.beginPath();
+      ctx.arc(0, 0, size, 0.48, Math.PI * 2 - 0.48);
+      ctx.lineTo(0, 0);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      // Warped/unfolded denatured blob whose active site no longer fits
+      ctx.beginPath();
+      ctx.moveTo(-size * 0.95, -size * 0.25);
+      ctx.bezierCurveTo(-size * 0.4, -size * 1.1, size * 0.7, -size * 0.7, size * 0.9, -size * 0.1);
+      ctx.bezierCurveTo(size * 0.5, size * 0.4, size * 0.9, size * 0.9, -size * 0.15, size * 0.75);
+      ctx.bezierCurveTo(-size * 0.9, size * 0.85, -size * 1.1, size * 0.2, -size * 0.95, -size * 0.25);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawStarchChain(cx, cy, units, unitR = 4.2, rot = 0) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+    const stepX = unitR * 1.65;
+    const startX = -((units - 1) * stepX) / 2;
+    ctx.strokeStyle = colors['starch-stroke'];
+    ctx.lineWidth = 1.4;
+    if (units > 1) {
+      ctx.beginPath();
+      ctx.moveTo(startX, 0);
+      ctx.lineTo(startX + (units - 1) * stepX, 0);
+      ctx.stroke();
+    }
+    for (let i = 0; i < units; i++) {
+      const ux = startX + i * stepX;
+      const uy = (i % 2 === 0 ? -1 : 1) * 1.2;
+      ctx.fillStyle = colors.starch;
+      ctx.beginPath();
+      ctx.arc(ux, uy, unitR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // ---------- Stage Sub-drawings ----------
+  function drawHeaderStrip() {
+    ctx.save();
+    const compact = isCompactCanvas();
+    const fTitle = fontPx(12, 14);
+    const fTime = fontPx(11.5, 13);
+
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = colors.accent;
+    ctx.font = `700 ${fTime}px ${dataFont}`;
+    const timeTxt = compact
+      ? `${fmtNum(state.simMin, 1)} / 10,0 min`
+      : (state.running || state.finished
+        ? `${fmtNum(state.simMin, 1)} / 10,0 min · acelerado`
+        : '0,0 / 10,0 min · 10 min en 6 s');
+    const timeW = ctx.measureText(timeTxt).width;
+    ctx.fillText(timeTxt, W - 18, 21);
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = `700 ${fTitle}px ${fontFamily}`;
+    ctx.textAlign = 'left';
+    let title = 'Baño maría · ';
+    if (compact) {
+      if (state.mode === 'compare') title += 'Saliva vs. control';
+      else if (state.enzyme === 'pepsin') title += `Pepsina (${state.temp} °C, pH ${state.pH})`;
+      else if (state.enzyme === 'control') title += `Control (${state.temp} °C, pH ${state.pH})`;
+      else title += `Amilasa (${state.temp} °C, pH ${state.pH})`;
+    } else {
+      if (state.mode === 'compare') {
+        title += 'Almidón + saliva vs. control (37 °C, pH 7)';
+      } else if (state.enzyme === 'pepsin') {
+        title += `Clara de huevo + pepsina (${state.temp} °C, pH ${state.pH})`;
+      } else if (state.enzyme === 'control') {
+        title += `Almidón + agua / control (${state.temp} °C, pH ${state.pH})`;
+      } else {
+        title += `Almidón + amilasa (${state.temp} °C, pH ${state.pH})`;
+      }
+    }
+    const maxTitleW = Math.max(120, W - 36 - timeW - 14);
+    ctx.fillText(title, 18, 21, maxTitleW);
+    ctx.restore();
+  }
+
+  function drawThermometer(cx, topY, botY) {
+    ctx.save();
+    const compact = isCompactCanvas();
+    const fBadge = fontPx(11.5, 12);
+    const fTick = fontPx(11.5, 10);
+
+    const tempTxt = `${state.temp} °C`;
+    ctx.font = `700 ${fBadge}px ${dataFont}`;
+    const bw = Math.max(52, ctx.measureText(tempTxt).width + 14);
+    const bh = Math.max(22, fBadge + 8);
+    const badgeX = Math.max(18, cx - bw / 2);
+    const badgeTop = topY - 14;
+
+    const bulbY = botY - 12;
+    const stemTop = Math.max(topY + 22, badgeTop + bh + 6);
+    const stemBot = bulbY - 10;
+    const stemH = stemBot - stemTop;
+
+    // Temperature badge above thermometer
+    ctx.fillStyle = colors.panel;
+    roundRectFill(badgeX, badgeTop, bw, bh, 7);
+    ctx.strokeStyle = state.temp >= 60 ? colors['thermo-red'] : colors.line;
+    ctx.lineWidth = 1.5;
+    roundRectStroke(badgeX, badgeTop, bw, bh, 7);
+    ctx.fillStyle = state.temp >= 60 ? colors['thermo-red'] : colors.ink;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(tempTxt, badgeX + bw / 2, badgeTop + bh / 2);
+
+    // Glass tube
+    ctx.fillStyle = colors.panel;
+    roundRectFill(cx - 5, stemTop, 10, stemH + 8, 5);
+    ctx.strokeStyle = colors['glass-rim'];
+    ctx.lineWidth = 1.5;
+    roundRectStroke(cx - 5, stemTop, 10, stemH + 8, 5);
+
+    // Mercury column proportional to 0..100 C
+    const frac = clamp(state.temp / 100, 0.04, 0.96);
+    const fillH = stemH * frac;
+    ctx.fillStyle = colors['thermo-red'];
+    roundRectFill(cx - 2.5, stemBot - fillH, 5, fillH + 8, 2.5);
+
+    // Bulb
+    ctx.beginPath();
+    ctx.arc(cx, bulbY, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = colors['glass-rim'];
+    ctx.stroke();
+
+    // Scale ticks (drop 60° in compact mode to prevent tight vertical spacing)
+    const ticks = compact ? [0, 37, 90] : [0, 37, 60, 90];
+    ctx.font = `600 ${fTick}px ${dataFont}`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    for (const tk of ticks) {
+      const ty = stemBot - stemH * (tk / 100);
+      ctx.strokeStyle = colors.ink;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(cx + 6, ty);
+      ctx.lineTo(cx + 12, ty);
+      ctx.stroke();
+      ctx.fillStyle = colors.ink;
+      ctx.fillText(`${tk}°`, cx + 15, ty);
+    }
+    ctx.restore();
+  }
+
+  function drawTestTube(cx, label, tubeEnzyme, remainingPct) {
+    const compact = isCompactCanvas();
+    const fLbl = fontPx(11.5, 12);
+    const tw = 62;
+    const pillTop = 44;
+    const lh = Math.max(22, fLbl + 8);
+    const topY = Math.max(74, pillTop + lh + 6);
+    const botY = compact ? 260 : 270;
+    const r = tw / 2;
+    const liqTop = topY + 56;
+
+    ctx.save();
+    // Label pill above tube
+    ctx.font = `700 ${fLbl}px ${fontFamily}`;
+    const lw = Math.max(82, ctx.measureText(label).width + 16);
+    ctx.fillStyle = colors.panel;
+    roundRectFill(cx - lw / 2, pillTop, lw, lh, 7);
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1.2;
+    roundRectStroke(cx - lw / 2, pillTop, lw, lh, 7);
+    ctx.fillStyle = colors.ink;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, cx, pillTop + lh / 2);
+
+    // Tube interior path (U-bottom)
+    ctx.beginPath();
+    ctx.moveTo(cx - r, topY);
+    ctx.lineTo(cx - r, botY - r);
+    ctx.arc(cx, botY - r, r, Math.PI, 0, true);
+    ctx.lineTo(cx + r, topY);
+    ctx.closePath();
+
+    // Glass backing
+    ctx.fillStyle = colors.glass;
+    ctx.globalAlpha = 0.28;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // Clipped liquid & contents
+    ctx.save();
+    ctx.clip();
+
+    // Solution color inside tube
+    if (tubeEnzyme === 'pepsin') {
+      ctx.fillStyle = isDarkEffective() ? 'rgba(214,232,240,0.22)' : 'rgba(224,242,254,0.68)';
+    } else {
+      ctx.fillStyle = isDarkEffective() ? 'rgba(230,207,159,0.18)' : 'rgba(248,243,229,0.82)';
+    }
+    ctx.fillRect(cx - r, liqTop, tw, botY - liqTop);
+
+    // Meniscus line
+    ctx.strokeStyle = colors['glass-rim'];
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(cx - r, liqTop);
+    ctx.quadraticCurveTo(cx, liqTop + 5, cx + r, liqTop);
+    ctx.stroke();
+
+    const act = activity(tubeEnzyme, state.temp, state.pH, state.wasBoiled);
+    const isDenatured = state.wasBoiled || state.temp >= 60;
+    const wobble = (state.running && !reduceMotion.matches) ? state.clock : 0;
+
+    if (tubeEnzyme === 'pepsin') {
+      // Cooked egg-white protein cube whose size scales with remainingPct
+      const frac = clamp(remainingPct / 100, 0, 1);
+      if (frac > 0.03) {
+        const side = 30 * Math.cbrt(frac);
+        const cubeY = botY - 18 - side;
+        ctx.fillStyle = colors.protein;
+        roundRectFill(cx - side / 2, cubeY, side, side, Math.min(5, side * 0.2));
+        ctx.strokeStyle = colors['protein-stroke'];
+        ctx.lineWidth = 1.6;
+        roundRectStroke(cx - side / 2, cubeY, side, side, Math.min(5, side * 0.2));
+      }
+      // Pepsin enzymes floating around cube
+      const enzOffsets = [[-16, 162], [14, 178], [-12, 206], [17, 224]];
+      enzOffsets.forEach(([ox, oy], idx) => {
+        const dx = wobble ? Math.sin(wobble * (act > 0 ? 4 : 1.2) + idx) * 4 : 0;
+        const dy = wobble ? Math.cos(wobble * (act > 0 ? 3.5 : 1) + idx * 1.4) * 3 : 0;
+        drawEnzymeIcon(cx + ox + dx, Math.min(botY - 16, oy) + dy, 6.2, isDenatured, idx * 0.8);
+      });
+    } else {
+      // Starch chains (intact chains proportional to remainingPct; small 2-unit maltose pairs for digested fraction)
+      const totalChains = 6;
+      const intactCount = Math.round((remainingPct / 100) * totalChains);
+      const chainSlots = [
+        [-12, 152], [12, 168], [-10, 190], [11, 208], [-11, 226], [10, 242]
+      ];
+      chainSlots.forEach(([ox, oy], idx) => {
+        const dx = wobble ? Math.sin(wobble * 2.5 + idx) * 3 : 0;
+        const dy = wobble ? Math.cos(wobble * 2.1 + idx) * 2.5 : 0;
+        if (idx < intactCount) {
+          drawStarchChain(cx + ox + dx, oy + dy, 4, 3.2, (idx % 2 ? 0.25 : -0.2));
+        } else {
+          // Broken down into tiny maltose pairs
+          drawStarchChain(cx + ox + dx - 4, oy + dy - 2, 2, 2.4, 0.4);
+          drawStarchChain(cx + ox + dx + 6, oy + dy + 4, 2, 2.4, -0.5);
+        }
+      });
+
+      // Amylase enzymes (ONLY if tubeEnzyme === 'amylase', NEVER in control)
+      if (tubeEnzyme === 'amylase') {
+        const enzSlots = [[14, 150], [-15, 174], [14, 202], [-14, 230]];
+        enzSlots.forEach(([ox, oy], idx) => {
+          const speedMult = state.temp === 0 ? 0.9 : 3.6;
+          const dx = wobble ? Math.cos(wobble * speedMult + idx * 1.7) * 4 : 0;
+          const dy = wobble ? Math.sin(wobble * speedMult + idx * 1.1) * 3 : 0;
+          drawEnzymeIcon(cx + ox + dx, oy + dy, 6.2, isDenatured, idx * 1.1);
+        });
+      }
+    }
+
+    ctx.restore();
+
+    // Tube glass rim & outline
+    ctx.strokeStyle = colors['glass-rim'];
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(cx - r, topY);
+    ctx.lineTo(cx - r, botY - r);
+    ctx.arc(cx, botY - r, r, Math.PI, 0, true);
+    ctx.lineTo(cx + r, topY);
+    ctx.stroke();
+
+    // Flared top lip
+    ctx.beginPath();
+    ctx.moveTo(cx - r - 4, topY);
+    ctx.lineTo(cx + r + 4, topY);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawWaterBath() {
+    const compact = isCompactCanvas();
+    const fBath = fontPx(11.5, 11);
+    const bx = 16;
+    const by = 78;
+    const bw = 464;
+    const bh = 218;
+    const waterTop = 114;
+
+    ctx.save();
+    // Bath outer glass frame
+    ctx.fillStyle = colors.panel;
+    roundRectFill(bx, by, bw, bh, 12);
+
+    // Water fill
+    ctx.fillStyle = colors['bath-water'];
+    roundRectFill(bx + 4, waterTop, bw - 8, bh - (waterTop - by) - 4, 9);
+
+    // Water surface wave line
+    ctx.strokeStyle = colors['bath-surface'];
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(bx + 6, waterTop);
+    ctx.lineTo(bx + bw - 6, waterTop);
+    ctx.stroke();
+
+    // Boiling bubbles when temp >= 85 C
+    if (state.temp >= 85) {
+      const t = reduceMotion.matches ? 0.4 : state.clock;
+      ctx.fillStyle = 'rgba(255,255,255,0.65)';
+      ctx.strokeStyle = colors['bath-surface'];
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 14; i++) {
+        const px = bx + 115 + ((i * 27) % 320);
+        const phase = (t * 0.9 + i * 0.23) % 1;
+        const py = (by + bh - 12) - phase * (bh - (waterTop - by) - 22);
+        const br = 2.5 + (i % 3) * 1.4;
+        ctx.beginPath();
+        ctx.arc(px, py, br, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+
+    // Outer glass wall stroke
+    ctx.strokeStyle = colors['glass-rim'];
+    ctx.lineWidth = 2;
+    roundRectStroke(bx, by, bw, bh, 12);
+
+    // Bath footer label inside lower-right corner (never overlapping tubes)
+    ctx.fillStyle = colors.ink;
+    ctx.font = `650 ${fBath}px ${fontFamily}`;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    const bathNote = compact
+      ? (state.temp >= 85 ? 'Hirviendo' : 'Baño maría')
+      : (state.temp >= 85 ? 'Baño maría (hirviendo)' : 'Baño maría');
+    ctx.fillText(bathNote, bx + bw - 12, by + bh - Math.max(12, fBath * 0.5 + 4), 160);
+    ctx.restore();
+
+    // Thermometer inside left side of bath
+    drawThermometer(compact ? 48 : 50, 58, 286);
+
+    // Tubes
+    if (state.mode === 'compare') {
+      const pctSaliva = starchAt(state.simMin, 'amylase', state.temp, state.pH, state.wasBoiled);
+      const pctCtrl = starchAt(state.simMin, 'control', state.temp, state.pH, false);
+      drawTestTube(compact ? 196 : 212, compact ? 'Saliva' : 'Almidón + saliva', 'amylase', pctSaliva);
+      drawTestTube(compact ? 368 : 364, compact ? 'Control' : 'Control (agua)', 'control', pctCtrl);
+    } else {
+      const pct = state.enzyme === 'pepsin'
+        ? proteinAt(state.simMin, 'pepsin', state.temp, state.pH, state.wasBoiled)
+        : starchAt(state.simMin, state.enzyme, state.temp, state.pH, state.wasBoiled);
+      const lbl = compact
+        ? (state.enzyme === 'pepsin' ? 'Pepsina' : (state.enzyme === 'control' ? 'Control' : 'Amilasa'))
+        : (state.enzyme === 'pepsin'
+          ? 'Clara de huevo + pepsina'
+          : (state.enzyme === 'control' ? 'Almidón + agua (control)' : 'Almidón + amilasa'));
+      drawTestTube(compact ? 204 : 266, lbl, state.enzyme, pct);
+
+      // Right-of-tube condition badge inside bath
+      const fPh = fontPx(11.5, 12);
+      const fSt = fontPx(11.5, 11);
+      const phTxt = state.pH === 2 ? 'pH 2 (ácido)' : (state.pH === 7 ? 'pH 7 (neutro)' : 'pH 9 (básico)');
+      const stTxt = compact
+        ? (state.wasBoiled ? 'Hervida' : (state.temp >= 60 ? 'Calor alto' : 'Sin hervir'))
+        : (state.wasBoiled ? 'Hervida antes' : (state.temp >= 60 ? 'Calor alto' : 'Sin hervir'));
+
+      ctx.save();
+      ctx.font = `700 ${fPh}px ${dataFont}`;
+      const w1 = ctx.measureText(phTxt).width;
+      ctx.font = `600 ${fSt}px ${fontFamily}`;
+      const w2 = ctx.measureText(stTxt).width;
+      const rw = Math.min(compact ? 162 : 124, Math.max(106, Math.max(w1, w2) + 18));
+      const rx = bx + bw - 12 - rw;
+      const rh = Math.max(52, fPh + fSt + 24);
+      const ry = 128;
+
+      ctx.fillStyle = colors.panel;
+      roundRectFill(rx, ry, rw, rh, 8);
+      ctx.strokeStyle = colors.line;
+      ctx.lineWidth = 1.2;
+      roundRectStroke(rx, ry, rw, rh, 8);
+
+      ctx.fillStyle = colors.ink;
+      ctx.font = `700 ${fPh}px ${dataFont}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(phTxt, rx + rw / 2, ry + rh * 0.32, rw - 10);
+
+      ctx.font = `600 ${fSt}px ${fontFamily}`;
+      ctx.fillStyle = (state.wasBoiled || state.temp >= 60) ? colors.bad : colors.muted;
+      ctx.fillText(stTxt, rx + rw / 2, ry + rh * 0.72, rw - 10);
+      ctx.restore();
+    }
+  }
+
+  function drawSpotPlateOrProteinTray() {
+    const compact = isCompactCanvas();
+    const px = 16;
+    const py = 308;
+    const pw = 464;
+    const ph = 158;
+
+    ctx.save();
+
+    if (state.enzyme === 'pepsin' && state.mode === 'single') {
+      const fHead = fontPx(12, 13);
+      const fStage = fontPx(11.5, 11);
+      const fStatus = fontPx(11.5, 12);
+      const fDone = fontPx(11.5, 11);
+
+      // Protein cube observation tray (Pepsin digests egg white, not starch)
+      ctx.fillStyle = colors.panel;
+      roundRectFill(px, py, pw, ph, 12);
+      ctx.strokeStyle = colors.line;
+      ctx.lineWidth = 1.5;
+      roundRectStroke(px, py, pw, ph, 12);
+
+      ctx.fillStyle = colors.ink;
+      ctx.font = `700 ${fHead}px ${fontFamily}`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(
+        compact ? 'Digestión de proteína (huevo)' : 'Digestión de proteína (cubo de clara de huevo)',
+        px + 14, py + 18, pw - 28
+      );
+
+      const curPct = proteinAt(state.simMin, 'pepsin', state.temp, state.pH, state.wasBoiled);
+      const stages = [
+        { min: 0, label: compact ? '0m' : '0 min' },
+        { min: 2, label: compact ? '2m' : '2 min' },
+        { min: 4, label: compact ? '4m' : '4 min' },
+        { min: 8, label: compact ? '8m' : '8 min' },
+        { min: 10, label: compact ? '10m' : '10 min' }
+      ];
+
+      const boxSide = compact ? 58 : 68;
+      const cy = compact ? py + 64 : py + 84;
+      const lblY = compact ? py + 108 : cy + 48;
+
+      stages.forEach((st, idx) => {
+        const cx = px + 56 + idx * 88;
+        const reached = state.simMin >= st.min || (st.min === 0);
+        const pct = reached ? proteinAt(st.min, 'pepsin', state.temp, state.pH, state.wasBoiled) : null;
+
+        ctx.fillStyle = colors['stage-bg'];
+        roundRectFill(cx - boxSide / 2, cy - boxSide / 2, boxSide, boxSide, 10);
+        ctx.strokeStyle = reached ? colors.accent : colors.line;
+        ctx.lineWidth = reached ? 1.5 : 1;
+        roundRectStroke(cx - boxSide / 2, cy - boxSide / 2, boxSide, boxSide, 10);
+
+        if (pct !== null) {
+          const frac = clamp(pct / 100, 0, 1);
+          if (frac > 0.03) {
+            const side = (compact ? 34 : 38) * Math.cbrt(frac);
+            ctx.fillStyle = colors.protein;
+            roundRectFill(cx - side / 2, cy - side / 2, side, side, Math.min(5, side * 0.2));
+            ctx.strokeStyle = colors['protein-stroke'];
+            ctx.lineWidth = 1.5;
+            roundRectStroke(cx - side / 2, cy - side / 2, side, side, Math.min(5, side * 0.2));
+          } else {
+            ctx.fillStyle = colors.good;
+            ctx.font = `700 ${fDone}px ${fontFamily}`;
+            ctx.textAlign = 'center';
+            ctx.fillText(compact ? 'Listo' : 'Digerida', cx, cy, boxSide - 6);
+          }
+        } else {
+          ctx.fillStyle = colors.muted;
+          ctx.font = `600 ${fDone}px ${dataFont}`;
+          ctx.textAlign = 'center';
+          ctx.fillText('—', cx, cy);
+        }
+
+        ctx.fillStyle = colors.ink;
+        ctx.font = `650 ${fStage}px ${dataFont}`;
+        ctx.textAlign = 'center';
+        ctx.fillText(st.label, cx, lblY, 80);
+      });
+
+      ctx.fillStyle = colors.muted;
+      ctx.font = `650 ${fStatus}px ${fontFamily}`;
+      ctx.textAlign = 'left';
+      const statusTxt = state.finished
+        ? (curPct <= STARCH_DONE_PCT
+          ? (compact ? 'Pepsina digirió la clara (~4,0 min).' : 'Resultado: la pepsina digirió la clara de huevo (~4,0 min).')
+          : (compact ? 'La proteína quedó intacta.' : 'Resultado: la proteína quedó intacta (la pepsina no actuó).'))
+        : (state.running
+          ? `Proteína restante: ${Math.round(curPct)} %`
+          : (compact ? 'Inicia para observar la digestión.' : 'Presiona «Iniciar experimento (6 s)» para observar la digestión.'));
+      ctx.fillText(statusTxt, px + 14, py + ph - Math.max(13, fStatus * 0.5 + 4), pw - 28);
+      ctx.restore();
+      return;
+    }
+
+    // White porcelain spot plate (placa de toque con lugol)
+    const fHead = fontPx(12, 13);
+    const fKey = fontPx(11.5, 11);
+    const fRow = fontPx(11.5, 12);
+    const fMin = fontPx(11.5, 11);
+    const fBot = fontPx(11.5, 12);
+
+    ctx.fillStyle = colors.plate;
+    roundRectFill(px, py, pw, ph, 12);
+    ctx.strokeStyle = colors['plate-edge'];
+    ctx.lineWidth = 2;
+    roundRectStroke(px, py, pw, ph, 12);
+
+    const plateInk = '#172126';
+    const plateMuted = '#475569';
+
+    // Compact Lugol key right-aligned inside plate header
+    const keyItems = compact
+      ? [
+          { c: colors['lugol-blue'], t: 'Almidón' },
+          { c: colors['lugol-brown'], t: 'Poco' },
+          { c: colors['lugol-amber'], t: 'Sin' }
+        ]
+      : [
+          { c: colors['lugol-blue'], t: 'Almidón' },
+          { c: colors['lugol-brown'], t: 'Poco' },
+          { c: colors['lugol-amber'], t: 'Sin almidón' }
+        ];
+    ctx.font = `600 ${fKey}px ${fontFamily}`;
+    ctx.textBaseline = 'middle';
+    const keyGap = 10;
+    const dotR = 4.5;
+    let totalKeyW = 0;
+    for (let i = 0; i < keyItems.length; i++) {
+      keyItems[i].w = dotR * 2 + 4 + ctx.measureText(keyItems[i].t).width;
+      totalKeyW += keyItems[i].w + (i > 0 ? keyGap : 0);
+    }
+    let kx = px + pw - 12 - totalKeyW;
+    const keyStartX = kx;
+    for (const ki of keyItems) {
+      ctx.fillStyle = ki.c;
+      ctx.beginPath();
+      ctx.arc(kx + dotR, py + 18, dotR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = plateMuted;
+      ctx.textAlign = 'left';
+      ctx.fillText(ki.t, kx + dotR * 2 + 4, py + 18);
+      kx += ki.w + keyGap;
+    }
+
+    // Header inside white plate
+    ctx.fillStyle = plateInk;
+    ctx.font = `700 ${fHead}px ${fontFamily}`;
+    ctx.textAlign = 'left';
+    ctx.fillText(
+      compact ? 'Placa con lugol' : 'Placa de toque con lugol',
+      px + 14, py + 18, Math.max(80, keyStartX - (px + 14) - 8)
+    );
+
+    const wellX0 = compact ? px + 114 : px + 96;
+    const wellStep = compact ? 36 : 37;
+    const drawWellRow = (rowY, rowLabel, tubeEnzyme, wellR) => {
+      ctx.fillStyle = plateInk;
+      ctx.font = `700 ${fRow}px ${fontFamily}`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(rowLabel, px + 14, rowY, wellX0 - wellR - (px + 14) - 6);
+
+      for (let m = 1; m <= 10; m++) {
+        const wx = wellX0 + (m - 1) * wellStep;
+        // Porcelain depression
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.arc(wx, rowY, wellR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        // Fill drop once simulated minute m is reached
+        if (state.simMin >= m - 0.02 && (state.running || state.finished)) {
+          const pct = starchAt(m, tubeEnzyme, state.temp, state.pH, state.wasBoiled);
+          ctx.fillStyle = lugolColorForPct(pct);
+          ctx.beginPath();
+          ctx.arc(wx, rowY, wellR - 2, 0, Math.PI * 2);
+          ctx.fill();
+          // Subtle specular highlight on drop
+          ctx.fillStyle = 'rgba(255,255,255,0.25)';
+          ctx.beginPath();
+          ctx.arc(wx - wellR * 0.28, rowY - wellR * 0.28, wellR * 0.22, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    };
+
+    const drawMinTicks = (minY, minLabel) => {
+      ctx.fillStyle = plateMuted;
+      ctx.font = `650 ${fMin}px ${dataFont}`;
+      ctx.textAlign = 'left';
+      ctx.fillText(minLabel, px + 14, minY, wellX0 - (px + 14) - 14);
+      ctx.textAlign = 'center';
+      const tick10W = ctx.measureText('10').width;
+      const dropOdd = wellStep < tick10W + 8;
+      for (let m = 1; m <= 10; m++) {
+        if (dropOdd && m % 2 !== 0) continue;
+        ctx.fillText(String(m), wellX0 + (m - 1) * wellStep, minY);
+      }
+    };
+
+    const botY = py + ph - Math.max(13, fBot * 0.5 + 4);
+
+    if (state.mode === 'compare') {
+      drawWellRow(py + (compact ? 47 : 56), 'Saliva', 'amylase', compact ? 11 : 12);
+      drawWellRow(py + (compact ? 77 : 96), 'Control', 'control', compact ? 11 : 12);
+      drawMinTicks(py + (compact ? 106 : 124), 'Min:');
+
+      // Bottom summary
+      ctx.textAlign = 'left';
+      ctx.font = `700 ${fBot}px ${fontFamily}`;
+      if (state.finished) {
+        const tDig = minutesToDigest('amylase', state.temp, state.pH, state.wasBoiled);
+        ctx.fillStyle = '#15803d';
+        const doneMsg = compact
+          ? `Saliva: sin almidón (${fmtNum(tDig, 1)} min) · Control: intacto`
+          : `Saliva: sin almidón a los ${fmtNum(tDig, 1)} min · Control: mantiene todo el almidón.`;
+        ctx.fillText(doneMsg, px + 14, botY, pw - 28);
+      } else {
+        ctx.fillStyle = plateMuted;
+        const waitMsg = state.running
+          ? (compact ? 'Goteando 1 pozo por minuto…' : 'Goteando 1 pozo por minuto simulado…')
+          : (compact ? '1 gota por minuto simulado.' : 'Cada pozo recibirá 1 gota por minuto simulado.');
+        ctx.fillText(waitMsg, px + 14, botY, pw - 28);
+      }
+    } else {
+      drawWellRow(py + (compact ? 58 : 70), compact ? 'Tubo' : 'Muestra', state.enzyme, compact ? 13 : 14);
+      drawMinTicks(py + (compact ? 98 : 106), compact ? 'Min:' : 'Minutos:');
+
+      ctx.textAlign = 'left';
+      ctx.font = `700 ${fBot}px ${fontFamily}`;
+      if (state.finished) {
+        const tDig = minutesToDigest(state.enzyme, state.temp, state.pH, state.wasBoiled);
+        const endPct = starchAt(10, state.enzyme, state.temp, state.pH, state.wasBoiled);
+        if (Number.isFinite(tDig) && tDig <= 10) {
+          ctx.fillStyle = '#15803d';
+          const okMsg = compact
+            ? `Sin almidón en ${fmtNum(tDig, 1)} min (lugol ámbar).`
+            : `Sin almidón en ${fmtNum(tDig, 1)} min (el lugol pasó a ámbar).`;
+          ctx.fillText(okMsg, px + 14, botY, pw - 28);
+        } else if (Number.isFinite(tDig)) {
+          ctx.fillStyle = '#b45309';
+          const slowMsg = compact
+            ? `Lenta (~${fmtNum(tDig, 1)} min). Queda ${Math.round(endPct)} %.`
+            : `Reacción lenta (~${fmtNum(tDig, 1)} min para terminar). Al min 10 queda ${Math.round(endPct)} %.`;
+          ctx.fillText(slowMsg, px + 14, botY, pw - 28);
+        } else {
+          ctx.fillStyle = '#b45309';
+          const noMsg = compact
+            ? 'Sin digestión (100 % almidón): sigue azul.'
+            : 'No hubo digestión (100 % almidón): todos los pozos quedaron azul-negro.';
+          ctx.fillText(noMsg, px + 14, botY, pw - 28);
+        }
+      } else {
+        ctx.fillStyle = plateMuted;
+        const waitMsg = state.running
+          ? (compact ? 'Goteando 1 pozo por minuto…' : 'Goteando 1 pozo por minuto simulado…')
+          : (compact ? 'Inicia para llenar los 10 pozos.' : 'Presiona iniciar para llenar los 10 pozos minuto a minuto.');
+        ctx.fillText(waitMsg, px + 14, botY, pw - 28);
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function drawMolecularPanel() {
+    const compact = isCompactCanvas();
+    const fHead = fontPx(12, 13);
+    const fPill = fontPx(11.5, 11);
+    const fLbl = fontPx(11.5, 11);
+    const fCap = fontPx(11.5, 11);
+
+    const mx = 496;
+    const my = 44;
+    const mw = 388;
+    const mh = 180;
+
+    ctx.save();
+    ctx.fillStyle = colors.panel;
+    roundRectFill(mx, my, mw, mh, 12);
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1.5;
+    roundRectStroke(mx, my, mw, mh, 12);
+
+    // Molecular panel must not give away the prediction before the student chooses one
+    const activeMissionProg = state.activeTab !== 'libre' ? prog(state.activeTab) : null;
+    const hidePrePrediction = Boolean(activeMissionProg && activeMissionProg.pred === null && !state.running && !state.finished);
+
+    const act = activity(state.enzyme, state.temp, state.pH, state.wasBoiled);
+    const isHeatDenat = !hidePrePrediction && (state.wasBoiled || state.temp >= 60);
+    const isPhInactive = !hidePrePrediction && !isHeatDenat && state.enzyme !== 'control' && pHFactor(state.enzyme, state.pH) === 0;
+
+    // Status pill
+    let statusTxt = 'Activa';
+    let statusColor = colors.good;
+    if (hidePrePrediction) {
+      statusTxt = 'Por probar';
+      statusColor = colors.accent;
+    } else if (state.enzyme === 'control') {
+      statusTxt = 'Sin enzima';
+      statusColor = colors.muted;
+    } else if (isHeatDenat) {
+      statusTxt = compact ? 'Desnat.' : 'Desnaturalizada';
+      statusColor = colors.bad;
+    } else if (isPhInactive) {
+      statusTxt = compact ? 'Por pH' : 'Inactiva por pH';
+      statusColor = colors.bad;
+    } else if (act < 0.35) {
+      statusTxt = 'Muy lenta';
+      statusColor = colors.bad;
+    } else if (act < 0.75) {
+      statusTxt = 'Moderada';
+      statusColor = colors.accent;
+    }
+
+    ctx.font = `700 ${fPill}px ${dataFont}`;
+    const stW = ctx.measureText(statusTxt).width + 16;
+    const stH = Math.max(20, fPill + 7);
+    const stY = my + 10;
+    ctx.fillStyle = colors['stage-bg'];
+    roundRectFill(mx + mw - 12 - stW, stY, stW, stH, 999);
+    ctx.fillStyle = statusColor;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(statusTxt, mx + mw - 12 - stW / 2, stY + stH / 2);
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = `700 ${fHead}px ${fontFamily}`;
+    ctx.textAlign = 'left';
+    ctx.fillText(
+      compact ? 'Vista molecular' : 'Vista molecular (llave-cerradura)',
+      mx + 14, stY + stH / 2, Math.max(90, mw - 28 - stW - 8)
+    );
+
+    const cy = my + 104;
+    const lblY = my + 56;
+    const capY = my + mh - Math.max(15, fCap * 0.5 + 5);
+
+    if (state.mode === 'compare') {
+      // Left: Saliva enzyme + starch fitting; Right: Control starch alone
+      drawEnzymeIcon(mx + 82, cy, 24, false, 0);
+      const dockShift = state.running && !reduceMotion.matches ? Math.sin(state.clock * 4) * 6 : 0;
+      drawStarchChain(mx + 126 + dockShift, cy, 3, 5.5, 0);
+
+      ctx.strokeStyle = colors.line;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(mx + mw / 2, my + 46);
+      ctx.lineTo(mx + mw / 2, my + 140);
+      ctx.stroke();
+
+      drawStarchChain(mx + 292, cy, 4, 5.5, 0.15);
+
+      ctx.fillStyle = colors.ink;
+      ctx.font = `700 ${fLbl}px ${fontFamily}`;
+      ctx.textAlign = 'center';
+      ctx.fillText(compact ? 'Saliva' : 'Saliva: enzima + almidón', mx + 97, lblY, mw / 2 - 14);
+      ctx.fillText(compact ? 'Control' : 'Control: solo almidón', mx + 291, lblY, mw / 2 - 14);
+
+      ctx.fillStyle = colors.muted;
+      ctx.font = `600 ${fCap}px ${fontFamily}`;
+      const compareCap = hidePrePrediction
+        ? 'Elige tu predicción y compara ambos tubos.'
+        : 'La enzima encaja, corta el almidón y se reutiliza.';
+      ctx.fillText(compareCap, mx + mw / 2, capY, mw - 24);
+      ctx.restore();
+      return;
+    }
+
+    if (state.enzyme === 'control') {
+      drawStarchChain(mx + mw / 2, cy, 5, 6.5, 0);
+      ctx.fillStyle = colors.muted;
+      ctx.font = `600 ${fCap}px ${fontFamily}`;
+      ctx.textAlign = 'center';
+      ctx.fillText('Solo almidón en agua: sin enzima no se rompe.', mx + mw / 2, capY, mw - 24);
+      ctx.restore();
+      return;
+    }
+
+    // Single enzyme lock-and-key diagram (intact vs denatured/pH-inactivated)
+    const enzX = mx + (compact ? 76 : 128);
+    const subX = mx + (compact ? 196 : 232);
+    const prodX = mx + (compact ? 324 : 336);
+    const isDeformed = isHeatDenat || isPhInactive;
+    const subName = state.enzyme === 'pepsin' ? 'Proteína' : 'Almidón';
+    const prodName = state.enzyme === 'pepsin' ? 'Péptidos' : 'Maltosa';
+
+    // Enzyme shape (deformed when boiled / >= 60 C / wrong pH)
+    drawEnzymeIcon(enzX, cy, 30, isDeformed, 0);
+
+    // Arrow or bounce
+    if (!isDeformed) {
+      const shift = state.running && !reduceMotion.matches ? Math.sin(state.clock * (state.temp === 0 ? 1.2 : 4.2)) * 8 : 0;
+      if (state.enzyme === 'pepsin') {
+        ctx.fillStyle = colors.protein;
+        roundRectFill(subX - 14 + shift, cy - 14, 28, 28, 5);
+        ctx.strokeStyle = colors['protein-stroke'];
+        ctx.lineWidth = 1.6;
+        roundRectStroke(subX - 14 + shift, cy - 14, 28, 28, 5);
+      } else {
+        drawStarchChain(subX + shift, cy, 3, 6, 0);
+      }
+
+      // Small arrow to products
+      const arrStart = subX + (compact ? 34 : 46);
+      const arrEnd = prodX - (compact ? 38 : 30);
+      ctx.strokeStyle = colors.accent;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(arrStart, cy);
+      ctx.lineTo(arrEnd, cy);
+      ctx.lineTo(arrEnd - 8, cy - 5);
+      ctx.moveTo(arrEnd, cy);
+      ctx.lineTo(arrEnd - 8, cy + 5);
+      ctx.stroke();
+
+      if (state.enzyme === 'pepsin') {
+        ctx.fillStyle = colors.protein;
+        ctx.strokeStyle = colors['protein-stroke'];
+        roundRectFill(prodX - 14, cy - 14, 14, 12, 3);
+        roundRectStroke(prodX - 14, cy - 14, 14, 12, 3);
+        roundRectFill(prodX - 4, cy + 4, 14, 12, 3);
+        roundRectStroke(prodX - 4, cy + 4, 14, 12, 3);
+      } else {
+        drawStarchChain(prodX, cy - 10, 2, 4.2, 0.3);
+        drawStarchChain(prodX + 2, cy + 12, 2, 4.2, -0.3);
+      }
+
+      ctx.fillStyle = colors.muted;
+      ctx.font = `600 ${fLbl}px ${fontFamily}`;
+      ctx.textAlign = 'center';
+      ctx.fillText('Enzima', enzX, lblY, 100);
+      ctx.fillText(subName, subX, lblY, 100);
+      ctx.fillText(prodName, prodX, lblY, 100);
+
+      ctx.font = `600 ${fCap}px ${fontFamily}`;
+      const note = hidePrePrediction
+        ? 'Elige tu predicción arriba para iniciar el experimento.'
+        : (state.temp === 0
+          ? 'A 0 °C el sitio activo sigue intacto, pero se mueve muy despacio.'
+          : 'El sitio activo encaja con el sustrato (llave-cerradura) y lo corta.');
+      ctx.fillText(note, mx + mw / 2, capY, mw - 24);
+    } else {
+      // Deformed / incompatible active site: substrate cannot dock!
+      const bounce = state.running && !reduceMotion.matches ? Math.abs(Math.sin(state.clock * 4)) * 10 : 0;
+      if (state.enzyme === 'pepsin') {
+        ctx.fillStyle = colors.protein;
+        roundRectFill(subX + 10 + bounce, cy - 14, 28, 28, 5);
+        ctx.strokeStyle = colors['protein-stroke'];
+        ctx.lineWidth = 1.6;
+        roundRectStroke(subX + 10 + bounce, cy - 14, 28, 28, 5);
+      } else {
+        drawStarchChain(subX + 24 + bounce, cy, 4, 5.8, 0);
+      }
+
+      // Red/amber X showing no fit
+      const xMarkX = enzX + (compact ? 48 : 54);
+      ctx.strokeStyle = colors.bad;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(xMarkX - 8, cy - 10);
+      ctx.lineTo(xMarkX + 8, cy + 10);
+      ctx.moveTo(xMarkX + 8, cy - 10);
+      ctx.lineTo(xMarkX - 8, cy + 10);
+      ctx.stroke();
+
+      ctx.fillStyle = colors.bad;
+      ctx.font = `700 ${fLbl}px ${fontFamily}`;
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        compact ? 'Sitio deformado' : 'Sitio activo deformado',
+        compact ? mx + 112 : enzX, lblY, 190
+      );
+      ctx.fillStyle = colors.ink;
+      ctx.fillText('No encaja', xMarkX + (compact ? 14 : 0), cy + Math.max(24, fLbl + 10));
+
+      ctx.fillStyle = colors.muted;
+      ctx.font = `600 ${fCap}px ${fontFamily}`;
+      const cap = isHeatDenat
+        ? 'Desnaturalizada por calor: su forma cambió y no recupera al enfriar.'
+        : `A pH ${state.pH}, la forma del sitio activo no encaja con el sustrato.`;
+      ctx.fillText(cap, mx + mw / 2, capY, mw - 24);
+    }
+
+    ctx.restore();
+  }
+
+  function drawChartPanel() {
+    const compact = isCompactCanvas();
+    const fHead = fontPx(12, 13);
+    const fTick = fontPx(11.5, 10);
+    const fLeg = fontPx(11.5, 11);
+    const fAxis = fontPx(11.5, 10);
+
+    const cx = 496;
+    const cy = 234;
+    const cw = 388;
+    const ch = 232;
+
+    ctx.save();
+    ctx.fillStyle = colors.panel;
+    roundRectFill(cx, cy, cw, ch, 12);
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1.5;
+    roundRectStroke(cx, cy, cw, ch, 12);
+
+    const isProtein = state.enzyme === 'pepsin' && state.mode === 'single';
+    const chartSeries = state.mode === 'compare' ? [] : getChartSeries();
+    const hasRunLegend = chartSeries.length > 0;
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = `700 ${fHead}px ${fontFamily}`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    const chartTitle = isProtein
+      ? (compact ? 'Proteína (%) vs min' : 'Proteína que queda (%) vs minutos')
+      : (compact ? 'Almidón (%) vs min' : 'Almidón que queda (%) vs minutos');
+    ctx.fillText(chartTitle, cx + 14, cy + 16, cw - 28);
+
+    const ly = cy + 16 + fHead * 0.5 + fLeg * 0.5 + 7;
+    ctx.font = `600 ${fTick}px ${dataFont}`;
+    const yTickW = ctx.measureText('100%').width;
+
+    const padL = cx + Math.max(48, yTickW + 14);
+    const padR = cx + cw - 16;
+    const padT = hasRunLegend
+      ? (ly + fLeg * 0.5 + fTick * 0.5 + 6)
+      : (cy + 16 + fHead * 0.5 + fTick * 0.5 + 10);
+    const padB = cy + ch - Math.max(34, fTick + fAxis + 14);
+    const pw = padR - padL;
+    const ph = padB - padT;
+
+    // Grid & Y labels
+    ctx.font = `600 ${fTick}px ${dataFont}`;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (const yv of [0, 50, 100]) {
+      const py = padB - (yv / 100) * ph;
+      ctx.strokeStyle = colors.line;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, py);
+      ctx.lineTo(padR, py);
+      ctx.stroke();
+      ctx.fillStyle = colors.muted;
+      ctx.fillText(`${yv}%`, padL - 6, py);
+    }
+
+    // 5% threshold line (sin almidón)
+    if (!isProtein) {
+      const y5 = padB - (STARCH_DONE_PCT / 100) * ph;
+      ctx.strokeStyle = colors.good;
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(padL, y5);
+      ctx.lineTo(padR, y5);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = colors.good;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(compact ? 'sin almidón' : 'sin almidón (5 %)', padL + 6, y5 - 4, pw - 12);
+    }
+
+    // X ticks (drop every other tick when horizontal space is tight)
+    ctx.font = `600 ${fTick}px ${dataFont}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = colors.muted;
+    const tick10W = ctx.measureText('10').width;
+    const xTicks = (pw / 5 < tick10W + 10) ? [0, 5, 10] : [0, 2, 4, 6, 8, 10];
+    for (const m of xTicks) {
+      const px = padL + (m / RUN_MINUTES) * pw;
+      ctx.fillText(`${m}`, px, padB + 4);
+    }
+    ctx.font = `600 ${fAxis}px ${fontFamily}`;
+    ctx.fillText('minutos', padL + pw / 2, padB + 4 + fTick + 4);
+
+    // Plot curves
+    const xOf = (m) => padL + (clamp(m, 0, RUN_MINUTES) / RUN_MINUTES) * pw;
+    const yOf = (v) => padB - (clamp(v, 0, 100) / 100) * ph;
+
+    if (hasRunLegend) {
+      const useTempColor = state.activeTab === 'm2';
+      let nonLatestIdx = 0;
+      const flatCount = chartSeries.filter((s) => s.history.length >= 2 && s.history[s.history.length - 1].primary >= 99.5).length;
+
+      // Draw compact legend strip above the plot
+      ctx.font = `650 ${fLeg}px ${fontFamily}`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      let lx = cx + 14;
+      let flatSeen = 0;
+
+      chartSeries.forEach((s) => {
+        const color = getRunColor(s, nonLatestIdx, s.isLatest, useTempColor);
+        const lbl = runChartLabel(s, chartSeries);
+        const isFlat = s.history.length >= 2 && s.history[s.history.length - 1].primary >= 99.5;
+        const useDash = isFlat && flatCount > 1 && flatSeen > 0;
+        if (isFlat) flatSeen++;
+        if (!s.isLatest) nonLatestIdx++;
+
+        // Draw line
+        if (s.history.length >= 2) {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = s.isLatest ? 2.8 : 2.0;
+          ctx.setLineDash(useDash ? [8, 5] : []);
+          ctx.beginPath();
+          s.history.forEach((pt, i) => {
+            const x = xOf(pt.min), y = yOf(pt.primary);
+            i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+          });
+          ctx.stroke();
+          ctx.setLineDash([]);
+        } else {
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(xOf(0), yOf(100), 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Draw legend item if within card width
+        const lblW = ctx.measureText(lbl).width;
+        if (lx + 16 + lblW <= cx + cw - 12) {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = s.isLatest ? 2.6 : 2.0;
+          ctx.setLineDash(useDash ? [5, 3] : []);
+          ctx.beginPath();
+          ctx.moveTo(lx, ly);
+          ctx.lineTo(lx + 12, ly);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = s.isLatest ? colors.ink : colors.muted;
+          ctx.fillText(lbl, lx + 16, ly);
+          lx += 16 + lblW + 10;
+        }
+      });
+    } else if (state.history.length >= 2) {
+      if (state.mode === 'compare') {
+        // Control dashed curve
+        ctx.strokeStyle = colors.muted;
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        state.history.forEach((pt, i) => {
+          const x = xOf(pt.min), y = yOf(pt.control);
+          i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+        });
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Primary curve
+      ctx.strokeStyle = colors.accent;
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      state.history.forEach((pt, i) => {
+        const x = xOf(pt.min), y = yOf(pt.primary);
+        i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      });
+      ctx.stroke();
+    } else {
+      // Starting marker at (0, 100%)
+      ctx.fillStyle = colors.accent;
+      ctx.beginPath();
+      ctx.arc(xOf(0), yOf(100), 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Compact legend for Mission 1 comparison
+    if (state.mode === 'compare') {
+      const cLegY = padT + Math.max(12, fLeg * 0.5 + 4);
+      ctx.font = `650 ${fLeg}px ${fontFamily}`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.strokeStyle = colors.accent;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(padL + 6, cLegY);
+      ctx.lineTo(padL + 24, cLegY);
+      ctx.stroke();
+      ctx.fillStyle = colors.ink;
+      ctx.fillText('Saliva', padL + 29, cLegY);
+      const salW = ctx.measureText('Saliva').width;
+
+      const ctrlX = padL + 29 + salW + 12;
+      ctx.strokeStyle = colors.muted;
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([5, 3]);
+      ctx.beginPath();
+      ctx.moveTo(ctrlX, cLegY);
+      ctx.lineTo(ctrlX + 18, cLegY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = colors.muted;
+      ctx.fillText('Control', ctrlX + 23, cLegY);
+    }
+
+    ctx.restore();
+  }
+
+  // ---------- Confetti & Main Draw ----------
+  function drawConfetti() {
+    const palette = [colors.star, colors.accent, colors.good, colors.enzyme, colors.starch];
+    for (const c of state.confetti) {
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.a);
+      ctx.fillStyle = palette[c.colorIdx % palette.length];
+      ctx.globalAlpha = Math.max(0, c.life);
+      ctx.fillRect(-6, -3, 12, 6);
+      ctx.restore();
+    }
+  }
+
+  function draw() {
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.fillStyle = colors['stage-bg'];
+    ctx.fillRect(0, 0, W, H);
+
+    drawHeaderStrip();
+    drawWaterBath();
+    drawSpotPlateOrProteinTray();
+    drawMolecularPanel();
+    drawChartPanel();
+    drawConfetti();
+  }
+
+  // ---------- Celebration & Toast ----------
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  function celebrate() {
+    if (reduceMotion.matches) return;
+    for (let i = 0; i < 80; i++) {
+      state.confetti.push({
+        x: W / 2 + (Math.random() - 0.5) * 260,
+        y: H * 0.35,
+        vx: (Math.random() - 0.5) * 650,
+        vy: -180 - Math.random() * 420,
+        a: Math.random() * 6,
+        va: (Math.random() - 0.5) * 11,
+        life: 1.5,
+        colorIdx: i
+      });
+    }
+    ensureLoop();
+  }
+
+  function updateConfetti(realDt) {
+    for (const c of state.confetti) {
+      c.vy += 850 * realDt;
+      c.x += c.vx * realDt;
+      c.y += c.vy * realDt;
+      c.a += c.va * realDt;
+      c.life -= realDt * 0.85;
+    }
+    state.confetti = state.confetti.filter((c) => c.life > 0 && c.y < H + 30);
+  }
+
+  // ---------- Animation Loop (stops when idle) ----------
+  function isSimAnimating() {
+    if (state.running) return true;
+    if (state.temp >= 85 && !reduceMotion.matches) return true;
+    return false;
+  }
+
+  function needsAnimation() {
+    return isSimAnimating() || state.confetti.length > 0 || state.dirty;
+  }
+
+  function ensureLoop() {
+    if (rafId) return;
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function loop(now) {
+    rafId = 0;
+    const realDt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+    lastTime = now;
+
+    if (isSimAnimating()) {
+      simAcc += realDt;
+      let steps = 0;
+      while (simAcc >= STEP && steps < 12) {
+        stepSim(STEP);
+        simAcc -= STEP;
+        steps++;
+      }
+      if (steps >= 12) simAcc = 0;
+      state.dirty = true;
+    } else {
+      simAcc = 0;
+    }
+
+    if (state.confetti.length > 0) {
+      updateConfetti(realDt);
+      state.dirty = true;
+    }
+
+    if (state.dirty) {
+      draw();
+      state.dirty = false;
+    }
+
+    if (needsAnimation()) {
+      rafId = requestAnimationFrame(loop);
+    }
+  }
+
+  // ---------- UI Rendering (context-specific controls per mission) ----------
+  function renderRunsTable(runs, latestKey, allowClear, useTempColor) {
+    const isProtein = state.enzyme === 'pepsin' && state.mode === 'single';
+    const matchingChartRuns = useTempColor
+      ? runs
+      : runs.filter((r) => (isProtein ? r.enzyme === 'pepsin' : r.enzyme !== 'pepsin')).slice(-5);
+    const activeLatestKey = (useTempColor || matchingChartRuns.some((r) => r.key === latestKey))
+      ? latestKey
+      : (matchingChartRuns.length ? matchingChartRuns[matchingChartRuns.length - 1].key : null);
+    let nonLatestIdx = 0;
+    const rowsHtml = runs.length
+      ? runs.map((r) => {
+          const inChart = matchingChartRuns.includes(r);
+          const isLatest = inChart && r.key === activeLatestKey;
+          const color = inChart ? getRunColor(r, nonLatestIdx, isLatest, useTempColor) : colors.muted;
+          if (inChart && !isLatest) nonLatestIdx++;
+
+          const extras = [];
+          if (!useTempColor) {
+            if (r.enzyme === 'pepsin') extras.push('Pepsina');
+            else if (r.enzyme === 'control') extras.push('Control');
+            else if (r.pH !== 7 || r.wasBoiled) extras.push('Amilasa');
+            if ((r.enzyme === 'pepsin' && r.pH !== 2) || (r.enzyme !== 'pepsin' && r.pH !== 7)) {
+              extras.push(`pH ${r.pH}`);
+            }
+            if (r.wasBoiled && r.temp < 60) extras.push('hervida');
+          }
+          const condCell = `<span class="run-dot" style="background:${color}"></span>${r.temp} °C${extras.length ? ` <span class="run-meta">(${extras.join(', ')})</span>` : ''}`;
+          return `<tr><td>${condCell}</td><td>${formatMeasurementResult(r)}</td></tr>`;
+        }).join('')
+      : `<tr><td colspan="2" class="run-meta">Aún no hay mediciones. Inicia un ensayo para registrar su tiempo.</td></tr>`;
+
+    const hasPepsin = runs.some((r) => r.enzyme === 'pepsin');
+    const col2 = hasPepsin ? 'Resultado' : 'Tiempo sin almidón';
+
+    return `<div class="ctrl-box">
+      <div class="runs-head">
+        <span class="ctrl-label">Tus mediciones</span>
+        ${allowClear && runs.length ? '<button class="runs-clear" type="button" data-action="clear-libre">Limpiar</button>' : ''}
+      </div>
+      <div class="table-wrap"><table class="runs"><thead><tr><th>Temperatura</th><th>${col2}</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
+    </div>`;
+  }
+
+  function renderM2Controls(id) {
+    return `<div class="ctrl-box">
+      <span class="ctrl-label">Elige temperatura del baño</span>
+      <div class="btn-row">
+        ${TEMPERATURES.map((t) => {
+          const done = state.m2Tested[t] !== undefined;
+          return `<button class="btn" type="button" data-action="temp" data-id="${id}" data-temp="${t}" aria-pressed="${state.temp === t}">${done ? '✓ ' : ''}${t} °C</button>`;
+        }).join('')}
+      </div>
+    </div>
+    ${renderRunsTable(state.m2Runs, state.m2LatestTemp !== null ? String(state.m2LatestTemp) : null, false, true)}`;
+  }
+
+  function renderM3Controls(id) {
+    const t = state.m3Track;
+    return `<div class="ctrl-box">
+      <span class="ctrl-label">Pasos térmicos</span>
+      <div class="btn-row-2">
+        <button class="btn" type="button" data-action="boil" data-id="${id}" aria-pressed="${t.boiled}">${t.boiled ? '✓ ' : ''}1. Hervir (90 °C)</button>
+        <button class="btn" type="button" data-action="cool" data-id="${id}" aria-pressed="${t.cooled}">${t.cooled ? '✓ ' : ''}2. Enfriar a 37 °C</button>
+      </div>
+    </div>`;
+  }
+
+  function renderM4Controls(id) {
+    const t = state.m4Track;
+    return `<div class="ctrl-box">
+      <span class="ctrl-label">Enzima y sustrato</span>
+      <div class="btn-row-2">
+        <button class="btn" type="button" data-action="enzyme" data-id="${id}" data-enzyme="amylase" aria-pressed="${state.enzyme === 'amylase'}">${t.amyPh2 ? '✓ ' : ''}Amilasa (almidón)</button>
+        <button class="btn" type="button" data-action="enzyme" data-id="${id}" data-enzyme="pepsin" aria-pressed="${state.enzyme === 'pepsin'}">${t.pepPh2 ? '✓ ' : ''}Pepsina (huevo)</button>
+      </div>
+      <span class="ctrl-label">pH del medio</span>
+      <div class="btn-row-2">
+        <button class="btn" type="button" data-action="ph" data-id="${id}" data-ph="2" aria-pressed="${state.pH === 2}">pH 2 (estómago)</button>
+        <button class="btn" type="button" data-action="ph" data-id="${id}" data-ph="7" aria-pressed="${state.pH === 7}">pH 7 (boca)</button>
+      </div>
+    </div>`;
+  }
+
+  function renderActivePanel() {
+    if (state.activeTab === 'libre') {
+      renderLibrePanel();
+      return;
+    }
+
+    const m = MISSIONS.find((x) => x.id === state.activeTab) || MISSIONS[0];
+    const p = prog(m.id);
+    const stars = starsFor(m);
+
+    const optHtml = (list, picked, correct, action, reveal) => list.map((o, i) => {
+      let cls = 'opt';
+      if (picked === i) cls += ' picked';
+      if (reveal && picked === i) cls += i === correct ? ' right' : ' wrong';
+      return `<button class="${cls}" type="button" data-action="${action}" data-id="${m.id}" data-i="${i}" ${picked !== null ? 'disabled' : ''}>${o}</button>`;
+    }).join('');
+
+    let body = `<div class="mission-head">
+      <div><div class="mission-kicker">${m.kicker}</div><h3>${m.title}</h3></div>
+      <div class="stars" aria-label="${stars.filter(Boolean).length} de ${stars.length} estrellas">${stars.map((s) => STAR.replace('<svg', `<svg class="${s ? 'on' : ''}"`)).join('')}</div>
+    </div>`;
+
+    body += `<p class="mission-q">${m.ask}</p>`;
+    body += `<div class="opts">${optHtml(m.options, p.pred, m.correct, 'pred', p.done)}</div>`;
+
+    if (!p.done) {
+      const canAct = p.pred !== null;
+      const runLabel = state.running ? 'Observando… (6 s)' : m.actionLabel;
+      body += `<div class="actions">
+        <button class="btn" type="button" data-action="setup" data-id="${m.id}">Preparar experimento</button>
+        <button class="btn primary" type="button" data-action="run" data-id="${m.id}" ${canAct && !state.running ? '' : 'disabled'}>${runLabel}</button>
+      </div>`;
+      if (!canAct) {
+        body += `<p class="gate-reason">Elige una predicción arriba para activar «${m.actionLabel}».</p>`;
+      }
+
+      if (m.id === 'm2') body += renderM2Controls(m.id);
+      else if (m.id === 'm3') body += renderM3Controls(m.id);
+      else if (m.id === 'm4') body += renderM4Controls(m.id);
+
+      body += `<div class="goal">${m.goalText()}</div>`;
+    } else {
+      const ok = p.pred === m.correct;
+      body += `<div class="reveal">
+        <div class="verdict ${ok ? 'good' : 'bad'}">${ok ? '¡Tu predicción coincidió con el modelo!' : 'El modelo mostró otra cosa: así se aprende.'}</div>
+        <p class="why"><strong>Compara con el modelo:</strong> ${m.explain}</p>`;
+      if (m.id === 'm2' && state.m2Runs.length > 0) {
+        body += renderRunsTable(state.m2Runs, state.m2LatestTemp !== null ? String(state.m2LatestTemp) : null, false, true);
+      }
+      if (m.follow) {
+        body += `<p class="mission-q"><strong>Pregunta extra:</strong> ${m.follow.ask}</p>
+          <div class="opts">${optHtml(m.follow.options, p.fol, m.follow.correct, 'fol', true)}</div>`;
+        if (p.fol !== null) {
+          const folTxt = p.fol === m.follow.correct ? m.follow.feedback : m.follow.wrongHint;
+          body += `<p class="why">${folTxt}</p>`;
+        }
+      }
+      const nextIdx = MISSIONS.findIndex((x) => x.id === m.id) + 1;
+      const nextM = MISSIONS[nextIdx];
+      body += `<div class="actions">
+        ${nextM ? `<button class="btn primary" type="button" data-action="goto" data-id="${nextM.id}">Siguiente: ${nextM.tab}</button>` : ''}
+        <button class="btn" type="button" data-action="replay" data-id="${m.id}">Repetir misión</button>
+      </div></div>`;
+    }
+
+    $('active-panel').innerHTML = body;
+  }
+
+  function renderLibrePanel() {
+    const tDig = state.mode === 'compare'
+      ? minutesToDigest('amylase', state.temp, state.pH, state.wasBoiled)
+      : minutesToDigest(state.enzyme, state.temp, state.pH, state.wasBoiled);
+
+    const body = `<div class="mission-head">
+        <div><div class="mission-kicker">Exploración libre</div><h3>Laboratorio libre</h3></div>
+      </div>
+      <p class="mission-q">Combina enzima, temperatura, hervido previo y pH para observar cómo cambia la digestión.</p>
+      <div class="ctrl-box">
+        <span class="ctrl-label">Tubo / enzima</span>
+        <div class="btn-row-3">
+          <button class="btn" type="button" data-action="enzyme" data-id="libre" data-enzyme="amylase" aria-pressed="${state.enzyme === 'amylase' && state.mode === 'single'}">Amilasa</button>
+          <button class="btn" type="button" data-action="enzyme" data-id="libre" data-enzyme="pepsin" aria-pressed="${state.enzyme === 'pepsin' && state.mode === 'single'}">Pepsina</button>
+          <button class="btn" type="button" data-action="enzyme" data-id="libre" data-enzyme="control" aria-pressed="${state.enzyme === 'control' && state.mode === 'single'}">Control</button>
+        </div>
+        <span class="ctrl-label">Temperatura</span>
+        <div class="btn-row">
+          ${TEMPERATURES.map((t) => `<button class="btn" type="button" data-action="temp" data-id="libre" data-temp="${t}" aria-pressed="${state.temp === t}">${t} °C</button>`).join('')}
+        </div>
+        <div class="btn-row-2">
+          <button class="btn" type="button" data-action="boil" data-id="libre" aria-pressed="${state.wasBoiled}">${state.wasBoiled ? '✓ Hervida' : 'Hervir a 90 °C'}</button>
+          <button class="btn" type="button" data-action="cool" data-id="libre">Enfriar a 37 °C</button>
+        </div>
+        <span class="ctrl-label">pH del medio</span>
+        <div class="btn-row-3">
+          ${PHS.map((ph) => `<button class="btn" type="button" data-action="ph" data-id="libre" data-ph="${ph}" aria-pressed="${state.pH === ph}">pH ${ph}</button>`).join('')}
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn" type="button" data-action="setup" data-id="libre">Preparar experimento</button>
+        <button class="btn primary" type="button" data-action="run" data-id="libre" ${state.running ? 'disabled' : ''}>${state.running ? 'Observando… (6 s)' : 'Iniciar (6 s)'}</button>
+      </div>
+      <div class="goal">${state.finished ? `Tiempo de digestión en estas condiciones: ${fmtDigest(tDig)}` : 'Elige condiciones y presiona «Iniciar (6 s)».'}</div>
+      ${renderRunsTable(state.libreRuns, state.libreLatestKey, true, false)}`;
+    $('active-panel').innerHTML = body;
+  }
+
+  function renderMissionUI() {
+    let totalStars = 0;
+    for (const m of MISSIONS) {
+      totalStars += starsFor(m).filter(Boolean).length;
+    }
+    $('score').textContent = `${totalStars} / ${TOTAL_STARS}`;
+
+    const tabs = MISSIONS.map((m) => {
+      const p = prog(m.id);
+      const active = state.activeTab === m.id;
+      return `<button class="tab ${active ? 'active' : ''} ${p.done ? 'done-tab' : ''}" type="button" role="tab" aria-selected="${active}" data-tab="${m.id}">${m.tab}</button>`;
+    });
+    tabs.push(`<button class="tab ${state.activeTab === 'libre' ? 'active' : ''}" type="button" role="tab" aria-selected="${state.activeTab === 'libre'}" data-tab="libre">Libre</button>`);
+    $('mission-tabs').innerHTML = tabs.join('');
+
+    renderActivePanel();
+
+    $('mission-grid').innerHTML = MISSIONS.map((item) => {
+      const ip = prog(item.id);
+      const istars = starsFor(item);
+      const isAct = state.activeTab === item.id;
+      return `<article class="mini-card ${isAct ? 'active' : ''} ${ip.done ? 'done' : ''}">
+        <div>
+          <div class="mission-head">
+            <div><div class="mission-kicker">${item.kicker}</div><h4>${item.title}</h4></div>
+            <div class="stars" aria-label="${istars.filter(Boolean).length} de ${istars.length} estrellas">${istars.map((s) => STAR.replace('<svg', `<svg class="${s ? 'on' : ''}"`)).join('')}</div>
+          </div>
+          <p style="margin-top:6px">${ip.done ? 'Completada' : item.goalText()}</p>
+        </div>
+        <button class="btn ${isAct ? 'primary' : ''}" type="button" data-goto="${item.id}">${isAct ? 'Misión abierta' : 'Abrir misión'}</button>
+      </article>`;
+    }).join('');
+  }
+
+  function selectTab(id, shouldSetup = true) {
+    state.activeTab = id;
+    if (id === 'libre') {
+      resetExperiment({ mode: 'single', enzyme: 'amylase', temp: 37, pH: 7, wasBoiled: false });
+      renderMissionUI();
+      toast('Laboratorio libre abierto');
+      return;
+    }
+    const m = MISSIONS.find((x) => x.id === id);
+    if (m && shouldSetup) m.setup();
+    renderMissionUI();
+    if (m) toast(`Misión abierta: ${m.title}`);
+  }
+
+  function scrollToSimIfNeeded() {
+    const r = sim.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > window.innerHeight) {
+      sim.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'center' });
+    }
+  }
+
+  // ---------- Event Listeners ----------
+  $('theme-toggle').addEventListener('click', () => {
+    const next = isDarkEffective() ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch { /* ignore */ }
+    readColors();
+    renderActivePanel();
+  });
+
+  $('mission-tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-tab]');
+    if (!b) return;
+    selectTab(b.dataset.tab, true);
+  });
+
+  $('mission-grid').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-goto]');
+    if (!b) return;
+    selectTab(b.dataset.goto, true);
+    scrollToSimIfNeeded();
+  });
+
+  $('active-panel').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-action]');
+    if (!b) return;
+    const action = b.dataset.action;
+    const id = b.dataset.id;
+
+    switch (action) {
+      case 'pred': {
+        const m = MISSIONS.find((x) => x.id === id);
+        if (!m) return;
+        prog(id).pred = +b.dataset.i;
+        saveProgress();
+        state.dirty = true;
+        ensureLoop();
+        renderMissionUI();
+        if (m.isDone()) {
+          checkMission(id);
+        } else {
+          toast(`Predicción guardada. Toca «${m.actionLabel}» para probar.`);
+        }
+        break;
+      }
+      case 'setup': {
+        if (id === 'libre') {
+          resetExperiment({ mode: 'single', enzyme: state.enzyme, temp: state.temp, pH: state.pH, wasBoiled: false });
+          renderActivePanel();
+        } else {
+          const m = MISSIONS.find((x) => x.id === id);
+          if (m) m.setup();
+          renderMissionUI();
+        }
+        toast('Experimento preparado');
+        break;
+      }
+      case 'run': {
+        startRun();
+        break;
+      }
+      case 'temp': {
+        const t = +b.dataset.temp;
+        resetExperiment({
+          mode: 'single',
+          enzyme: state.enzyme,
+          temp: t,
+          pH: state.pH,
+          wasBoiled: false
+        });
+        renderActivePanel();
+        toast(`Baño ajustado a ${t} °C`);
+        break;
+      }
+      case 'boil': {
+        if (id === 'm3') {
+          state.m3Track.boiled = true;
+          state.m3Track.cooled = false;
+        }
+        resetExperiment({ mode: 'single', enzyme: state.enzyme, temp: 90, pH: state.pH, wasBoiled: true });
+        renderActivePanel();
+        toast('Saliva hervida a 90 °C: observa el sitio activo.');
+        break;
+      }
+      case 'cool': {
+        if (id === 'm3' && !state.m3Track.boiled) {
+          toast('Primero hierve la saliva a 90 °C (paso 1).');
+          break;
+        }
+        if (id === 'm3') {
+          state.m3Track.cooled = true;
+        }
+        const stayedDenatured = state.wasBoiled || state.temp >= 60;
+        resetExperiment({ mode: 'single', enzyme: state.enzyme, temp: 37, pH: state.pH, wasBoiled: stayedDenatured });
+        renderActivePanel();
+        toast(stayedDenatured ? 'Enfriada a 37 °C (mantiene el daño por calor).' : 'Baño enfriado a 37 °C.');
+        break;
+      }
+      case 'enzyme': {
+        const enz = b.dataset.enzyme;
+        resetExperiment({ mode: 'single', enzyme: enz, temp: state.temp, pH: state.pH, wasBoiled: state.wasBoiled });
+        renderActivePanel();
+        toast(enz === 'pepsin' ? 'Pepsina + clara de huevo lista' : (enz === 'control' ? 'Tubo control (sin enzima)' : 'Amilasa + almidón lista'));
+        break;
+      }
+      case 'ph': {
+        const ph = +b.dataset.ph;
+        resetExperiment({ mode: 'single', enzyme: state.enzyme, temp: state.temp, pH: ph, wasBoiled: state.wasBoiled });
+        renderActivePanel();
+        toast(`Medio ajustado a pH ${ph}`);
+        break;
+      }
+      case 'fol': {
+        const m = MISSIONS.find((x) => x.id === id);
+        if (!m) return;
+        const p = prog(id);
+        p.fol = +b.dataset.i;
+        saveProgress();
+        if (p.fol === m.follow.correct) {
+          toast('¡Estrella extra!');
+          celebrate();
+        } else {
+          toast('Observa la pista abajo para comparar con el modelo.');
+        }
+        renderMissionUI();
+        break;
+      }
+      case 'goto': {
+        selectTab(id, true);
+        break;
+      }
+      case 'clear-libre': {
+        state.libreRuns = [];
+        state.libreLatestKey = null;
+        renderActivePanel();
+        state.dirty = true;
+        ensureLoop();
+        toast('Mediciones borradas');
+        break;
+      }
+      case 'replay': {
+        progress[id] = { pred: null, done: false, fol: null };
+        if (id === 'm2') {
+          state.m2Tested = {};
+          state.m2Runs = [];
+          state.m2LatestTemp = null;
+        }
+        if (id === 'm3') state.m3Track = { boiled: false, cooled: false, ranBoiledCooled: false };
+        if (id === 'm4') state.m4Track = { amyPh2: false, pepPh2: false };
+        saveProgress();
+        selectTab(id, true);
+        break;
+      }
+    }
+  });
+
+  $('reset-progress').addEventListener('click', (e) => {
+    const b = e.currentTarget;
+    if (b.dataset.confirm !== '1') {
+      b.dataset.confirm = '1';
+      b.textContent = '¿Seguro? Toca otra vez';
+      setTimeout(() => {
+        b.dataset.confirm = '';
+        b.textContent = 'Borrar progreso';
+      }, 3000);
+      return;
+    }
+    progress = {};
+    state.m2Tested = {};
+    state.m2Runs = [];
+    state.m2LatestTemp = null;
+    state.libreRuns = [];
+    state.libreLatestKey = null;
+    state.m3Track = { boiled: false, cooled: false, ranBoiledCooled: false };
+    state.m4Track = { amyPh2: false, pepPh2: false };
+    saveProgress();
+    b.dataset.confirm = '';
+    b.textContent = 'Borrar progreso';
+    selectTab('m1', true);
+    toast('Progreso borrado');
+  });
+
+  // ---------- Init (opens with Mission 1 visible and working) ----------
+  MISSIONS[0].setup();
+  renderMissionUI();
+  const ro = new ResizeObserver(resize);
+  ro.observe(stageEl);
+  if (layoutEl) ro.observe(layoutEl);
+  if (stagebarEl) ro.observe(stagebarEl);
+  window.addEventListener('resize', resize);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
+  resize();
+})();
+</script>
+</body>
+</html>

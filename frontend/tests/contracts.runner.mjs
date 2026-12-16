@@ -8,6 +8,8 @@ import {sessionRecoveryCases} from '../.test-build/features/academic-foundation/
 for(const [name,run] of sessionRecoveryCases)test(name,run);
 import {roleDashboardCases} from '../.test-build/features/academic-foundation/role-dashboards.test.js';
 for(const [name,run] of roleDashboardCases)test(name,run);
+import {historyChoiceCases} from '../.test-build/features/academic-foundation/history-choice.test.js';
+for(const [name,run] of historyChoiceCases)test(name,run);
 import {integratedActivityCases} from '../.test-build/features/academic-foundation/integrated-activities.test.js';
 for(const [name,run] of integratedActivityCases)test(name,run);
 import { weekCases } from '../.test-build/features/academic-foundation/weeks.test.js';
@@ -90,3 +92,15 @@ test('the app shows the same privacy notice as docs/privacidad, section by secti
  assert.deepEqual([...doc.keys()],privacyNotice.sections.map(s=>s.heading));
  for(const s of privacyNotice.sections)assert.deepEqual(doc.get(s.heading),[...s.paragraphs,...s.items.map(i=>i.label?`${i.label}: ${i.text}`:i.text),...(s.after??[])],s.heading);
 });
+import {labCases} from '../.test-build/features/academic-foundation/labs.test.js';
+for(const [name,run] of labCases)test(name,run);
+import {labCatalog} from '../.test-build/features/academic-foundation/labs.js';
+import {readdirSync} from 'node:fs';
+test('the shipped lab catalog lists every simulator file and nothing else',()=>{
+ const shipped=labCatalog(JSON.parse(readFileSync('public/simuladores/catalog.json','utf8')));
+ assert.deepEqual(shipped.map(lab=>lab.file).sort(),readdirSync('public/simuladores').filter(name=>name.endsWith('.html')).sort());
+});
+import {studentRegressionCases} from '../.test-build/features/academic-foundation/student-regressions.test.js';
+for(const [name,run] of studentRegressionCases)test(name,run);
+import {studentPolishCases} from '../.test-build/features/academic-foundation/student-polish.test.js';
+for(const [name,run] of studentPolishCases)test(name,run);

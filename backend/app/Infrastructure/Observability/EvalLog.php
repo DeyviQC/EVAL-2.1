@@ -39,6 +39,12 @@ final class EvalLog
         self::write('access', $record);
     }
 
+    /** Security-relevant events ("audit-YYYY-MM-DD.log"), e.g. a student signing in with the school card. */
+    public static function audit(string $event, array $context = []): void
+    {
+        self::write('audit', ['event' => $event] + $context);
+    }
+
     /** Path without query string or fragment, limited in length. */
     public static function cleanPath(string $path): string
     {

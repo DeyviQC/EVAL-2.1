@@ -8,7 +8,7 @@ import './student-access.css';
 const button = 'rounded-lg border border-eval-teal px-4 py-2 disabled:opacity-50';
 type Printed = { section: AccessSection; issued_at: string; cards: AccessCard[] };
 
-/** Teachers (their sections) and the vice principal (all sections) print and revoke student QR cards. */
+/** The vice principal prints and revokes student QR cards. */
 export function StudentAccessWorkspace({ client, onExpired }: { client: StudentAccessClient; onExpired: () => void }) {
   const feedback = useActionFeedback();
   const [sections, setSections] = useState<AccessSection[] | null>(null);

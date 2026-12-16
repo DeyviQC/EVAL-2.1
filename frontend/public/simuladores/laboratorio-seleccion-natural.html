@@ -1,0 +1,1066 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio de selección natural</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg:#f2f1e8; --panel:#fffdf5; --ink:#202b25; --muted:#48594e; --line:#b7c4b5;
+  --accent:#11665c; --on-accent:#fff; --wash:#e2efe6; --focus:#a45113; --star:#956100;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme:dark;
+    --bg:#141c18; --panel:#202b24; --ink:#eff5eb; --muted:#bacbc0; --line:#5d7566;
+    --accent:#8ee1cb; --on-accent:#102c24; --wash:#2c453a; --focus:#ffc682; --star:#ffcb70;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme:dark;
+  --bg:#141c18; --panel:#202b24; --ink:#eff5eb; --muted:#bacbc0; --line:#5d7566;
+  --accent:#8ee1cb; --on-accent:#102c24; --wash:#2c453a; --focus:#ffc682; --star:#ffcb70;
+}
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { margin:0; padding:4px max(8px,env(safe-area-inset-left)) 24px max(8px,env(safe-area-inset-right)); background:var(--bg); color:var(--ink); font:15px/1.4 system-ui,sans-serif; }
+button, select { font:inherit; color:inherit; min-height:44px; }
+button, select { border:1px solid var(--line); border-radius:8px; background:var(--panel); cursor:pointer; padding:4px 9px; }
+button:hover:not(:disabled), select:hover { border-color:var(--accent); }
+button:active:not(:disabled) { background:var(--wash); color:var(--ink); }
+button:disabled, select:disabled { opacity:.65; cursor:default; }
+:focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
+[aria-pressed="true"], [aria-selected="true"] { background:var(--wash); border-color:var(--accent); box-shadow:inset 0 -2px var(--accent); }
+h1,h2,h3,p { margin:0; }
+h1 { font-size:clamp(1rem,3vw,1.9rem); line-height:1.06; }
+h2 { font-size:1.15rem; }
+h3 { font-size:1rem; }
+.wrap { max-width:1400px; margin:auto; }
+.top,.header-tools,.score { display:flex; align-items:center; }
+.top { justify-content:space-between; gap:8px; min-height:44px; margin-bottom:8px; }
+.grade { color:var(--muted); font-size:.8rem; margin-bottom:2px; }
+.header-tools { flex:none; gap:5px; }
+.score { gap:4px; white-space:nowrap; font-weight:750; font-variant-numeric:tabular-nums; }
+.star-icon { color:var(--star); width:16px; height:16px; fill:currentColor; flex:none; }
+#reset-progress { margin-left:3px; }
+.layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(314px,36%); gap:10px; align-items:stretch; min-width:0; }
+.stage,.mission-card,.guide { min-width:0; border:1px solid var(--line); border-radius:12px; background:var(--panel); }
+.stage { position:relative; display:flex; flex-direction:column; height:clamp(390px,66dvh,600px); overflow:hidden; isolation:isolate; }
+.habitat { position:relative; min-height:0; flex:1 1 0; background:#bcb49d; }
+canvas { width:100%; height:100%; display:block; }
+#charts { height:90px; flex:none; border-top:1px solid var(--line); }
+#confetti { position:absolute; inset:0; pointer-events:none; z-index:3; }
+.hit-grid { position:absolute; inset:0; display:grid; }
+.hit-grid button { padding:0; min-width:0; min-height:0; border:none; background:transparent; border-radius:0; outline-offset:-4px; }
+.hit-grid button:hover:not(:disabled) { background:transparent; }
+.hit-grid button:focus-visible { outline:3px solid #12665d; box-shadow:inset 0 0 0 7px #fffdf5; }
+.stagebar { display:flex; align-items:center; flex-wrap:wrap; gap:3px 8px; padding:4px 8px; font-size:.76rem; line-height:1.2; border-top:1px solid var(--line); font-variant-numeric:tabular-nums; }
+.stagebar span { padding:2px 0; }
+#stage-kind { font-weight:750; color:var(--accent); }
+.mission-card { min-height:0; display:flex; flex-direction:column; gap:8px; padding:9px; overflow:hidden; }
+.mission-tabs { display:grid; grid-template-columns:repeat(4,minmax(44px,.8fr)) minmax(60px,1.3fr); gap:4px; flex:none; }
+.tab { font-size:.77rem; line-height:1.12; min-width:0; padding:3px 1px; }
+#active-panel { display:flex; flex-direction:column; gap:7px; min-width:0; }
+#active-panel > * { flex:none; }
+.mission-q { font-weight:700; line-height:1.22; }
+.opts,.actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.opts.prediction > :first-child { grid-column:1 / -1; }
+.opt { text-align:left; line-height:1.16; }
+.actions button { line-height:1.12; }
+.primary { background:var(--accent); border-color:var(--accent); color:var(--on-accent); font-weight:750; }
+.goal { background:var(--wash); padding:5px 8px; border-radius:6px; }
+.goal,.note,.feedback { font-size:.84rem; }
+.note { color:var(--muted); }
+.controls { display:flex; flex-wrap:wrap; gap:5px 10px; align-items:center; font-size:.86rem; }
+.controls label { display:flex; flex-wrap:wrap; gap:4px; align-items:center; }
+.result { padding:9px; border-left:3px solid var(--accent); background:var(--wash); border-radius:5px; display:grid; gap:8px; }
+.result ul { margin:0; padding-left:20px; }
+.follow { display:grid; gap:5px; }
+.guide { padding:14px; margin-top:12px; display:grid; gap:7px; }
+.guide p { max-width:90ch; }
+#toast { position:fixed; z-index:20; inset:auto auto 12px 50%; transform:translate(-50%,10px); width:max-content; max-width:calc(100% - 24px); opacity:0; pointer-events:none; border-radius:9px; background:var(--ink); color:var(--panel); padding:8px 12px; transition:opacity .15s,transform .15s; }
+#toast.show { opacity:1; transform:translate(-50%,0); }
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@media (max-width:900px) {
+  .layout { grid-template-columns:minmax(0,1fr); }
+  .stage { height:clamp(340px,46dvh,465px); }
+}
+@media (max-width:600px),(max-height:600px) {
+  .grade { display:none; }
+  .top button { font-size:.75rem; }
+  .score { font-size:.82rem; }
+  h1 { font-size:clamp(.87rem,2.5vw,1.28rem); }
+}
+@media (max-width:459px) {
+  .top { gap:4px; }
+  .header-tools,.score { gap:3px; }
+  .top button { padding:3px 5px; max-width:74px; line-height:1.07; }
+  #reset-progress { margin-left:0; }
+}
+@media (orientation:landscape) and (max-height:520px), (orientation:portrait) and (max-width:600px) {
+  .mission-card { padding:6px 7px; gap:5px; }
+  #active-panel { gap:4px; overflow-y:auto; overscroll-behavior:contain; padding:3px; }
+  .mission-q,.opt,.actions button { font-size:.79rem; }
+  .goal,.note,.feedback { font-size:.76rem; }
+}
+@media (orientation:landscape) and (max-height:520px) {
+  .layout { grid-template-columns:minmax(0,1fr) clamp(300px,42vw,350px); height:calc(100dvh - 64px); }
+  .stage,.mission-card { height:100%; }
+  #active-panel { flex:1 1 0; }
+}
+@media (orientation:portrait) and (max-width:600px) {
+  .layout { gap:6px; }
+  .stage { position:sticky; top:0; z-index:4; height:42dvh; max-height:42vh; box-shadow:0 3px 0 var(--bg); }
+  .mission-card { max-height:calc(100dvh - 42dvh - 12px); }
+  #active-panel { flex:1 1 auto; }
+  #charts { height:83px; }
+}
+@media (prefers-reduced-motion:reduce) { #toast { transition:none; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <div><p class="grade">Ciencia y Tecnología · 4.º de secundaria · La evolución de la vida</p><h1>Laboratorio de selección natural</h1></div>
+    <div class="header-tools">
+      <button id="theme-toggle" type="button">Usar tema oscuro</button>
+      <div class="score" aria-live="polite">
+        <svg class="star-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 6.1 6.8 1-4.9 4.8 1.2 6.8-6.1-3.2-6.1 3.2 1.2-6.8-4.9-4.8 6.8-1Z"/></svg>
+        <span id="score" aria-label="0 de 12 estrellas">0 / 12</span>
+        <button id="reset-progress" type="button">Borrar progreso</button>
+      </div>
+    </div>
+  </header>
+  <div class="layout">
+    <section class="stage" aria-label="Escenario del experimento">
+      <div class="habitat">
+        <canvas id="habitat" role="img" aria-label="Tronco con 40 polillas de distintos tonos"></canvas>
+        <div id="targets" class="hit-grid" role="group" aria-label="Polillas: usa las flechas para elegir y pulsa para capturar" hidden></div>
+      </div>
+      <canvas id="charts" role="img" aria-label="Distribución de tonos y promedio por generación"></canvas>
+      <div class="stagebar"><span id="stage-kind"></span><span id="stage-count"></span><span id="stage-time"></span></div>
+      <canvas id="confetti" aria-hidden="true" hidden></canvas>
+    </section>
+    <aside class="mission-card" aria-label="Panel del laboratorio">
+      <div class="mission-tabs" id="mission-tabs" role="tablist" aria-label="Elegir misión o laboratorio libre">
+        <button class="tab" id="tab-0" role="tab" aria-controls="active-panel" aria-label="Misión 1: Camuflaje" data-index="0">Misión 1</button>
+        <button class="tab" id="tab-1" role="tab" aria-controls="active-panel" aria-label="Misión 2: Hollín" data-index="1">Misión 2</button>
+        <button class="tab" id="tab-2" role="tab" aria-controls="active-panel" aria-label="Misión 3: Variación heredable" data-index="2">Misión 3</button>
+        <button class="tab" id="tab-3" role="tab" aria-controls="active-panel" aria-label="Misión 4: Resistencia a antibióticos" data-index="3">Misión 4</button>
+        <button class="tab" id="tab-4" role="tab" aria-controls="active-panel" aria-label="Laboratorio libre" data-index="4">Libre</button>
+      </div>
+      <div id="active-panel" role="tabpanel" aria-labelledby="tab-0"></div>
+    </aside>
+  </div>
+  <section class="guide" aria-labelledby="guide-title">
+    <h2 id="guide-title">Cuaderno de campo</h2>
+    <p>Elige una misión, predice y compara con lo que ves. En el laboratorio libre puedes repetir los ensayos sin ganar estrellas.</p>
+    <p><strong>Modelo, no mediciones:</strong> el tono va de 0 (claro) a 1 (oscuro). Cada generación se representa con 40 individuos y no equivale a un año. El dibujo y las cifras ilustran el modelo, no permiten predecir una población real ni la duración de un tratamiento.</p>
+    <p><strong>Contexto:</strong> Ciencia y Tecnología, 4.º de secundaria (Perú), unidad «La evolución de la vida». Charles Darwin y Alfred Russel Wallace propusieron la selección natural como explicación del cambio en las poblaciones.</p>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+<script>
+'use strict';
+(() => {
+  const SIZE = 40;
+  const SEED = 2026;
+  const CHART_BINS = 5;
+  const GENERATIONS = 10;
+  const TICKS = 360;
+  const STEP_MS = 1000 / 60;
+  const LIGHT = .12;
+  const DARK = .88;
+  const HIGH_RESISTANCE = .8;
+  const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
+
+  function seededRandom(seed) {
+    let state = seed >>> 0;
+    return () => {
+      state = (state + 0x6d2b79f5) >>> 0;
+      let word = Math.imul(state ^ (state >>> 15), state | 1);
+      word ^= word + Math.imul(word ^ (word >>> 7), word | 61);
+      return ((word ^ (word >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function shuffled(values, random) {
+    const result = values.slice();
+    for (let i = result.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [result[i], result[j]] = [result[j], result[i]];
+    }
+    return result;
+  }
+
+  function initialPopulation(variation = true, seed = SEED) {
+    return variation
+      ? shuffled(Array.from({length:SIZE}, (_, i) => (i + .5) / SIZE), seededRandom(seed))
+      : Array(SIZE).fill(LIGHT);
+  }
+
+  function summarize(population) {
+    const histogram = Array(CHART_BINS).fill(0);
+    let sum = 0;
+    for (const value of population) {
+      histogram[Math.min(CHART_BINS - 1, Math.floor(clamp(value) * CHART_BINS))]++;
+      sum += value;
+    }
+    return {mean:population.length ? sum / population.length : null, histogram};
+  }
+
+  function nextGeneration(population, bark, seed, variation = true) {
+    if (!population.length) return [];
+    const random = seededRandom(seed);
+    const background = bark === 'dark' ? DARK : LIGHT;
+    const contrast = color => Math.abs(color - background);
+    const survivors = population.filter(color => random() >= .08 + .87 * contrast(color));
+    // Retry the predation draw if chance leaves no parents: the model keeps a fixed sample.
+    if (!survivors.length) return nextGeneration(population, bark, (seed >>> 0) + 1, variation);
+    return Array.from({length:SIZE}, () => {
+      const parent = survivors[Math.floor(random() * survivors.length)];
+      return variation ? clamp(parent + (random() - .5) * .08) : parent;
+    });
+  }
+
+  function runGenerations(population, bark, seed = SEED, variation = true, count = GENERATIONS) {
+    let current = population.slice();
+    const history = [summarize(current)];
+    for (let i = 1; i <= count; i++) {
+      current = nextGeneration(current, bark, seed + i * 7919, variation);
+      history.push(summarize(current));
+    }
+    return {population:current, ...history.at(-1), history};
+  }
+
+  function bacteriaPopulation(seed = SEED) {
+    return shuffled(Array.from({length:SIZE}, (_, i) => (i + .5) / SIZE), seededRandom(seed));
+  }
+
+  function bacteriaTrial(population, course, fraction, seed = SEED) {
+    const elapsed = clamp(fraction);
+    const interrupted = course === 'early';
+    const threshold = interrupted ? HIGH_RESISTANCE * Math.min(.65, elapsed * 1.3) : elapsed;
+    const cells = population.map(value => value >= threshold ? value : null);
+    if (interrupted && elapsed > .5) {
+      const survivors = cells.filter(value => value !== null);
+      if (survivors.length) {
+        const random = seededRandom(seed);
+        const empty = shuffled(cells.flatMap((value, index) => value === null ? [index] : []), random);
+        const newCells = Math.floor(empty.length * (elapsed - .5) * 2);
+        for (let i = 0; i < newCells; i++) cells[empty[i]] = survivors[Math.floor(random() * survivors.length)];
+      }
+    }
+    const live = cells.filter(value => value !== null);
+    const resistant = live.filter(value => value >= HIGH_RESISTANCE).length;
+    return {cells, total:live.length, resistant, fraction:live.length ? resistant / live.length : 0};
+  }
+
+  window.SelectionLab = Object.freeze({seededRandom, initialPopulation, summarize, nextGeneration, runGenerations, bacteriaPopulation, bacteriaTrial});
+
+  const missions = [
+    {
+      title:'Camuflaje',
+      question:'En un tronco claro, ¿qué polillas sobrevivirán más?',
+      choices:['Las claras','Las oscuras','Todas por igual'],
+      goal:'Juega 6 s como pájaro. Después observa 10 generaciones.',
+      why:'En promedio, las aves detectan menos a las polillas que se confunden con el tronco. Si sobreviven más, dejan más descendientes con tonos parecidos.',
+      follow:'¿Quién «elige» qué polillas sobreviven?',
+      answers:['Nadie: los pájaros comen las que ven','Las polillas deciden qué color tener'],
+      correct:0, followHint:'Piensa en qué hacen las aves cuando buscan alimento.', hint:'Compara el tono de cada polilla con el fondo donde descansa.'
+    },
+    {
+      title:'Troncos cubiertos de hollín',
+      question:'Si el hollín de las fábricas oscurece los troncos, ¿qué pasará con la población?',
+      choices:['Con los años habrá más polillas oscuras','Las polillas se pintarán','No cambiará'],
+      goal:'Usa el tronco oscuro y observa 10 generaciones.',
+      why:'Durante la Revolución Industrial en Inglaterra se hicieron comunes las formas oscuras de la polilla Biston betularia en zonas contaminadas. En el modelo, el fondo oscuro favorece a las polillas oscuras que ya existían; no tiñe a las demás.',
+      follow:'Si el tronco vuelve a aclararse, ¿las polillas nacidas oscuras se aclaran?',
+      answers:['Sí, cambian de color','No: cambia qué tonos son más comunes entre sus descendientes'],
+      correct:1, followHint:'Distingue lo que le pasa a una polilla de lo que les pasa a sus descendientes.', hint:'Sigue varias generaciones: un tono puede hacerse más frecuente sin que una polilla cambie.'
+    },
+    {
+      title:'Variación heredable',
+      question:'¿Una polilla se oscurece porque quiere camuflarse?',
+      choices:['No: los individuos no cambian; cambia la proporción en la población','Sí, se esfuerza y cambia','Sí, si come hollín'],
+      goal:'En el tronco oscuro, haz un ensayo con variación y otro sin variación.',
+      why:'Con variación ya hay polillas de distintos tonos antes de cambiar el fondo. Los descendientes se parecen a sus padres. Sin diferencias heredables, seleccionar quién deja descendencia no cambia el tono: todas siguen siendo claras en este ensayo.',
+      follow:'¿Cuándo está presente la variación del primer ensayo?',
+      answers:['Solo después de cambiar el tronco','Ya está presente antes de cambiar el tronco'],
+      correct:1, followHint:'Fíjate en el primer grupo de polillas, antes de que actúen las aves.', hint:'Mira la generación 0 de cada ensayo y compárala con la última.'
+    },
+    {
+      title:'Resistencia a antibióticos',
+      question:'¿Por qué no debes dejar los antibióticos antes de terminar el tratamiento?',
+      choices:['Sobreviven las bacterias más resistentes y se multiplican','El cuerpo se acostumbra al antibiótico','No pasa nada si ya te sientes bien'],
+      goal:'Completa e interrumpe un tratamiento en dos muestras iguales. Compara cuántas bacterias quedan y qué proporción es muy resistente.',
+      why:'La resistencia es de las bacterias, no del cuerpo. En este modelo, al interrumpir el tratamiento quedan más bacterias y pueden multiplicarse. Con el tratamiento completo, el antibiótico alcanza también a las bacterias más resistentes. Los antibióticos no sirven contra los virus; sigue la pauta indicada por el personal de salud.',
+      follow:'¿Un antibiótico cura una infección causada por un virus?',
+      answers:['No: los antibióticos actúan contra bacterias','Sí, si se completa el tratamiento'],
+      correct:0, followHint:'Distingue entre el organismo de esta muestra y el que pregunta el enunciado.', hint:'Fíjate en qué organismos cambiaron de cantidad, no en el cuerpo.'
+    }
+  ];
+  const $ = id => document.getElementById(id);
+  const tabs = [...$('mission-tabs').querySelectorAll('button')];
+  const panel = $('active-panel');
+  const habitat = $('habitat');
+  const charts = $('charts');
+  const confetti = $('confetti');
+  const targets = $('targets');
+  const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const storageKey = 'eval-selection-lab-v1';
+  const percent = value => pct.format(value).replace('.', ',');
+  const pct = new Intl.NumberFormat('es-PE', {style:'percent', maximumFractionDigits:1});
+  const decimal = new Intl.NumberFormat('es-PE', {minimumFractionDigits:2, maximumFractionDigits:2});
+  const fmt = value => value === null ? '—' : decimal.format(value).replace('.', ',');
+  let progress = {};
+  let theme = '';
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
+    for (const [key, value] of Object.entries(saved)) {
+      if (/^[0-3]$/.test(key) && Number.isInteger(value) && value >= 0 && value <= 7) progress[key] = value;
+    }
+  } catch {}
+  try { theme = localStorage.getItem(storageKey + '-theme') || ''; } catch {}
+  let mission = 0;
+  let prediction = null;
+  let followGuess = null;
+  let followCorrect = false;
+  let prepared = false;
+  let completed = false;
+  let goalNote = '';
+  let bark = 'light';
+  let variation = true;
+  let experiment = 'bird';
+  let course = 'full';
+  let trials = {};
+  let population = [];
+  let history = [];
+  let field = [];
+  let bacterial = null;
+  let eaten = 0;
+  let caughtLight = 0;
+  let caughtDark = 0;
+  let restartedSample = false;
+  let event = null;
+  let celebration = null;
+  let pecks = [];
+  let animation = 0;
+  let tick = 0;
+  let columns = 10;
+  let rows = 4;
+  let targetIndex = 0;
+  let toastTimer = 0;
+  let resetTimer = 0;
+
+  function saveProgress() {
+    try { localStorage.setItem(storageKey, JSON.stringify(progress)); } catch {}
+  }
+
+  function updateHeader() {
+    const total = Object.values(progress).reduce((sum, mask) => sum + (mask & 1) + ((mask >> 1) & 1) + ((mask >> 2) & 1), 0);
+    $('score').textContent = total + ' / 12';
+    $('score').setAttribute('aria-label', total + ' de 12 estrellas');
+    tabs.forEach((button, index) => {
+      button.tabIndex = mission === index ? 0 : -1;
+      button.setAttribute('aria-selected', String(mission === index));
+      if (index < 4) {
+        const count = [1,2,4].filter(bit => (progress[index] || 0) & bit).length;
+        button.textContent = 'Misión ' + (index + 1) + (count ? ' · ' + count + '★' : '');
+        button.setAttribute('aria-label', 'Misión ' + (index + 1) + ': ' + missions[index].title + ', ' + count + ' de 3 estrellas');
+      }
+    });
+    panel.setAttribute('aria-labelledby', 'tab-' + mission);
+  }
+
+  function updateTheme() {
+    if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+    else delete document.documentElement.dataset.theme;
+    const dark = theme === 'dark' || (!theme && systemTheme.matches);
+    $('theme-toggle').textContent = dark ? 'Usar tema claro' : 'Usar tema oscuro';
+    draw();
+  }
+
+  function toast(message) {
+    clearTimeout(toastTimer);
+    $('toast').textContent = message;
+    $('toast').classList.add('show');
+    toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2500);
+  }
+
+  function isBacteria() { return (mission === 4 && experiment === 'bacteria') || mission === 3; }
+
+  function resetScene() {
+    pecks = [];
+    event = null;
+    tick = 0;
+    eaten = 0;
+    caughtLight = 0;
+    caughtDark = 0;
+    restartedSample = false;
+    population = isBacteria() ? bacteriaPopulation() : initialPopulation(variation);
+    field = population.slice();
+    history = isBacteria() ? [] : [summarize(population)];
+    bacterial = isBacteria() ? bacteriaTrial(population, course, 0) : null;
+    targets.hidden = true;
+  }
+
+  function selectMission(index, moveFocus = false) {
+    mission = index;
+    prediction = followGuess = null;
+    followCorrect = prepared = completed = false;
+    goalNote = '';
+    bark = index === 2 ? 'dark' : 'light';
+    variation = true;
+    experiment = index === 0 ? 'bird' : 'moths';
+    course = 'full';
+    trials = {};
+    celebration = null;
+    confetti.hidden = true;
+    resetScene();
+    updateHeader();
+    panel.scrollTop = 0;
+    render();
+    readout();
+    draw();
+    if (moveFocus) tabs[index].focus();
+  }
+
+  function option(label, value, selected) {
+    return '<option value="' + value + '"' + (selected === value ? ' selected' : '') + '>' + label + '</option>';
+  }
+
+  function control(name, label, choices, selected) {
+    return '<label>' + label + ' <select id="' + name + '"' + (event ? ' disabled' : '') + '>' +
+      choices.map(([text,value]) => option(text,value,selected)).join('') + '</select></label>';
+  }
+
+  function renderControls() {
+    let html = '';
+    if (mission === 4) html += control('experiment', 'Experimento', [['Polillas','moths'],['Juega a ser el pájaro','bird'],['Bacterias','bacteria']], experiment);
+    if (mission === 1 || (mission === 4 && !isBacteria())) html += control('bark', 'Tronco', [['Claro con líquenes','light'],['Oscuro con hollín','dark']], bark);
+    if (mission === 2 || (mission === 4 && !isBacteria())) html += control('variation', 'Herencia', [['Con variación','yes'],['Sin variación','no']], variation ? 'yes' : 'no');
+    if (isBacteria()) html += control('course', 'Tratamiento', [['Completo','full'],['Interrumpido','early']], course);
+    return html ? '<div class="controls">' + html + '</div>' : '';
+  }
+
+  function choiceButton(label, group, value, selected, disabled) {
+    return '<button type="button" class="opt" data-action="' + group + '" data-choice="' + value +
+      '" aria-pressed="' + String(selected === value) + '"' + (disabled ? ' disabled' : '') + '>' + label + '</button>';
+  }
+
+  function trialSummary() {
+    const lines = [];
+    if (mission === 2) {
+      for (const [id,label] of [['with','Con variación'],['without','Sin variación']]) {
+        if (trials[id]) lines.push(label + ': promedio de ' + fmt(trials[id].first) + ' a ' + fmt(trials[id].last));
+      }
+    } else if (isBacteria()) {
+      for (const [id,label] of [['full','Completo'],['early','Interrumpido']]) {
+        const trial = trials[id];
+        if (trial) lines.push(label + ': quedan ' + trial.total + '; ' + trial.resistant + ' muy resistentes (' + percent(trial.fraction) + ')');
+      }
+    } else if (trials.moths) {
+      const trial = trials.moths;
+      if (experiment === 'bird') lines.push('Capturaste ' + eaten + ': ' + caughtLight + ' claras y ' + caughtDark + ' oscuras.' +
+        (restartedSample ? ' Como no quedaron polillas, las generaciones parten de una muestra nueva.' : ' Las generaciones parten de las polillas que quedaron.'));
+      lines.push('Tono promedio de ' + fmt(trial.first) + ' a ' + fmt(trial.last) + ' (generación 10).');
+    }
+    return lines.length ? '<ul>' + lines.map(line => '<li>' + line + '</li>').join('') + '</ul>' : '';
+  }
+
+  function comparePrediction() {
+    if (prediction === 0) return 'Tu predicción coincide con lo que explica el modelo.';
+    return 'El modelo mostró otra cosa: así se aprende.';
+  }
+
+  function detail() {
+    if (isBacteria()) return 'Modelo simplificado: el borde naranja marca resistencia alta (0,80 o más). El reloj muestra la duración del dibujo, no tiempo clínico.';
+    return 'El color de las alas es heredado. El experimento conserva una muestra de 40 en cada nueva generación. Las generaciones se muestran como un dibujo, no en tiempo real.';
+  }
+
+  function goal() {
+    if (goalNote) return goalNote;
+    if (event?.kind === 'bird') return 'Meta: captura polillas. Después comienzan las 10 generaciones.';
+    if (event?.kind === 'moths') return 'Meta: observa las generaciones. Van ' + (history.length - 1) + ' de 10.';
+    if (event?.kind === 'bacteria') return 'Meta: observa cuántas bacterias quedan.';
+    if (mission === 4) return 'Elige un experimento y prueba qué cambia al repetirlo.';
+    if (completed) return 'Meta cumplida. Compara el resultado con tu predicción.';
+    if (mission === 2 && Object.keys(trials).length) return '1 de 2 ensayos. Cambia la opción de herencia y vuelve a probar.';
+    if (mission === 3 && Object.keys(trials).length) return '1 de 2 ensayos. Cambia el tratamiento y vuelve a probar.';
+    return (prepared ? 'Experimento preparado. ' : 'Meta: ') + missions[mission].goal;
+  }
+
+  function render(focusQuery) {
+    const item = missions[mission];
+    const ready = mission !== 4;
+    const startLabel = event ? 'En curso…' : isBacteria() ? 'Iniciar tratamiento' : experiment === 'bird' ? 'Juega a ser el pájaro' : 'Iniciar generaciones';
+    const gate = event ? 'El experimento está en marcha.' : ready && prediction === null ? 'Elige una predicción para comenzar.' :
+      mission === 1 && bark !== 'dark' ? 'Para esta misión, elige el tronco oscuro o toca «Preparar experimento».' : '';
+    const result = trialSummary();
+    panel.innerHTML =
+      '<h2 class="mission-q" id="question">' + (ready ? item.question : 'Laboratorio libre') + '</h2>' +
+      (ready ? '<div class="opts prediction" role="group" aria-labelledby="question">' +
+        item.choices.map((text,i) => choiceButton(text,'predict',i,prediction,Boolean(event) || Object.keys(trials).length > 0)).join('') + '</div>' : '') +
+      '<div class="actions"><button type="button" data-action="prepare"' + (event ? ' disabled' : '') + '>Preparar experimento</button>' +
+        '<button type="button" class="primary" data-action="start"' + (event ? ' disabled aria-describedby="gate"' : '') + '>' + startLabel + '</button></div>' +
+      '<p class="note" id="gate"' + (gate ? '' : ' hidden') + '>' + gate + '</p>' +
+      renderControls() + '<p class="goal" id="goal" role="status">' + goal() + '</p>' +
+      (result ? '<section class="result" aria-label="Resultados">' + result +
+        (completed && ready ? '<p>' + item.why + '</p><p class="feedback">' + comparePrediction() + '</p>' +
+          (prediction === 0 ? '' : '<p class="note">' + item.hint + '</p>') +
+          '<div class="follow" role="group" aria-labelledby="follow-label"><h3 id="follow-label">' + item.follow + '</h3>' +
+          item.answers.map((text,i) => choiceButton(text,'follow',i,followGuess,false)).join('') +
+          '<p class="feedback" role="status">' + (followGuess === null ? '' : followCorrect ? '¡Correcto! Ganaste la estrella de la pregunta.' : item.followHint + ' Puedes intentarlo otra vez.') + '</p></div>' : '') + '</section>' : '') +
+      '<p class="note">' + detail() + '</p>';
+    if (focusQuery) panel.querySelector(focusQuery)?.focus({preventScroll:true});
+  }
+
+  function begin(kind) {
+    event = {kind, start:null};
+    tick = 0;
+    goalNote = '';
+    if (kind === 'bird') {
+      targetIndex = 0;
+      targets.hidden = false;
+      refreshTargets();
+    }
+    readout();
+    draw();
+    queueFrame();
+  }
+
+  function start() {
+    if (mission !== 4 && prediction === null) {
+      goalNote = 'Elige una predicción primero. Luego vuelve a iniciar.';
+      render('[data-action="predict"]');
+      return;
+    }
+    if (mission === 1 && bark !== 'dark') {
+      goalNote = 'Cambia a tronco oscuro para observar el efecto del hollín.';
+      render('#bark');
+      return;
+    }
+    if (completed) {
+      trials = {};
+      completed = followCorrect = false;
+      followGuess = null;
+    }
+    resetScene();
+    begin(isBacteria() ? 'bacteria' : experiment === 'bird' ? 'bird' : 'moths');
+    render();
+    if (event.kind === 'bird') targets.querySelector('button')?.focus({preventScroll:true});
+  }
+
+  function finish(kind) {
+    if (kind === 'bird') {
+      const remaining = field.filter(value => value !== null);
+      restartedSample = !remaining.length;
+      population = restartedSample ? initialPopulation(variation) : remaining;
+      if (restartedSample) field = population.slice();
+      history = [summarize(population)];
+      const hadFocus = targets.contains(document.activeElement);
+      targets.hidden = true;
+      begin('moths');
+      render();
+      if (hadFocus) tabs[mission].focus({preventScroll:true});
+      return;
+    }
+    if (kind === 'bacteria') trials[course] = bacterial;
+    else {
+      const key = mission === 2 ? (variation ? 'with' : 'without') : 'moths';
+      trials[key] = {first:history[0].mean,last:history.at(-1).mean};
+    }
+    event = null;
+    const allDone = mission === 2 ? trials.with && trials.without : mission === 3 ? trials.full && trials.early : true;
+    completed = Boolean(allDone);
+    if (completed && mission < 4) {
+      progress[mission] = (progress[mission] || 0) | 1 | (prediction === 0 ? 2 : 0);
+      saveProgress();
+      updateHeader();
+      toast('¡Misión cumplida! ' + missions[mission].title);
+      if (!reducedMotion.matches) {
+        celebration = {start:null};
+        confetti.hidden = false;
+      }
+    } else if (completed) toast('Ensayo terminado');
+    render();
+    readout();
+    draw();
+  }
+
+  function advance(step) {
+    if (event.kind === 'moths' && step % (TICKS / GENERATIONS) === 0) {
+      const generation = history.length;
+      population = nextGeneration(population, bark, SEED + generation * 7919, variation);
+      field = population.slice();
+      history.push(summarize(population));
+      const line = $('goal');
+      if (line) line.textContent = 'Meta: observa las generaciones. Van ' + generation + ' de 10.';
+    }
+    if (event.kind === 'bacteria') {
+      bacterial = bacteriaTrial(population, course, step / TICKS);
+      field = bacterial.cells;
+    }
+  }
+
+  function queueFrame() {
+    if (!animation) animation = requestAnimationFrame(frame);
+  }
+
+  function frame(now) {
+    animation = 0;
+    if (event) {
+      if (event.start === null) event.start = now;
+      const expectedTick = Math.min(TICKS, Math.floor((now - event.start) / STEP_MS));
+      while (tick < expectedTick) advance(++tick);
+      pecks = pecks.filter(peck => tick - peck.tick < 16);
+      readout();
+      draw();
+      if (tick === TICKS) finish(event.kind);
+    }
+    if (celebration) {
+      if (celebration.start === null) celebration.start = now;
+      const elapsed = Math.floor((now - celebration.start) / STEP_MS);
+      if (elapsed >= 60 || reducedMotion.matches) {
+        celebration = null;
+        confetti.hidden = true;
+      } else drawConfetti(elapsed / 60);
+    }
+    if (event || celebration) queueFrame();
+  }
+
+  function surface(canvas) {
+    const {width, height} = canvas.getBoundingClientRect();
+    const scale = window.devicePixelRatio || 1;
+    const pixelsWide = Math.max(1, Math.round(width * scale));
+    const pixelsHigh = Math.max(1, Math.round(height * scale));
+    if (canvas.width !== pixelsWide) canvas.width = pixelsWide;
+    if (canvas.height !== pixelsHigh) canvas.height = pixelsHigh;
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(pixelsWide / (width || 1), 0, 0, pixelsHigh / (height || 1), 0, 0);
+    return {ctx,w:width,h:height};
+  }
+
+  function mothTone(value) {
+    const channel = (clear, dark) => Math.round(clear + (dark - clear) * value);
+    return 'rgb(' + [channel(246,44),channel(236,42),channel(207,43)].join(' ') + ')';
+  }
+
+  function moth(ctx, x, y, size, tilt, value) {
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(tilt);
+    ctx.scale(size / 40, size / 40);
+    ctx.fillStyle = mothTone(value);
+    ctx.strokeStyle = 'rgba(42,40,33,.58)';
+    ctx.lineWidth = 1.05;
+    for (const side of [-1,1]) {
+      ctx.save();
+      ctx.scale(side,1);
+      ctx.beginPath();
+      ctx.moveTo(0,-5);
+      ctx.bezierCurveTo(7,-15,17,-14,19,-5);
+      ctx.bezierCurveTo(21,1,14,12,6,10);
+      ctx.quadraticCurveTo(2,8,0,5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(3,0);
+      ctx.quadraticCurveTo(13,-1,16,2);
+      ctx.moveTo(1,-6);
+      ctx.quadraticCurveTo(2,-12,6,-14);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.fillStyle = value < .55 ? '#53493b' : '#bbb29c';
+    ctx.beginPath();
+    ctx.ellipse(0,0,1.8,8,0,0,Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function ground(ctx, w, h, cells) {
+    const random = seededRandom(390);
+    if (cells) {
+      ctx.fillStyle = '#302747';
+      ctx.fillRect(0,0,w,h);
+      for (let i = 0; i < 120; i++) {
+        ctx.fillStyle = i % 2 ? '#48395d' : '#3c3152';
+        ctx.beginPath();
+        ctx.arc(random() * w,random() * h,1 + random() * 2.8,0,Math.PI * 2);
+        ctx.fill();
+      }
+      return;
+    }
+    const darkBark = bark === 'dark';
+    ctx.fillStyle = darkBark ? '#44413f' : '#ded5bb';
+    ctx.fillRect(0,0,w,h);
+    // Fixed grain: resize redraws the same bark, not a flickering random background.
+    for (let i = 0; i < 100; i++) {
+      const x = random() * w;
+      const y = (random() * 1.2 - .2) * h;
+      const drift = (random() - .5) * 13;
+      const end = y + h * (.2 + random() * .8);
+      ctx.strokeStyle = darkBark ? (i % 3 ? '#3c3b3c' : '#565554') : (i % 3 ? '#c3baa0' : '#e4dbc1');
+      ctx.lineWidth = 1 + random() * 4;
+      ctx.beginPath();
+      ctx.moveTo(x,y);
+      ctx.bezierCurveTo(x + drift,(y * 2 + end) / 3,x - drift,(y + end * 2) / 3,x + drift / 2,end);
+      ctx.stroke();
+    }
+    if (!darkBark) {
+      for (let i = 0; i < 30; i++) {
+        const x = random() * w;
+        const y = random() * h;
+        for (let j = 0; j < 5; j++) {
+          ctx.fillStyle = ['#c4c9a4','#b7bf99','#d1cfaa'][j % 3];
+          ctx.beginPath();
+          ctx.ellipse(x + (random() - .5) * 26,y + (random() - .5) * 28,2 + random() * 9,2 + random() * 7,random(),0,Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+  }
+
+  function drawPeck(ctx, x, y, size, age) {
+    ctx.save();
+    ctx.translate(x,y - Math.sin(age * Math.PI) * 6);
+    ctx.scale(size / 40,size / 40);
+    ctx.globalAlpha = 1 - age;
+    ctx.fillStyle = '#1f2426';
+    ctx.strokeStyle = '#ffefd1';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-17,7);
+    ctx.lineTo(-9,-4);
+    ctx.quadraticCurveTo(1,-12,8,-4);
+    ctx.quadraticCurveTo(14,-8,16,-1);
+    ctx.lineTo(20,2);
+    ctx.lineTo(14,4);
+    ctx.quadraticCurveTo(9,14,-7,8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawHabitat() {
+    const {ctx,w,h} = surface(habitat);
+    if (!w || !h) return;
+    const cells = isBacteria();
+    ground(ctx,w,h,cells);
+    const oldColumns = columns;
+    columns = w >= 440 ? 10 : 8;
+    rows = Math.ceil(SIZE / columns);
+    if (oldColumns !== columns || !targets.style.gridTemplateColumns) {
+      targets.style.gridTemplateColumns = 'repeat(' + columns + ',minmax(0,1fr))';
+      targets.style.gridTemplateRows = 'repeat(' + rows + ',minmax(0,1fr))';
+    }
+    const dx = w / columns;
+    const dy = h / rows;
+    const size = Math.min(60,dx * .86,dy * .91);
+    const center = index => [((index % columns) + .5) * dx,(Math.floor(index / columns) + .5) * dy];
+    for (let index = 0; index < field.length; index++) {
+      const value = field[index];
+      if (value === null) continue;
+      const [x,y] = center(index);
+      const tilt = ((index * 13) % 11 - 5) * .069;
+      if (!cells) {
+        moth(ctx,x,y,size,tilt,value);
+        continue;
+      }
+      ctx.fillStyle = '#c2a8ec';
+      ctx.strokeStyle = value >= HIGH_RESISTANCE ? '#ffad56' : '#81729d';
+      ctx.lineWidth = value >= HIGH_RESISTANCE ? 3 : 1;
+      ctx.beginPath();
+      ctx.ellipse(x,y,size * .38,size * .24,tilt,0,Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = '#654c8b';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x - size * .14,y);
+      ctx.quadraticCurveTo(x - 2,y - 6,x + size * .15,y + 2);
+      ctx.stroke();
+    }
+    if (!reducedMotion.matches) for (const peck of pecks) drawPeck(ctx,...center(peck.index),size,(tick - peck.tick) / 16);
+  }
+
+  function drawCharts() {
+    const {ctx,w,h} = surface(charts);
+    if (!w || !h) return;
+    const css = getComputedStyle(document.documentElement);
+    const token = name => css.getPropertyValue(name).trim();
+    const ink = token('--ink');
+    const muted = token('--muted');
+    const line = token('--line');
+    const teal = token('--accent');
+    ctx.fillStyle = token('--panel');
+    ctx.fillRect(0,0,w,h);
+    const font = clamp(Math.floor(w / 35),11,14);
+    const half = Math.floor(w / 2);
+    const upper = font + 11;
+    const base = h - font - 9;
+    const height = Math.max(9,base - upper);
+    const print = (string,x,y,align = 'left',color = ink) => {
+      ctx.font = font + 'px system-ui,sans-serif';
+      ctx.textAlign = align;
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = color;
+      ctx.fillText(string,x,y);
+    };
+    const rule = (x1,y1,x2,y2,color = line) => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x1,y1);
+      ctx.lineTo(x2,y2);
+      ctx.stroke();
+    };
+    rule(half,5,half,h - 5);
+    if (isBacteria()) {
+      const {total,resistant} = bacterial;
+      const width = half - 20;
+      print('Bacterias vivas',10,10);
+      print('Muy resistentes',half + 10,10);
+      for (const [side,count,color] of [[0,total,'#a98acc'],[half,resistant,'#e79643']]) {
+        const ratio = side ? (total ? resistant / total : 0) : total / SIZE;
+        ctx.strokeStyle = line;
+        ctx.strokeRect(side + 10,upper,width,height);
+        ctx.fillStyle = color;
+        ctx.fillRect(side + 10,upper,width * ratio,height);
+        print(side ? count + ' de ' + total + ' · ' + percent(ratio) : count + ' de ' + SIZE + ' iniciales',side + 10,h - 8,'left',muted);
+      }
+      charts.setAttribute('aria-label', total + ' bacterias vivas; ' + resistant + ' muy resistentes.');
+      return;
+    }
+    const summary = event?.kind === 'bird' ? summarize(field.filter(value => value !== null)) : history.at(-1);
+    const histogram = summary.histogram;
+    const histLeft = 10;
+    const histRight = half - 10;
+    const barWidth = (histRight - histLeft) / CHART_BINS;
+    print('Polillas por tono',histLeft,10);
+    rule(histLeft,base,histRight,base);
+    histogram.forEach((count,i) => {
+      const x = histLeft + i * barWidth + barWidth / 2;
+      const barHeight = Math.max(0,(height - font) * count / SIZE);
+      ctx.fillStyle = mothTone((i + .5) / CHART_BINS);
+      if (barHeight) {
+        ctx.fillRect(x - barWidth * .35,base - barHeight,barWidth * .7,barHeight);
+        ctx.strokeStyle = muted;
+        ctx.strokeRect(x - barWidth * .35,base - barHeight,barWidth * .7,barHeight);
+      }
+      print(String(count),x,base - barHeight - font / 2 - 2);
+    });
+    print('Claro',histLeft,h - 8,'left',muted);
+    print('Oscuro',histRight,h - 8,'right',muted);
+    const plotLeft = half + 27;
+    const plotRight = w - 12;
+    const px = index => plotLeft + (plotRight - plotLeft) * index / GENERATIONS;
+    const py = mean => base - height * mean;
+    print(w < 360 ? 'Tono promedio' : 'Tono promedio por generación',half + 9,10);
+    for (const value of [1, .5, 0]) rule(plotLeft,py(value),plotRight,py(value));
+    print('1',plotLeft - 8,py(1),'right',muted);
+    print('0',plotLeft - 8,py(0),'right',muted);
+    print('Gen. 0',plotLeft,h - 8,'left',muted);
+    print('10',plotRight,h - 8,'right',muted);
+    const series = event?.kind === 'bird' ? [summary] : history;
+    ctx.strokeStyle = teal;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    series.forEach(({mean},i) => {
+      if (mean === null) return;
+      if (i === 0) ctx.moveTo(px(i),py(mean)); else ctx.lineTo(px(i),py(mean));
+    });
+    ctx.stroke();
+    ctx.fillStyle = teal;
+    for (const [i,{mean}] of series.entries()) {
+      if (mean === null) continue;
+      ctx.beginPath();
+      ctx.arc(px(i),py(mean),i === series.length - 1 ? 3 : 1.6,0,Math.PI * 2);
+      ctx.fill();
+    }
+    charts.setAttribute('aria-label','Polillas por tono, de claro a oscuro: ' + histogram.join(', ') +
+      '. Tono promedio: ' + fmt(summary.mean) + '. Generación ' + (history.length - 1) + '.');
+  }
+
+  function drawConfetti(time) {
+    const {ctx,w,h} = surface(confetti);
+    ctx.clearRect(0,0,w,h);
+    const random = seededRandom(77);
+    for (let i = 0; i < 42; i++) {
+      const x = random() * w;
+      const speed = random() * .8 + .45;
+      ctx.fillStyle = ['#1a8b77','#f5b55f','#e5efd4','#825bb7'][i % 4];
+      ctx.globalAlpha = 1 - time;
+      ctx.fillRect(x + Math.sin(i + time * 4) * time * 18,h * (time * speed - .12),4,7);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function draw() { drawHabitat(); drawCharts(); }
+
+  function readout() {
+    if (isBacteria()) {
+      $('stage-kind').textContent = 'Bacterias';
+      $('stage-count').textContent = bacterial.total + ' vivas';
+      habitat.setAttribute('aria-label','Muestra de bacterias: ' + bacterial.total + ' vivas, ' + bacterial.resistant + ' muy resistentes.');
+    } else {
+      const living = field.filter(value => value !== null).length;
+      $('stage-kind').textContent = bark === 'dark' ? 'Tronco oscuro' : 'Tronco claro';
+      $('stage-count').textContent = event?.kind === 'bird' ? 'Capturadas: ' + eaten + ' de 40' : 'Gen. ' + (history.length - 1) + ' / 10 · ' + living + ' polillas';
+      habitat.setAttribute('aria-label',$('stage-kind').textContent + ' con ' + living + ' polillas.');
+    }
+    $('stage-time').textContent = event ? Math.max(0,Math.ceil((TICKS - tick) / 60)) + ' s' : '';
+  }
+
+  function refreshTargets() {
+    [...targets.children].forEach((button,index) => {
+      const value = field[index];
+      button.disabled = value === null;
+      button.tabIndex = value !== null && targetIndex === index ? 0 : -1;
+      if (value !== null) button.setAttribute('aria-label','Capturar polilla ' + (index + 1) + ', tono ' + fmt(value));
+    });
+  }
+
+  function capture(button) {
+    if (event?.kind !== 'bird') return;
+    const index = Number(button.dataset.moth);
+    if (field[index] === null) return;
+    if (field[index] < .5) caughtLight++; else caughtDark++;
+    field[index] = null;
+    eaten++;
+    const hadFocus = document.activeElement === button;
+    const next = field.findIndex((value,i) => i > index && value !== null);
+    targetIndex = next < 0 ? field.findIndex(value => value !== null) : next;
+    if (!reducedMotion.matches) pecks.push({index,tick});
+    refreshTargets();
+    if (hadFocus && targetIndex >= 0) targets.children[targetIndex].focus({preventScroll:true});
+    readout();
+    draw();
+  }
+
+  tabs.forEach((button,index) => {
+    button.addEventListener('click',() => selectMission(index));
+    button.addEventListener('keydown',e => {
+      const next = {ArrowLeft:(index + 4) % 5,ArrowRight:(index + 1) % 5,Home:0,End:4}[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      selectMission(next,true);
+    });
+  });
+
+  for (let i = 0; i < SIZE; i++) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.moth = i;
+    button.addEventListener('click',() => capture(button));
+    button.addEventListener('keydown',e => {
+      const step = {ArrowLeft:-1,ArrowRight:1,ArrowUp:-columns,ArrowDown:columns}[e.key];
+      if (!step) return;
+      e.preventDefault();
+      const index = Number(button.dataset.moth);
+      for (let next = index + step; next >= 0 && next < SIZE; next += step) {
+        if (field[next] === null) continue;
+        targetIndex = next;
+        refreshTargets();
+        targets.children[next].focus({preventScroll:true});
+        break;
+      }
+    });
+    targets.append(button);
+  }
+
+  panel.addEventListener('click',e => {
+    const button = e.target.closest('button[data-action]');
+    if (!button || event) return;
+    const action = button.dataset.action;
+    const choice = button.hasAttribute('data-choice') ? Number(button.dataset.choice) : null;
+    if (action === 'predict') {
+      prediction = choice;
+      goalNote = '';
+      render('[data-action="predict"][data-choice="' + choice + '"]');
+    } else if (action === 'prepare') {
+      if (completed) {
+        trials = {};
+        prediction = followGuess = null;
+        completed = followCorrect = false;
+      }
+      if (mission === 1) bark = 'dark';
+      if (mission === 2) variation = !trials.with || Boolean(trials.without);
+      if (mission === 3) course = !trials.full || trials.early ? 'full' : 'early';
+      resetScene();
+      prepared = true;
+      goalNote = 'Listo. ' + (mission < 4 ? missions[mission].goal : 'Ya puedes iniciar el ensayo elegido.');
+      render('[data-action="prepare"]');
+      readout();
+      draw();
+    } else if (action === 'start') start();
+    else if (action === 'follow') {
+      followGuess = choice;
+      followCorrect = choice === missions[mission].correct;
+      if (followCorrect) {
+        progress[mission] = (progress[mission] || 0) | 4;
+        saveProgress();
+        updateHeader();
+      }
+      render('[data-action="follow"][data-choice="' + choice + '"]');
+    }
+  });
+
+  panel.addEventListener('change',e => {
+    if (event) return;
+    const {id,value} = e.target;
+    if (id === 'bark') bark = value;
+    else if (id === 'variation') variation = value === 'yes';
+    else if (id === 'course') course = value;
+    else if (id === 'experiment') experiment = value;
+    else return;
+    if (mission === 4) { trials = {}; completed = false; }
+    goalNote = '';
+    resetScene();
+    render('#' + id);
+    readout();
+    draw();
+  });
+
+  $('theme-toggle').addEventListener('click',() => {
+    theme = theme === 'dark' || (!theme && systemTheme.matches) ? 'light' : 'dark';
+    try { localStorage.setItem(storageKey + '-theme',theme); } catch {}
+    updateTheme();
+  });
+  systemTheme.addEventListener('change',updateTheme);
+  reducedMotion.addEventListener('change',draw);
+
+  $('reset-progress').addEventListener('click',() => {
+    const button = $('reset-progress');
+    if (!resetTimer) {
+      button.textContent = '¿Seguro? Toca otra vez';
+      resetTimer = setTimeout(() => {
+        button.textContent = 'Borrar progreso';
+        resetTimer = 0;
+      },3000);
+      return;
+    }
+    clearTimeout(resetTimer);
+    resetTimer = 0;
+    progress = {};
+    saveProgress();
+    button.textContent = 'Borrar progreso';
+    selectMission(0);
+    toast('Progreso borrado');
+  });
+
+  selectMission(0);
+  updateTheme();
+  const resize = new ResizeObserver(draw);
+  resize.observe(habitat);
+  resize.observe(charts);
+})();
+</script>
+</body>
+</html>

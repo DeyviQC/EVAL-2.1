@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import type { Course } from './courses.js';
 import type { StudentDashboard, StudentDashboardCourse, UpcomingActivity } from './student-dashboard.js';
+import { formatPersonName, givenName } from './display-format.js';
 
 type Filter = 'all' | 'pending' | 'favorites';
 type Order = 'recent' | 'az' | 'due';
@@ -203,8 +204,9 @@ export function StudentCourseCatalog({
   return (
     <div className="eval-student-courses space-y-7 text-text">
       <header className="border-b border-border pb-3">
-        <p className="text-xs font-bold uppercase tracking-widest text-primary">Tus cursos · EVAL</p>
-        <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">Hola, {name.trim().split(/\s+/)[0]}</h2>
+        <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+          Hola, {givenName(name) || 'estudiante'}
+        </h2>
         <p className="mt-2 text-sm text-text-muted">
           {dueWeek !== null && dueWeek > 0
             ? `${dueWeek} ${dueWeek === 1 ? 'tarea vence' : 'tareas vencen'} esta semana.`
@@ -411,7 +413,7 @@ function StudentCourseTile({
                   .join('')
                   .toUpperCase()}
               </span>
-              {item.teacher}
+              {formatPersonName(item.teacher)}
             </span>
           )}
           {state && state !== 'active' && (

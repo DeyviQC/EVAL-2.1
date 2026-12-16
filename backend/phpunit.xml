@@ -22,6 +22,7 @@
             <file>tests/Unit/Runtime/ProxyClientAddressTest.php</file>
             <file>tests/Unit/Runtime/CloudflareAccessTest.php</file>
             <file>tests/Unit/Runtime/ExternalTeacherGateTest.php</file>
+            <file>tests/Unit/Runtime/SchoolCardTest.php</file>
         </testsuite>
     </testsuites>
 </phpunit>

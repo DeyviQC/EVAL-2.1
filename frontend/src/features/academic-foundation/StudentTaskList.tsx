@@ -22,6 +22,8 @@ import {
 import type { StudentTask, StudentTasks } from './student-tasks.js';
 import type { Activity } from './activities.js';
 import { ActivityAttachmentsList } from './ActivityAttachments.js';
+import { todayInLima } from './form-gates.js';
+import { formatPersonName } from './display-format.js';
 
 const control =
   'min-h-11 md:min-h-12 rounded-xl px-3.5 md:px-4 text-xs md:text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
@@ -67,16 +69,15 @@ function taskStatus(task: StudentTask): 'pending' | 'delivered' | 'graded' {
   return 'pending';
 }
 
-function relativeDate(task: StudentTask) {
+export function relativeDate(task: StudentTask, now = new Date()) {
   const due = task.due_on;
   if (!due) return { text: 'Sin fecha límite', tone: 'muted' as const };
-  const today = new Date().toISOString().slice(0, 10);
+  // Due dates are school calendar days, so «today» is the Lima day, not the UTC one.
+  const today = todayInLima(now);
   if (due < today) return { text: `Venció ${formatDay(due)}`, tone: 'danger' as const };
   if (due === today) return { text: 'Vence hoy', tone: 'warning' as const };
-  const tomorrow = new Date();
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  if (due === tomorrow.toISOString().slice(0, 10)) return { text: 'Vence mañana', tone: 'warning' as const };
-  const days = daysUntil(due);
+  const days = daysBetween(today, due);
+  if (days === 1) return { text: 'Vence mañana', tone: 'warning' as const };
   return {
     text: `Vence en ${days} días · ${formatDay(due)}`,
     tone: days <= 3 ? ('warning' as const) : ('muted' as const),
@@ -89,11 +90,12 @@ function formatDay(due: string) {
   );
 }
 
-function daysUntil(due: string) {
-  const start = new Date().setHours(0, 0, 0, 0);
-  const end = new Date(`${due}T00:00:00Z`).getTime();
-  return Math.max(1, Math.round((end - start) / (1000 * 60 * 60 * 24)));
+function daysBetween(from: string, to: string) {
+  const day = 1000 * 60 * 60 * 24;
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / day);
 }
+
+export type TaskFilter = 'all' | 'pending' | 'delivered' | 'graded' | 'overdue';
 
 const statusFilters = [
   ['all', 'Todas'],
@@ -122,14 +124,16 @@ export function StudentTaskList({
   error,
   onRetry,
   onOpen,
+  initialFilter = 'all',
 }: {
   data: StudentTasks | null;
   loading: boolean;
   error: boolean;
   onRetry: () => void;
   onOpen: (task: StudentTask) => void;
+  initialFilter?: TaskFilter;
 }) {
-  const [filter, setFilter] = useState<'all' | 'pending' | 'delivered' | 'graded' | 'overdue'>('all');
+  const [filter, setFilter] = useState<TaskFilter>(initialFilter);
   const [course, setCourse] = useState<string>('all');
   const [order, setOrder] = useState<'urgency' | 'course' | 'recent'>('urgency');
   const [expanded, setExpanded] = useState<Set<string>>(new Set(groups.map((g) => g.key)));
@@ -204,7 +208,6 @@ export function StudentTaskList({
   return (
     <div className="space-y-6">
       <header className="border-b border-border pb-3">
-        <p className="text-xs font-bold uppercase tracking-widest text-primary">Tareas</p>
         <h2 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Tus tareas</h2>
         <p className="mt-1 text-sm text-text-muted">
           {data?.overview.pending === 0
@@ -312,7 +315,7 @@ export function StudentTaskList({
                   }
                   aria-expanded={isOpen}
                 >
-                  <h3 className="text-sm font-bold uppercase tracking-wider text-text-muted">
+                  <h3 className="text-sm font-bold text-text-muted">
                     {group.label}{' '}
                     <span className="ml-1 rounded-full bg-surface-2 px-2 py-0.5 text-xs">{group.items.length}</span>
                   </h3>
@@ -377,7 +380,7 @@ function StudentTaskCard({ task, index, onOpen }: { task: StudentTask; index: nu
         <span className="min-w-0 flex-1">
           <span className="block line-clamp-2 text-sm font-bold leading-snug text-text">{task.title}</span>
           <span className="block break-words text-xs text-text-muted">
-            {task.course.subject} · {task.course.teacher}
+            {task.course.subject} · {formatPersonName(task.course.teacher)}
           </span>
           <span className="mt-1 flex flex-wrap items-center gap-2 text-xs">
             <span className={`inline-flex items-center gap-1 font-semibold ${toneClass}`}>
@@ -439,7 +442,7 @@ export function StudentTaskDrawer({
       <div className="flex w-full flex-col gap-2 bg-surface p-5 text-text" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-primary">{task.course.subject}</p>
+            <p className="text-xs font-bold text-primary">{task.course.subject}</p>
             <h3 className="mt-1 text-xl font-bold">{task.title}</h3>
           </div>
         </div>
@@ -450,7 +453,7 @@ export function StudentTaskDrawer({
           <ActivityAttachmentsList attachments={activity?.attachments} />
           {status === 'graded' && task.delivery.grade && (
             <div className="rounded-xl border border-primary/20 bg-primary-soft/40 p-4">
-              <p className="text-xs font-bold uppercase tracking-wider text-primary">Calificación</p>
+              <p className="text-xs font-bold text-primary">Calificación</p>
               <p className="mt-1 text-2xl font-bold text-text">{task.delivery.grade}</p>
               {task.delivery.feedback && <p className="mt-2 text-sm text-text-muted">{task.delivery.feedback}</p>}
             </div>

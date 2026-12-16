@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('prepare','start','status','stop','open','accounts','snapshot','normalize-demo-names','verify-integral-demo','seed-integral-demo','seed-school-sample','verify','verify-enrollments','verify-assignments','verify-users','verify-activities','verify-assessments','verify-reports','verify-notifications','verify-history','verify-audit','verify-activity-recovery','verify-delivery-context','verify-library','verify-write-recovery','verify-recorded-time','verify-material-maintenance','verify-observations','verify-file-replacement','verify-tablet-interface','verify-school-sample','calendar-maintenance','verify-calendar','resource-week-maintenance','verify-weeks','verify-week-reads','verify-role-workflows','configure-calendar-demo','bimester-maintenance','verify-bimesters','verify-all','migrate-all')][string]$Command='status',
+    [ValidateSet('prepare','start','status','stop','open','accounts','snapshot','normalize-demo-names','verify-integral-demo','seed-integral-demo','seed-school-sample','issue-school-cards','verify','verify-enrollments','verify-assignments','verify-users','verify-activities','verify-assessments','verify-reports','verify-notifications','verify-history','verify-audit','verify-activity-recovery','verify-delivery-context','verify-library','verify-write-recovery','verify-recorded-time','verify-material-maintenance','verify-observations','verify-file-replacement','verify-tablet-interface','verify-school-sample','calendar-maintenance','verify-calendar','resource-week-maintenance','verify-weeks','verify-week-reads','verify-role-workflows','configure-calendar-demo','bimester-maintenance','verify-bimesters','verify-all','migrate-all')][string]$Command='status',
     [switch]$Maintenance,
     [switch]$AccountsOnly,
     [switch]$BrowserOnly,
@@ -9,9 +9,28 @@ param(
     [switch]$Tablet,
     [string]$LanIp,
     [int]$Workers = 0,
-    [ValidateSet('director_admin','vice_principal','teacher','student')][string]$Role='director_admin'
+    [ValidateSet('director_admin','vice_principal','teacher','student')][string]$Role='director_admin',
+    # Optional LAN host name (for example a public DNS name that resolves to the LAN address) with its trusted certificate.
+    [string]$LanHostName,
+    [string]$TlsCertificatePath,
+    [string]$TlsKeyPath,
+    # issue-school-cards: roster export saved as CSV, "GRADO:SECCION" list (e.g. "CUARTO:A") and the vice principal login.
+    [string]$RosterCsv,
+    [string]$RosterSections,
+    [string]$IssuedBy,
+    [string]$ExpectedDatabase,
+    [switch]$DryRun
 )
 $ErrorActionPreference='Stop'
+if($LanHostName -or $TlsCertificatePath -or $TlsKeyPath){
+    if($Command -ne 'start'){throw 'LanHostName, TlsCertificatePath and TlsKeyPath are accepted only with start.'}
+    if(!($Tablet -or $LanIp)){throw 'LanHostName requires Tablet or LanIp.'}
+    if(!($LanHostName -and $TlsCertificatePath -and $TlsKeyPath)){throw 'LanHostName, TlsCertificatePath and TlsKeyPath must be given together.'}
+    if($LanHostName -cnotmatch '^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$'){throw 'LanHostName must be a lowercase DNS name.'}
+    foreach($path in @($TlsCertificatePath,$TlsKeyPath)){
+        if($path.Contains('"') -or $path -notmatch '^[A-Za-z]:[\\/]' -or !(Test-Path -LiteralPath $path -PathType Leaf)){throw 'TLS certificate and key must be absolute existing local files.'}
+    }
+}
 if($BrowserOnly -and $Command -notin @('verify-reports','verify-notifications','verify-library','verify-material-maintenance','verify-observations','verify-file-replacement','verify-tablet-interface','verify-school-sample')){throw 'BrowserOnly is supported only for reports, notifications, library, material maintenance, observations and file replacement.'}
 $repo=[IO.Path]::GetFullPath((Split-Path (Split-Path $PSScriptRoot)))
 $fallbackRoot=[IO.Path]::GetFullPath((Join-Path $repo '..\..\mercedeseval\.local\runtime'))
@@ -251,6 +270,12 @@ try {
         $stage='integral_demo';$null=Verify-MySQL
         $demoEnvironment=Db-Environment 'runtime';$demoEnvironment.EVAL_INTEGRAL_DEMO='1'
         Write-Output (Start-Child $php ('-c "'+$ini+'" -d display_errors=0 "'+(Join-Path $repo 'backend\dev-runtime\seed-integral-demo.php')+'"') $demoEnvironment '' $null $true).Trim()
+    } elseif($Command -eq 'issue-school-cards'){
+        $stage='school_cards';$null=Verify-MySQL
+        if(!$RosterCsv -or !(Test-Path -LiteralPath $RosterCsv -PathType Leaf) -or !$RosterSections -or !$IssuedBy -or !$ExpectedDatabase){throw 'issue-school-cards needs -RosterCsv, -RosterSections, -IssuedBy and -ExpectedDatabase.'}
+        $cardsEnv=(Db-Environment 'runtime')+@{EVAL_ROSTER_CSV=[IO.Path]::GetFullPath($RosterCsv);EVAL_ROSTER_SECTIONS=$RosterSections;EVAL_ROSTER_ISSUED_BY=$IssuedBy;EVAL_ROSTER_EXPECTED_DATABASE=$ExpectedDatabase;EVAL_ROSTER_DRY_RUN=$(if($DryRun){'1'}else{'0'})}
+        if($env:EVAL_LOG_DIR){$cardsEnv.EVAL_LOG_DIR=$env:EVAL_LOG_DIR}
+        Write-Output (Start-Child $php ('-c "'+$ini+'" -d display_errors=0 "'+(Join-Path $repo 'backend\dev-runtime\issue-school-cards.php')+'"') $cardsEnv '' $null $true).Trim()
     } elseif($Command -eq 'seed-school-sample'){
         $stage='school_sample';$null=Verify-MySQL
         Write-Output (Start-Child $php ('-c "'+$ini+'" -d display_errors=0 "'+(Join-Path $repo 'backend\dev-runtime\seed-school-sample.php')+'"') (Db-Environment 'runtime') '' $null $true).Trim()
@@ -298,10 +323,14 @@ try {
         $secret=Secret;$environment=Db-Environment 'runtime';$environment.EVAL_PROXY_KEY=$secret;$environment.EVAL_RUNTIME_KEY=Decrypt $state.key
         if($Tablet -or $LanIp){
             $environment.EVAL_RUNTIME_ORIGIN="$($state.origin),https://${actualLanIp}:8443"
+            if($LanHostName){$environment.EVAL_RUNTIME_ORIGIN+=",https://${LanHostName}:8443"}
         } else {
             $environment.EVAL_RUNTIME_ORIGIN=$state.origin
         }
         $environment.EVAL_UI_ENABLED='1';$environment.EVAL_MATERIAL_ROOT=Join-Path $devRoot 'materials'
+        # Student sign-in sources and logs from the launching environment (docs/student-qr-access.md), e.g.
+        # EVAL_STUDENT_QR_SOURCES=school,eval to accept the school's ID card; without them PHP keeps its defaults.
+        foreach($name in @('EVAL_STUDENT_QR_SOURCES','EVAL_STUDENT_PASSWORD_LOGIN','EVAL_LOG_DIR')){$value=[Environment]::GetEnvironmentVariable($name);if($value){$environment[$name]=$value}}
         # Optional teacher subdomain through Cloudflare (docs/operaciones/subdominio-docente.md), taken from
         # the launching environment: only teacher routes answer there, behind a Cloudflare Access token.
         $externalHosts=@(([string]$env:EVAL_EXTERNAL_HOSTS).Split(',')|ForEach-Object{$_.Trim().ToLowerInvariant()}|Where-Object{$_ -match '^[a-z0-9.-]+$'})
@@ -323,15 +352,19 @@ try {
         if($Tablet -or $LanIp){
             $proxyEnv.EVAL_BIND_ADDRESS='0.0.0.0'
             $proxyEnv.EVAL_ALLOWED_HOSTS="127.0.0.1,localhost,$actualLanIp"
+            if($LanHostName){$proxyEnv.EVAL_ALLOWED_HOSTS+=",$LanHostName"}
         }
         $upstreamArg = ($upstreamPorts -join ',')
-        $stage='proxy_start';$worker=Start-Child $node ('"'+$proxy+'" 8443 '+$upstreamArg+' "'+(Join-Path $devRoot 'cert.pem')+'" "'+(Join-Path $devRoot 'key.pem')+'"') $proxyEnv ''
+        $proxyCertificate=if($TlsCertificatePath){$TlsCertificatePath}else{Join-Path $devRoot 'cert.pem'}
+        $proxyKey=if($TlsKeyPath){$TlsKeyPath}else{Join-Path $devRoot 'key.pem'}
+        $stage='proxy_start';$worker=Start-Child $node ('"'+$proxy+'" 8443 '+$upstreamArg+' "'+$proxyCertificate+'" "'+$proxyKey+'"') $proxyEnv ''
         $state.workers+=(Record-Process $worker $proxy);Save-State $state
         $deadline=[DateTime]::UtcNow.AddSeconds(8)
         do{Start-Sleep -Milliseconds 200;$ready=Get-NetTCPConnection -LocalPort 8443 -State Listen -ErrorAction SilentlyContinue}while(!$ready -and [DateTime]::UtcNow -lt $deadline)
         if(!$ready){throw 'HTTPS listener unavailable.'}
         if($Tablet -or $LanIp){
             Write-Output ('EVAL started in Tablet/LAN Mode ('+$workerCount+' parallel PHP workers):`n  - Laptop:  '+$state.origin+'`n  - Tablets: https://'+$actualLanIp+':8443')
+            if($LanHostName){Write-Output ('  - Tablets by name: https://'+$LanHostName+':8443')}
         } else {
             Write-Output ('EVAL started ('+$workerCount+' parallel PHP workers): '+$state.origin)
         }

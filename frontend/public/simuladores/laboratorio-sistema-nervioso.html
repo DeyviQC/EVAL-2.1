@@ -1,0 +1,3569 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratorio del sistema nervioso: reflejos y reacción</title>
+<style>
+/* Layout: stage-first lab bench; active mission card beside stage on landscape tablets, below stage on narrow screens. */
+:root {
+  --bg: #f2efe8;
+  --panel: #ffffff;
+  --stage-bg: #ebe6db;
+  --card-inset: #f7f4ec;
+  --ink: #172126;
+  --muted: #51616a;
+  --line: #d0d5d0;
+  --accent: #0f766e;
+  --accent-ink: #ffffff;
+  --star: #d97706;
+  --good: #15803d;
+  --bad: #b45309;
+  /* Subject palette: neurons yellow-orange glow, spinal cord light grey, brain pink, muscle red, ruler wood, hot pan */
+  --neuron: #f59e0b;
+  --neuron-glow: #fde047;
+  --spinal: #cbd5e1;
+  --spinal-inner: #94a3b8;
+  --brain: #f472b6;
+  --brain-deep: #db2777;
+  --muscle: #dc2626;
+  --muscle-hi: #ef4444;
+  --heat: #ef4444;
+  --pan: #334155;
+  --skin: #e5b899;
+  --skin-line: #b88463;
+  --ruler-wood: #d9a05b;
+  --ruler-edge: #9a652a;
+  --ruler-mark: #111827;
+  --road: #374151;
+  --road-line: #f8fafc;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-body: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-data: ui-monospace, "Cascadia Mono", Consolas, "Roboto Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101519;
+    --panel: #182027;
+    --stage-bg: #131a20;
+    --card-inset: #1d2730;
+    --ink: #ecf1f4;
+    --muted: #98a8b2;
+    --line: #2a3742;
+    --accent: #2dd4bf;
+    --accent-ink: #042f2e;
+    --star: #fbbf24;
+    --good: #4ade80;
+    --bad: #fbbf24;
+    --neuron: #fbbf24;
+    --neuron-glow: #fef08a;
+    --spinal: #94a3b8;
+    --spinal-inner: #64748b;
+    --brain: #f472b6;
+    --brain-deep: #ec4899;
+    --muscle: #ef4444;
+    --muscle-hi: #f87171;
+    --heat: #f87171;
+    --pan: #475569;
+    --skin: #c89678;
+    --skin-line: #936449;
+    --ruler-wood: #c88e47;
+    --ruler-edge: #7c4d19;
+    --ruler-mark: #111827;
+    --road: #1f2937;
+    --road-line: #cbd5e1;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #101519;
+  --panel: #182027;
+  --stage-bg: #131a20;
+  --card-inset: #1d2730;
+  --ink: #ecf1f4;
+  --muted: #98a8b2;
+  --line: #2a3742;
+  --accent: #2dd4bf;
+  --accent-ink: #042f2e;
+  --star: #fbbf24;
+  --good: #4ade80;
+  --bad: #fbbf24;
+  --neuron: #fbbf24;
+  --neuron-glow: #fef08a;
+  --spinal: #94a3b8;
+  --spinal-inner: #64748b;
+  --brain: #f472b6;
+  --brain-deep: #ec4899;
+  --muscle: #ef4444;
+  --muscle-hi: #f87171;
+  --heat: #f87171;
+  --pan: #475569;
+  --skin: #c89678;
+  --skin-line: #936449;
+  --ruler-wood: #c88e47;
+  --ruler-edge: #7c4d19;
+  --ruler-mark: #111827;
+  --road: #1f2937;
+  --road-line: #cbd5e1;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.45 var(--font-body);
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+  padding-right: max(12px, env(safe-area-inset-right, 0px));
+  padding-block: 8px 24px;
+}
+
+.wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: grid;
+  gap: 10px;
+}
+
+header.top {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+}
+header.top > div:first-child { min-width: 0; }
+.grade {
+  font: 650 .7rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--accent);
+}
+h1 {
+  font: 750 clamp(1.18rem, 2.5vw, 1.56rem)/1.15 var(--font-display);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+.header-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+.score {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 4px 2px 12px;
+  font: 700 .95rem var(--font-data);
+  font-variant-numeric: tabular-nums;
+  min-height: 44px;
+}
+.score svg { width: 19px; height: 19px; fill: var(--star); flex: none; }
+.score button {
+  font: 600 .76rem var(--font-body);
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 6px 10px;
+  min-height: 44px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 390px;
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+.stage {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  min-width: 0;
+}
+.stage-frame {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  background: var(--stage-bg);
+}
+.stage canvas {
+  display: block;
+  width: 100%;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.inspector-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 45%, var(--panel));
+  font-size: .84rem;
+}
+.inspector-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+  border: 1px solid rgba(0,0,0,0.18);
+}
+.inspector-desc {
+  color: var(--muted);
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.stagebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+}
+.stage-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-right: auto;
+  min-width: 0;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 650 .79rem var(--font-data);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+.badge.good {
+  background: color-mix(in srgb, var(--good) 14%, transparent);
+  color: var(--good);
+}
+.badge.bad {
+  background: color-mix(in srgb, var(--bad) 14%, transparent);
+  color: var(--bad);
+}
+.hint-inline {
+  font-size: .82rem;
+  color: var(--muted);
+}
+
+.panel {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.card h2 {
+  font: 700 .76rem var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+  margin: 0;
+}
+
+button.btn {
+  font: 650 .86rem var(--font-body);
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+button.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+button.btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+button.btn.catch-big {
+  width: 100%;
+  min-height: 120px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  border-radius: 14px;
+  background: var(--neuron);
+  border-color: var(--neuron);
+  color: #111827;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--neuron) 30%, transparent);
+}
+button.btn.catch-big.ready {
+  background: var(--good);
+  border-color: var(--good);
+  color: #ffffff;
+}
+button.btn.catch-big:disabled {
+  background: var(--card-inset);
+  border-color: var(--line);
+  color: var(--muted);
+  box-shadow: none;
+}
+button:disabled {
+  opacity: .52;
+  cursor: not-allowed;
+}
+button:focus-visible, input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.mission-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+@media (max-width: 460px) {
+  .mission-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.tab {
+  min-height: 44px;
+  padding: 4px 5px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: 650 .77rem var(--font-body);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+}
+.tab.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  color: var(--accent);
+}
+.tab.done-tab::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--good);
+  flex: none;
+}
+
+.mission-card {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 42%, transparent);
+}
+.mission-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.mission-kicker {
+  font: 650 .7rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--muted);
+}
+.mission-head h3 {
+  margin: 1px 0 0;
+  font: 750 .98rem/1.25 var(--font-display);
+}
+.stars {
+  display: flex;
+  gap: 2px;
+  flex: none;
+  padding-top: 2px;
+}
+.stars svg { width: 18px; height: 18px; fill: var(--line); }
+.stars svg.on { fill: var(--star); }
+
+.mission-q {
+  margin: 0;
+  font-size: .88rem;
+}
+.opts {
+  display: grid;
+  gap: 5px;
+}
+@media (max-width: 900px) and (min-width: 600px) {
+  .opts {
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  }
+}
+.opt {
+  text-align: left;
+  font: 550 .85rem var(--font-body);
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+}
+.opt.picked {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  font-weight: 700;
+}
+.opt.right { border-color: var(--good); }
+.opt.wrong { border-color: var(--bad); }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.gate-reason {
+  font-size: .8rem;
+  color: var(--muted);
+  margin: 0;
+}
+.goal {
+  font: 650 .82rem var(--font-data);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.reveal {
+  border-top: 1px dashed var(--line);
+  padding-top: 8px;
+  display: grid;
+  gap: 7px;
+}
+.verdict { font-weight: 700; font-size: .89rem; }
+.verdict.good { color: var(--good); }
+.verdict.bad { color: var(--bad); }
+.why {
+  margin: 0;
+  font-size: .84rem;
+  color: var(--muted);
+}
+
+.ctrl-box {
+  display: grid;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.cards-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.step-chip {
+  font: 650 .82rem var(--font-body);
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.step-chip.used {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+.order-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 6px;
+  border-radius: 9px;
+  background: var(--card-inset);
+  border: 1px solid var(--line);
+}
+.slot-btn {
+  font: 650 .78rem var(--font-body);
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px dashed var(--line);
+  background: var(--panel);
+  color: var(--muted);
+  min-height: 44px;
+  cursor: pointer;
+}
+.slot-btn.filled {
+  border-style: solid;
+  border-color: var(--accent);
+  color: var(--ink);
+}
+.hint-box {
+  font-size: .82rem;
+  color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--bad) 35%, transparent);
+  border-radius: 9px;
+  padding: 7px 10px;
+  margin: 0;
+}
+.distractor-box {
+  background: color-mix(in srgb, var(--neuron) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--neuron) 45%, transparent);
+  border-radius: 10px;
+  padding: 6px 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+}
+.distractor-box strong {
+  font-size: .8rem;
+}
+.distractor-num {
+  font: 700 .96rem var(--font-data);
+  color: var(--ink);
+}
+
+.slider-row {
+  display: grid;
+  gap: 4px;
+}
+.slider-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: .84rem;
+  font-weight: 650;
+}
+.slider-head output {
+  font: 650 .83rem var(--font-data);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+input[type="range"] {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: .86rem;
+  font-weight: 650;
+  min-height: 44px;
+}
+.switch-row input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+  flex: none;
+}
+
+.trials-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.trial-pill {
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--card-inset);
+  font: 650 .78rem var(--font-data);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.trial-pill.done {
+  border-color: var(--good);
+  color: var(--good);
+}
+.table-wrap { overflow-x: auto; }
+table.summary {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .81rem;
+  font-variant-numeric: tabular-nums;
+}
+table.summary th, table.summary td {
+  text-align: left;
+  padding: 5px 6px;
+  border-bottom: 1px solid var(--line);
+}
+table.summary th {
+  color: var(--muted);
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+.section-block {
+  display: grid;
+  gap: 10px;
+}
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.section-head h2 { font: 750 1.08rem var(--font-display); margin: 0; }
+.section-head p { margin: 0; color: var(--muted); font-size: .85rem; }
+
+.legend-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .82rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 55%, var(--panel));
+  border: 1px solid var(--line);
+}
+
+.mission-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 10px;
+}
+.mini-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+  align-content: space-between;
+}
+.mini-card.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.mini-card.done {
+  border-color: color-mix(in srgb, var(--good) 50%, var(--line));
+}
+.mini-card h4 { margin: 0; font: 700 .94rem var(--font-display); }
+.mini-card p { margin: 0; font-size: .82rem; color: var(--muted); }
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 20px);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-weight: 650;
+  font-size: .9rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s, transform .22s;
+  max-width: calc(100% - 28px);
+  text-align: center;
+  z-index: 30;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+#active-panel {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+input[type="range"] { margin-inline: 0; }
+.trial-pill { overflow-wrap: anywhere; }
+
+@media (max-width: 600px), (max-height: 600px) {
+  .grade { display: none; }
+  header.top {
+    flex-wrap: nowrap;
+    gap: 6px;
+    min-height: 44px;
+  }
+  header.top > div:first-child { min-width: 0; }
+  h1 {
+    font-size: clamp(.88rem, 2.7vw, 1.32rem);
+    line-height: 1.1;
+  }
+  .header-tools {
+    flex-wrap: nowrap;
+    flex: none;
+    gap: 6px;
+  }
+  #theme-toggle {
+    font-size: .76rem;
+    padding: 4px 10px;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+  .score {
+    padding: 0 3px 0 9px;
+    gap: 5px;
+    font-size: .85rem;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+  .score svg { width: 16px; height: 16px; }
+  .score button {
+    font-size: .74rem;
+    padding: 4px 8px;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+  .score button[data-confirm="1"] {
+    white-space: normal;
+    line-height: 1.08;
+    max-width: 96px;
+    text-align: center;
+    font-size: .68rem;
+  }
+}
+
+@media (max-width: 459px) {
+  header.top { gap: 4px; }
+  h1 { font-size: .86rem; }
+  .header-tools { gap: 4px; }
+  #theme-toggle {
+    font-size: .7rem;
+    padding: 3px 6px;
+    max-width: 78px;
+    white-space: normal;
+    line-height: 1.1;
+    text-align: center;
+  }
+  .score {
+    padding: 0 2px 0 7px;
+    gap: 3px;
+    font-size: .78rem;
+  }
+  .score button {
+    font-size: .7rem;
+    padding: 3px 6px;
+    max-width: 68px;
+    white-space: normal;
+    line-height: 1.1;
+    text-align: center;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  body {
+    padding-left: max(8px, env(safe-area-inset-left, 0px));
+    padding-right: max(8px, env(safe-area-inset-right, 0px));
+    padding-block: 4px 16px;
+  }
+  .wrap { gap: 6px; }
+  .layout {
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 42vw, 350px);
+    gap: 10px;
+    height: calc(100dvh - 64px);
+    align-items: stretch;
+  }
+  .stage {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .stage-frame {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  .stagebar {
+    flex: none;
+    padding: 4px 8px;
+    gap: 4px 8px;
+  }
+  .stage-status { gap: 4px 6px; }
+  .badge {
+    font-size: .71rem;
+    padding: 2px 7px;
+  }
+  .panel {
+    height: 100%;
+    min-height: 0;
+  }
+  .mission-card {
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 6px 8px;
+    overflow: hidden;
+  }
+  .mission-tabs {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    flex: none;
+    gap: 4px;
+  }
+  .tab {
+    font-size: .68rem;
+    padding: 2px 3px;
+    line-height: 1.05;
+  }
+  #active-panel {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    gap: 5px;
+    padding-right: 2px;
+  }
+  .mission-kicker { font-size: .65rem; }
+  .mission-head h3 {
+    font-size: .84rem;
+    line-height: 1.15;
+  }
+  .mission-q {
+    font-size: .78rem;
+    line-height: 1.24;
+  }
+  .opts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .opts > .opt:first-child:nth-last-child(3) {
+    grid-column: 1 / -1;
+  }
+  .opt {
+    font-size: .76rem;
+    padding: 4px 8px;
+    line-height: 1.15;
+    min-height: 44px;
+  }
+  .actions { gap: 5px; }
+  .actions button.btn {
+    font-size: .78rem;
+    padding: 4px 9px;
+    min-height: 44px;
+  }
+  .gate-reason, .goal, .why { font-size: .76rem; }
+}
+
+@media (orientation: portrait) and (max-width: 600px) {
+  body {
+    padding-left: max(8px, env(safe-area-inset-left, 0px));
+    padding-right: max(8px, env(safe-area-inset-right, 0px));
+    padding-block: 4px 20px;
+  }
+  .wrap { gap: 6px; }
+  .layout { gap: 6px; }
+  .stage {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    max-height: 42vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    box-shadow: 0 -10px 0 0 var(--bg), 0 4px 12px color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+  .stage-frame {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .stagebar {
+    flex: none;
+    padding: 4px 8px;
+    gap: 4px 6px;
+    background: var(--panel);
+  }
+  .stage-status { gap: 4px 5px; }
+  .badge {
+    font-size: .71rem;
+    padding: 2px 7px;
+  }
+  .mission-card {
+    padding: 6px 8px;
+    gap: 4px;
+    max-height: calc(100dvh - 42vh - 64px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .mission-tabs {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    flex: none;
+    gap: 4px;
+  }
+  .tab {
+    font-size: .72rem;
+    padding: 3px 4px;
+    line-height: 1.08;
+  }
+  #active-panel {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    gap: 4px;
+    padding-right: 2px;
+  }
+  .mission-kicker { font-size: .66rem; }
+  .mission-head h3 {
+    font-size: .86rem;
+    line-height: 1.15;
+  }
+  .mission-q {
+    font-size: .79rem;
+    line-height: 1.2;
+  }
+  .opts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .opts > .opt:first-child:nth-last-child(3) {
+    grid-column: 1 / -1;
+  }
+  .opt {
+    font-size: .78rem;
+    padding: 5px 8px;
+    line-height: 1.15;
+    min-height: 44px;
+  }
+  .actions { gap: 5px; }
+  .actions button.btn {
+    font-size: .8rem;
+    padding: 5px 10px;
+    min-height: 44px;
+  }
+  .gate-reason, .goal, .why {
+    font-size: .75rem;
+    line-height: 1.15;
+  }
+  .ctrl-box {
+    padding-top: 4px;
+    gap: 5px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px), (orientation: portrait) and (max-width: 600px) {
+  .stage-frame { overflow: hidden; }
+  .inspector-strip {
+    flex: none;
+    padding: 4px 8px;
+    gap: 3px 6px;
+    font-size: .74rem;
+    line-height: 1.2;
+  }
+  .inspector-pill { padding: 2px 6px; }
+  .inspector-desc { flex-basis: 175px; }
+  .hint-inline { font-size: .74rem; }
+  button.btn.catch-big { min-height: 48px; font-size: .98rem; }
+}
+
+@media (max-width: 375px) {
+  .mode-grid button.btn { padding-inline: 4px; }
+  .tab.done-tab::after { display: none; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="grade">Ciencia y Tecnología · 4.º secundaria · La relación y la coordinación</div>
+      <h1>Laboratorio del sistema nervioso</h1>
+    </div>
+    <div class="header-tools">
+      <button class="btn" id="theme-toggle" type="button">Usar tema oscuro</button>
+      <div class="score" aria-live="polite">
+        <svg aria-hidden="true"><use href="#star"/></svg>
+        <span id="score">0 / 12</span>
+        <button id="reset-progress" type="button">Borrar progreso</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="stage" aria-label="Escenario del sistema nervioso">
+      <div class="stage-frame">
+        <canvas id="sim" aria-label="Simulador de arco reflejo, regla de reacción y distancia de frenado"></canvas>
+      </div>
+
+      <div class="inspector-strip" id="inspector-strip" aria-live="polite">
+        <span class="inspector-pill">
+          <span class="swatch" id="inspector-swatch" style="background:var(--neuron)"></span>
+          <span id="inspector-name">Listo para observar</span>
+        </span>
+        <span class="inspector-desc" id="inspector-desc">Elige tu predicción en la tarjeta y prepara el experimento.</span>
+      </div>
+
+      <div class="stagebar">
+        <div class="stage-status">
+          <span class="badge" id="stage-mode">Arco reflejo</span>
+          <span class="badge" id="stage-speed">Cámara lenta: 0,05 s en 5 s</span>
+          <span class="hint-inline" id="stage-hint">Fibra mielinizada: ~100 m/s · distancia ~1 m.</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <section class="card mission-card" aria-label="Panel de misión y laboratorio">
+        <div class="mission-tabs" id="mission-tabs" role="tablist" aria-label="Elegir misión o laboratorio libre"></div>
+        <div id="active-panel"></div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="section-block" id="legend-section" aria-labelledby="legend-title">
+    <div class="section-head">
+      <h2 id="legend-title">Guía de colores de la vía nerviosa</h2>
+      <p>Cada estructura mantiene su color en toda la simulación del arco reflejo.</p>
+    </div>
+    <div class="legend-grid">
+      <span class="legend-item"><span class="swatch" style="background:var(--neuron)"></span>Neuronas e impulso nervioso</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--spinal)"></span>Médula espinal (interneurona)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--brain)"></span>Cerebro</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--muscle)"></span>Músculo (bíceps)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--heat)"></span>Calor de la olla</span>
+    </div>
+  </section>
+
+  <section class="section-block" aria-labelledby="missions-title">
+    <div class="section-head">
+      <h2 id="missions-title">Todas las misiones</h2>
+      <p>Predice primero, ejecuta el experimento y compara tus datos con el modelo.</p>
+    </div>
+    <div class="mission-grid" id="mission-grid"></div>
+  </section>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------- Pure Nervous System & Reaction Model (separate from rendering) ----------
+  const GRAVITY = 9.8; // m/s^2
+  const DEFAULT_SPEED_MS = 100; // myelinated fiber speed (70-120 m/s)
+  const MIN_SPEED_MS = 70;
+  const MAX_SPEED_MS = 120;
+  const PATH_HAND_TO_SPINAL_M = 1.0;
+  const PATH_SPINAL_TO_BRAIN_M = 0.6;
+  const REFLEX_TOTAL_S = 0.05;
+  const VOLUNTARY_MODEL_S = 0.25;
+  const DISTRACTION_MODEL_ADDED_S = 0.2;
+  const PHONE_MODEL_S = 1.0;
+
+  const REFLEX_STEPS = [
+    { id: 'receptor', label: 'Receptor (piel)', short: 'Receptor' },
+    { id: 'sensitiva', label: 'Neurona sensitiva', short: 'N. sensitiva' },
+    { id: 'medula', label: 'Médula espinal', short: 'Médula' },
+    { id: 'motora', label: 'Neurona motora', short: 'N. motora' },
+    { id: 'musculo', label: 'Músculo (bíceps)', short: 'Músculo' }
+  ];
+  const REFLEX_ORDER = REFLEX_STEPS.map((s) => s.id);
+  const SHUFFLED_CARD_IDS = ['medula', 'musculo', 'receptor', 'motora', 'sensitiva'];
+
+  function clampNum(v, lo, hi) {
+    return Math.min(hi, Math.max(lo, v));
+  }
+
+  function distanceForTime(t) {
+    const ts = Math.max(0, Number(t) || 0);
+    // d = 1/2 g t^2 in meters, converted to cm (* 100)
+    return Number((0.5 * GRAVITY * ts * ts * 100).toFixed(4));
+  }
+
+  function timeForDistance(cm) {
+    const dM = Math.max(0, Number(cm) || 0) / 100;
+    return Number(Math.sqrt((2 * dM) / GRAVITY).toFixed(4));
+  }
+
+  function speedKmhToMs(speedKmh) {
+    return Math.max(0, Number(speedKmh) || 0) / 3.6;
+  }
+
+  function reactionDistance(speedKmh, t) {
+    const vMs = speedKmhToMs(speedKmh);
+    const ts = Math.max(0, Number(t) || 0);
+    return Number((vMs * ts).toFixed(4));
+  }
+
+  function reflexTimeline(speedMs = DEFAULT_SPEED_MS) {
+    const v = clampNum(Number(speedMs) || DEFAULT_SPEED_MS, MIN_SPEED_MS, MAX_SPEED_MS);
+    const receptorDelay = 0.002;
+    const sensoryTravel = PATH_HAND_TO_SPINAL_M / v;
+    const spinalDelay = 0.004;
+    const motorTravel = PATH_HAND_TO_SPINAL_M / v;
+    const muscleContraction = 0.024;
+    const ascendingTravel = PATH_SPINAL_TO_BRAIN_M / v;
+    const cortexProcessing = 0.048;
+
+    const tReceptor = 0;
+    const tSensory = Number((receptorDelay + sensoryTravel).toFixed(4));
+    const tSpinal = Number((tSensory + spinalDelay).toFixed(4));
+    const tMotor = Number((tSpinal + motorTravel).toFixed(4));
+    const tMuscle = Number((tMotor + muscleContraction).toFixed(4));
+    const tBrain = Number((tSpinal + ascendingTravel + cortexProcessing).toFixed(4));
+
+    return {
+      speedMs: v,
+      pathM: PATH_HAND_TO_SPINAL_M,
+      reflexTotalS: tMuscle,
+      painPerceptionS: tBrain,
+      voluntaryRefS: 0.22,
+      events: [
+        { id: 'receptor', label: 'Receptor (piel)', timeS: tReceptor, desc: 'Detecta el calor de la olla' },
+        { id: 'sensitiva', label: 'Neurona sensitiva', timeS: tSensory, desc: 'Llega a la médula (~1 m)' },
+        { id: 'medula', label: 'Médula espinal (interneurona)', timeS: tSpinal, desc: 'Decide retirar y envía aviso arriba' },
+        { id: 'motora', label: 'Neurona motora', timeS: tMotor, desc: 'Lleva la orden hacia el bíceps' },
+        { id: 'musculo', label: 'Músculo retira la mano', timeS: tMuscle, desc: 'Acto reflejo completado' },
+        { id: 'cerebro', label: 'Cerebro percibe el dolor', timeS: tBrain, desc: 'El dolor llega después del retiro' }
+      ]
+    };
+  }
+
+  function checkReflexOrder(orderIds) {
+    if (!Array.isArray(orderIds) || orderIds.length !== REFLEX_ORDER.length) {
+      return { valid: false, firstWrongIndex: -1, hint: 'Completa las 5 tarjetas para probar el orden.' };
+    }
+    const hints = [
+      'Mira el paso 1: ¿qué estructura está en la piel y capta primero el calor de la olla? Toca una ficha puesta para quitarla.',
+      'Mira el paso 2: después de captar el estímulo en la piel, ¿qué neurona lleva el impulso hacia el centro nervioso?',
+      'Mira el paso 3: en un reflejo rápido, ¿qué parte del sistema nervioso central coordina la respuesta sin esperar al cerebro?',
+      'Mira el paso 4: tras procesarse la señal en la médula, ¿qué neurona conduce la orden hacia el brazo?',
+      'Mira el paso 5: ¿qué órgano efector se contrae para retirar la mano?'
+    ];
+    for (let i = 0; i < REFLEX_ORDER.length; i++) {
+      if (orderIds[i] !== REFLEX_ORDER[i]) {
+        return { valid: false, firstWrongIndex: i, hint: hints[i] };
+      }
+    }
+    return { valid: true, firstWrongIndex: -1, hint: '' };
+  }
+
+  window.NerveLab = {
+    GRAVITY,
+    DEFAULT_SPEED_MS,
+    MIN_SPEED_MS,
+    MAX_SPEED_MS,
+    PATH_HAND_TO_SPINAL_M,
+    REFLEX_TOTAL_S,
+    VOLUNTARY_MODEL_S,
+    DISTRACTION_MODEL_ADDED_S,
+    PHONE_MODEL_S,
+    REFLEX_ORDER,
+    distanceForTime,
+    timeForDistance,
+    speedKmhToMs,
+    reactionDistance,
+    reflexTimeline,
+    checkReflexOrder
+  };
+
+  // ---------- Stage Constants & Loop Variables (declared before startup calls) ----------
+  const W = 900;
+  const H = 480;
+  const STEP = 1 / 60;
+  const RULER_MAX_CM = 60;
+  const RULER_MAX_T = timeForDistance(RULER_MAX_CM); // ~0.3499 s
+  const M1_SLOW_SCALE = 100; // 0.05 s -> 5.0 s; 0.07 s -> 7.0 s
+  const M2_ARC_DUR = 5.0;    // 5.0 s real time
+  const M3_RECAP_DUR = 4.5;  // 4.5 s real time
+  const M4_BRAKE_DUR = 5.5;  // 5.5 s real time
+
+  const sim = document.getElementById('sim');
+  const ctx = sim.getContext('2d');
+  const $ = (id) => document.getElementById(id);
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const darkMedia = matchMedia('(prefers-color-scheme: dark)');
+
+  let rafId = 0;
+  let lastTime = 0;
+  let simAcc = 0;
+  let canvasCssScale = 1;
+  let toastTimer = 0;
+  let hitTargets = [];
+  function addHit(target) {
+    hitTargets.push(target);
+  }
+  let flashTimer = 0;
+
+  const state = {
+    activeTab: 'm1', // 'm1' | 'm2' | 'm3' | 'm4' | 'libre'
+    view: 'reflex',  // 'reflex' | 'ruler' | 'voluntary-recap' | 'braking'
+    libreMode: 'reflex', // 'reflex' | 'ruler' | 'braking'
+    speedMs: DEFAULT_SPEED_MS,
+    reflex: {
+      active: false,
+      finished: false,
+      mode: 'full', // 'full' (M1/libre with brain pain) | 'arc' (M2 5-step arc)
+      elapsedReal: 0,
+      simTime: 0,
+      totalReal: 7.0,
+      withdrawn: false,
+      painFelt: false
+    },
+    m2Order: [], // ordered step IDs
+    m2Hint: '',
+    ruler: {
+      phase: 'idle', // 'idle' | 'waiting' | 'falling' | 'caught' | 'missed' | 'foul'
+      waitLeft: 0,
+      fallTime: 0,
+      fallCm: 0,
+      strobe: [],
+      distractorOn: false,
+      distractStart: 97,
+      lastCatch: null
+    },
+    m3Catches: [], // [{ cm, timeS }]
+    m4Catches: [], // [{ cm, timeS }]
+    libreCatches: [],
+    voluntaryAnim: {
+      active: false,
+      elapsed: 0,
+      dur: M3_RECAP_DUR,
+      avgS: 0.22,
+      ready: false
+    },
+    braking: {
+      active: false,
+      elapsed: 0,
+      dur: M4_BRAKE_DUR,
+      speedKmh: 50,
+      customBaseS: 0.25,
+      ready: false,
+      lanes: []
+    },
+    heatClock: 0,
+    confetti: [],
+    dirty: true
+  };
+
+  // ---------- Theme Management ----------
+  const colors = {};
+  const COLOR_KEYS = [
+    'bg', 'panel', 'stage-bg', 'card-inset', 'ink', 'muted', 'line', 'accent', 'accent-ink',
+    'star', 'good', 'bad', 'neuron', 'neuron-glow', 'spinal', 'spinal-inner', 'brain', 'brain-deep',
+    'muscle', 'muscle-hi', 'heat', 'pan', 'skin', 'skin-line', 'ruler-wood', 'ruler-edge', 'ruler-mark',
+    'road', 'road-line'
+  ];
+
+  function isDarkEffective() {
+    const attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'dark') return true;
+    if (attr === 'light') return false;
+    return darkMedia.matches;
+  }
+
+  function syncThemeButton() {
+    const btn = $('theme-toggle');
+    if (!btn) return;
+    btn.textContent = isDarkEffective() ? 'Usar tema claro' : 'Usar tema oscuro';
+  }
+
+  function readColors() {
+    const cs = getComputedStyle(document.documentElement);
+    for (const k of COLOR_KEYS) {
+      colors[k] = cs.getPropertyValue('--' + k).trim();
+    }
+    syncThemeButton();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  const THEME_STORAGE_KEY = 'eval-nervio-theme';
+  try {
+    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+    if (savedTheme === 'light' || savedTheme === 'dark') {
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    }
+  } catch { /* storage blocked */ }
+
+  readColors();
+  darkMedia.addEventListener('change', readColors);
+  new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  const fontFamily = getComputedStyle(document.body).fontFamily;
+  const dataFont = getComputedStyle(document.documentElement).getPropertyValue('--font-data').trim() || 'monospace';
+
+  // ---------- Helpers ----------
+  function fmtNum(n, dec = 2) {
+    return Number(n).toFixed(dec).replace('.', ',');
+  }
+
+  const MISSED_RULER_LABEL = 'Se te cayó: más de 0,25 s';
+  const MISSED_RULER_HINT = 'Una reacción más lenta es justamente lo que mide esta misión. Los intentos sin captura cuentan para la meta, pero no dan un tiempo exacto para el promedio.';
+
+  function avgTime(arr) {
+    // A miss gives a lower bound, not an exact reaction time.
+    const timed = arr.filter((trial) => trial.timeS != null);
+    return timed.length ? timed.reduce((sum, trial) => sum + trial.timeS, 0) / timed.length : null;
+  }
+
+  function getM3Baseline() {
+    const avg = avgTime(state.m3Catches);
+    if (state.m3Catches.length >= 3 && avg !== null) {
+      return { timeS: avg, fromStudent: true };
+    }
+    if (state.m3Catches.length > 0 && avg !== null) {
+      return { timeS: avg, fromStudent: true };
+    }
+    return { timeS: VOLUNTARY_MODEL_S, fromStudent: false };
+  }
+
+  function buildBrakingLanes(speedKmh = 50, overrideBaseS = null) {
+    const baseInfo = overrideBaseS != null
+      ? { timeS: overrideBaseS, fromStudent: false }
+      : getM3Baseline();
+    const baseT = baseInfo.timeS;
+    const baseLabel = overrideBaseS != null
+      ? 'Atento (simulación)'
+      : (baseInfo.fromStudent ? 'Sin distracción (tu Misión 3)' : 'Sin distracción (modelo: falta M3)');
+
+    const m4Avg = avgTime(state.m4Catches);
+    const distT = m4Avg != null ? m4Avg : Number((baseT + DISTRACTION_MODEL_ADDED_S).toFixed(3));
+    const distLabel = m4Avg != null
+      ? 'Contando hacia atrás (tu Misión 4)'
+      : 'Contando hacia atrás (modelo +0,20 s)';
+
+    const phoneT = Math.max(PHONE_MODEL_S, Number((baseT + 0.75).toFixed(3)));
+    const phoneLabel = 'Mirando el celular (modelo ~1,0 s)';
+
+    return [
+      { id: 'base', label: baseLabel, timeS: baseT, distM: reactionDistance(speedKmh, baseT), colorKey: 'good', fromStudent: baseInfo.fromStudent },
+      { id: 'dist', label: distLabel, timeS: distT, distM: reactionDistance(speedKmh, distT), colorKey: 'neuron', fromStudent: m4Avg != null },
+      { id: 'phone', label: phoneLabel, timeS: phoneT, distM: reactionDistance(speedKmh, phoneT), colorKey: 'heat', fromStudent: false }
+    ];
+  }
+
+  // ---------- Missions Definition ----------
+  const STAR = '<svg aria-hidden="true"><use href="#star"/></svg>';
+  const MISSIONS = [
+    {
+      id: 'm1',
+      tab: 'M1 · Reflejo',
+      kicker: 'Misión 1 · Acto reflejo',
+      title: 'Si tocas una olla caliente, ¿retiras la mano antes de sentir el dolor?',
+      ask: 'La mano está sobre una olla caliente. Al iniciar la cámara lenta, ¿qué ocurre primero?',
+      options: [
+        'Sí: la médula ordena retirar la mano antes de que el cerebro sienta dolor',
+        'No: primero el cerebro siente dolor y luego decide',
+        'Al mismo tiempo exacto'
+      ],
+      correct: 0,
+      actionLabel: 'Iniciar reflejo (7 s)',
+      setup() {
+        setupReflexView('full', DEFAULT_SPEED_MS);
+      },
+      goalText() {
+        if (state.reflex.finished) return 'Meta: línea de tiempo observada ✓ (0,050 s retiro · 0,070 s dolor)';
+        if (state.reflex.active) return `Meta: observa la cámara lenta (${fmtNum(state.reflex.elapsedReal, 1)} / ${fmtNum(state.reflex.totalReal, 1)} s)`;
+        return 'Meta: reproduce el reflejo en cámara lenta y lee la línea de tiempo';
+      },
+      isDone() {
+        return state.view === 'reflex' && state.reflex.mode === 'full' && state.reflex.finished;
+      },
+      explain: 'El acto reflejo es involuntario y lo coordina la médula espinal; es rápido (~0,05 s) porque el camino es corto. La señal también sube al cerebro, que percibe el dolor instantes después, cuando la mano ya empezó a retirarse.',
+      follow: {
+        ask: '¿Qué estructura recibe el estímulo del calor?',
+        options: ['El receptor de la piel', 'El cerebro', 'El músculo del brazo'],
+        correct: 0,
+        feedback: '¡Exacto! Los receptores sensoriales de la piel detectan el calor y generan el impulso nervioso que inicia el arco reflejo.'
+      }
+    },
+    {
+      id: 'm2',
+      tab: 'M2 · Orden',
+      kicker: 'Misión 2 · Arco reflejo',
+      title: '¿En qué orden viaja el impulso en el arco reflejo?',
+      ask: 'Elige la secuencia correcta y luego ordena las 5 tarjetas antes de probar el recorrido.',
+      options: [
+        'Receptor → neurona sensitiva → médula → neurona motora → músculo',
+        'Músculo → médula → receptor → cerebro → neurona',
+        'Cerebro → músculo → receptor → médula → neurona'
+      ],
+      correct: 0,
+      actionLabel: 'Probar arco reflejo (5 s)',
+      setup() {
+        setupReflexView('arc', DEFAULT_SPEED_MS);
+      },
+      goalText() {
+        if (state.reflex.finished && state.reflex.mode === 'arc') {
+          return 'Meta: arco reflejo completado en orden ✓';
+        }
+        const check = checkReflexOrder(state.m2Order);
+        if (check.valid) return 'Meta: orden correcto ✓ · presiona «Probar arco reflejo (5 s)»';
+        return `Meta: ordena las 5 tarjetas (${state.m2Order.length} / 5) y observa el recorrido`;
+      },
+      isDone() {
+        return state.view === 'reflex' && state.reflex.mode === 'arc' && state.reflex.finished && checkReflexOrder(state.m2Order).valid;
+      },
+      explain: 'El impulso entra por el receptor de la piel, viaja por la neurona sensitiva hasta la médula espinal (interneurona) y la orden sale por la neurona motora hacia el músculo (bíceps) que retira la mano.',
+      follow: {
+        ask: '¿Qué diferencia a la neurona sensitiva de la neurona motora?',
+        options: [
+          'La sensitiva lleva señales al centro nervioso; la motora lleva órdenes al músculo',
+          'La sensitiva mueve el músculo y la motora capta el calor'
+        ],
+        correct: 0,
+        feedback: '¡Correcto! Las neuronas sensitivas conducen información desde los receptores hacia la médula o el cerebro; las motoras llevan la respuesta hacia los músculos.'
+      }
+    },
+    {
+      id: 'm3',
+      tab: 'M3 · Reacción',
+      kicker: 'Misión 3 · Acto voluntario',
+      title: '¿Cuánto tarda TU reacción voluntaria?',
+      ask: 'Vas a atrapar una regla que cae apenas la veas moverse. ¿Cuánto tardarás en promedio?',
+      options: [
+        'Unas décimas de segundo (como 0,2 s)',
+        'Unos 2 segundos',
+        'Es instantánea (0 s)'
+      ],
+      correct: 0,
+      actionLabel: 'Soltar regla',
+      setup() {
+        setupRulerView(false);
+      },
+      goalText() {
+        const n = state.m3Catches.length;
+        if (n >= 3 && state.voluntaryAnim.ready) {
+          const avg = avgTime(state.m3Catches);
+          return `Meta: 3 / 3 mediciones${avg === null ? '' : ` · promedio de capturas ${fmtNum(avg, 3)} s`}`;
+        }
+        if (n >= 3 && state.voluntaryAnim.active) {
+          return `Meta: comparando vía voluntaria en cámara lenta (${fmtNum(state.voluntaryAnim.elapsed, 1)} / ${fmtNum(M3_RECAP_DUR, 1)} s)`;
+        }
+        return `Meta: ${n} / 3 mediciones con la regla`;
+      },
+      isDone() {
+        return state.m3Catches.length >= 3 && state.voluntaryAnim.ready;
+      },
+      explain: 'El acto voluntario (~0,20–0,25 s) pasa por el cerebro: ves caer la regla, el cerebro procesa la imagen y decide apretar la mano. Por ese recorrido más largo y consciente, es más lento que un reflejo medular (~0,05 s).',
+      follow: {
+        ask: 'Si la regla cayó 19,6 cm antes de atraparla, ¿cuál fue tu tiempo de reacción?',
+        options: ['0,20 s', '1,96 s', '0,02 s'],
+        correct: 0,
+        feedback: '¡Bien calculado! Con caída libre d = ½ g t² (g = 9,8 m/s²), t = √(2 × 0,196 / 9,8) = 0,20 s.'
+      }
+    },
+    {
+      id: 'm4',
+      tab: 'M4 · Distracción',
+      kicker: 'Misión 4 · Seguridad y reacción',
+      title: 'Si manejas a 50 km/h mirando el celular, ¿cuántos metros avanzas antes de reaccionar?',
+      ask: 'Un auto a 50 km/h recorre 13,9 m cada segundo. Si miras el celular al volante, ¿cuánto avanzas antes de empezar a frenar?',
+      options: [
+        'Más de 10 metros',
+        'Menos de 1 metro',
+        'Nada, freno al instante'
+      ],
+      correct: 0,
+      actionLabel: 'Soltar regla (con distractor)',
+      setup() {
+        setupRulerView(true);
+      },
+      goalText() {
+        const n = state.m4Catches.length;
+        if (n >= 3 && state.braking.ready) {
+          return 'Meta: 3 / 3 mediciones con distractor · distancias a 50 km/h listas ✓';
+        }
+        if (n >= 3 && state.braking.active) {
+          return `Meta: simulando frenado a 50 km/h (${fmtNum(state.braking.elapsed, 1)} / ${fmtNum(M4_BRAKE_DUR, 1)} s)`;
+        }
+        return `Meta: ${n} / 3 mediciones contando hacia atrás`;
+      },
+      isDone() {
+        return state.m4Catches.length >= 3 && state.braking.ready;
+      },
+      explain: 'Distracción → más tiempo de reacción → más metros sin frenar. A 50 km/h (13,9 m/s), una reacción atenta (~0,25 s) ya recorre 3,5 m; al distraerte contando sube más, y apartar la vista al celular (~1,0 s) suma ~13,9 m antes de tocar el freno.',
+      follow: {
+        ask: 'A 50 km/h (13,9 m/s), ¿qué pasa con la distancia antes de frenar si el tiempo sube de 0,25 s a 1,0 s?',
+        options: [
+          'Se multiplica por 4 (de 3,5 m a 13,9 m)',
+          'Aumenta solo unos centímetros'
+        ],
+        correct: 0,
+        feedback: '¡Exacto! La distancia previa al frenado es velocidad × tiempo: cuatro veces más tiempo significa cuatro veces más metros sin frenar.'
+      }
+    }
+  ];
+  const TOTAL_STARS = MISSIONS.length * 3;
+
+  // ---------- Storage (safe when blocked) ----------
+  const STORAGE_KEY = 'eval-nervio-progress';
+  let progress = {};
+  try {
+    progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+  } catch {
+    progress = {};
+  }
+  function saveProgress() {
+    try {
+      progress.m3Catches = state.m3Catches;
+      progress.m4Catches = state.m4Catches;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    } catch { /* storage blocked: live only in memory */ }
+  }
+  if (Array.isArray(progress.m3Catches)) state.m3Catches = progress.m3Catches.slice(0, 3);
+  if (Array.isArray(progress.m4Catches)) state.m4Catches = progress.m4Catches.slice(0, 3);
+  function prog(id) {
+    if (!progress[id]) {
+      progress[id] = { pred: null, done: false, fol: null };
+    }
+    return progress[id];
+  }
+  function starsFor(m) {
+    const p = prog(m.id);
+    return [
+      p.done,
+      p.done && p.pred === m.correct,
+      p.fol === m.follow.correct
+    ];
+  }
+
+  // ---------- Scenario Setup & Actions ----------
+  function setupReflexView(mode, speedMs = DEFAULT_SPEED_MS) {
+    state.view = 'reflex';
+    state.speedMs = clampNum(speedMs, MIN_SPEED_MS, MAX_SPEED_MS);
+    const tl = reflexTimeline(state.speedMs);
+    const totalReal = mode === 'arc' ? M2_ARC_DUR : Number((tl.painPerceptionS * M1_SLOW_SCALE).toFixed(2));
+    state.reflex = {
+      active: false,
+      finished: false,
+      mode,
+      elapsedReal: 0,
+      simTime: 0,
+      totalReal,
+      withdrawn: false,
+      painFelt: false
+    };
+    state.voluntaryAnim.active = false;
+    state.braking.active = false;
+    state.ruler.phase = 'idle';
+    if (mode === 'arc' && state.activeTab !== 'm2') {
+      state.m2Order = [...REFLEX_ORDER];
+    }
+    updateLegendVisibility();
+    updateInspector('neutral');
+    updateStageBar();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function setupRulerView(distractorOn) {
+    state.view = 'ruler';
+    state.reflex.active = false;
+    state.voluntaryAnim.active = false;
+    state.voluntaryAnim.ready = false;
+    state.braking.active = false;
+    state.braking.ready = false;
+    state.ruler = {
+      phase: 'idle',
+      waitLeft: 0,
+      fallTime: 0,
+      fallCm: 0,
+      strobe: [],
+      distractorOn: !!distractorOn,
+      distractStart: 97,
+      lastCatch: null
+    };
+    updateLegendVisibility();
+    updateInspector('ruler');
+    updateStageBar();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function startReflexAnimation() {
+    const missionId = state.activeTab === 'libre' ? null : state.activeTab;
+    const mode = missionId === 'm2' ? 'arc' : 'full';
+    const tl = reflexTimeline(state.speedMs);
+    const totalReal = mode === 'arc' ? M2_ARC_DUR : Number((tl.painPerceptionS * M1_SLOW_SCALE).toFixed(2));
+    state.view = 'reflex';
+    state.reflex = {
+      missionId,
+      active: !reduceMotion.matches,
+      finished: reduceMotion.matches,
+      mode,
+      elapsedReal: reduceMotion.matches ? totalReal : 0,
+      simTime: reduceMotion.matches ? (mode === 'arc' ? tl.reflexTotalS : tl.painPerceptionS) : 0,
+      totalReal,
+      withdrawn: reduceMotion.matches,
+      painFelt: reduceMotion.matches && mode === 'full'
+    };
+    updateLegendVisibility();
+    updateStageBar();
+    renderActivePanel();
+    state.dirty = true;
+    ensureLoop();
+    if (reduceMotion.matches && missionId) {
+      checkMission(missionId);
+    }
+  }
+
+  function startRulerTrial() {
+    if (state.view !== 'ruler') {
+      setupRulerView(state.activeTab === 'm4' || state.ruler.distractorOn);
+    }
+    const starts = [97, 94, 91, 88, 85, 82, 79];
+    const startNum = starts[Math.floor(Math.random() * starts.length)];
+    state.ruler.phase = 'waiting';
+    state.ruler.waitLeft = 1.0 + Math.random() * 2.0; // 1-3 s random delay
+    state.ruler.fallTime = 0;
+    state.ruler.fallCm = 0;
+    state.ruler.strobe = [];
+    state.ruler.distractStart = startNum;
+    updateStageBar();
+    renderActivePanel();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function triggerRulerCatch() {
+    if (state.view !== 'ruler') return;
+    const r = state.ruler;
+    if (r.phase === 'idle' || r.phase === 'caught' || r.phase === 'missed' || r.phase === 'foul') {
+      toast('Presiona «Soltar regla» para iniciar el intento.');
+      return;
+    }
+    if (r.phase === 'waiting') {
+      r.phase = 'foul';
+      r.waitLeft = 0;
+      flashTimer = 0.35;
+      toast('Muy pronto: espera a que caiga');
+      updateStageBar();
+      renderActivePanel();
+      state.dirty = true;
+      ensureLoop();
+      return;
+    }
+    if (r.phase === 'falling') {
+      r.phase = 'caught';
+      const cm = distanceForTime(r.fallTime);
+      const timeS = r.fallTime;
+      r.fallCm = cm;
+      r.lastCatch = { cm, timeS };
+      flashTimer = 0.3;
+
+      recordRulerTrial({ cm, timeS });
+    }
+  }
+
+  function recordRulerTrial(trial) {
+    const id = state.activeTab;
+    const measurements = id === 'm3' ? state.m3Catches : (id === 'm4' ? state.m4Catches : null);
+
+    if (measurements && measurements.length < 3) {
+      measurements.push(trial);
+      const count = measurements.length;
+      toast(trial.missed
+        ? `${MISSED_RULER_LABEL} · ${count}/3 mediciones. Una reacción más lenta es lo que mide esta misión.`
+        : `Atrapada ${count}/3: ${fmtNum(trial.cm, 1)} cm (${fmtNum(trial.timeS, 3)} s)`);
+      if (count === 3) {
+        if (id === 'm3') startVoluntaryRecap();
+        else startBrakingComparison(50, null, id);
+        return;
+      }
+    } else if (id === 'libre' && !trial.missed) {
+      state.libreCatches.push(trial);
+      if (state.libreCatches.length > 5) state.libreCatches.shift();
+      toast(`Regla atrapada: ${fmtNum(trial.cm, 1)} cm (${fmtNum(trial.timeS, 3)} s)`);
+    } else if (trial.missed) {
+      toast('Pasó los 60 cm: toca «Soltar regla» para reintentar.');
+    }
+
+    updateStageBar();
+    renderActivePanel();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function startVoluntaryRecap() {
+    const measuredAvg = avgTime(state.m3Catches);
+    const avg = measuredAvg ?? 0.22;
+    state.view = 'voluntary-recap';
+    state.voluntaryAnim = {
+      missionId: 'm3',
+      active: !reduceMotion.matches,
+      elapsed: reduceMotion.matches ? M3_RECAP_DUR : 0,
+      dur: M3_RECAP_DUR,
+      avgS: avg,
+      fromStudent: measuredAvg !== null,
+      ready: reduceMotion.matches
+    };
+    updateLegendVisibility();
+    updateInspector('brain');
+    updateStageBar();
+    renderActivePanel();
+    state.dirty = true;
+    ensureLoop();
+    if (reduceMotion.matches) {
+      checkMission(state.voluntaryAnim.missionId);
+    }
+  }
+
+  function startBrakingComparison(speedKmh = 50, overrideBaseS = null, missionId = null) {
+    state.view = 'braking';
+    const lanes = buildBrakingLanes(speedKmh, overrideBaseS);
+    state.braking = {
+      missionId,
+      active: !reduceMotion.matches,
+      elapsed: reduceMotion.matches ? M4_BRAKE_DUR : 0,
+      dur: M4_BRAKE_DUR,
+      speedKmh,
+      customBaseS: overrideBaseS != null ? overrideBaseS : state.braking.customBaseS,
+      ready: reduceMotion.matches,
+      lanes
+    };
+    updateLegendVisibility();
+    updateInspector('braking');
+    updateStageBar();
+    renderActivePanel();
+    state.dirty = true;
+    ensureLoop();
+    if (reduceMotion.matches && missionId) {
+      checkMission(missionId);
+    }
+  }
+
+  function checkMission(id) {
+    if (state.activeTab !== id) return;
+    const m = MISSIONS.find((x) => x.id === id);
+    if (!m) return;
+    const p = prog(id);
+    const goalEl = document.querySelector('#active-panel .goal');
+    if (goalEl) goalEl.textContent = m.goalText();
+
+    if (!p.done && m.isDone()) {
+      if (p.pred === null) {
+        toast('¡Bien! Elige tu predicción arriba para completar la misión.');
+        return;
+      }
+      p.done = true;
+      saveProgress();
+      toast(`¡Misión cumplida! ${m.title}`);
+      celebrate();
+      renderMissionUI();
+    } else {
+      saveProgress();
+    }
+  }
+
+  // ---------- Inspector, Legend & Stagebar ----------
+  function updateLegendVisibility() {
+    const leg = $('legend-section');
+    if (!leg) return;
+    leg.hidden = !(state.view === 'reflex' || state.view === 'voluntary-recap');
+  }
+
+  function updateInspector(kind) {
+    const sw = $('inspector-swatch');
+    const nm = $('inspector-name');
+    const ds = $('inspector-desc');
+    if (kind === 'ruler') {
+      sw.style.background = 'var(--ruler-wood)';
+      nm.textContent = 'Prueba de caída de regla';
+      ds.textContent = 'Toca «¡Atrapar!» o cualquier punto de la regla apenas empiece a caer (d = ½ g t²).';
+    } else if (kind === 'braking') {
+      sw.style.background = 'var(--heat)';
+      nm.textContent = `Frenado a ${state.braking.speedKmh} km/h (${fmtNum(speedKmhToMs(state.braking.speedKmh), 1)} m/s)`;
+      ds.textContent = 'Distancia antes de frenar = velocidad × tiempo de reacción.';
+    } else if (kind === 'brain') {
+      sw.style.background = 'var(--brain)';
+      nm.textContent = 'Vía voluntaria (pasa por el cerebro)';
+      ds.textContent = 'El ojo avisa al cerebro y el cerebro decide mover la mano: tarda unas décimas de segundo.';
+    } else {
+      sw.style.background = 'var(--neuron)';
+      nm.textContent = 'Arco reflejo medular';
+      ds.textContent = 'Receptor (piel) → neurona sensitiva → médula espinal → neurona motora → músculo.';
+    }
+  }
+
+  function updateStageBar() {
+    const bMode = $('stage-mode');
+    const bSpeed = $('stage-speed');
+    const hint = $('stage-hint');
+
+    if (state.view === 'reflex') {
+      const tl = reflexTimeline(state.speedMs);
+      bMode.textContent = state.reflex.mode === 'arc' ? 'Arco reflejo (5 pasos)' : 'Reflejo de retirada';
+      if (state.reflex.mode === 'arc') {
+        bSpeed.textContent = 'Cámara lenta: 0,05 s en 5 s';
+      } else {
+        const shown5s = fmtNum(tl.reflexTotalS, 3);
+        const realForReflex = fmtNum(tl.reflexTotalS * M1_SLOW_SCALE, 1);
+        bSpeed.textContent = `Cámara lenta: ${shown5s} s se ven en ${realForReflex} s`;
+      }
+      bSpeed.className = 'badge';
+      hint.textContent = `Fibra mielinizada: ${state.speedMs} m/s · recorrido ~1 m.`;
+    } else if (state.view === 'ruler') {
+      bMode.textContent = state.ruler.distractorOn ? 'Regla con distractor' : 'Regla de reacción';
+      if (state.ruler.phase === 'waiting') {
+        bSpeed.textContent = 'Espera la caída…';
+        bSpeed.className = 'badge bad';
+      } else if (state.ruler.phase === 'falling') {
+        bSpeed.textContent = '¡CAE AHORA!';
+        bSpeed.className = 'badge good';
+      } else if (state.ruler.phase === 'foul') {
+        bSpeed.textContent = 'Muy pronto';
+        bSpeed.className = 'badge bad';
+      } else if (state.ruler.phase === 'caught' && state.ruler.lastCatch) {
+        bSpeed.textContent = `${fmtNum(state.ruler.lastCatch.cm, 1)} cm · ${fmtNum(state.ruler.lastCatch.timeS, 3)} s`;
+        bSpeed.className = 'badge good';
+      } else {
+        bSpeed.textContent = 'g = 9,8 m/s² (tiempo real)';
+        bSpeed.className = 'badge';
+      }
+      hint.textContent = 'Espera el movimiento tras 1–3 s y toca la regla o «¡Atrapar!».';
+    } else if (state.view === 'voluntary-recap') {
+      bMode.textContent = 'Reflejo vs. voluntario';
+      bSpeed.textContent = `Cámara lenta · ${fmtNum(M3_RECAP_DUR, 1)} s`;
+      bSpeed.className = 'badge';
+      hint.textContent = 'El acto voluntario incluye procesamiento consciente en el cerebro.';
+    } else if (state.view === 'braking') {
+      const sp = state.braking.speedKmh;
+      bMode.textContent = `Frenado a ${sp} km/h`;
+      bSpeed.textContent = `Comparación · ${fmtNum(M4_BRAKE_DUR, 1)} s`;
+      bSpeed.className = 'badge';
+      hint.textContent = `${sp} km/h = ${fmtNum(speedKmhToMs(sp), 1)} m/s · distancia = velocidad × tiempo.`;
+    }
+  }
+
+  // ---------- Fixed-Step Simulation ----------
+  function stepSim(dt) {
+    if (flashTimer > 0) {
+      flashTimer = Math.max(0, flashTimer - dt);
+    }
+
+    if (state.view === 'reflex') {
+      if (!reduceMotion.matches) {
+        state.heatClock += dt;
+      }
+      if (state.reflex.active) {
+        const rf = state.reflex;
+        const tl = reflexTimeline(state.speedMs);
+        rf.elapsedReal += dt;
+        const endSim = rf.mode === 'arc' ? tl.reflexTotalS : tl.painPerceptionS;
+        if (rf.mode === 'arc') {
+          rf.simTime = clampNum((rf.elapsedReal / rf.totalReal) * tl.reflexTotalS, 0, tl.reflexTotalS);
+        } else {
+          rf.simTime = clampNum(rf.elapsedReal / M1_SLOW_SCALE, 0, tl.painPerceptionS);
+        }
+        if (rf.simTime >= tl.reflexTotalS) rf.withdrawn = true;
+        if (rf.mode === 'full' && rf.simTime >= tl.painPerceptionS) rf.painFelt = true;
+
+        const goalEl = document.querySelector('#active-panel .goal');
+        if (goalEl && (state.activeTab === 'm1' || state.activeTab === 'm2')) {
+          const m = MISSIONS.find((x) => x.id === state.activeTab);
+          if (m) goalEl.textContent = m.goalText();
+        }
+
+        if (rf.elapsedReal >= rf.totalReal || rf.simTime >= endSim) {
+          rf.active = false;
+          rf.finished = true;
+          rf.elapsedReal = rf.totalReal;
+          rf.simTime = endSim;
+          rf.withdrawn = true;
+          if (rf.mode === 'full') rf.painFelt = true;
+          updateStageBar();
+          renderActivePanel();
+          if (rf.missionId) checkMission(rf.missionId);
+        }
+      }
+    }
+
+    if (state.view === 'ruler') {
+      const r = state.ruler;
+      if (r.phase === 'waiting') {
+        r.waitLeft -= dt;
+        if (r.waitLeft <= 0) {
+          r.phase = 'falling';
+          r.fallTime = 0;
+          r.fallCm = 0;
+          r.strobe = [{ t: 0, cm: 0 }];
+          updateStageBar();
+          renderActivePanel();
+        }
+      } else if (r.phase === 'falling') {
+        r.fallTime += dt;
+        r.fallCm = distanceForTime(r.fallTime);
+        const lastStrobe = r.strobe[r.strobe.length - 1];
+        if (!lastStrobe || r.fallTime - lastStrobe.t >= 0.04) {
+          r.strobe.push({ t: r.fallTime, cm: r.fallCm });
+        }
+        if (r.fallCm >= RULER_MAX_CM) {
+          r.fallCm = RULER_MAX_CM;
+          r.fallTime = RULER_MAX_T;
+          r.phase = 'missed';
+          recordRulerTrial({ missed: true });
+        }
+      }
+    }
+
+    if (state.view === 'voluntary-recap' && state.voluntaryAnim.active) {
+      const va = state.voluntaryAnim;
+      va.elapsed += dt;
+      const goalEl = document.querySelector('#active-panel .goal');
+      if (goalEl && state.activeTab === 'm3') {
+        goalEl.textContent = MISSIONS[2].goalText();
+      }
+      if (va.elapsed >= va.dur) {
+        va.active = false;
+        va.elapsed = va.dur;
+        va.ready = true;
+        updateStageBar();
+        checkMission(va.missionId);
+        renderActivePanel();
+      }
+    }
+
+    if (state.view === 'braking' && state.braking.active) {
+      const br = state.braking;
+      br.elapsed += dt;
+      const goalEl = document.querySelector('#active-panel .goal');
+      if (goalEl && state.activeTab === 'm4') {
+        goalEl.textContent = MISSIONS[3].goalText();
+      }
+      if (br.elapsed >= br.dur) {
+        br.active = false;
+        br.elapsed = br.dur;
+        br.ready = true;
+        updateStageBar();
+        if (br.missionId) checkMission(br.missionId);
+        renderActivePanel();
+      }
+    }
+  }
+
+  // ---------- Canvas Drawing Helpers ----------
+  function resize() {
+    const frame = sim.parentElement;
+    const stage = frame.parentElement;
+    const compactLandscape = matchMedia('(orientation: landscape) and (max-height: 520px)').matches;
+    const compactPortrait = matchMedia('(orientation: portrait) and (max-width: 600px)').matches;
+    const frameRect = frame.getBoundingClientRect();
+    let width = frameRect.width;
+    if (compactLandscape) {
+      width = Math.min(width, frameRect.height * W / H);
+    } else if (compactPortrait) {
+      const readoutHeight = $('inspector-strip').getBoundingClientRect().height
+        + stage.querySelector('.stagebar').getBoundingClientRect().height;
+      width = Math.min(width, (window.innerHeight * 0.42 - readoutHeight - 2) * W / H);
+    }
+    if (width <= 0) return;
+    sim.style.width = width + 'px';
+    sim.style.height = (width * H / W) + 'px';
+    const rect = sim.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvasCssScale = Math.min(rect.width / W, rect.height / H);
+    sim.width = Math.max(1, Math.round(rect.width * dpr));
+    sim.height = Math.max(1, Math.round(rect.height * dpr));
+    state.dirty = true;
+    draw();
+  }
+
+  function canvasFontPx(size) {
+    return Math.max(size, 11 / canvasCssScale);
+  }
+
+  function fitCanvasText(text, x, y, maxWidth) {
+    if (ctx.measureText(text).width > maxWidth) {
+      while (text.length > 0 && ctx.measureText(text + '…').width > maxWidth) text = text.slice(0, -1);
+      text = text.trimEnd() + '…';
+    }
+    ctx.fillText(text, x, y);
+  }
+
+  function roundRectFill(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function roundRectStroke(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    ctx.stroke();
+  }
+
+  function quadPoint(p0, p1, p2, t) {
+    const mt = 1 - t;
+    return {
+      x: mt * mt * p0.x + 2 * mt * t * p1.x + t * t * p2.x,
+      y: mt * mt * p0.y + 2 * mt * t * p1.y + t * t * p2.y
+    };
+  }
+
+  function drawGlowDot(x, y, r) {
+    ctx.save();
+    const g = ctx.createRadialGradient(x, y, 1, x, y, r * 2.1);
+    g.addColorStop(0, '#ffffff');
+    g.addColorStop(0.35, colors['neuron-glow']);
+    g.addColorStop(0.7, colors.neuron);
+    g.addColorStop(1, 'rgba(245,158,11,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r * 2.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawBadgePill(cx, cy, text, bgColor, borderColor, textColor) {
+    ctx.save();
+    ctx.font = `700 ${canvasFontPx(12)}px ${fontFamily}`;
+    const tw = ctx.measureText(text).width + 18;
+    const bx = clampNum(cx - tw / 2, 12, W - tw - 12);
+    const halfHeight = Math.max(12, canvasFontPx(12) / 2 + 3);
+    const by = cy - halfHeight;
+    ctx.fillStyle = bgColor;
+    roundRectFill(bx, by, tw, halfHeight * 2, 8);
+    ctx.strokeStyle = borderColor;
+    ctx.lineWidth = 1.5;
+    roundRectStroke(bx, by, tw, halfHeight * 2, 8);
+    ctx.fillStyle = textColor;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, bx + tw / 2, cy);
+    ctx.restore();
+  }
+
+  // ---------- View 1: Reflex Arc (M1, M2, Libre Reflex) ----------
+  function drawReflexView() {
+    const tl = reflexTimeline(state.speedMs);
+    const rf = state.reflex;
+    const simT = rf.simTime;
+    const isArcOnly = rf.mode === 'arc';
+    const isM2Pre = state.activeTab === 'm2' && !rf.active && !rf.finished;
+
+    // Hand lift progress after muscle activation (0.042..0.050 s)
+    const liftK = rf.withdrawn
+      ? 1
+      : clampNum((simT - tl.events[3].timeS) / Math.max(0.005, tl.reflexTotalS - tl.events[3].timeS), 0, 1);
+    const handLiftY = -48 * (1 - Math.pow(1 - liftK, 2));
+
+    // Title on stage background (always uses stage ink)
+    ctx.fillStyle = colors.ink;
+    ctx.font = `700 ${canvasFontPx(15)}px ${fontFamily}`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(isArcOnly ? 'Arco reflejo medular (5 pasos)' : 'Reflejo de retirada ante el calor', 20, 22);
+
+    // Subtle human torso silhouette on left
+    ctx.save();
+    ctx.fillStyle = isDarkEffective() ? 'rgba(148,163,184,0.12)' : 'rgba(100,116,139,0.12)';
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(105, 104, 48, 0, Math.PI * 2); // head
+    ctx.fill();
+    ctx.stroke();
+
+    roundRectFill(50, 160, 112, 226, 28); // torso
+    roundRectStroke(50, 160, 112, 226, 28);
+    ctx.restore();
+
+    // Brain (pink)
+    const brainActive = !isArcOnly && (rf.painFelt || (rf.active && simT >= tl.painPerceptionS));
+    ctx.save();
+    ctx.fillStyle = colors.brain;
+    ctx.beginPath();
+    ctx.ellipse(105, 98, 34, 25, -0.08, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = colors['brain-deep'];
+    ctx.lineWidth = brainActive ? 3.5 : 2;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(95, 94, 10, 0.3, 2.7);
+    ctx.arc(115, 98, 9, -0.4, 2.3);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = `700 ${canvasFontPx(12)}px ${fontFamily}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('Cerebro', 105, 44);
+
+    // Spinal cord column (light grey) + enlarged cross-section inset
+    const scX = 216, scY = 178;
+    ctx.save();
+    ctx.fillStyle = colors.spinal;
+    roundRectFill(96, 148, 18, 220, 8);
+    ctx.strokeStyle = colors['spinal-inner'];
+    ctx.lineWidth = 1.5;
+    roundRectStroke(96, 148, 18, 220, 8);
+
+    // Connector from spinal column to cross-section inset
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(114, scY);
+    ctx.lineTo(scX - 42, scY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Enlarged spinal cord cross-section at (216, 178)
+    ctx.fillStyle = colors.spinal;
+    ctx.beginPath();
+    ctx.ellipse(scX, scY, 42, 30, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = colors['spinal-inner'];
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    // Grey matter H-butterfly
+    ctx.fillStyle = colors['spinal-inner'];
+    ctx.beginPath();
+    ctx.moveTo(scX - 17, scY - 16);
+    ctx.quadraticCurveTo(scX, scY - 4, scX + 17, scY - 16);
+    ctx.quadraticCurveTo(scX + 9, scY, scX + 17, scY + 16);
+    ctx.quadraticCurveTo(scX, scY + 4, scX - 17, scY + 16);
+    ctx.quadraticCurveTo(scX - 9, scY, scX - 17, scY - 16);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = `700 ${canvasFontPx(12)}px ${fontFamily}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('Médula espinal', scX, 112);
+    ctx.fillStyle = colors.muted;
+    ctx.font = `600 ${canvasFontPx(11)}px ${fontFamily}`;
+    ctx.fillText('(interneurona)', scX, 112 + canvasFontPx(12) + 2);
+
+    // Arm (shoulder -> elbow -> forearm -> hand)
+    const shX = 152, shY = 264;
+    const elX = 290, elY = 352 + handLiftY * 0.25;
+    const haX = 434, haY = 332 + handLiftY;
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = colors.skin;
+    ctx.lineWidth = 32;
+    ctx.beginPath();
+    ctx.moveTo(shX, shY);
+    ctx.lineTo(elX, elY);
+    ctx.lineTo(haX, haY);
+    ctx.stroke();
+
+    ctx.strokeStyle = colors['skin-line'];
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(shX + 8, shY - 14);
+    ctx.lineTo(elX + 6, elY - 14);
+    ctx.lineTo(haX, haY - 13);
+    ctx.stroke();
+
+    // Hand palm + fingers
+    ctx.fillStyle = colors.skin;
+    ctx.beginPath();
+    ctx.ellipse(haX + 14, haY, 22, 14, -0.08, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = colors['skin-line'];
+    ctx.stroke();
+    ctx.restore();
+
+    // Biceps Muscle (red, bulges when withdrawing)
+    const musX = 226, musY = 294 + handLiftY * 0.08;
+    ctx.save();
+    ctx.translate(musX, musY);
+    ctx.rotate(0.56);
+    ctx.fillStyle = liftK > 0.2 ? colors['muscle-hi'] : colors.muscle;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 30, 12 + liftK * 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#7f1d1d';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = `700 ${canvasFontPx(12)}px ${fontFamily}`;
+    ctx.textAlign = 'left';
+    ctx.fillText('Músculo (bíceps)', 260, 276);
+
+    // Hot pan below hand
+    const panX = 448, panY = 406;
+    ctx.save();
+    ctx.fillStyle = colors.heat;
+    ctx.globalAlpha = 0.22 + 0.1 * Math.sin(state.heatClock * 5);
+    roundRectFill(panX - 62, panY + 12, 124, 12, 6);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = colors.pan;
+    roundRectFill(panX - 54, panY - 14, 108, 25, 8);
+    roundRectFill(panX + 50, panY - 8, 48, 10, 5);
+    ctx.strokeStyle = colors.heat;
+    ctx.lineWidth = 2.4;
+    for (let i = -1; i <= 1; i++) {
+      const wx = panX + i * 22;
+      const phase = state.heatClock * 4 + i;
+      ctx.beginPath();
+      ctx.moveTo(wx, panY - 20);
+      ctx.quadraticCurveTo(wx + Math.sin(phase) * 7, panY - 33, wx, panY - 46);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = `700 ${canvasFontPx(12)}px ${fontFamily}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('Olla caliente', panX, panY + 42);
+
+    // Skin receptor node on hand
+    const recX = haX + 8, recY = haY + 11;
+    ctx.fillStyle = colors.neuron;
+    ctx.beginPath();
+    ctx.arc(recX, recY, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = colors.ink;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = `700 ${canvasFontPx(12)}px ${fontFamily}`;
+    ctx.textAlign = 'left';
+    fitCanvasText('Receptor (piel)', recX + 12, recY + 2, 552 - recX - 12);
+
+    // Nerve Paths (yellow-orange glow, dashed myelin sheaths)
+    const pSens0 = { x: recX, y: recY };
+    const pSensC = { x: 356, y: 392 };
+    const pSens1 = { x: scX + 20, y: scY - 8 };
+
+    const pMot0 = { x: scX + 18, y: scY + 12 };
+    const pMotC = { x: 244, y: 242 };
+    const pMot1 = { x: musX + 4, y: musY - 4 };
+
+    const pAsc0 = { x: scX - 24, y: scY - 12 };
+    const pAscC = { x: 158, y: 112 };
+    const pAsc1 = { x: 132, y: 98 };
+
+    const drawNerveCurve = (p0, pc, p1, highlight) => {
+      ctx.save();
+      ctx.strokeStyle = highlight ? colors['neuron-glow'] : colors.neuron;
+      ctx.lineWidth = highlight ? 4.5 : 3;
+      ctx.setLineDash([12, 5]);
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y);
+      ctx.quadraticCurveTo(pc.x, pc.y, p1.x, p1.y);
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    const sensActive = rf.active && simT <= tl.events[2].timeS;
+    const motActive = rf.active && simT >= tl.events[2].timeS && simT <= tl.events[4].timeS;
+    const ascActive = !isArcOnly && rf.active && simT >= tl.events[2].timeS && simT <= tl.painPerceptionS;
+
+    drawNerveCurve(pSens0, pSensC, pSens1, sensActive);
+    drawNerveCurve(pMot0, pMotC, pMot1, motActive);
+    if (!isArcOnly) {
+      drawNerveCurve(pAsc0, pAscC, pAsc1, ascActive);
+    }
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = `650 ${canvasFontPx(11)}px ${fontFamily}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('Neurona sensitiva', 332, 384);
+    ctx.textAlign = 'left';
+    ctx.fillText('Neurona motora', 258, 240);
+
+    // Highlight M2 selected steps if in M2 before running (zero spoiler of remaining order)
+    if (isM2Pre && state.m2Order.length > 0) {
+      const coords = {
+        receptor: { x: recX, y: recY - 6 },
+        sensitiva: { x: 332, y: 348 },
+        medula: { x: scX, y: scY },
+        motora: { x: 244, y: 240 },
+        musculo: { x: musX - 18, y: musY }
+      };
+      state.m2Order.forEach((stepId, idx) => {
+        const pt = coords[stepId];
+        if (!pt) return;
+        ctx.save();
+        ctx.fillStyle = colors.accent;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y - 16, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = colors['accent-ink'];
+        ctx.font = `700 ${canvasFontPx(12)}px ${dataFont}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(idx + 1), pt.x, pt.y - 16);
+        ctx.restore();
+      });
+    }
+
+    // Glowing impulse dot(s) traveling along nerve paths
+    if (rf.active) {
+      const tSens = tl.events[1].timeS;
+      const tSpinal = tl.events[2].timeS;
+      const tMotor = tl.events[3].timeS;
+      const tMuscle = tl.events[4].timeS;
+      const tPain = tl.painPerceptionS;
+
+      if (simT <= tSens) {
+        const u = clampNum(simT / Math.max(0.001, tSens), 0, 1);
+        const pt = quadPoint(pSens0, pSensC, pSens1, u);
+        drawGlowDot(pt.x, pt.y, 10);
+      } else if (simT <= tSpinal) {
+        const u = clampNum((simT - tSens) / Math.max(0.001, tSpinal - tSens), 0, 1);
+        drawGlowDot(scX + 18, scY - 8 + u * 20, 10);
+      } else if (simT <= tMotor) {
+        const u = clampNum((simT - tSpinal) / Math.max(0.001, tMotor - tSpinal), 0, 1);
+        const pt = quadPoint(pMot0, pMotC, pMot1, u);
+        drawGlowDot(pt.x, pt.y, 10);
+      } else if (simT <= tMuscle) {
+        drawGlowDot(musX, musY, 12);
+      }
+
+      if (!isArcOnly && simT >= tSpinal && simT <= tPain) {
+        const u = clampNum((simT - tSpinal) / Math.max(0.001, tPain - tSpinal), 0, 1);
+        const pt = quadPoint(pAsc0, pAscC, pAsc1, u);
+        drawGlowDot(pt.x, pt.y, 9);
+      }
+    }
+
+    // Withdrawal and pain callout badges (only shown once reached — never spoilers!)
+    if (rf.withdrawn) {
+      drawBadgePill(446, 236, '¡Mano retirada!', colors.panel, colors.good, colors.good);
+    }
+    if (brainActive) {
+      drawBadgePill(242, 74, '¡Ay! Dolor percibido', colors.panel, colors['brain-deep'], colors['brain-deep']);
+    }
+
+    // Right panel: Slow-motion clock & timeline
+    const px = 568, py = 18, pw = 314, ph = 444;
+    ctx.save();
+    ctx.fillStyle = colors.panel;
+    roundRectFill(px, py, pw, ph, 14);
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1.5;
+    roundRectStroke(px, py, pw, ph, 14);
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = `700 ${canvasFontPx(13)}px ${fontFamily}`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    fitCanvasText('Línea de tiempo (cámara lenta)', px + 16, py + 22, pw - 32);
+
+    ctx.fillStyle = colors.accent;
+    ctx.font = `700 ${canvasFontPx(22)}px ${dataFont}`;
+    ctx.fillText(`${fmtNum(simT, 3)} s`, px + 16, py + 52);
+
+    ctx.fillStyle = colors.muted;
+    ctx.font = `600 ${canvasFontPx(11)}px ${fontFamily}`;
+    ctx.textAlign = 'right';
+    ctx.fillText(`Real: ${fmtNum(rf.elapsedReal, 1)} s`, px + pw - 16, py + 52);
+
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(px + 14, py + 72);
+    ctx.lineTo(px + pw - 14, py + 72);
+    ctx.stroke();
+
+    const visibleEvents = isArcOnly ? tl.events.slice(0, 5) : tl.events;
+    visibleEvents.forEach((ev, idx) => {
+      const ey = py + 98 + idx * 54;
+      const reached = (rf.active || rf.finished) && simT >= ev.timeS;
+
+      ctx.fillStyle = reached ? colors.accent : colors['card-inset'];
+      ctx.beginPath();
+      ctx.arc(px + 28, ey, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = reached ? colors.accent : colors.line;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = reached ? colors['accent-ink'] : colors.muted;
+      ctx.font = `700 ${canvasFontPx(11)}px ${dataFont}`;
+      ctx.textAlign = 'center';
+      ctx.fillText(reached ? '✓' : '○', px + 28, ey);
+
+      ctx.fillStyle = reached ? colors.ink : colors.muted;
+      ctx.font = `700 ${canvasFontPx(12)}px ${fontFamily}`;
+      ctx.textAlign = 'left';
+      const stamp = `${fmtNum(ev.timeS, 3)} s`;
+      ctx.font = `700 ${canvasFontPx(12)}px ${dataFont}`;
+      const stampWidth = reached ? ctx.measureText(stamp).width + 10 : 0;
+      ctx.font = `700 ${canvasFontPx(12)}px ${fontFamily}`;
+      const rowOffset = (canvasFontPx(12) + 1) / 2;
+      fitCanvasText(ev.label, px + 48, ey - rowOffset, pw - 64 - stampWidth);
+
+      ctx.fillStyle = colors.muted;
+      ctx.font = `500 ${canvasFontPx(11)}px ${fontFamily}`;
+      fitCanvasText(ev.desc, px + 48, ey + rowOffset, pw - 64);
+
+      // Show exact timestamp ONLY once reached (never give away timing answers before running!)
+      if (reached) {
+        ctx.fillStyle = ev.id === 'musculo' ? colors.good : (ev.id === 'cerebro' ? colors['brain-deep'] : colors.accent);
+        ctx.font = `700 ${canvasFontPx(12)}px ${dataFont}`;
+        ctx.textAlign = 'right';
+        ctx.fillText(stamp, px + pw - 16, ey - rowOffset);
+      }
+    });
+
+    // Bottom note in timeline box
+    ctx.fillStyle = colors.muted;
+    ctx.font = `600 ${canvasFontPx(11)}px ${fontFamily}`;
+    ctx.textAlign = 'center';
+    const noteText = isArcOnly
+      ? 'Cámara lenta: 0,05 s del reflejo se ven en 5,0 s'
+      : `Cámara lenta: ${fmtNum(tl.reflexTotalS, 3)} s en ${fmtNum(tl.reflexTotalS * M1_SLOW_SCALE, 1)} s`;
+    fitCanvasText(noteText, px + pw / 2, py + ph - 18, pw - 32);
+    ctx.restore();
+  }
+
+  // ---------- View 2: Falling Ruler (M3, M4, Libre Ruler) ----------
+  function drawRulerView() {
+    const r = state.ruler;
+    const isDark = isDarkEffective();
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = `700 ${canvasFontPx(15)}px ${fontFamily}`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    fitCanvasText(r.distractorOn ? 'Prueba de reacción con distractor' : 'Prueba de reacción voluntaria (regla)', 20, 22, 490);
+
+    // Status banner on top left
+    let statusTxt = 'Toca «Soltar regla» para comenzar';
+    let statusColor = colors.ink;
+    if (r.phase === 'waiting') {
+      statusTxt = 'Espera… ¡atento a que se mueva!';
+      statusColor = colors.bad;
+    } else if (r.phase === 'falling') {
+      statusTxt = '¡CAE AHORA! Toca la regla o «¡Atrapar!»';
+      statusColor = colors.good;
+    } else if (r.phase === 'foul') {
+      statusTxt = 'Muy pronto: espera a que caiga';
+      statusColor = colors.bad;
+    } else if (r.phase === 'caught' && r.lastCatch) {
+      statusTxt = `Atrapada en ${fmtNum(r.lastCatch.cm, 1)} cm → ${fmtNum(r.lastCatch.timeS, 3)} s`;
+      statusColor = colors.good;
+    } else if (r.phase === 'missed') {
+      statusTxt = state.activeTab === 'libre' ? 'Se escapó (> 60 cm): toca «Soltar regla»' : MISSED_RULER_LABEL;
+      statusColor = colors.bad;
+    }
+    ctx.fillStyle = statusColor;
+    ctx.font = `700 ${canvasFontPx(14)}px ${fontFamily}`;
+    fitCanvasText(statusTxt, 20, 52, 490);
+
+    // Ruler geometry: catch line at y = 416; 0 cm at bottom of ruler; 60 cm at top (5.4 px/cm -> 324 px tall)
+    const catchY = 416;
+    const pxPerCm = 5.4;
+    const rulerW = 72;
+    const rulerH = RULER_MAX_CM * pxPerCm + 24;
+    const dropPx = r.fallCm * pxPerCm;
+    const rulerX = 164;
+    const zeroY = catchY + dropPx; // moves downward as it falls
+    const rulerTopY = zeroY - RULER_MAX_CM * pxPerCm - 12;
+
+    // Stroboscopic trail marks along catch line (only during/after fall)
+    if (r.strobe.length > 1) {
+      ctx.save();
+      for (let i = 0; i < r.strobe.length; i++) {
+        const sy = catchY - (r.fallCm - r.strobe[i].cm) * pxPerCm;
+        if (sy >= 74 && sy <= catchY) {
+          ctx.strokeStyle = colors.accent;
+          ctx.globalAlpha = 0.25 + 0.5 * (i / r.strobe.length);
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(rulerX - 18, sy);
+          ctx.lineTo(rulerX - 4, sy);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    // Wooden ruler clipped cleanly below status banner
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 68, W, H - 78);
+    ctx.clip();
+
+    ctx.fillStyle = colors['ruler-wood'];
+    roundRectFill(rulerX, rulerTopY, rulerW, rulerH, 6);
+    ctx.strokeStyle = colors['ruler-edge'];
+    ctx.lineWidth = 2;
+    roundRectStroke(rulerX, rulerTopY, rulerW, rulerH, 6);
+
+    // Black cm marks (0 at bottom catch point, up to 60 cm)
+    ctx.strokeStyle = colors['ruler-mark'];
+    ctx.fillStyle = colors['ruler-mark'];
+    ctx.font = `700 ${canvasFontPx(11)}px ${dataFont}`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    const halfLabel = canvasFontPx(11) / 2;
+    const numberStep = 10 * pxPerCm >= halfLabel * 2 + 4 ? 10 : 20;
+    for (let cm = 0; cm <= RULER_MAX_CM; cm++) {
+      const y = zeroY - cm * pxPerCm;
+      if (y < 72 || y > H - 14) continue;
+      const is10 = cm % 10 === 0;
+      const is5 = cm % 5 === 0;
+      const len = is10 ? 28 : (is5 ? 20 : 11);
+      ctx.lineWidth = is10 ? 2.2 : (is5 ? 1.5 : 1);
+      ctx.beginPath();
+      ctx.moveTo(rulerX, y);
+      ctx.lineTo(rulerX + len, y);
+      ctx.stroke();
+      if (cm % numberStep === 0 && y - halfLabel >= 68 && y + halfLabel < H - 33
+          && Math.abs(y - catchY) > halfLabel + 3) {
+        ctx.fillText(String(cm), rulerX + 30, y);
+      }
+    }
+    ctx.restore();
+
+    // Tappable hit area on the entire ruler column
+    addHit({ type: 'catch-ruler', box: { x: rulerX - 24, y: 68, w: rulerW + 48, h: H - 78 } });
+
+    // Catching hand / pinch fingers at fixed catchY (0 cm reference)
+    ctx.save();
+    const pinchGap = (r.phase === 'falling' || r.phase === 'waiting') ? 10 : 0;
+    ctx.fillStyle = colors.skin;
+    ctx.strokeStyle = colors['skin-line'];
+    ctx.lineWidth = 2;
+    // Left thumb
+    roundRectFill(rulerX - 36 - pinchGap, catchY - 12, 34, 24, 10);
+    roundRectStroke(rulerX - 36 - pinchGap, catchY - 12, 34, 24, 10);
+    // Right fingers
+    roundRectFill(rulerX + rulerW + 2 + pinchGap, catchY - 12, 38, 24, 10);
+    roundRectStroke(rulerX + rulerW + 2 + pinchGap, catchY - 12, 38, 24, 10);
+
+    // Reference catch line
+    ctx.strokeStyle = colors.accent;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(rulerX - 42, catchY);
+    ctx.lineTo(rulerX + rulerW + 46, catchY);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = colors.muted;
+    ctx.font = `650 ${canvasFontPx(11)}px ${fontFamily}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('Línea de agarre', rulerX + rulerW / 2, H - 17);
+
+    // Right card inside canvas: Distractor (if M4/active) + Measured times
+    const px = 528, py = 20, pw = 352, ph = 440;
+    ctx.save();
+    ctx.fillStyle = colors.panel;
+    roundRectFill(px, py, pw, ph, 14);
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1.5;
+    roundRectStroke(px, py, pw, ph, 14);
+
+    let cy = py + 24;
+    if (r.distractorOn) {
+      ctx.fillStyle = isDark ? 'rgba(251,191,36,0.14)' : 'rgba(245,158,11,0.15)';
+      roundRectFill(px + 14, py + 14, pw - 28, 88, 10);
+      ctx.strokeStyle = colors.neuron;
+      ctx.lineWidth = 1.5;
+      roundRectStroke(px + 14, py + 14, pw - 28, 88, 10);
+
+      ctx.fillStyle = colors.ink;
+      ctx.font = `700 ${canvasFontPx(12)}px ${fontFamily}`;
+      ctx.textAlign = 'left';
+      fitCanvasText('TAREA DISTRACTORA (cuenta en voz alta):', px + 26, py + 30, pw - 52);
+      ctx.font = `700 ${canvasFontPx(20)}px ${dataFont}`;
+      ctx.fillStyle = colors.bad;
+      const n0 = r.distractStart;
+      ctx.fillText(`${n0} → ${n0 - 3} → ${n0 - 6} → …`, px + 26, py + 62);
+      ctx.fillStyle = colors.muted;
+      ctx.font = `600 ${canvasFontPx(11)}px ${fontFamily}`;
+      fitCanvasText('Resta de 3 en 3 mientras esperas la regla', px + 26, py + 88, pw - 52);
+      cy = py + 124;
+    }
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = `700 ${canvasFontPx(14)}px ${fontFamily}`;
+    ctx.textAlign = 'left';
+    ctx.fillText('Tus mediciones', px + 18, cy);
+
+    const list = state.activeTab === 'm3'
+      ? state.m3Catches
+      : (state.activeTab === 'm4' ? state.m4Catches : state.libreCatches);
+
+    const maxRows = state.activeTab === 'libre' ? 5 : 3;
+    for (let i = 0; i < maxRows; i++) {
+      const ry = cy + 32 + i * 44;
+      const item = list[i];
+      ctx.fillStyle = colors['card-inset'];
+      roundRectFill(px + 18, ry - 16, pw - 36, 34, 8);
+      ctx.strokeStyle = item ? colors.good : colors.line;
+      ctx.lineWidth = 1.2;
+      roundRectStroke(px + 18, ry - 16, pw - 36, 34, 8);
+
+      const readout = item?.missed ? MISSED_RULER_LABEL
+        : (item ? `${fmtNum(item.cm, 1)} cm · ${fmtNum(item.timeS, 3)} s` : 'Pendiente');
+      ctx.textAlign = 'right';
+      ctx.font = `700 ${canvasFontPx(13)}px ${item?.missed ? fontFamily : dataFont}`;
+      ctx.fillStyle = item ? colors.good : colors.muted;
+      const readoutWidth = ctx.measureText(readout).width;
+      fitCanvasText(readout, px + pw - 27, ry + 1, pw - 54);
+
+      ctx.fillStyle = colors.ink;
+      ctx.font = `650 ${canvasFontPx(12)}px ${fontFamily}`;
+      ctx.textAlign = 'left';
+      const attempt = `Intento ${i + 1}`;
+      if (ctx.measureText(attempt).width + readoutWidth + 8 <= pw - 54) {
+        ctx.fillText(attempt, px + 27, ry + 1);
+      }
+    }
+
+    const avg = avgTime(list);
+    const avgY = py + ph - 54;
+    ctx.fillStyle = colors.ink;
+    ctx.font = `700 ${canvasFontPx(13)}px ${fontFamily}`;
+    ctx.textAlign = 'left';
+    ctx.fillText('Promedio:', px + 18, avgY);
+
+    ctx.fillStyle = avg !== null ? colors.accent : colors.muted;
+    ctx.font = `700 ${canvasFontPx(18)}px ${dataFont}`;
+    ctx.textAlign = 'right';
+    ctx.fillText(avg !== null ? `${fmtNum(avg, 3)} s` : '—', px + pw - 18, avgY);
+
+    ctx.fillStyle = colors.muted;
+    ctx.font = `600 ${canvasFontPx(11)}px ${fontFamily}`;
+    ctx.textAlign = 'center';
+    fitCanvasText('Fórmula física: t = √(2d / g) con g = 9,8 m/s²', px + pw / 2, py + ph - 20, pw - 36);
+    ctx.restore();
+  }
+
+  // ---------- View 3: Voluntary Pathway Recap (M3 4.5 s animation) ----------
+  function drawVoluntaryRecapView() {
+    const va = state.voluntaryAnim;
+    const progressK = clampNum(va.elapsed / va.dur, 0, 1);
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = `700 ${canvasFontPx(15)}px ${fontFamily}`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('¿Por qué tu reacción voluntaria tarda más que un reflejo?', 20, 22);
+
+    // Top track: Reflex (0.05 s) vs Voluntary (avgS ~0.22 s) in slow motion
+    const barX = 40, barW = 820;
+    const y1 = 104, y2 = 224;
+
+    // 1) Spinal reflex bar (0.05 s)
+    ctx.fillStyle = colors.ink;
+    ctx.font = `700 ${canvasFontPx(13)}px ${fontFamily}`;
+    ctx.fillText('Acto reflejo (médula espinal · sin esperar al cerebro):', barX, y1 - 24);
+    ctx.fillStyle = colors.panel;
+    roundRectFill(barX, y1, barW, 44, 10);
+    ctx.strokeStyle = colors.line;
+    roundRectStroke(barX, y1, barW, 44, 10);
+
+    const reflexFrac = clampNum(progressK * (va.avgS / 0.05), 0, 1);
+    const reflexTargetW = (0.05 / Math.max(0.25, va.avgS)) * (barW - 140);
+    ctx.fillStyle = colors.good;
+    roundRectFill(barX + 4, y1 + 4, Math.max(12, reflexTargetW * reflexFrac), 36, 8);
+    if (reflexFrac >= 1) {
+      ctx.fillStyle = colors.good;
+      ctx.font = `700 ${canvasFontPx(13)}px ${dataFont}`;
+      ctx.textAlign = 'left';
+      ctx.fillText('0,050 s ✓', barX + reflexTargetW + 16, y1 + 22);
+    }
+
+    // 2) Voluntary reaction bar (student's average)
+    ctx.fillStyle = colors.ink;
+    ctx.font = `700 ${canvasFontPx(13)}px ${fontFamily}`;
+    ctx.textAlign = 'left';
+    const voluntaryLabel = va.fromStudent ? 'Tu reacción voluntaria' : 'Reacción voluntaria (modelo)';
+    ctx.fillText(`${voluntaryLabel} (ojo → cerebro → médula → mano):`, barX, y2 - 24);
+    ctx.fillStyle = colors.panel;
+    roundRectFill(barX, y2, barW, 44, 10);
+    ctx.strokeStyle = colors.line;
+    roundRectStroke(barX, y2, barW, 44, 10);
+
+    const volMaxW = barW - 140;
+    ctx.fillStyle = colors.neuron;
+    roundRectFill(barX + 4, y2 + 4, Math.max(12, volMaxW * progressK), 36, 8);
+    ctx.fillStyle = colors.ink;
+    ctx.font = `700 ${canvasFontPx(13)}px ${dataFont}`;
+    ctx.fillText(`${fmtNum(va.avgS * progressK, 3)} s`, barX + volMaxW * progressK + 16, y2 + 22);
+
+    // Schematic pathway diagram below
+    const nodes = [
+      { x: 110, label: 'Ojo (ve caer)', color: 'accent', at: 0 },
+      { x: 320, label: 'Cerebro (decide)', color: 'brain', at: 0.25 },
+      { x: 540, label: 'Médula espinal', color: 'spinal', at: 0.58 },
+      { x: 760, label: 'Mano atrapa', color: 'muscle', at: 0.85 }
+    ];
+    const ny = 365;
+    ctx.strokeStyle = colors.neuron;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(nodes[0].x, ny);
+    ctx.lineTo(nodes[3].x, ny);
+    ctx.stroke();
+
+    for (const nd of nodes) {
+      const lit = progressK >= nd.at;
+      ctx.fillStyle = lit ? colors[nd.color] : colors.panel;
+      ctx.beginPath();
+      ctx.arc(nd.x, ny, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = lit ? colors.ink : colors.line;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = colors.ink;
+      ctx.font = `700 ${canvasFontPx(12)}px ${fontFamily}`;
+      ctx.textAlign = 'center';
+      fitCanvasText(nd.label, nd.x, ny + 40, 200);
+    }
+
+    const pulseX = nodes[0].x + (nodes[3].x - nodes[0].x) * progressK;
+    drawGlowDot(pulseX, ny, 10);
+
+    ctx.fillStyle = colors.muted;
+    ctx.font = `650 ${canvasFontPx(12)}px ${fontFamily}`;
+    ctx.textAlign = 'center';
+    ctx.fillText(`Comparación en cámara lenta (${fmtNum(M3_RECAP_DUR, 1)} s)`, W / 2, H - 22);
+  }
+
+  // ---------- View 4: Braking Distance at 50 km/h (M4 & Libre Braking) ----------
+  function drawBrakingView() {
+    const br = state.braking;
+    const progressK = br.active ? clampNum(br.elapsed / br.dur, 0, 1) : 1;
+    const vMs = speedKmhToMs(br.speedKmh);
+    const maxTime = Math.max(1.05, ...br.lanes.map((l) => l.timeS));
+    const maxDistM = Math.max(16, Math.ceil(reactionDistance(br.speedKmh, maxTime) + 2));
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = `700 ${canvasFontPx(15)}px ${fontFamily}`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`Distancia antes de frenar a ${br.speedKmh} km/h (${fmtNum(vMs, 1)} m/s)`, 20, 22);
+
+    const roadX = 90, roadW = 770;
+    const pxPerM = roadW / maxDistM;
+
+    // 10-meter threshold dashed line
+    if (maxDistM >= 10) {
+      const x10 = roadX + 10 * pxPerM;
+      ctx.save();
+      ctx.strokeStyle = colors.heat;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      ctx.moveTo(x10, 56);
+      ctx.lineTo(x10, 412);
+      ctx.stroke();
+      ctx.fillStyle = colors.heat;
+      ctx.font = `700 ${canvasFontPx(12)}px ${dataFont}`;
+      ctx.textAlign = 'center';
+      ctx.fillText('10 m', x10, 46);
+      ctx.restore();
+    }
+
+    // Start line (0 m: peligro aparece)
+    ctx.save();
+    ctx.strokeStyle = colors.accent;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(roadX, 56);
+    ctx.lineTo(roadX, 412);
+    ctx.stroke();
+    ctx.fillStyle = colors.accent;
+    ctx.font = `700 ${canvasFontPx(11)}px ${fontFamily}`;
+    ctx.textAlign = 'left';
+    const startLabel = '0 m (ves el peligro)';
+    const available = 10 * pxPerM - ctx.measureText('10 m').width / 2 - 10;
+    ctx.fillText(ctx.measureText(startLabel).width <= available ? startLabel : '0 m', roadX, 46);
+    ctx.restore();
+
+    const simClock = progressK * maxTime;
+
+    br.lanes.forEach((lane, idx) => {
+      const ly = 104 + idx * 112;
+      ctx.fillStyle = colors.ink;
+      ctx.font = `700 ${canvasFontPx(13)}px ${fontFamily}`;
+      ctx.textAlign = 'left';
+      ctx.fillText(lane.label, roadX, ly - 24);
+
+      // Asphalt lane
+      ctx.fillStyle = colors.road;
+      roundRectFill(roadX, ly, roadW, 46, 8);
+
+      // Reaction distance progress bar
+      const curT = Math.min(simClock, lane.timeS);
+      const curM = reactionDistance(br.speedKmh, curT);
+      const curPx = curM * pxPerM;
+
+      ctx.fillStyle = colors[lane.colorKey];
+      ctx.globalAlpha = 0.85;
+      roundRectFill(roadX, ly + 8, Math.max(4, curPx), 30, 4);
+      ctx.globalAlpha = 1;
+
+      // Car silhouette at curPx
+      const carX = clampNum(roadX + curPx - 14, roadX, roadX + roadW - 36);
+      ctx.fillStyle = colors.panel;
+      roundRectFill(carX, ly + 10, 34, 26, 6);
+      ctx.strokeStyle = colors[lane.colorKey];
+      ctx.lineWidth = 2;
+      roundRectStroke(carX, ly + 10, 34, 26, 6);
+
+      // Distance & time readout (only show final value as car advances or arrives)
+      const arrived = simClock >= lane.timeS || !br.active;
+      ctx.fillStyle = arrived ? colors[lane.colorKey] : colors.muted;
+      ctx.font = `700 ${canvasFontPx(13)}px ${dataFont}`;
+      ctx.textAlign = 'left';
+      const readout = arrived
+        ? `${fmtNum(curM, 1)} m (${fmtNum(lane.timeS, 2)} s)`
+        : `${fmtNum(curM, 1)} m`;
+      const labelX = Math.min(roadX + curPx + 28, roadX + roadW - ctx.measureText(readout).width);
+      ctx.fillText(readout, labelX, ly + 61);
+    });
+
+    // Bottom meter scale
+    const scaleY = 436;
+    ctx.strokeStyle = colors.ink;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(roadX, scaleY);
+    ctx.lineTo(roadX + roadW, scaleY);
+    ctx.stroke();
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = `650 ${canvasFontPx(11)}px ${dataFont}`;
+    ctx.textAlign = 'center';
+    const tickWidth = ctx.measureText(`${maxDistM} m`).width + 8;
+    const tickStep = 5 * Math.max(1, Math.ceil(tickWidth / (5 * pxPerM)));
+    for (let m = 0; m <= maxDistM; m += tickStep) {
+      const mx = roadX + m * pxPerM;
+      ctx.beginPath();
+      ctx.moveTo(mx, scaleY - 5);
+      ctx.lineTo(mx, scaleY + 5);
+      ctx.stroke();
+      ctx.fillText(`${m} m`, mx, scaleY + 18);
+    }
+  }
+
+  // ---------- Confetti & Main Draw ----------
+  function drawConfetti() {
+    const palette = [colors.star, colors.accent, colors.good, colors.neuron, colors.brain];
+    for (const c of state.confetti) {
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.a);
+      ctx.fillStyle = palette[c.colorIdx % palette.length];
+      ctx.globalAlpha = Math.max(0, c.life);
+      ctx.fillRect(-6, -3, 12, 6);
+      ctx.restore();
+    }
+  }
+
+  function draw() {
+    hitTargets = [];
+    ctx.setTransform(sim.width / W, 0, 0, sim.height / H, 0, 0);
+    ctx.fillStyle = colors['stage-bg'];
+    ctx.fillRect(0, 0, W, H);
+
+    if (state.view === 'reflex') drawReflexView();
+    else if (state.view === 'ruler') drawRulerView();
+    else if (state.view === 'voluntary-recap') drawVoluntaryRecapView();
+    else if (state.view === 'braking') drawBrakingView();
+
+    drawConfetti();
+  }
+
+  // ---------- Celebration & Toast ----------
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  function celebrate() {
+    if (reduceMotion.matches) return;
+    for (let i = 0; i < 80; i++) {
+      state.confetti.push({
+        x: W / 2 + (Math.random() - 0.5) * 260,
+        y: H * 0.35,
+        vx: (Math.random() - 0.5) * 650,
+        vy: -180 - Math.random() * 420,
+        a: Math.random() * 6,
+        va: (Math.random() - 0.5) * 11,
+        life: 1.5,
+        colorIdx: i
+      });
+    }
+    ensureLoop();
+  }
+
+  function updateConfetti(realDt) {
+    for (const c of state.confetti) {
+      c.vy += 850 * realDt;
+      c.x += c.vx * realDt;
+      c.y += c.vy * realDt;
+      c.a += c.va * realDt;
+      c.life -= realDt * 0.85;
+    }
+    state.confetti = state.confetti.filter((c) => c.life > 0 && c.y < H + 30);
+  }
+
+  // ---------- Animation Loop (stops when idle) ----------
+  function isSimAnimating() {
+    if (flashTimer > 0) return true;
+    if (state.view === 'reflex' && (!reduceMotion.matches || state.reflex.active)) return true;
+    if (state.view === 'ruler' && (state.ruler.phase === 'waiting' || state.ruler.phase === 'falling')) return true;
+    if (state.view === 'voluntary-recap' && state.voluntaryAnim.active) return true;
+    if (state.view === 'braking' && state.braking.active) return true;
+    return false;
+  }
+
+  function needsAnimation() {
+    return isSimAnimating() || state.confetti.length > 0 || state.dirty;
+  }
+
+  function ensureLoop() {
+    if (rafId) return;
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function loop(now) {
+    rafId = 0;
+    const realDt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+    lastTime = now;
+
+    if (isSimAnimating()) {
+      simAcc += realDt;
+      let steps = 0;
+      while (simAcc >= STEP && steps < 12) {
+        stepSim(STEP);
+        simAcc -= STEP;
+        steps++;
+      }
+      if (steps >= 12) simAcc = 0;
+      state.dirty = true;
+    } else {
+      simAcc = 0;
+    }
+
+    if (state.confetti.length > 0) {
+      updateConfetti(realDt);
+      state.dirty = true;
+    }
+
+    if (state.dirty) {
+      draw();
+      state.dirty = false;
+    }
+
+    if (needsAnimation()) {
+      rafId = requestAnimationFrame(loop);
+    }
+  }
+
+  // ---------- UI Rendering (context-specific controls per mission) ----------
+  function renderActivePanel() {
+    if (state.activeTab === 'libre') {
+      renderLibrePanel();
+      return;
+    }
+
+    const m = MISSIONS.find((x) => x.id === state.activeTab) || MISSIONS[0];
+    const p = prog(m.id);
+    const stars = starsFor(m);
+
+    const optHtml = (list, picked, correct, action, reveal) => list.map((o, i) => {
+      let cls = 'opt';
+      if (picked === i) cls += ' picked';
+      if (reveal && picked === i) cls += i === correct ? ' right' : ' wrong';
+      return `<button class="${cls}" type="button" data-action="${action}" data-id="${m.id}" data-i="${i}" ${picked !== null ? 'disabled' : ''}>${o}</button>`;
+    }).join('');
+
+    let body = `<div class="mission-head">
+      <div><div class="mission-kicker">${m.kicker}</div><h3>${m.title}</h3></div>
+      <div class="stars" aria-label="${stars.filter(Boolean).length} de ${stars.length} estrellas">${stars.map((s) => STAR.replace('<svg', `<svg class="${s ? 'on' : ''}"`)).join('')}</div>
+    </div>`;
+
+    body += `<p class="mission-q">${m.ask}</p>`;
+    body += `<div class="opts">${optHtml(m.options, p.pred, m.correct, 'pred', p.done)}</div>`;
+
+    if (!p.done) {
+      const canPred = p.pred !== null;
+      const m2OrderCheck = m.id === 'm2' ? checkReflexOrder(state.m2Order) : { valid: true };
+      const isRunning = (m.id === 'm1' || m.id === 'm2')
+        ? state.reflex.active
+        : (m.id === 'm3' ? state.voluntaryAnim.active : state.braking.active);
+      const canRun = canPred && !isRunning && (m.id !== 'm2' || m2OrderCheck.valid);
+
+      body += `<div class="actions">
+        <button class="btn" type="button" data-action="setup" data-id="${m.id}">Preparar experimento</button>`;
+
+      if (m.id === 'm1' || m.id === 'm2') {
+        body += `<button class="btn primary" type="button" data-action="run" data-id="${m.id}" ${canRun ? '' : 'disabled'}>${isRunning ? 'Ejecutando…' : m.actionLabel}</button>`;
+      } else {
+        const rulerPhase = state.ruler.phase;
+        const needMore = (m.id === 'm3' ? state.m3Catches.length : state.m4Catches.length) < 3;
+        if (needMore && canPred && (rulerPhase === 'waiting' || rulerPhase === 'falling')) {
+          const catchLabel = rulerPhase === 'falling' ? '¡ATRAPAR AHORA!' : 'Espera la caída… (o atrapa aquí)';
+          body += `<button class="btn primary" type="button" data-action="catch" data-id="${m.id}">${catchLabel}</button>`;
+        } else if (needMore) {
+          body += `<button class="btn primary" type="button" data-action="drop" data-id="${m.id}" ${canPred && !isRunning ? '' : 'disabled'}>${m.actionLabel}</button>`;
+        }
+      }
+      body += `</div>`;
+
+      if (!canPred) {
+        body += `<p class="gate-reason">Elige una predicción arriba para activar el experimento.</p>`;
+      } else if (m.id === 'm2' && !m2OrderCheck.valid) {
+        body += `<p class="gate-reason">Ordena las 5 tarjetas abajo para activar «${m.actionLabel}».</p>`;
+      }
+
+      // Context-specific controls ONLY for the mission that needs them
+      if (m.id === 'm2') {
+        body += renderM2OrderControls(m2OrderCheck);
+      } else if ((m.id === 'm3' || m.id === 'm4') && canPred) {
+        body += renderRulerMissionControls(m.id);
+      }
+
+      body += `<div class="goal">${m.goalText()}</div>`;
+    } else {
+      const ok = p.pred === m.correct;
+      body += `<div class="reveal">
+        <div class="verdict ${ok ? 'good' : 'bad'}">${ok ? '¡Tu predicción coincidió con el modelo!' : 'El modelo mostró otra cosa: así se aprende.'}</div>`;
+
+      const rulerTrials = m.id === 'm3' ? state.m3Catches : (m.id === 'm4' ? state.m4Catches : []);
+      if (rulerTrials.some((trial) => trial.missed)) {
+        body += `<div class="goal">${m.goalText()}</div>`;
+      }
+
+      if (m.id === 'm3') {
+        const avg = avgTime(state.m3Catches);
+        body += renderRulerMeasurements(state.m3Catches, state.m3Catches.length);
+        if (avg !== null) {
+          const label = state.m3Catches.some((trial) => trial.missed) ? 'Promedio de tus capturas' : 'Tu promedio';
+          body += `<p class="why"><strong>${label}:</strong> ${fmtNum(avg, 3)} s (reflejo medular: 0,050 s).</p>`;
+        } else {
+          body += '<p class="why"><strong>Referencia del modelo:</strong> ~0,220 s en acto voluntario (reflejo medular: 0,050 s).</p>';
+        }
+      } else if (m.id === 'm4') {
+        body += renderRulerMeasurements(state.m4Catches, state.m4Catches.length);
+        body += renderM4ComparisonTable();
+      }
+
+      body += `<p class="why"><strong>Compara con el modelo:</strong> ${m.explain}</p>`;
+      if (m.follow) {
+        body += `<p class="mission-q"><strong>Pregunta extra:</strong> ${m.follow.ask}</p>
+          <div class="opts">${optHtml(m.follow.options, p.fol, m.follow.correct, 'fol', true)}</div>`;
+        if (p.fol !== null) body += `<p class="why">${m.follow.feedback}</p>`;
+      }
+      const nextIdx = MISSIONS.findIndex((x) => x.id === m.id) + 1;
+      const nextM = MISSIONS[nextIdx];
+      body += `<div class="actions">
+        ${nextM ? `<button class="btn primary" type="button" data-action="goto" data-id="${nextM.id}">Siguiente: ${nextM.tab}</button>` : ''}
+        <button class="btn" type="button" data-action="replay" data-id="${m.id}">Repetir misión</button>
+      </div></div>`;
+    }
+
+    $('active-panel').innerHTML = body;
+  }
+
+  function renderM2OrderControls(orderCheck) {
+    const slots = [0, 1, 2, 3, 4].map((idx) => {
+      const sid = state.m2Order[idx];
+      const meta = REFLEX_STEPS.find((s) => s.id === sid);
+      if (meta) {
+        return `<button class="slot-btn filled" type="button" data-action="m2-unpick" data-id="m2" data-step="${sid}" aria-label="Quitar paso ${idx + 1}: ${meta.short}">${idx + 1}. ${meta.short} ✕</button>`;
+      }
+      return `<span class="slot-btn" style="display:inline-flex;align-items:center">${idx + 1}. …</span>`;
+    }).join('');
+
+    const cards = SHUFFLED_CARD_IDS.map((sid) => {
+      const meta = REFLEX_STEPS.find((s) => s.id === sid);
+      const pos = state.m2Order.indexOf(sid);
+      const used = pos !== -1;
+      return `<button class="step-chip ${used ? 'used' : ''}" type="button" data-action="${used ? 'm2-unpick' : 'm2-pick'}" data-id="m2" data-step="${sid}" aria-pressed="${used}">${used ? `${pos + 1}. ` : ''}${meta.label}</button>`;
+    }).join('');
+
+    let html = `<div class="ctrl-box">
+      <div class="slider-head"><span>Tu orden (toca una ficha puesta para quitarla)</span>
+        <button class="btn" style="min-height:44px;padding:4px 8px;font-size:.78rem" type="button" data-action="m2-clear" data-id="m2">Limpiar</button>
+      </div>
+      <div class="order-slots">${slots}</div>
+      <div class="cards-grid">${cards}</div>`;
+    if (state.m2Order.length === 5 && !orderCheck.valid) {
+      html += `<p class="hint-box">${orderCheck.hint}</p>`;
+    }
+    html += `</div>`;
+    return html;
+  }
+
+  function renderRulerMissionControls(id) {
+    const r = state.ruler;
+    const catches = id === 'm3' ? state.m3Catches : state.m4Catches;
+    let html = `<div class="ctrl-box">`;
+    if (id === 'm4') {
+      const n0 = r.distractStart;
+      html += `<div class="distractor-box">
+        <strong>Distractor activo (en voz alta): cuenta hacia atrás de 3 en 3</strong>
+        <span class="distractor-num">${n0} → ${n0 - 3} → ${n0 - 6} → ${n0 - 9} → …</span>
+      </div>`;
+    }
+    return html + renderRulerMeasurements(catches, 3) + '</div>';
+  }
+
+  function renderRulerMeasurements(trials, count) {
+    if (!count) return '';
+    const rows = Array.from({ length: count }, (_, i) => {
+      const trial = trials[i];
+      const label = trial?.missed ? MISSED_RULER_LABEL
+        : (trial ? `#${i + 1}: ${fmtNum(trial.timeS, 3)} s` : `Intento ${i + 1}`);
+      return `<div class="trial-pill ${trial ? 'done' : ''}">${label}</div>`;
+    }).join('');
+    const hasMiss = trials.some((trial) => trial.missed);
+    return `<div class="trials-list">${rows}</div>${hasMiss ? `<p class="why">${MISSED_RULER_HINT}</p>` : ''}`;
+  }
+
+  function renderM4ComparisonTable() {
+    const lanes = state.braking.lanes.length ? state.braking.lanes : buildBrakingLanes(50, null);
+    const missingBase = !lanes[0].fromStudent;
+    return `<div class="table-wrap"><table class="summary">
+      <thead><tr><th>Condición (50 km/h)</th><th>Tiempo</th><th>Distancia</th></tr></thead>
+      <tbody>
+        ${lanes.map((l) => `<tr><td>${l.label}</td><td>${fmtNum(l.timeS, 2)} s</td><td><strong>${fmtNum(l.distM, 1)} m</strong></td></tr>`).join('')}
+      </tbody>
+    </table></div>
+    ${missingBase ? '<p class="why">Nota: no hay tiempos exactos de Misión 3, así que «Sin distracción» usa el valor del modelo (0,25 s).</p>' : ''}`;
+  }
+
+  function renderLibrePanel() {
+    const lm = state.libreMode;
+    let html = `<div class="mission-head">
+        <div><div class="mission-kicker">Exploración libre</div><h3>Laboratorio libre</h3></div>
+      </div>
+      <p class="mission-q">Elige cualquier experimento y ajusta sus variables en tiempo real.</p>
+      <div class="mode-grid">
+        <button class="btn" type="button" data-action="libre-mode" data-id="libre" data-mode="reflex" aria-pressed="${lm === 'reflex'}">Reflejo</button>
+        <button class="btn" type="button" data-action="libre-mode" data-id="libre" data-mode="ruler" aria-pressed="${lm === 'ruler'}">Regla</button>
+        <button class="btn" type="button" data-action="libre-mode" data-id="libre" data-mode="braking" aria-pressed="${lm === 'braking'}">Frenado</button>
+      </div>`;
+
+    if (lm === 'reflex') {
+      html += `<div class="ctrl-box">
+        <div class="slider-row">
+          <div class="slider-head"><label for="speed-slider">Velocidad del impulso nervioso</label><output id="speed-out">${state.speedMs} m/s</output></div>
+          <input id="speed-slider" type="range" min="${MIN_SPEED_MS}" max="${MAX_SPEED_MS}" step="5" value="${state.speedMs}">
+        </div>
+        <div class="actions">
+          <button class="btn primary" type="button" data-action="run" data-id="libre" ${state.reflex.active ? 'disabled' : ''}>${state.reflex.active ? 'Ejecutando…' : 'Iniciar reflejo (cámara lenta)'}</button>
+        </div>
+      </div>`;
+    } else if (lm === 'ruler') {
+      const r = state.ruler;
+      const canTap = r.phase === 'waiting' || r.phase === 'falling';
+      html += `<div class="ctrl-box">
+        <label class="switch-row" for="libre-dist">
+          <span>Mostrar distractor (contar hacia atrás)</span>
+          <input id="libre-dist" type="checkbox" ${r.distractorOn ? 'checked' : ''}>
+        </label>
+        <div class="actions">
+          <button class="btn primary" type="button" data-action="drop" data-id="libre" ${canTap ? 'disabled' : ''}>Soltar regla</button>
+        </div>
+        <button class="btn catch-big ${r.phase === 'falling' ? 'ready' : ''}" type="button" data-action="catch" data-id="libre" ${canTap ? '' : 'disabled'}>${r.phase === 'falling' ? '¡ATRAPAR AHORA!' : '¡Atrapar!'}</button>
+      </div>`;
+    } else if (lm === 'braking') {
+      const sp = state.braking.speedKmh;
+      const bt = state.braking.customBaseS;
+      html += `<div class="ctrl-box">
+        <div class="slider-row">
+          <div class="slider-head"><label for="car-speed">Velocidad del vehículo</label><output id="car-speed-out">${sp} km/h</output></div>
+          <input id="car-speed" type="range" min="20" max="100" step="5" value="${sp}">
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><label for="react-time">Tiempo base sin distracción</label><output id="react-time-out">${fmtNum(bt, 2)} s</output></div>
+          <input id="react-time" type="range" min="0.15" max="0.60" step="0.05" value="${bt}">
+        </div>
+        <div class="actions">
+          <button class="btn primary" type="button" data-action="run-brake" data-id="libre" ${state.braking.active ? 'disabled' : ''}>Simular frenado (5,5 s)</button>
+        </div>
+      </div>`;
+    }
+
+    html += '<div class="actions"><button class="btn" type="button" data-action="setup" data-id="libre">Preparar experimento</button></div>';
+    $('active-panel').innerHTML = html;
+    bindLibreControls();
+  }
+
+  function bindLibreControls() {
+    const spSlider = $('speed-slider');
+    if (spSlider) {
+      spSlider.addEventListener('input', () => {
+        state.speedMs = Number(spSlider.value);
+        $('speed-out').textContent = `${state.speedMs} m/s`;
+        setupReflexView('full', state.speedMs);
+      });
+    }
+    const distCb = $('libre-dist');
+    if (distCb) {
+      distCb.addEventListener('change', () => {
+        state.ruler.distractorOn = distCb.checked;
+        updateStageBar();
+        state.dirty = true;
+        ensureLoop();
+      });
+    }
+    const carSp = $('car-speed');
+    const reactTm = $('react-time');
+    const updateBrakeSliders = () => {
+      const sp = Number(carSp ? carSp.value : state.braking.speedKmh);
+      const bt = Number(reactTm ? reactTm.value : state.braking.customBaseS);
+      if ($('car-speed-out')) $('car-speed-out').textContent = `${sp} km/h`;
+      if ($('react-time-out')) $('react-time-out').textContent = `${fmtNum(bt, 2)} s`;
+      state.braking.speedKmh = sp;
+      state.braking.customBaseS = bt;
+      state.braking.lanes = buildBrakingLanes(sp, bt);
+      updateInspector('braking');
+      updateStageBar();
+      state.dirty = true;
+      ensureLoop();
+    };
+    if (carSp) carSp.addEventListener('input', updateBrakeSliders);
+    if (reactTm) reactTm.addEventListener('input', updateBrakeSliders);
+  }
+
+  function renderMissionUI() {
+    let totalStars = 0;
+    for (const m of MISSIONS) {
+      totalStars += starsFor(m).filter(Boolean).length;
+    }
+    $('score').textContent = `${totalStars} / ${TOTAL_STARS}`;
+
+    const tabs = MISSIONS.map((m) => {
+      const p = prog(m.id);
+      const active = state.activeTab === m.id;
+      return `<button class="tab ${active ? 'active' : ''} ${p.done ? 'done-tab' : ''}" type="button" role="tab" aria-selected="${active}" data-tab="${m.id}">${m.tab}</button>`;
+    });
+    tabs.push(`<button class="tab ${state.activeTab === 'libre' ? 'active' : ''}" type="button" role="tab" aria-selected="${state.activeTab === 'libre'}" data-tab="libre">Libre</button>`);
+    $('mission-tabs').innerHTML = tabs.join('');
+
+    renderActivePanel();
+
+    $('mission-grid').innerHTML = MISSIONS.map((item) => {
+      const ip = prog(item.id);
+      const istars = starsFor(item);
+      const isAct = state.activeTab === item.id;
+      return `<article class="mini-card ${isAct ? 'active' : ''} ${ip.done ? 'done' : ''}">
+        <div>
+          <div class="mission-head">
+            <div><div class="mission-kicker">${item.kicker}</div><h4>${item.title}</h4></div>
+            <div class="stars" aria-label="${istars.filter(Boolean).length} de ${istars.length} estrellas">${istars.map((s) => STAR.replace('<svg', `<svg class="${s ? 'on' : ''}"`)).join('')}</div>
+          </div>
+          <p style="margin-top:6px">${ip.done ? 'Completada' : item.goalText()}</p>
+        </div>
+        <button class="btn ${isAct ? 'primary' : ''}" type="button" data-goto="${item.id}">${isAct ? 'Misión abierta' : 'Abrir misión'}</button>
+      </article>`;
+    }).join('');
+  }
+
+  function selectTab(id, shouldSetup = true) {
+    state.activeTab = id;
+    if (id === 'libre') {
+      if (state.libreMode === 'reflex') setupReflexView('full', state.speedMs);
+      else if (state.libreMode === 'ruler') setupRulerView(state.ruler.distractorOn);
+      else startBrakingComparison(state.braking.speedKmh || 50, state.braking.customBaseS || 0.25);
+      renderMissionUI();
+      toast('Laboratorio libre abierto');
+      return;
+    }
+    const m = MISSIONS.find((x) => x.id === id);
+    if (m && shouldSetup) m.setup();
+    renderMissionUI();
+    if (m) toast(`Misión abierta: ${m.title}`);
+
+    // Tab setup cancels the animation, not the measurements that earned it.
+    if (shouldSetup && m && !prog(id).done && prog(id).pred !== null) {
+      if (id === 'm3' && state.m3Catches.length >= 3) startVoluntaryRecap();
+      if (id === 'm4' && state.m4Catches.length >= 3) startBrakingComparison(50, null, id);
+    }
+  }
+
+  function scrollToSimIfNeeded() {
+    const r = sim.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > window.innerHeight) {
+      sim.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'center' });
+    }
+  }
+
+  // ---------- Event Listeners ----------
+  $('theme-toggle').addEventListener('click', () => {
+    const next = isDarkEffective() ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch { /* ignore */ }
+    readColors();
+  });
+
+  $('mission-tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-tab]');
+    if (!b) return;
+    selectTab(b.dataset.tab, true);
+  });
+
+  $('mission-grid').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-goto]');
+    if (!b) return;
+    selectTab(b.dataset.goto, true);
+    scrollToSimIfNeeded();
+  });
+
+  $('active-panel').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-action]');
+    if (!b) return;
+    const action = b.dataset.action;
+    const id = b.dataset.id;
+
+    switch (action) {
+      case 'pred': {
+        const m = MISSIONS.find((x) => x.id === id);
+        if (!m) return;
+        prog(id).pred = +b.dataset.i;
+        saveProgress();
+        renderMissionUI();
+        toast(`Predicción guardada. Ahora ejecuta el experimento.`);
+        break;
+      }
+      case 'setup': {
+        if (id === 'libre') {
+          selectTab('libre', true);
+          break;
+        }
+        const m = MISSIONS.find((x) => x.id === id);
+        if (m) {
+          if (id === 'm3') state.m3Catches = [];
+          if (id === 'm4') state.m4Catches = [];
+          m.setup();
+        }
+        renderMissionUI();
+        toast('Experimento preparado');
+        break;
+      }
+      case 'run': {
+        if (id === 'm2' && !checkReflexOrder(state.m2Order).valid) {
+          toast('Primero ordena correctamente las 5 tarjetas.');
+          break;
+        }
+        startReflexAnimation();
+        break;
+      }
+      case 'm2-pick': {
+        const step = b.dataset.step;
+        if (state.m2Order.length < 5 && !state.m2Order.includes(step)) {
+          state.m2Order.push(step);
+          state.dirty = true;
+          ensureLoop();
+          renderActivePanel();
+        }
+        break;
+      }
+      case 'm2-unpick': {
+        const step = b.dataset.step;
+        state.m2Order = state.m2Order.filter((s) => s !== step);
+        state.dirty = true;
+        ensureLoop();
+        renderActivePanel();
+        break;
+      }
+      case 'm2-clear': {
+        state.m2Order = [];
+        state.dirty = true;
+        ensureLoop();
+        renderActivePanel();
+        break;
+      }
+      case 'drop': {
+        startRulerTrial();
+        break;
+      }
+      case 'catch': {
+        triggerRulerCatch();
+        break;
+      }
+      case 'libre-mode': {
+        state.libreMode = b.dataset.mode;
+        selectTab('libre', true);
+        break;
+      }
+      case 'run-brake': {
+        startBrakingComparison(state.braking.speedKmh || 50, state.braking.customBaseS || 0.25);
+        break;
+      }
+      case 'fol': {
+        const m = MISSIONS.find((x) => x.id === id);
+        if (!m) return;
+        const p = prog(id);
+        p.fol = +b.dataset.i;
+        saveProgress();
+        if (p.fol === m.follow.correct) {
+          toast('¡Estrella extra!');
+          celebrate();
+        } else {
+          toast('Lee la explicación abajo para ver por qué.');
+        }
+        renderMissionUI();
+        break;
+      }
+      case 'goto': {
+        selectTab(id, true);
+        break;
+      }
+      case 'replay': {
+        progress[id] = { pred: null, done: false, fol: null };
+        if (id === 'm2') state.m2Order = [];
+        if (id === 'm3') state.m3Catches = [];
+        if (id === 'm4') state.m4Catches = [];
+        saveProgress();
+        selectTab(id, true);
+        break;
+      }
+    }
+  });
+
+  sim.addEventListener('pointerdown', (e) => {
+    const rect = sim.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) * W) / rect.width;
+    const y = ((e.clientY - rect.top) * H) / rect.height;
+
+    for (const t of hitTargets) {
+      if (t.box && x >= t.box.x && x <= t.box.x + t.box.w && y >= t.box.y && y <= t.box.y + t.box.h) {
+        if (t.type === 'catch-ruler') {
+          triggerRulerCatch();
+          return;
+        }
+      }
+    }
+
+    if (state.view === 'reflex') {
+      const m = MISSIONS.find((x) => x.id === state.activeTab);
+      if (m && prog(m.id).pred === null) {
+        toast('Primero elige tu predicción en la tarjeta de la derecha.');
+      } else if (state.activeTab === 'm2' && !checkReflexOrder(state.m2Order).valid) {
+        toast('Ordena las 5 tarjetas del arco reflejo en el panel.');
+      } else if (!state.reflex.active) {
+        startReflexAnimation();
+      }
+    }
+  });
+
+  $('reset-progress').addEventListener('click', (e) => {
+    const b = e.currentTarget;
+    if (b.dataset.confirm !== '1') {
+      b.dataset.confirm = '1';
+      b.textContent = '¿Seguro? Toca otra vez';
+      setTimeout(() => {
+        b.dataset.confirm = '';
+        b.textContent = 'Borrar progreso';
+      }, 3000);
+      return;
+    }
+    progress = {};
+    state.m2Order = [];
+    state.m3Catches = [];
+    state.m4Catches = [];
+    state.libreCatches = [];
+    saveProgress();
+    b.dataset.confirm = '';
+    b.textContent = 'Borrar progreso';
+    selectTab('m1', true);
+    toast('Progreso borrado');
+  });
+
+  // ---------- Init (opens with mission 1 visible & ready) ----------
+  MISSIONS[0].setup();
+  renderMissionUI();
+  const observer = new ResizeObserver(resize);
+  observer.observe(sim.parentElement);
+  observer.observe($('inspector-strip'));
+  observer.observe(document.querySelector('.stagebar'));
+  window.addEventListener('resize', resize);
+  resize();
+})();
+</script>
+</body>
+</html>

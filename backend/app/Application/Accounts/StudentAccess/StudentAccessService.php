@@ -7,12 +7,13 @@ namespace App\Application\Accounts\StudentAccess;
 use App\Application\Academic\AcademicCommandFailure;
 use App\Application\Academic\Commands\FoundationCommandChecks as Checks;
 use App\Infrastructure\Authentication\AuthenticatedActor;
+use App\Infrastructure\Observability\EvalLog;
 use App\Infrastructure\Persistence\Academic\AcademicLockSet;
 use Illuminate\Database\Connection;
 
 /**
  * Printable student access cards (QR + 4-digit PIN) per section.
- * Vice principals manage every section; teachers only sections where they have an active assignment.
+ * Only vice principals manage student credentials.
  */
 final class StudentAccessService
 {
@@ -23,29 +24,17 @@ final class StudentAccessService
     /** Sections the actor may print cards for. */
     public function sections(AuthenticatedActor $actor): array
     {
-        Checks::credentials($this->db, $actor);
-        if ($this->db->table('retained_identities')->where('id', $actor->identityId)->value('credential_status') !== 'active') {
-            throw new AcademicCommandFailure('actor_inactive');
-        }
-        $roles = $this->db->table('local_role_grants')->where('identity_id', $actor->identityId)->pluck('role')->all();
+        $this->requireVicePrincipal($actor);
         $query = $this->db->table('sections as s')->join('grades as g', 'g.id', '=', 's.grade_id')->where('s.is_active', 1)
-            // Each section joins exactly one grade and the teacher filter is an EXISTS, so rows never
-            // repeat: no DISTINCT (MySQL rejects DISTINCT ordered by a column outside the select list).
             ->select(['s.id', 's.name', 'g.name as grade_name'])->orderBy('g.id')->orderBy('s.name');
-        if (! in_array('vice_principal', $roles, true)) {
-            if (! in_array('teacher', $roles, true)) {
-                throw new AcademicCommandFailure('forbidden');
-            }
-            $query->whereExists(fn ($q) => $q->selectRaw('1')->from('teaching_assignments as a')->whereColumn('a.section_id', 's.id')
-                ->where('a.teacher_id', $actor->identityId)->where('a.state', 'active'));
-        }
 
         return ['items' => array_map(fn ($s) => $this->sectionView($s), $query->get()->all())];
     }
 
     public function classroom(AuthenticatedActor $actor, string $sectionId): array
     {
-        $section = $this->authorizedSection($actor, $sectionId);
+        $this->requireVicePrincipal($actor);
+        $section = $this->section($sectionId);
         $students = $this->students($section->id);
         $ids = array_map(fn ($s) => $s->id, $students);
         $cards = $ids === [] ? [] : $this->db->table('student_access_cards')->whereIn('identity_id', $ids)->whereNull('revoked_at')->pluck('issued_at', 'identity_id')->all();
@@ -61,21 +50,10 @@ final class StudentAccessService
     /** Issues new cards (and PINs) and returns the secrets once, for printing. Previous cards stop working. */
     public function issue(AuthenticatedActor $actor, string $sectionId, array $input): array
     {
-        Checks::fields($input, ['student_ids']);
-        $only = null;
-        if (array_key_exists('student_ids', $input)) {
-            if (! is_array($input['student_ids']) || ! array_is_list($input['student_ids']) || $input['student_ids'] === [] || count($input['student_ids']) > 200) {
-                throw new AcademicCommandFailure('invalid_input');
-            }
-            try {
-                $only = array_values(array_unique(array_map(fn ($id) => AcademicLockSet::id($id), $input['student_ids'])));
-            } catch (\InvalidArgumentException) {
-                throw new AcademicCommandFailure('invalid_input');
-            }
-        }
-
-        return $this->db->transaction(function () use ($actor, $sectionId, $only) {
-            $section = $this->authorizedSection($actor, $sectionId);
+        return $this->db->transaction(function () use ($actor, $sectionId, $input) {
+            $this->requireVicePrincipal($actor);
+            $only = $this->requestedStudents($input);
+            $section = $this->section($sectionId);
             $students = $this->students($section->id, true);
             if ($only !== null) {
                 $byId = [];
@@ -108,21 +86,102 @@ final class StudentAccessService
         });
     }
 
+    /**
+     * Registers the school's own ID cards (roster number) for the matched students, without a PIN.
+     * Each row is matched by DNI to an active student currently enrolled; rows that do not match are reported, not
+     * written. The student's previous card (EVAL or school) stops working. A dry run checks the same and writes nothing.
+     *
+     * @param  list<array{line:int, number:string, dni:string, name:string, grade?:string, section?:string}>  $rows  from SchoolRoster::parse()
+     * @return array{issued: list<array{line:int, number:string, student_id:string, name:string}>, rejected: list<array{line:int, reason:string}>}
+     */
+    public function issueSchoolCards(AuthenticatedActor $actor, array $rows, bool $dryRun = false): array
+    {
+        $audit = [];
+        $run = function () use ($actor, $rows, $dryRun, &$audit) {
+            $this->requireVicePrincipal($actor);
+            $now = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('Y-m-d H:i:s.u');
+            $issued = [];
+            $rejected = [];
+            $claimed = [];
+            foreach ($rows as $row) {
+                $number = SchoolCardQrResolver::number((string) $row['number']);
+                $id = preg_match('/^\d{8}$/D', (string) $row['dni']) ? $this->db->table('local_credentials')->where('login', $row['dni'])->value('id') : null;
+                $hash = $number === null ? null : SchoolCardQrResolver::hash($number);
+                if ($id !== null && ! $dryRun) {
+                    // Serializes imports touching the same student before reading the card state.
+                    $this->db->table('retained_identities')->where('id', $id)->lockForUpdate()->value('id');
+                }
+                $holder = $hash === null ? null : $this->db->table('student_access_cards')->where('token_hash', $hash)->lockForUpdate()->first(['identity_id', 'revoked_at']);
+                $class = $id === null ? null : $this->currentClassOf((string) $id);
+                // A revoked card stays revoked: its number is printed on a card that may be in someone else's hands.
+                $reason = match (true) {
+                    $number === null => 'invalid_number',
+                    $id === null => 'student_not_found',
+                    ! $this->isStudentOnly((string) $id) => 'not_a_student',
+                    $class === null => 'not_enrolled',
+                    ! SchoolRoster::sameClass((string) ($row['grade'] ?? ''), (string) ($row['section'] ?? ''), $class->grade_name, $class->section_name) => 'wrong_section',
+                    isset($claimed[$number]) && $claimed[$number] !== (string) $id,
+                    $holder !== null && (string) $holder->identity_id !== (string) $id => 'number_in_use',
+                    $holder !== null && $holder->revoked_at !== null => 'number_revoked',
+                    default => null,
+                };
+                if ($reason !== null) {
+                    $rejected[] = ['line' => (int) $row['line'], 'reason' => $reason];
+
+                    continue;
+                }
+                $claimed[$number] = (string) $id;
+                if (! $dryRun && $holder === null) {
+                    $this->db->table('student_access_cards')->where('identity_id', $id)->whereNull('revoked_at')->update(['revoked_at' => $now]);
+                    $cardId = $this->db->table('student_access_cards')->insertGetId(['identity_id' => $id, 'token_hash' => $hash, 'source' => SchoolCardQrResolver::SOURCE,
+                        'issued_by' => $actor->identityId, 'issued_at' => $now]);
+                    $audit[] = ['actor_id' => (string) $actor->identityId, 'student_id' => (string) $id, 'card_id' => (string) $cardId];
+                }
+                $issued[] = ['line' => (int) $row['line'], 'number' => $number, 'student_id' => (string) $id,
+                    'name' => (string) ($this->db->table('retained_identity_profiles')->where('identity_id', $id)->value('display_name') ?? $row['name'])];
+            }
+
+            return ['issued' => $issued, 'rejected' => $rejected];
+        };
+        $result = $dryRun ? $run() : $this->db->transaction($run);
+        // Logged only after the commit, so a rolled-back import leaves no issue records.
+        foreach ($audit as $event) {
+            EvalLog::audit('school_card_issued', $event);
+        }
+
+        return $result;
+    }
+
+    /** Current grade and section names of an actively enrolled student, or null. */
+    private function currentClassOf(string $studentId): ?object
+    {
+        $sectionId = $this->currentSectionOf($studentId);
+
+        return $sectionId === null ? null : $this->db->table('sections as s')->join('grades as g', 'g.id', '=', 's.grade_id')
+            ->where('s.id', $sectionId)->first(['s.name as section_name', 'g.name as grade_name']);
+    }
+
+    private function isStudentOnly(string $id): bool
+    {
+        return $this->db->table('retained_identities')->where('id', $id)->value('credential_status') === 'active'
+            && $this->db->table('local_role_grants')->where('identity_id', $id)->pluck('role')->all() === ['student'];
+    }
+
     /** Lost card: the QR and the PIN stop working immediately; print a new one with issue(). */
     public function revoke(AuthenticatedActor $actor, string $studentId): array
     {
-        try {
-            $studentId = AcademicLockSet::id($studentId);
-        } catch (\InvalidArgumentException) {
-            throw new AcademicCommandFailure('invalid_input');
-        }
-
         return $this->db->transaction(function () use ($actor, $studentId) {
+            $this->requireVicePrincipal($actor);
+            try {
+                $studentId = AcademicLockSet::id($studentId);
+            } catch (\InvalidArgumentException) {
+                throw new AcademicCommandFailure('invalid_input');
+            }
             $sectionId = $this->currentSectionOf($studentId);
             if ($sectionId === null) {
                 throw new AcademicCommandFailure('not_found');
             }
-            $this->authorizedSection($actor, $sectionId);
+            $this->section($sectionId);
             $this->db->table('retained_identities')->where('id', $studentId)->lockForUpdate()->value('id');
             $now = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('Y-m-d H:i:s.u');
             $revoked = $this->db->table('student_access_cards')->where('identity_id', $studentId)->whereNull('revoked_at')->update(['revoked_at' => $now]);
@@ -142,12 +201,38 @@ final class StudentAccessService
         return $pin;
     }
 
-    private function authorizedSection(AuthenticatedActor $actor, string $sectionId): object
+    /** @return list<string>|null */
+    private function requestedStudents(array $input): ?array
+    {
+        Checks::fields($input, ['student_ids']);
+        $only = null;
+        if (array_key_exists('student_ids', $input)) {
+            if (! is_array($input['student_ids']) || ! array_is_list($input['student_ids']) || $input['student_ids'] === [] || count($input['student_ids']) > 200) {
+                throw new AcademicCommandFailure('invalid_input');
+            }
+            try {
+                $only = array_values(array_unique(array_map(fn ($id) => AcademicLockSet::id($id), $input['student_ids'])));
+            } catch (\InvalidArgumentException) {
+                throw new AcademicCommandFailure('invalid_input');
+            }
+        }
+
+        return $only;
+    }
+
+    private function requireVicePrincipal(AuthenticatedActor $actor): void
     {
         Checks::credentials($this->db, $actor);
         if ($this->db->table('retained_identities')->where('id', $actor->identityId)->value('credential_status') !== 'active') {
             throw new AcademicCommandFailure('actor_inactive');
         }
+        if (! $this->db->table('local_role_grants')->where('identity_id', $actor->identityId)->where('role', 'vice_principal')->exists()) {
+            throw new AcademicCommandFailure('forbidden');
+        }
+    }
+
+    private function section(string $sectionId): object
+    {
         try {
             $sectionId = AcademicLockSet::id($sectionId);
         } catch (\InvalidArgumentException) {
@@ -158,15 +243,8 @@ final class StudentAccessService
         if (! $section) {
             throw new AcademicCommandFailure('not_found');
         }
-        $roles = $this->db->table('local_role_grants')->where('identity_id', $actor->identityId)->pluck('role')->all();
-        if (in_array('vice_principal', $roles, true)) {
-            return $section;
-        }
-        if (in_array('teacher', $roles, true) && $this->db->table('teaching_assignments')->where('teacher_id', $actor->identityId)
-            ->where('section_id', $section->id)->where('state', 'active')->exists()) {
-            return $section;
-        }
-        throw new AcademicCommandFailure('forbidden');
+
+        return $section;
     }
 
     /** @return list<object{id:int,name:string,login:string}> */

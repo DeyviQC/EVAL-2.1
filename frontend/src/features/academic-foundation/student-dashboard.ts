@@ -85,6 +85,11 @@ export type StudentDashboard = {
   agenda: StudentDashboardAgenda;
 };
 
+/** Unread count for the bell: the notification feed wins once loaded, the dashboard covers the time before. */
+export function bellUnread(feedCount: number | null, snapshot: StudentDashboard | null): number | null {
+  return feedCount ?? snapshot?.overview.unread ?? null;
+}
+
 function nonnegativeInteger(value: unknown): number {
   if (!Number.isSafeInteger(value) || (value as number) < 0) {
     throw new Error('Invalid dashboard count');
@@ -155,7 +160,17 @@ function resumeClassroom(value: unknown): ResumeClassroom {
 
 function resume(value: unknown): ResumeActivity | null {
   if (value === null) return null;
-  const row = exact(value, ['kind', 'id', 'assignment_id', 'course', 'classroom', 'title', 'due_on', 'progress', 'cta']);
+  const row = exact(value, [
+    'kind',
+    'id',
+    'assignment_id',
+    'course',
+    'classroom',
+    'title',
+    'due_on',
+    'progress',
+    'cta',
+  ]);
   if (row.kind !== 'activity') throw new Error('Invalid resume kind');
   return {
     kind: 'activity',
@@ -183,7 +198,18 @@ function upcomingItem(value: unknown): UpcomingActivity {
 }
 
 function course(value: unknown): StudentDashboardCourse {
-  const row = exact(value, ['id', 'subject', 'grade', 'section', 'teacher', 'progress', 'subject_color', 'pending_count', 'next_due', 'latest_published_at']);
+  const row = exact(value, [
+    'id',
+    'subject',
+    'grade',
+    'section',
+    'teacher',
+    'progress',
+    'subject_color',
+    'pending_count',
+    'next_due',
+    'latest_published_at',
+  ]);
   return {
     id: decimalId(row.id),
     subject: text(row.subject),
@@ -221,7 +247,7 @@ function agenda(value: unknown): StudentDashboardAgenda {
     };
   }
   if (!Array.isArray(row.slots)) throw new Error('Invalid agenda slots');
-  const slots = row.slots.map(slot => {
+  const slots = row.slots.map((slot) => {
     const s = exact(slot, ['day', 'date', 'label', 'active'], ['badge']);
     const result: AgendaSlot = {
       day: text(s.day),
@@ -236,15 +262,7 @@ function agenda(value: unknown): StudentDashboardAgenda {
 }
 
 export function studentDashboard(value: unknown): StudentDashboard {
-  const row = exact(value, [
-    'overview',
-    'average',
-    'resume',
-    'upcoming',
-    'courses',
-    'notices',
-    'agenda',
-  ]);
+  const row = exact(value, ['overview', 'average', 'resume', 'upcoming', 'courses', 'notices', 'agenda']);
   return {
     overview: overview(row.overview),
     average: average(row.average),

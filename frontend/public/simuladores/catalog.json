@@ -1,0 +1,202 @@
+{
+  "labs": [
+    {
+      "file": "laboratorio-caida-libre.html",
+      "title": "Caída libre",
+      "question": "¿Cae primero lo más pesado?",
+      "course": "Ciencia y Tecnología",
+      "grade": 1,
+      "topic": "Movimiento y fuerza",
+      "minutes": 10
+    },
+    {
+      "file": "laboratorio-newton.html",
+      "title": "Leyes de Newton",
+      "question": "¿Un carrito en movimiento se detiene solo?",
+      "course": "Ciencia y Tecnología",
+      "grade": 1,
+      "topic": "Movimiento y fuerza",
+      "minutes": 10
+    },
+    {
+      "file": "laboratorio-energia.html",
+      "title": "Transformaciones de la energía",
+      "question": "¿Hasta dónde sube la pelota del otro lado?",
+      "course": "Ciencia y Tecnología",
+      "grade": 1,
+      "topic": "Energía y trabajo",
+      "minutes": 10
+    },
+    {
+      "file": "laboratorio-maquinas-simples.html",
+      "title": "Máquinas simples",
+      "question": "¿Dónde se sienta el adulto para equilibrar el sube y baja?",
+      "course": "Ciencia y Tecnología",
+      "grade": 1,
+      "topic": "Energía y trabajo",
+      "minutes": 10
+    },
+    {
+      "file": "laboratorio-estados-materia.html",
+      "title": "Estados de la materia",
+      "question": "¿Qué les pasa a las partículas del hielo cuando se derrite?",
+      "course": "Ciencia y Tecnología",
+      "grade": 1,
+      "topic": "Materia y su estructura",
+      "minutes": 10
+    },
+    {
+      "file": "laboratorio-separacion-mezclas.html",
+      "title": "Separación de mezclas",
+      "question": "¿Cómo separas la arena del agua?",
+      "course": "Ciencia y Tecnología",
+      "grade": 1,
+      "topic": "Materia y su estructura",
+      "minutes": 10
+    },
+    {
+      "file": "laboratorio-modelos-atomicos.html",
+      "title": "Modelos atómicos",
+      "question": "¿Qué pasa con el budín con pasas?",
+      "course": "Ciencia y Tecnología",
+      "grade": 1,
+      "topic": "Materia y su estructura",
+      "minutes": 10
+    },
+    {
+      "file": "laboratorio-celula.html",
+      "title": "El microscopio y la célula",
+      "question": "¿Qué verás al aumentar 400 veces una capa de cebolla?",
+      "course": "Ciencia y Tecnología",
+      "grade": 1,
+      "topic": "Organización de los seres vivos",
+      "minutes": 10
+    },
+    {
+      "file": "laboratorio-division-celular.html",
+      "title": "División celular",
+      "question": "¿Cuántos cromosomas tiene cada célula hija?",
+      "course": "Ciencia y Tecnología",
+      "grade": 1,
+      "topic": "Organización de los seres vivos",
+      "minutes": 10
+    },
+    {
+      "file": "laboratorio-membrana.html",
+      "title": "La membrana celular",
+      "question": "¿Qué moléculas cruzan la membrana y cuáles no?",
+      "course": "Ciencia y Tecnología",
+      "grade": 1,
+      "topic": "Organización de los seres vivos",
+      "minutes": 10
+    },
+    {
+      "file": "laboratorio-ciclo-carbono.html",
+      "title": "Ciclo del carbono",
+      "question": "¿Adónde va el carbono del aire?",
+      "course": "Ciencia y Tecnología",
+      "grade": 1,
+      "topic": "Dinámica del ecosistema",
+      "minutes": 10
+    },
+    {
+      "file": "laboratorio-ecosistema.html",
+      "title": "Ecosistema de la puna",
+      "question": "¿Qué pasa si desaparecen los pumas?",
+      "course": "Ciencia y Tecnología",
+      "grade": 1,
+      "topic": "Dinámica del ecosistema",
+      "minutes": 10
+    },
+    {
+      "file": "laboratorio-biomoleculas.html",
+      "title": "Biomoléculas en los alimentos",
+      "question": "¿Qué alimento tiene almidón?",
+      "course": "Ciencia y Tecnología",
+      "grade": 4,
+      "topic": "Composición de los seres vivos",
+      "minutes": 10
+    },
+    {
+      "file": "laboratorio-fotosintesis.html",
+      "title": "Fotosíntesis con elodea",
+      "question": "¿Qué pasa con las burbujas si acercas la lámpara?",
+      "course": "Ciencia y Tecnología",
+      "grade": 4,
+      "topic": "La función de nutrición",
+      "minutes": 10
+    },
+    {
+      "file": "laboratorio-enzimas.html",
+      "title": "Enzimas digestivas",
+      "question": "¿Qué le pasa al almidón cuando le agregas saliva?",
+      "course": "Ciencia y Tecnología",
+      "grade": 4,
+      "topic": "La función de nutrición",
+      "minutes": 10
+    },
+    {
+      "file": "laboratorio-mendel.html",
+      "title": "Leyes de Mendel",
+      "question": "¿De qué color serán los hijos de una arveja amarilla y una verde?",
+      "course": "Ciencia y Tecnología",
+      "grade": 4,
+      "topic": "Herencia y genética",
+      "minutes": 12
+    },
+    {
+      "file": "laboratorio-sistema-nervioso.html",
+      "title": "Sistema nervioso: reflejos y reacción",
+      "question": "¿Retiras la mano antes de sentir el dolor?",
+      "course": "Ciencia y Tecnología",
+      "grade": 4,
+      "topic": "La función de relación",
+      "minutes": 12
+    },
+    {
+      "file": "laboratorio-corazon.html",
+      "title": "El corazón y la circulación",
+      "question": "¿Qué camino sigue un glóbulo rojo por el cuerpo?",
+      "course": "Ciencia y Tecnología",
+      "grade": 4,
+      "topic": "La función de nutrición",
+      "minutes": 12
+    },
+    {
+      "file": "laboratorio-adn-proteina.html",
+      "title": "Del ADN a la proteína",
+      "question": "¿Qué proteína sale de una frase del ADN?",
+      "course": "Ciencia y Tecnología",
+      "grade": 4,
+      "topic": "Herencia y genética",
+      "minutes": 12
+    },
+    {
+      "file": "laboratorio-herencia-ligada.html",
+      "title": "Herencia ligada al sexo: el daltonismo",
+      "question": "¿Por qué hay más hombres daltónicos que mujeres?",
+      "course": "Ciencia y Tecnología",
+      "grade": 4,
+      "topic": "Herencia y genética",
+      "minutes": 12
+    },
+    {
+      "file": "laboratorio-seleccion-natural.html",
+      "title": "Selección natural: las polillas",
+      "question": "¿Qué polillas sobreviven en un tronco claro?",
+      "course": "Ciencia y Tecnología",
+      "grade": 4,
+      "topic": "La evolución de la vida",
+      "minutes": 12
+    },
+    {
+      "file": "laboratorio-inmunidad.html",
+      "title": "Inmunidad y vacunas",
+      "question": "¿Qué hace una vacuna dentro de tu cuerpo?",
+      "course": "Ciencia y Tecnología",
+      "grade": 4,
+      "topic": "Salud: mecanismos de defensa del cuerpo",
+      "minutes": 12
+    }
+  ]
+}

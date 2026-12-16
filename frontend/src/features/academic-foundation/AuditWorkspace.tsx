@@ -1,7 +1,8 @@
-import {useVicePrincipalTask} from './VicePrincipalWorkspace.js';
+import { useVicePrincipalTask } from './VicePrincipalWorkspace.js';
 import { useEffect, useRef, useState, useMemo } from 'react';
 import { AcademicApiError, type AcademicClient } from './api.js';
 import { auditLedgerPage, type AuditLedgerEntry } from './audit.js';
+import { formatDate, formatDateTime } from './display-format.js';
 
 type EntityFilter = 'all' | 'period' | 'enrollment' | 'assignment' | 'grade' | 'section';
 
@@ -12,7 +13,7 @@ const entityLabels: Record<string, string> = {
   assignment: 'Asignaciones Docentes',
   grade: 'Grados',
   section: 'Secciones',
-  entry: 'Áreas / Asignaturas'
+  entry: 'Áreas / Asignaturas',
 };
 
 const eventBadgeStyles: Record<string, string> = {
@@ -24,8 +25,33 @@ const eventBadgeStyles: Record<string, string> = {
   updated: 'bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/20',
 };
 
+const eventLabels: Record<string, string> = {
+  created: 'Creación',
+  activated: 'Activación',
+  transferred: 'Traslado',
+  replaced: 'Reemplazo',
+  closed: 'Cierre',
+  updated: 'Actualización',
+};
+const stateLabels: Record<string, string> = {
+  active: 'activo',
+  planned: 'planificado',
+  closed: 'cerrado',
+  inactive: 'inactivo',
+  transferred: 'trasladado',
+  replaced: 'reemplazado',
+  withdrawn: 'retirado',
+};
+/** Spanish name of a ledger event; an unknown code stays visible rather than hidden. */
+export function auditEventLabel(type: string): string {
+  return eventLabels[type] ?? type;
+}
+export function auditStateLabel(state: string | null): string {
+  return state === null ? 'sin estado' : (stateLabels[state] ?? state);
+}
+
 export function AuditWorkspace({ client, onExpired }: { client: AcademicClient; onExpired: () => void }) {
-  const task=useVicePrincipalTask();
+  const task = useVicePrincipalTask();
   const [entityFilter, setEntityFilter] = useState<EntityFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -58,7 +84,7 @@ export function AuditWorkspace({ client, onExpired }: { client: AcademicClient; 
       const page = await client.auditLedger(auditLedgerPage, cursor, filterParam, searchParam);
       if (current !== generation.current) return;
 
-      setRows(prev => (append ? [...prev, ...page.items] : page.items));
+      setRows((prev) => (append ? [...prev, ...page.items] : page.items));
       setAfter(page.next_after);
     } catch (e) {
       if (current !== generation.current) return;
@@ -78,32 +104,35 @@ export function AuditWorkspace({ client, onExpired }: { client: AcademicClient; 
 
   useEffect(() => {
     void load(null, false, debouncedSearch);
-    return () => { generation.current++; };
+    return () => {
+      generation.current++;
+    };
   }, [client, entityFilter, debouncedSearch]);
 
   return (
     <section aria-label="Bitácora de auditoría institucional" aria-busy={busy} className="space-y-6">
-      <header className="border-b border-border/80 pb-5">
+      <header className={task === null ? 'border-b border-border/80 pb-5' : ''}>
         <div className="flex items-center gap-2 mb-1.5">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-accent bg-accent-soft/60 px-2.5 py-0.5 rounded-full">
-            SEGURIDAD Y CONTROL INSTITUCIONAL
-          </span>
           <span className="text-[11px] font-medium text-text-muted bg-surface-2 px-2 py-0.5 rounded-md border border-border">
-            {task===null?'Append-Only Ledger':'Solo consulta'}
+            {task === null ? 'Registro inmutable' : 'Solo consulta'}
           </span>
         </div>
-        <h2 className="font-serif text-2xl sm:text-3xl font-normal text-text tracking-tight">
-          Bitácora de Auditoría Académica
-        </h2>
-        <p className="text-xs sm:text-sm text-text-muted mt-1 max-w-2xl">
-          {task===null?'Registro inmutable y cronológico de las operaciones académicas.':'Consulta quién realizó cada cambio y cuándo.'}
-        </p>
+        {task === null && (
+          <>
+            <h2 className="font-serif text-2xl sm:text-3xl font-normal text-text tracking-tight">
+              Bitácora de auditoría académica
+            </h2>
+            <p className="text-xs sm:text-sm text-text-muted mt-1 max-w-2xl">
+              Registro inmutable y cronológico de las operaciones académicas.
+            </p>
+          </>
+        )}
       </header>
 
       {/* Controles de Filtro y Búsqueda */}
       <div className="bg-surface border border-border rounded-xl p-4 shadow-xs flex flex-wrap items-end gap-3">
         <div className="flex-1 min-w-[200px]">
-          <label className="block text-xs font-semibold text-text uppercase tracking-wider mb-1" htmlFor="audit-entity-filter">
+          <label className="block text-sm font-semibold text-text mb-1" htmlFor="audit-entity-filter">
             Tipo de registro
           </label>
           <select
@@ -112,16 +141,18 @@ export function AuditWorkspace({ client, onExpired }: { client: AcademicClient; 
             className="w-full rounded-xl border border-border bg-surface text-text p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-primary"
             value={entityFilter}
             disabled={busy}
-            onChange={e => setEntityFilter(e.target.value as EntityFilter)}
+            onChange={(e) => setEntityFilter(e.target.value as EntityFilter)}
           >
-            {(['all', 'enrollment', 'assignment', 'period', 'grade', 'section'] as const).map(k => (
-              <option key={k} value={k}>{entityLabels[k]}</option>
+            {(['all', 'enrollment', 'assignment', 'period', 'grade', 'section'] as const).map((k) => (
+              <option key={k} value={k}>
+                {entityLabels[k]}
+              </option>
             ))}
           </select>
         </div>
 
         <div className="flex-1 min-w-[240px] relative">
-          <label className="block text-xs font-semibold text-text uppercase tracking-wider mb-1" htmlFor="audit-search">
+          <label className="block text-sm font-semibold text-text mb-1" htmlFor="audit-search">
             Buscar movimiento
           </label>
           <div className="relative">
@@ -132,7 +163,7 @@ export function AuditWorkspace({ client, onExpired }: { client: AcademicClient; 
               className="w-full rounded-xl border border-border bg-surface text-text p-2.5 pr-8 text-xs focus:outline-none focus:ring-2 focus:ring-primary"
               value={searchQuery}
               disabled={busy}
-              onChange={e => setSearchQuery(e.target.value)}
+              onChange={(e) => setSearchQuery(e.target.value)}
             />
             {searchQuery && (
               <button
@@ -162,7 +193,9 @@ export function AuditWorkspace({ client, onExpired }: { client: AcademicClient; 
         <div className="flex items-center justify-between px-3.5 py-2 rounded-lg bg-surface-2/80 border border-border text-xs text-text-muted">
           <span className="flex items-center gap-1.5">
             <span>🔍</span>
-            <span>Búsqueda: <strong className="text-text">"{debouncedSearch}"</strong></span>
+            <span>
+              Búsqueda: <strong className="text-text">"{debouncedSearch}"</strong>
+            </span>
           </span>
           <button
             type="button"
@@ -189,13 +222,15 @@ export function AuditWorkspace({ client, onExpired }: { client: AcademicClient; 
 
       {!busy && !error && rows.length === 0 && (
         <div className="p-8 text-center bg-surface border border-border rounded-xl">
-          <p className="text-xs text-text-muted">No se encontraron eventos en la bitácora para los criterios seleccionados.</p>
+          <p className="text-xs text-text-muted">
+            No se encontraron eventos en la bitácora para los criterios seleccionados.
+          </p>
         </div>
       )}
 
       {/* Lista de Eventos de la Bitácora */}
       <div className="space-y-3">
-        {rows.map(event => {
+        {rows.map((event) => {
           const badgeClass = eventBadgeStyles[event.event_type] ?? 'bg-surface-2 text-text-muted border-border';
           const entityDisplayName = entityLabels[event.entity_type] ?? event.entity_type;
 
@@ -207,24 +242,25 @@ export function AuditWorkspace({ client, onExpired }: { client: AcademicClient; 
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider border ${badgeClass}`}>
-                    {event.event_type}
+                  <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badgeClass}`}>
+                    {auditEventLabel(event.event_type)}
                   </span>
                   <span className="text-xs font-semibold text-text">
                     {entityDisplayName} #{event.target_id}
                   </span>
                 </div>
                 <div className="flex items-center gap-2 text-xs text-text-muted">
-                  <span>📅 {event.effective_on}</span>
-                  <span>·</span>
-                  <span className="font-mono text-[11px]">{event.recorded_at.slice(0, 19)}</span>
+                  <time dateTime={event.recorded_at}>{formatDateTime(event.recorded_at) || event.recorded_at}</time>
+                  {formatDate(event.effective_on) !== formatDate(event.recorded_at) && (
+                    <span>Vigente desde {formatDate(event.effective_on) || event.effective_on}</span>
+                  )}
                 </div>
               </div>
 
               {/* Transición de Estado y Actor */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1 border-t border-border/50">
                 <div>
-                  <span className="text-text-muted">Actor Responsable: </span>
+                  <span className="text-text-muted">Responsable: </span>
                   <strong className="text-text">{event.actor_name}</strong>
                   <span className="text-[11px] text-text-muted ml-1">(ID: {event.actor_id})</span>
                 </div>
@@ -232,30 +268,36 @@ export function AuditWorkspace({ client, onExpired }: { client: AcademicClient; 
                   <span className="text-text-muted">Transición: </span>
                   {event.previous_state ? (
                     <span className="font-medium text-text">
-                      <span className="text-text-muted line-through mr-1">{event.previous_state}</span>
-                      ➔ <strong className="text-primary">{event.new_state ?? 'null'}</strong>
+                      <span className="text-text-muted line-through mr-1">{auditStateLabel(event.previous_state)}</span>
+                      ➔ <strong className="text-primary">{auditStateLabel(event.new_state)}</strong>
                     </span>
                   ) : (
-                    <span>Estado inicial: <strong className="text-primary">{event.new_state ?? 'creado'}</strong></span>
+                    <span>
+                      Estado inicial:{' '}
+                      <strong className="text-primary">
+                        {event.new_state === null ? 'creado' : auditStateLabel(event.new_state)}
+                      </strong>
+                    </span>
                   )}
                 </div>
               </div>
 
-              <details className="vp-audit-details"><summary>Ver referencias del movimiento</summary>
-              {/* Trazabilidad Técnica */}
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-text-muted bg-surface-2/60 px-3 py-1.5 rounded-lg border border-border/50">
-                <div>
-                  <span>Clave Operación: </span>
-                  <strong>{event.operation_key}</strong>
+              <details className="vp-audit-details">
+                <summary>Ver referencias del movimiento</summary>
+                {/* Trazabilidad Técnica */}
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-text-muted bg-surface-2/60 px-3 py-1.5 rounded-lg border border-border/50">
+                  <div>
+                    <span>Clave Operación: </span>
+                    <strong>{event.operation_key}</strong>
+                  </div>
+                  <div className="truncate max-w-[280px]" title={`Correlation ID: ${event.correlation_id}`}>
+                    <span>Correlación: </span>
+                    <span>{event.correlation_id}</span>
+                  </div>
+                  <div>
+                    <span>Registro #{event.id}</span>
+                  </div>
                 </div>
-                <div className="truncate max-w-[280px]" title={`Correlation ID: ${event.correlation_id}`}>
-                  <span>Correlación: </span>
-                  <span>{event.correlation_id}</span>
-                </div>
-                <div>
-                  <span>Registro #{event.id}</span>
-                </div>
-              </div>
               </details>
             </article>
           );

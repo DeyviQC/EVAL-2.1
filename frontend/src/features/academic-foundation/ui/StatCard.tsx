@@ -31,12 +31,8 @@ export function StatCard({
       className={`relative overflow-hidden flex flex-col justify-between min-h-[110px] md:min-h-[120px] p-4 sm:p-5 ${className}`}
     >
       <div className="flex items-center justify-between gap-3">
-        <span className="text-xs font-semibold text-text-muted uppercase tracking-wider truncate">
-          {label}
-        </span>
-        <span className={`p-2 rounded-xl bg-surface-2 shrink-0 ${iconColor}`}>
-          {icon}
-        </span>
+        <span className="text-sm font-medium text-text-muted truncate">{label}</span>
+        <span className={`p-2 rounded-xl bg-surface-2 shrink-0 ${iconColor}`}>{icon}</span>
       </div>
 
       <div className="mt-2.5 flex flex-wrap items-baseline justify-between gap-1.5">

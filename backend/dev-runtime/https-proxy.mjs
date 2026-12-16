@@ -18,7 +18,12 @@ const allowedHosts = new Set([
 ]);
 // Teacher subdomain host names (EVAL_EXTERNAL_HOSTS), matched exactly and without a port.
 const externalHosts=new Set(String(process.env.EVAL_EXTERNAL_HOSTS??'').split(',').map(h=>h.trim().replace(/:\d+$/,'').toLowerCase()).filter(Boolean));
-const uiRoot=fileURLToPath(new URL('../../frontend/dist/',import.meta.url));
+// EVAL_UI_ROOT only lets tests point the proxy at a disposable build; deployments serve frontend/dist.
+const uiRoot=process.env.EVAL_UI_ROOT?resolve(process.env.EVAL_UI_ROOT)+sep:fileURLToPath(new URL('../../frontend/dist/',import.meta.url));
+const appCsp="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self'; media-src 'self'; frame-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";
+// EVAL Lab simulators are single-file pages: they may run their own inline code and be framed by EVAL,
+// but never reach the network or load other code. Same value as the IIS "EVAL lab policy" rule.
+const labCsp="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
 // Same global headers as EvalHttpApplication::SECURITY_HEADERS (no HSTS on the LAN: self-signed certificate).
 const securityHeaders={'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'SAMEORIGIN','Permissions-Policy':'camera=(self), microphone=(), geolocation=()'};
 const pool = createUpstreamPool(upstreams);
@@ -53,22 +58,24 @@ const server=https.createServer({cert:readFileSync(certPath),key:readFileSync(ke
     const path=new URL(request.url,`https://127.0.0.1:${port}`).pathname;
     // Browser auxiliary requests must not bootstrap a competing anonymous session.
     if(path==='/favicon.ico') { response.writeHead(204,{...securityHeaders,'Cache-Control':'no-store'});response.end();return; }
-    const filename=path==='/'?'index.html':/^\/assets\/[A-Za-z0-9_-]+\.(js|css|png|webp|woff|woff2|svg)$/.test(path)?path.slice(1):null;
+    const labFile=/^\/simuladores\/(laboratorio-[a-z0-9-]+\.html|catalog\.json)$/.test(path)?path.slice(1):null;
+    const filename=path==='/'?'index.html':/^\/assets\/[A-Za-z0-9_-]+\.(js|css|png|webp|woff|woff2|svg)$/.test(path)?path.slice(1):labFile;
     if(filename!==null) {
       const target=resolve(uiRoot,filename);
       if(!existsSync(target)||!realpathSync(target).startsWith(realpathSync(uiRoot)+sep)) {
         response.writeHead(404,{...securityHeaders,'Content-Type':'application/json'});response.end('{"error":"ui_asset_unavailable"}');return;
       }
-      const mime=filename.endsWith('.png')?'image/png':filename.endsWith('.webp')?'image/webp':filename.endsWith('.woff2')?'font/woff2':filename.endsWith('.woff')?'font/woff':filename.endsWith('.svg')?'image/svg+xml':filename.endsWith('.js')?'text/javascript':filename.endsWith('.css')?'text/css':'text/html';
+      const mime=filename.endsWith('.png')?'image/png':filename.endsWith('.webp')?'image/webp':filename.endsWith('.woff2')?'font/woff2':filename.endsWith('.woff')?'font/woff':filename.endsWith('.svg')?'image/svg+xml':filename.endsWith('.js')?'text/javascript':filename.endsWith('.css')?'text/css':filename.endsWith('.json')?'application/json':'text/html';
       const contentType=/\.(webp|woff2?|svg)$/.test(filename)?mime:`${mime}; charset=utf-8`;
       const asset=loadUiAsset(target);
       const gzip=asset.gzip!==null && /\bgzip\b/i.test(String(request.headers['accept-encoding']??''));
       const body=gzip?asset.gzip:asset.raw;
       // Build output names under /assets/ are content-hashed, so they never change in place.
-      const cacheControl=filename==='index.html'?'no-store':'public, max-age=31536000, immutable';
+      // Lab files keep their names between builds, so the browser revalidates them.
+      const cacheControl=filename==='index.html'?'no-store':labFile!==null?'no-cache':'public, max-age=31536000, immutable';
       response.writeHead(200,{...securityHeaders,'Content-Type':contentType,'Cache-Control':cacheControl,'X-Content-Type-Options':'nosniff',
         'Vary':'Accept-Encoding','Content-Length':body.length,...(gzip?{'Content-Encoding':'gzip'}:{}),
-        'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self'; media-src 'self'; frame-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"});
+        'Content-Security-Policy':labFile!==null&&labFile.endsWith('.html')?labCsp:appCsp});
       response.end(body);return;
     }
   }

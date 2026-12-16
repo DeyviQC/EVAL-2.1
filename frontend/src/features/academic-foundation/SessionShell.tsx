@@ -10,6 +10,7 @@ import {
   roleMenus,
   roleLabels,
   allowedSection,
+  sectionFor,
   StudentDashboard,
   TeacherDashboard,
   DirectorDashboard,
@@ -24,7 +25,7 @@ import { createAcademicClient } from './api.js';
 import { MyCourses } from './MyCourses.js';
 import { createMaterialClient } from './materials.js';
 import { createAccountClient, type OwnAccount } from './accounts.js';
-import type { StudentDashboard as StudentDashboardData } from './student-dashboard.js';
+import { bellUnread, type StudentDashboard as StudentDashboardData } from './student-dashboard.js';
 import { createActivityClient } from './activities.js';
 import { NotificationWorkspace } from './NotificationWorkspace.js';
 import { createNotificationClient } from './notifications.js';
@@ -35,6 +36,7 @@ import { createCalendarClient } from './calendars.js';
 import { createStudentAccessClient } from './student-access.js';
 import { createWeeksClient } from './weeks.js';
 import { SessionPanel } from './InstitutionalShell.js';
+import { LabsWorkspace, labsMenuVisible, useLabs } from './LabsWorkspace.js';
 import { NavButton } from './InstitutionalUI.js';
 import { emptyClassroom } from './course-classrooms.js';
 import { VicePrincipalWorkspace } from './VicePrincipalWorkspace.js';
@@ -94,6 +96,9 @@ export function SessionShell() {
   const [courseClassroom, setCourseClassroom] = useState(emptyClassroom);
   const [courseTarget, setCourseTarget] = useState<string | null>(null);
   const [activityTarget, setActivityTarget] = useState<string | null>(null);
+  // «Laboratorios» appears only when the user's own courses have simulators.
+  const labs = useLabs(role, academic, own !== null && !own.must_change_password);
+  const showLabs = labsMenuVisible(labs.state);
   const view = useSyncExternalStore(controller.subscribe, controller.snapshot, controller.snapshot);
   useEffect(() => {
     void controller.refresh();
@@ -138,6 +143,22 @@ export function SessionShell() {
     };
   }, [view.phase, accounts]);
   const safeSelected = role && allowedSection(role, selected) ? selected : null;
+  // Staff bells show their unread count from the start, not only after opening «Notificaciones».
+  const staffBellReady = (role === 'teacher' || role === 'vice_principal') && own !== null && !own.must_change_password;
+  const staffBellAccount = staffBellReady ? own.id : null;
+  useEffect(() => {
+    if (staffBellAccount === null) return;
+    let active = true;
+    notices
+      .feed()
+      .then((feed) => {
+        if (active) setUnread(feed.unread);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [staffBellAccount, notices]);
   useEffect(() => {
     let active = true;
     if (role === 'student' && own && !own.must_change_password) {
@@ -181,8 +202,9 @@ export function SessionShell() {
     };
   }, [role, own?.id, own?.must_change_password]);
   const [activityFilter, setActivityFilter] = useState<'all' | 'pending' | 'submitted'>('all');
-  const choose = (id: string | null, subfilter?: 'all' | 'pending' | 'submitted', preserveCourseTarget = false) => {
+  const choose = (target: string | null, subfilter?: 'all' | 'pending' | 'submitted', preserveCourseTarget = false) => {
     if (own?.must_change_password) return;
+    const id = role ? sectionFor(role, target) : target;
     setEnrollmentTarget(null);
     setActivityTarget(null);
     if (!preserveCourseTarget) setCourseTarget(null);
@@ -197,7 +219,7 @@ export function SessionShell() {
       } catch {}
     }
   };
-  const menu = role ? roleMenus[role] : [];
+  const menu = role ? roleMenus[role].filter((entry) => entry.id !== 'labs' || showLabs) : [];
   const activeLabel = own?.must_change_password
     ? 'Cambio obligatorio de contraseña'
     : (menu.find((entry) => entry.id === safeSelected)?.label ?? 'Inicio');
@@ -294,6 +316,7 @@ export function SessionShell() {
             accounts={accounts}
             activities={activities}
             initialActivityId={activityTarget}
+            initialFilter={activityFilter}
             onExpired={controller.invalidate}
           />
         ) : (
@@ -320,6 +343,8 @@ export function SessionShell() {
         ) : (
           <ReportWorkspace client={reports} academic={academic} onExpired={controller.invalidate} />
         );
+      case 'labs':
+        return <LabsWorkspace state={labs.state} onRetry={labs.retry} teacherMode={role === 'teacher'} />;
       case 'history':
         return (
           <HistoryWorkspace
@@ -423,7 +448,7 @@ export function SessionShell() {
         onNotifications={
           role && role !== 'director_admin' && !own?.must_change_password ? () => choose('notifications') : undefined
         }
-        unread={unread}
+        unread={role === 'student' ? bellUnread(unread, studentSnapshot) : unread}
         pendingTasks={role === 'student' ? (studentSnapshot?.overview.pending ?? null) : null}
         studentSnapshot={role === 'student' ? studentSnapshot : null}
         onCourseSearch={(id) => {
@@ -443,6 +468,7 @@ export function SessionShell() {
         onRefresh={controller.refresh}
         selected={own?.must_change_password ? null : safeSelected}
         onSelect={choose}
+        showLabs={showLabs}
         navigation={
           role && context.phase === 'ready' && !own?.must_change_password ? (
             <nav className="eval-navigation" aria-label="Secciones académicas">

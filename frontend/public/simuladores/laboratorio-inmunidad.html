@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio de inmunidad y vacunas</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg:#eaf2ef; --paper:#fff; --stage:#f2f8f5; --ink:#17352e; --muted:#415e55;
+  --line:#b9cec5; --accent:#096353; --accent-ink:#fff; --selection:#d8f1e8;
+  --blue:#1364ae; --antigen:#bb432b; --memory:#754eb0; --cell:#dcece6;
+  --susceptible:#c7d0ce; --vaccinated:#137f77; --infected:#d03b38; --recovered:#617e69;
+  --star:#8a5807; --mark:#181c1a;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme:dark;
+    --bg:#132520; --paper:#1e342d; --stage:#172b25; --ink:#e9f7ef; --muted:#c0d6cc;
+    --line:#557469; --accent:#8ae0c8; --accent-ink:#132520; --selection:#2c5548;
+    --blue:#7fbfff; --antigen:#ff9078; --memory:#c8a5ff; --cell:#345348;
+    --susceptible:#aab9b6; --vaccinated:#42b8aa; --infected:#fb7067; --recovered:#638873;
+    --star:#ffce77; --mark:#181c1a;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme:dark;
+  --bg:#132520; --paper:#1e342d; --stage:#172b25; --ink:#e9f7ef; --muted:#c0d6cc;
+  --line:#557469; --accent:#8ae0c8; --accent-ink:#132520; --selection:#2c5548;
+  --blue:#7fbfff; --antigen:#ff9078; --memory:#c8a5ff; --cell:#345348;
+  --susceptible:#aab9b6; --vaccinated:#42b8aa; --infected:#fb7067; --recovered:#638873;
+  --star:#ffce77; --mark:#181c1a;
+}
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { margin:0; padding:8px 12px 24px; background:var(--bg); color:var(--ink); font:15px/1.4 system-ui,sans-serif; }
+.wrap { max-width:1220px; margin:auto; }
+.top { display:flex; gap:8px; align-items:center; min-height:50px; margin-bottom:8px; }
+.title { flex:1; min-width:0; }
+.course { color:var(--muted); font-size:.76rem; }
+h1,h2,p { margin:0; }
+h1 { font-size:clamp(1rem, 2.25vw, 1.55rem); line-height:1.12; }
+h2 { font-size:1.15rem; line-height:1.19; }
+button, select, input { font:inherit; }
+button, select, .range { min-width:44px; min-height:44px; }
+button, select { border:1px solid var(--line); border-radius:9px; background:var(--paper); color:var(--ink); padding:5px 9px; }
+button { cursor:pointer; }
+button:hover:not(:disabled), button[aria-pressed="true"] { background:var(--selection); border-color:var(--accent); }
+button:active:not(:disabled) { box-shadow:inset 0 0 0 2px var(--accent); }
+button:focus-visible, select:focus-visible, input:focus-visible, #active-panel:focus-visible { outline:2px solid var(--accent); outline-offset:-3px; }
+button:disabled { opacity:.68; cursor:default; }
+#total { white-space:nowrap; color:var(--star); font-size:.85rem; font-weight:750; }
+#theme { display:grid; place-items:center; padding:0; }
+#theme svg { width:20px; height:20px; }
+#reset { max-width:112px; line-height:1.05; font-size:.8rem; }
+.layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(310px, 365px); gap:12px; align-items:stretch; }
+.stage, .mission-card { min-width:0; border:1px solid var(--line); border-radius:14px; }
+.stage { position:relative; height:clamp(310px, 65vh, 580px); overflow:hidden; background:var(--stage); margin:0; }
+canvas { width:100%; height:100%; display:block; }
+.mission-card { height:clamp(310px, 65vh, 580px); background:var(--paper); display:flex; flex-direction:column; gap:6px; padding:8px; overflow:hidden; }
+.tabs { flex:none; display:grid; grid-template-columns:repeat(4, minmax(0,1fr)) minmax(50px,1fr); gap:4px; }
+.tabs button { padding:2px; font-size:.85rem; font-weight:700; }
+#active-panel { flex:1 1 0; min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-gutter:stable; padding:2px 3px 4px 1px; }
+#active-panel > * + *, .exercise > * + *, .result > * + *, .controls > * + * { margin-top:6px; }
+.kicker { font-size:.76rem; font-weight:700; color:var(--accent); }
+.opts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; }
+.opt:nth-child(1):nth-last-child(3) { grid-column:1/-1; }
+.opt { text-align:left; font-size:.82rem; line-height:1.13; font-weight:600; }
+.actions { display:grid; grid-template-columns:1fr 1fr; gap:4px; }
+.actions button { font-size:.84rem; line-height:1.12; }
+.primary, .primary:hover:not(:disabled) { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-weight:750; }
+.goal { padding:6px 8px; background:var(--stage); border-left:3px solid var(--accent); font-size:.81rem; }
+#gate { color:var(--muted); font-size:.76rem; }
+#gate:empty { display:none; }
+.controls { font-size:.83rem; }
+.controls label { display:block; font-weight:650; }
+.controls select { width:100%; }
+.range { display:block; width:100%; margin:0; accent-color:var(--accent); }
+.legend { display:flex; flex-wrap:wrap; gap:4px 9px; font-size:.76rem; color:var(--muted); }
+.legend span { display:inline-flex; align-items:center; gap:4px; }
+.swatch { width:11px; height:11px; background:var(--color); display:inline-block; border:1px solid var(--line); border-radius:3px; }
+.result { font-size:.86rem; padding:8px; border:1px solid var(--line); border-radius:9px; }
+.result h3 { margin:0; font-size:1rem; }
+.result .opts { grid-template-columns:1fr; }
+.note { margin:10px 2px 0; color:var(--muted); font-size:.85rem; }
+.toast { position:absolute; z-index:2; left:50%; bottom:7px; transform:translateX(-50%); max-width:96%; width:max-content; pointer-events:none; margin:0; border-radius:8px; padding:5px 9px; background:var(--ink); color:var(--paper); font-size:.82rem; }
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@media (max-width:900px) {
+  .layout { grid-template-columns:minmax(0,1fr); }
+  .stage { height:clamp(280px, 42vh, 430px); }
+  .mission-card { height:auto; min-height:0; }
+  #active-panel { flex:1 1 auto; }
+}
+@media (max-width:600px), (max-height:600px) {
+  body { padding:4px 8px 16px; }
+  .top { min-height:48px; margin-bottom:6px; }
+  .course { display:none; }
+  h2 { font-size:.94rem; }
+  .tabs button, .actions button, .opt { font-size:.77rem; }
+  .mission-card { padding:5px 7px; gap:4px; }
+  #active-panel > * + *, .exercise > * + * { margin-top:4px; }
+}
+@media (max-width:400px) { .top { gap:4px; } h1 { font-size:.9rem; } #reset { max-width:73px; } }
+@media (orientation:landscape) and (max-height:520px) {
+  .layout { grid-template-columns:minmax(0,1fr) clamp(300px,42vw,350px); height:calc(100dvh - 64px); gap:8px; }
+  .stage, .mission-card { height:100%; min-height:0; }
+  #active-panel { flex:1 1 0; }
+}
+@media (orientation:portrait) and (max-width:600px) {
+  .layout { gap:6px; }
+  .stage { position:sticky; top:0; z-index:1; height:42vh; max-height:42vh; }
+  .mission-card { max-height:calc(100dvh - 42vh - 10px); }
+  #active-panel { flex:1 1 auto; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="title"><div class="course">Ciencia y Tecnología · 4.º de secundaria</div><h1>Laboratorio de inmunidad y vacunas</h1></div>
+    <span id="total" aria-label="0 de 12 estrellas">★ 0/12</span>
+    <button id="reset" type="button">Borrar progreso</button>
+    <button id="theme" type="button"></button>
+  </header>
+  <main>
+    <div class="layout">
+      <figure class="stage">
+        <canvas id="stage" aria-hidden="true"></canvas>
+        <figcaption id="stage-text" class="sr-only"></figcaption>
+        <p id="toast" class="toast" hidden></p>
+      </figure>
+      <section class="mission-card" aria-label="Experimentos">
+        <nav class="tabs" aria-label="Elegir experimento">
+          <button type="button" data-mission="0" aria-label="Misión 1: La vacuna">1</button>
+          <button type="button" data-mission="1" aria-label="Misión 2: El reencuentro">2</button>
+          <button type="button" data-mission="2" aria-label="Misión 3: El brote en el aula">3</button>
+          <button type="button" data-mission="3" aria-label="Misión 4: Virus y bacterias">4</button>
+          <button type="button" data-mission="4" aria-label="Laboratorio libre">Libre</button>
+        </nav>
+        <div id="active-panel" role="region" aria-label="Misión activa" tabindex="0"></div>
+      </section>
+    </div>
+    <p class="note">Modelo simplificado para aprender. Sigue el calendario de vacunación del Minsa y las indicaciones de tu centro de salud.</p>
+    <div id="announcement" class="sr-only" role="status"></div>
+  </main>
+</div>
+<script>
+
+'use strict';
+const ImmuneLab = (() => {
+  const side = 20;
+  const population = side ** 2;
+  const babies = [18, 67, 149, 231, 322, 383];
+  const indexCase = 210;
+  const states = Object.freeze({ susceptible: 0, vaccinated: 1, infected: 2, recovered: 3 });
+  const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+
+  // Illustrative immune response, in relative units. Each exposure is a day number.
+  function antibodyCurve(exposures, day) {
+    return [...exposures].sort((a, b) => a - b).reduce((total, start, i) => {
+      const [lag, peak, end, height] = i === 0 ? [6, 12, 36, 10] : [1, 4, 34, 100];
+      const elapsed = day - start;
+      if (elapsed <= lag || elapsed >= end) return total;
+      const ratio = elapsed <= peak ? (elapsed - lag) / (peak - lag) : (end - elapsed) / (end - peak);
+      return total + height * (1 - Math.cos(Math.PI * ratio)) / 2;
+    }, 0);
+  }
+
+  function random(seed) {
+    let state = seed >>> 0;
+    return () => {
+      state = (Math.imul(1664525, state) + 1013904223) >>> 0;
+      return state / 4294967296;
+    };
+  }
+
+  const offsets = Array.from({ length: 25 }, (_, i) => [i % 5 - 2, Math.floor(i / 5) - 2])
+    .filter(([x, y]) => x || y);
+  const contacts = Array.from({ length: population }, (_, i) => offsets.map(([dx, dy]) =>
+    ((Math.floor(i / side) + dy + side) % side) * side + (i % side + dx + side) % side));
+
+  // One infectious step per person. Opposite edges join so all have 24 contacts.
+  function outbreak(vaccinatedFraction, r0, seed = 1) {
+    const roll = random(seed);
+    const order = Array.from({ length: population }, (_, i) => i)
+      .filter(i => i !== indexCase && !babies.includes(i));
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(roll() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    const attempts = contacts.map(row => row.map(() => roll()));
+    const coverage = Math.min(order.length, Math.round(clamp(vaccinatedFraction, 0, 1) * population));
+    const chance = clamp(r0 / offsets.length, 0, 1);
+    const grid = new Uint8Array(population);
+    for (const i of order.slice(0, coverage)) grid[i] = states.vaccinated;
+    grid[indexCase] = states.infected;
+    let frontier = [indexCase];
+    let total = 1;
+    const frames = [];
+    const capture = () => frames.push({
+      grid: grid.slice(), active: frontier.length, total,
+      babiesInfected: babies.filter(i => grid[i] >= states.infected).length
+    });
+    capture();
+    while (frontier.length) {
+      const next = [];
+      for (const i of frontier) {
+        grid[i] = states.recovered;
+        contacts[i].forEach((j, k) => {
+          if (grid[j] === states.susceptible && attempts[i][k] < chance) {
+            grid[j] = states.infected;
+            next.push(j);
+          }
+        });
+      }
+      frontier = next;
+      total += frontier.length;
+      capture();
+    }
+    return frames;
+  }
+
+  // Cumulative infections by generation, including the initial case.
+  const spread = (fraction, r0, seed) => outbreak(fraction, r0, seed).map(frame => frame.total);
+  const antibiotic = target => target === 'bacterium' ? 'affected' : 'unchanged';
+  return Object.freeze({ antibodyCurve, spread, outbreak, antibiotic, side, population,
+    states, babies: Object.freeze(babies), threshold: r0 => 1 - 1 / r0 });
+})();
+window.ImmuneLab = ImmuneLab;
+
+const MISSIONS = [
+  {
+    title: 'La vacuna', question: '¿Qué hace una vacuna dentro de tu cuerpo?',
+    choices: ['Entrena a tus defensas para que reconozcan al microbio', 'Mata a todos los microbios para siempre', 'Es un medicamento para cuando ya estás enfermo'],
+    action: 'Aplicar vacuna', goal: 'Aplica la vacuna el día 0 y observa la primera respuesta.',
+    hint: 'Fíjate cuándo aparecen los anticuerpos y qué células quedan después.',
+    explain: 'Vacunarte entrena a tus defensas sin causarte la enfermedad que la vacuna previene. Tu cuerpo fabrica anticuerpos y guarda células de memoria. A diferencia de barreras naturales como la piel, esta defensa se adquiere al reconocer un antígeno. Se llama inmunidad adquirida artificial activa: la vacuna inicia el entrenamiento y tu propio cuerpo responde.',
+    follow: '¿La vacuna te da la enfermedad?',
+    answers: ['Sí, para que el cuerpo practique.', 'No: puede llevar el microbio debilitado, inactivado o solo una parte.'], correct: 1
+  },
+  {
+    title: 'El reencuentro', question: 'Si el microbio llega después de vacunarte, ¿qué pasa con los anticuerpos?',
+    choices: ['Aparecen más rápido y en mayor cantidad', 'Igual que la primera vez', 'No aparecen'],
+    action: 'Añadir microbio', goal: 'Añade el mismo microbio el día 40 y compara los dos picos.',
+    hint: 'Compara cuánto tarda cada pico desde su propia exposición y qué altura alcanza.',
+    explain: 'Las células de memoria reconocen el mismo antígeno. En el modelo, la primera respuesta llega a 10 unidades en 12 días; la segunda llega a 100 unidades en 4 días. Eso es memoria inmunológica: la segunda respuesta es más rápida y más intensa.',
+    follow: '¿La memoria reconoce a cualquier microbio por igual?',
+    answers: ['No, reconoce el antígeno para el que se entrenó.', 'Sí, todos los microbios le parecen iguales.'], correct: 0
+  },
+  {
+    title: 'El brote en el aula', question: '¿Qué porcentaje del aula debe vacunarse contra el sarampión para frenar un brote?',
+    choices: ['Más del 90 %', 'La mitad', 'Con 1 de cada 10 basta'],
+    action: 'Iniciar brote', goal: 'Prueba las coberturas del 50 %, 80 % y 95 % con sarampión.',
+    hint: 'Mira en qué prueba se corta la cadena y cuántos bebés marcados con una estrella se contagian.',
+    explain: 'Cuando suficientes personas están vacunadas, al virus le cuesta pasar de una a otra. Eso protege también a quienes no pueden vacunarse: es inmunidad colectiva. R₀ indica cuántas personas contagia en promedio una persona infectada cuando nadie está protegido. El umbral teórico depende de lo contagioso que sea el virus: cerca del 93 % para el sarampión y del 50 % para la gripe en el modelo. No son garantías ni metas de vacunación reales.',
+    follow: '¿La inmunidad colectiva vacuna a los bebés sin ponerles una dosis?',
+    answers: ['Sí, les da la misma memoria que una vacuna.', 'No, disminuye la posibilidad de que les llegue el virus.'], correct: 1
+  },
+  {
+    title: 'Virus y bacterias', question: '¿Un antibiótico cura la gripe?',
+    choices: ['No: los antibióticos atacan bacterias, no virus', 'Sí, cura cualquier infección', 'Solo si es fuerte'],
+    action: 'Aplicar antibiótico', goal: 'Aplica el mismo antibiótico al virus y a la bacteria.',
+    hint: 'Compara qué dibujo cambia después de recibir el mismo antibiótico.',
+    explain: 'La gripe la causa un virus; los antibióticos actúan sobre bacterias, no sobre virus. Aquí la bacteria es sensible al antibiótico mostrado. Usar antibióticos sin necesidad favorece a las bacterias resistentes, que sobreviven y se multiplican.',
+    follow: 'Cuando aparece resistencia, ¿quién se vuelve resistente?',
+    answers: ['Las bacterias que sobreviven.', 'Tu cuerpo se acostumbra y se vuelve resistente.'], correct: 0
+  }
+];
+
+const SEED = 61;
+const COVERAGES = [50, 80, 95];
+const DURATION = 6;
+const STEP = 1 / 60;
+const EVENT_STEPS = Math.round(DURATION / STEP);
+const KEY = 'eval.lab.inmunidad.stars.v1';
+const canvas = document.querySelector('#stage');
+const ctx = canvas.getContext('2d');
+const panel = document.querySelector('#active-panel');
+const theme = document.querySelector('#theme');
+const reset = document.querySelector('#reset');
+const total = document.querySelector('#total');
+const toast = document.querySelector('#toast');
+const announcement = document.querySelector('#announcement');
+const stageText = document.querySelector('#stage-text');
+const tabs = [...document.querySelectorAll('[data-mission]')];
+const prefersDark = matchMedia('(prefers-color-scheme: dark)');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const tokenNames = ['stage','ink','line','accent','cell','blue','antigen','memory','susceptible','vaccinated','infected','recovered','star','mark'];
+
+const fresh = () => ({ prediction: null, completed: false, follow: null, trials: new Map(), last: null });
+let records = MISSIONS.map(fresh);
+let mission = 0;
+let free = 0;
+let coverage = 50;
+let r0 = 15;
+let override = '';
+let stars = loadStars();
+let simulation = null;
+let celebration = null;
+let raf = 0;
+let toastTimer = 0;
+let resetTimer = 0;
+let box = { w: 0, h: 0 };
+let colors = {};
+let detail = null;
+
+function loadStars() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    return MISSIONS.map((_, i) => Number.isInteger(saved?.[i]) ? saved[i] & 7 : 0);
+  } catch { return MISSIONS.map(() => 0); }
+}
+
+function updateStars() {
+  const count = stars.reduce((sum, mask) => sum + Number(!!(mask & 1)) + Number(!!(mask & 2)) + Number(!!(mask & 4)), 0);
+  total.textContent = '★ ' + count + '/12';
+  total.setAttribute('aria-label', count + ' de 12 estrellas');
+}
+
+function award(bits) {
+  stars[mission] |= bits;
+  try { localStorage.setItem(KEY, JSON.stringify(stars)); } catch { /* Progress still works in memory. */ }
+  updateStars();
+}
+
+function notify(message) {
+  clearTimeout(toastTimer);
+  toast.textContent = message;
+  toast.hidden = false;
+  announcement.textContent = message;
+  toastTimer = setTimeout(() => { toast.hidden = true; }, 2600);
+}
+
+const sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>';
+const moon = '<path d="M20.5 15.2A9 9 0 0 1 8.8 3.5 9 9 0 1 0 20.5 15.2Z"/>';
+function updateTheme() {
+  const dark = override ? override === 'dark' : prefersDark.matches;
+  const label = dark ? 'Usar tema claro' : 'Usar tema oscuro';
+  if (override) document.documentElement.dataset.theme = override;
+  else delete document.documentElement.dataset.theme;
+  theme.setAttribute('aria-label', label);
+  theme.title = label;
+  theme.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none">' + (dark ? sun : moon) + '</svg>';
+  const css = getComputedStyle(document.documentElement);
+  colors = Object.fromEntries(tokenNames.map(key => [key, css.getPropertyValue('--' + key).trim()]));
+  draw();
+}
+
+const mode = () => mission === 4 ? free : mission;
+const inMission = () => mission < 4;
+const currentRecord = () => inMission() ? records[mission] : null;
+const framesFor = () => ImmuneLab.outbreak(coverage / 100, r0, SEED);
+const initialDetail = () => mode() === 2 ? { frames: framesFor(), step: 0 } : null;
+const disabled = () => simulation ? ' disabled' : '';
+const pressed = condition => ' aria-pressed="' + condition + '"';
+const button = (action, label, className = '', extra = '') =>
+  '<button type="button" data-action="' + action + '" class="' + className + '"' + extra + '>' + label + '</button>';
+
+function options(choices, action, selected, lock) {
+  return '<div class="opts" role="group" aria-label="' + (action === 'predict' ? 'Tu predicción' : 'Tu respuesta') + '">' +
+    choices.map((choice, i) => button(action, choice, 'opt', ' data-choice="' + i + '"' + pressed(i === selected) + (lock ? ' disabled' : ''))).join('') + '</div>';
+}
+
+function legend(entries) {
+  return '<div class="legend">' + entries.map(([name, key]) =>
+    '<span>' + (key ? '<i class="swatch" aria-hidden="true" style="--color:var(--' + key + ')"></i>' : '<b aria-hidden="true">★</b>') + name + '</span>').join('') + '</div>';
+}
+
+function controls() {
+  if (mode() === 2) {
+    return '<div class="controls">' +
+      (!inMission() ? '<label for="pathogen">Virus</label><select id="pathogen"' + disabled() + '><option value="15"' +
+        (r0 === 15 ? ' selected' : '') + '>Sarampión</option><option value="2"' + (r0 === 2 ? ' selected' : '') + '>Gripe</option></select>' : '') +
+      '<label for="coverage">Personas vacunadas: <output id="coverage-value">' + coverage + ' %</output></label>' +
+      '<input class="range" id="coverage" type="range" min="0" max="98" step="1" value="' + coverage + '"' + disabled() + '>' +
+      legend([['Susceptible (puede contagiarse)', 'susceptible'], ['Vacunado', 'vaccinated'], ['Infectado', 'infected'], ['Recuperado', 'recovered'], ['Bebé sin vacuna', '']]) +
+      '<p>Participan 400 personas. Algunos bebés o personas con defensas bajas no pueden recibir ciertas vacunas. Aquí las estrellas marcan a 6 bebés. En el modelo la vacuna protege al 100 %; en la realidad protege a casi todos. Es un solo brote simulado, no un pronóstico.</p></div>';
+  }
+  if (mode() < 2) {
+    return '<div class="controls">' + legend([['Antígeno (señal del microbio)', 'antigen'], ['Anticuerpo en Y', 'blue'], ['Célula de defensa', 'cell'],
+      ...((mode() === 1 || detail?.progress === 1) ? [['Célula de memoria', 'memory']] : [])]) +
+      '<p>La escena es un dibujo ampliado; el gráfico muestra la cantidad de anticuerpos en una escala del modelo. Cada segundo equivale a ' + (mode() === 0 ? '10' : 'unos 3,33') + ' días del modelo.</p></div>';
+  }
+  return '';
+}
+
+function resultMarkup(rec, m) {
+  if (!rec?.completed || simulation) return '';
+  const message = rec.prediction === 0 ? 'Tu predicción coincidió con el modelo.' : 'El modelo mostró otra cosa: así se aprende. ' + m.hint;
+  const followHint = rec.follow === null ? '' : rec.follow === m.correct ? '¡Correcto! Ganaste la estrella de la pregunta.' :
+    ['¿Las defensas pueden practicar sin que te enfermes?', 'Recuerda que en las dos exposiciones apareció el mismo antígeno.',
+      'Fíjate en los bebés con estrella: no cambiaron al color de vacunado.', 'Mira qué ser vivo sigue creciendo aunque haya antibiótico.'][mission] + ' Puedes intentarlo otra vez.';
+  return '<section class="result" aria-label="Resultado"><h3>Compara con tu predicción</h3><p>' + message + '</p><p>' + m.explain +
+    '</p><p><strong>' + m.follow + '</strong></p>' + options(m.answers, 'follow', rec.follow, false) +
+    '<p role="status">' + followHint + '</p></section>';
+}
+
+function trialMarkup(rec) {
+  if (mode() !== 2 || simulation || !rec?.trials.size) return '';
+  return '<section class="result"><h3>Pruebas terminadas</h3>' + COVERAGES.filter(n => rec.trials.has(n))
+    .map(n => {
+      const outcome = rec.trials.get(n);
+      return '<p><strong>' + n + ' %:</strong> ' + outcome.total + ' personas se contagiaron; bebés contagiados: ' + outcome.babiesInfected + ' de 6.</p>';
+    }).join('') + '</section>';
+}
+
+function render({ scroll = panel.scrollTop, focus = true } = {}) {
+  const old = document.activeElement;
+  const data = old?.dataset || {};
+  const rec = currentRecord();
+  const m = MISSIONS[mode()];
+  const title = rec ? m.title : 'Laboratorio libre';
+  const kicker = rec ? '<p class="kicker">Misión ' + (mission + 1) + ' de 4</p>' : '';
+  const freePicker = rec ? '' : '<div class="controls"><label for="free-mode">Qué quieres explorar</label><select id="free-mode"' + disabled() + '>' +
+    MISSIONS.map((entry, i) => '<option value="' + i + '"' + (free === i ? ' selected' : '') + '>' + entry.title + '</option>').join('') + '</select></div>';
+  const gate = rec && rec.prediction === null && !simulation ? 'Elige una predicción para empezar.' : simulation ? 'Experimento en marcha.' : '';
+  panel.innerHTML = kicker + '<h2>' + title + '</h2>' + freePicker +
+    '<div class="exercise">' + (rec ? '<p>' + m.question + '</p>' + options(m.choices, 'predict', rec.prediction, !!simulation || rec.completed) : '') +
+    '<div class="actions">' + button('prepare', 'Preparar experimento') +
+    button('run', m.action, 'primary', disabled() + ' aria-describedby="gate"') +
+    '</div><p id="gate">' + gate + '</p><p id="goal" class="goal"></p></div>' +
+    controls() + trialMarkup(rec) + resultMarkup(rec, m);
+  tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', i === mission));
+  updateReadout();
+  panel.scrollTop = scroll;
+  if (focus && panel.contains(old) === false && data.action) {
+    const replacement = [...panel.querySelectorAll('[data-action]')].find(el => el.dataset.action === data.action && el.dataset.choice === data.choice);
+    const target = replacement?.disabled ? panel.querySelector('[data-action=prepare]') : replacement;
+    target?.focus({ preventScroll:true });
+  } else if (focus && ['coverage','pathogen','free-mode'].includes(old?.id)) {
+    document.getElementById(old.id)?.focus({ preventScroll:true });
+  }
+}
+
+function updateReadout() {
+  const m = MISSIONS[mode()];
+  const rec = currentRecord();
+  const goal = document.querySelector('#goal');
+  let status;
+  if (mode() < 2) {
+    const day = Math.floor(detail?.day ?? (mode() === 1 ? 40 : 0));
+    const desc = 'Día ' + day;
+    status = !detail ? '' : desc + (detail.progress === 1 ? ' · recorrido terminado' : '');
+    const exposures = mode() === 0 ? (detail ? [0] : []) : (detail ? [0, 40] : [0]);
+    const amount = Math.round(ImmuneLab.antibodyCurve(exposures, detail?.day ?? day));
+    stageText.textContent = 'Silueta y gráfico de anticuerpos, de 0 a 60 días. ' + desc + ': ' + amount + ' unidades del modelo.';
+  } else if (mode() === 2) {
+    const frame = detail.frames[detail.step];
+    status = (rec ? COVERAGES.filter(value => rec.trials.has(value)).length + '/3 pruebas · ' : '') +
+      'Infectados ahora: ' + frame.active + ' · Contagios acumulados: ' + frame.total + ' de 400 · Bebés contagiados: ' + frame.babiesInfected + ' de 6';
+    stageText.textContent = 'Mapa de 20 por 20 personas. ' + status;
+  } else {
+    status = detail?.progress === 1 ? '2/2 muestras comparadas.' : '';
+    stageText.textContent = status || 'Dos muestras: un virus de la gripe y una bacteria.';
+  }
+  const text = m.goal + (status ? ' · ' + status : '');
+  const label = rec ? 'Meta: ' : 'Prueba: ';
+  if (goal && goal.textContent !== label + text) {
+    goal.replaceChildren();
+    const strong = document.createElement('strong');
+    strong.textContent = label;
+    goal.append(strong, text);
+  }
+}
+
+function setCoverage(value) {
+  coverage = value;
+  detail = initialDetail();
+  const out = document.querySelector('#coverage-value');
+  if (out) out.textContent = coverage + ' %';
+  updateReadout();
+  draw();
+}
+
+function stop() {
+  simulation = null;
+  celebration = null;
+  if (raf) cancelAnimationFrame(raf);
+  raf = 0;
+}
+
+function selectMission(value) {
+  stop();
+  toast.hidden = true;
+  mission = value;
+  r0 = 15;
+  coverage = 50;
+  const last = currentRecord()?.last;
+  if (last?.frames) coverage = last.coverage;
+  detail = last ?? initialDetail();
+  render({ scroll: 0, focus: false });
+  draw();
+}
+
+function prepare() {
+  stop();
+  // Preserve the prediction and finished trial evidence when preparing the next run.
+  if (mode() === 2 && inMission()) coverage = COVERAGES.find(n => !currentRecord().trials.has(n)) ?? 50;
+  detail = initialDetail();
+  toast.hidden = true;
+  render({ scroll: 0 });
+  draw();
+  announcement.textContent = 'Experimento preparado.';
+  if (!inMission() || currentRecord().prediction !== null) {
+    panel.querySelector('[data-action=run]')?.focus({ preventScroll:true });
+  } else {
+    panel.querySelector('[data-action=predict]')?.focus({ preventScroll:true });
+  }
+  notify('Experimento preparado.');
+}
+
+function start() {
+  if (simulation) return;
+  const rec = currentRecord();
+  if (rec && rec.prediction === null) {
+    notify('Elige una predicción para empezar.');
+    panel.querySelector('[data-action=predict]')?.focus({ preventScroll:true });
+    return;
+  }
+  celebration = null;
+  toast.hidden = true;
+  detail = mode() === 2 ? { frames: framesFor(), step: 0, coverage } : { progress: 0, day: mode() === 1 ? 40 : 0 };
+  simulation = { t: performance.now(), steps: 0 };
+  render({ focus:false });
+  announceRun();
+  draw();
+  ensureFrame();
+}
+
+function announceRun() {
+  announcement.textContent = 'Experimento en marcha.';
+}
+
+function finish() {
+  simulation = null;
+  const rec = currentRecord();
+  let isNew = false;
+  if (rec) {
+    rec.last = detail;
+    if (mode() === 2 && COVERAGES.includes(detail.coverage)) rec.trials.set(detail.coverage, detail.frames.at(-1));
+    const enough = mode() !== 2 || COVERAGES.every(n => rec.trials.has(n));
+    if (!rec.completed && enough) {
+      rec.completed = true;
+      isNew = true;
+      award(1 | (rec.prediction === 0 ? 2 : 0));
+      if (!reduce.matches) celebration = { t: performance.now(), progress: 0 };
+    }
+  }
+  render({ focus:false });
+  panel.querySelector('[data-action=run]')?.focus({ preventScroll:true });
+  if (isNew) notify('¡Misión cumplida! ' + MISSIONS[mission].title);
+  else notify(mode() === 2 && inMission() && !rec.completed ? 'Brote terminado. Prueba otra cobertura.' : 'Experimento terminado.');
+}
+
+function advance(progress) {
+  if (mode() === 2) {
+    const last = detail.frames.length - 1;
+    const playable = Math.max(0, Math.min(1, (progress - .09) / .81));
+    const next = Math.floor(playable * last);
+    if (next !== detail.step) {
+      detail.step = next;
+      updateReadout();
+    }
+  } else {
+    detail.progress = progress;
+    if (mode() < 2) {
+      const from = mode() === 1 ? 40 : 0;
+      const day = from + (60 - from) * progress;
+      if (Math.floor(detail.day) !== Math.floor(day)) {
+        detail.day = day;
+        updateReadout();
+      } else detail.day = day;
+    }
+  }
+}
+
+function ensureFrame() {
+  if (!raf) raf = requestAnimationFrame(loop);
+}
+
+function loop(now) {
+  raf = 0;
+  if (simulation) {
+    const target = Math.min(EVENT_STEPS, Math.floor((now - simulation.t) / (STEP * 1000) + 1e-7));
+    while (simulation.steps < target) advance(++simulation.steps / EVENT_STEPS);
+    if (target === EVENT_STEPS) finish();
+  }
+  if (celebration) {
+    celebration.progress = Math.max(0, (now - celebration.t) / 1100);
+    if (celebration.progress >= 1 || reduce.matches) celebration = null;
+  }
+  draw();
+  if (simulation || celebration) ensureFrame();
+}
+
+tabs.forEach(tab => tab.addEventListener('click', () => selectMission(Number(tab.dataset.mission))));
+panel.addEventListener('click', event => {
+  const target = event.target.closest('button[data-action]');
+  if (!target || target.disabled) return;
+  switch (target.dataset.action) {
+    case 'prepare': prepare(); break;
+    case 'predict':
+      if (currentRecord() && !simulation) {
+        currentRecord().prediction = Number(target.dataset.choice);
+        render();
+      }
+      break;
+    case 'run': start(); break;
+    case 'follow':
+      if (currentRecord()?.completed) {
+        const choice = Number(target.dataset.choice);
+        currentRecord().follow = choice;
+        if (choice === MISSIONS[mission].correct) award(4);
+        render();
+      }
+      break;
+  }
+});
+
+panel.addEventListener('input', event => {
+  if (event.target.id === 'coverage' && !simulation) setCoverage(Number(event.target.value));
+});
+panel.addEventListener('change', event => {
+  if (simulation) return;
+  if (event.target.id === 'free-mode') {
+    free = Number(event.target.value);
+    detail = initialDetail();
+    render();
+    draw();
+  } else if (event.target.id === 'pathogen') {
+    r0 = Number(event.target.value);
+    setCoverage(coverage);
+  }
+});
+theme.addEventListener('click', () => {
+  override = (override === 'dark' || (!override && prefersDark.matches)) ? 'light' : 'dark';
+  updateTheme();
+});
+prefersDark.addEventListener('change', () => { override = ''; updateTheme(); });
+reset.addEventListener('click', () => {
+  clearTimeout(resetTimer);
+  if (reset.dataset.confirm !== 'yes') {
+    reset.dataset.confirm = 'yes';
+    reset.textContent = '¿Seguro? Toca otra vez';
+    resetTimer = setTimeout(() => { reset.dataset.confirm = ''; reset.textContent = 'Borrar progreso'; }, 3200);
+    return;
+  }
+  reset.dataset.confirm = '';
+  reset.textContent = 'Borrar progreso';
+  try { localStorage.removeItem(KEY); } catch { /* Progress still resets in memory. */ }
+  stars = MISSIONS.map(() => 0);
+  records = MISSIONS.map(fresh);
+  updateStars();
+  selectMission(0);
+  notify('Progreso borrado');
+});
+
+const TAU = Math.PI * 2;
+const fontSize = () => Math.max(11, Math.min(15, Math.round(Math.min(box.w, box.h) / 29)));
+function label(text, x, y, align = 'left', weight = 600) {
+  ctx.font = weight + ' ' + fontSize() + 'px system-ui, sans-serif';
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = align;
+  ctx.fillStyle = colors.ink;
+  ctx.fillText(text, x, y);
+}
+function circle(x, y, r, fill, stroke = '') {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, TAU);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); }
+}
+function line(x1, y1, x2, y2, color, width = 1) {
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.stroke();
+}
+function tile(x, y, w, h, color, radius = 10) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, Math.min(radius, w / 2, h / 2));
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+function drawAntigen(x, y, size) {
+  ctx.lineWidth = 2;
+  circle(x, y, size * .7, colors.antigen);
+  for (let i = 0; i < 8; i++) {
+    const a = i * TAU / 8;
+    line(x + Math.cos(a) * size * .65, y + Math.sin(a) * size * .65,
+      x + Math.cos(a) * size, y + Math.sin(a) * size, colors.antigen, 2);
+  }
+}
+function drawY(x, y, scale) {
+  line(x, y, x, y + scale, colors.blue, 3);
+  line(x, y, x - scale * .7, y - scale * .67, colors.blue, 3);
+  line(x, y, x + scale * .7, y - scale * .67, colors.blue, 3);
+}
+function drawWhiteCell(x, y, size, memory) {
+  ctx.lineWidth = 1.5;
+  circle(x, y, size, colors.cell, memory ? colors.memory : colors.accent);
+  const pigment = memory ? colors.memory : colors.accent;
+  circle(x - size * .23, y - size * .12, size * .31, pigment);
+  circle(x + size * .20, y + size * .17, size * .25, pigment);
+  if (memory) circle(x, y, size * 1.13, '', colors.memory);
+}
+
+function drawSilhouette(x, y, size) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size, size);
+  ctx.lineCap = 'round';
+  const segments = [[0, -.17, 0, .20, .30],[-.04,-.15,-.24,.22,.13],[.04,-.15,.24,.22,.13],
+    [-.06,.18,-.11,.5,.15],[.06,.18,.11,.5,.15]];
+  for (const [x1,y1,x2,y2,width] of segments) line(x1,y1,x2,y2,colors.cell,width);
+  circle(0, -.41, .14, colors.cell);
+  ctx.restore();
+}
+
+function immuneVignette() {
+  const { w, h } = box;
+  const text = fontSize();
+  const split = Math.round(h * .45);
+  const day = detail?.day ?? (mode() === 1 ? 40 : 0);
+  const elapsed = mode() === 1 ? day - 40 : day;
+  const hasMemory = mode() === 1 || day >= 18;
+  const active = !!detail && elapsed <= (mode() === 0 ? 16 : 10);
+  const lag = mode() === 0 ? 6 : 1;
+  const approach = Math.max(0, Math.min(1, (elapsed - lag) / (mode() === 0 ? 6 : 3)));
+  const binding = active && elapsed > lag;
+  const center = Math.round(w * .57);
+  const sketchY = split * .56;
+  const badgeX = Math.round(w * .21);
+  const size = Math.max(16, Math.min(26, sketchY * .32));
+
+  label('Dentro del cuerpo', 12, text + 3);
+  label('Día ' + Math.floor(day), w - 12, text + 3, 'right');
+  drawSilhouette(badgeX, sketchY + 4, split * .58);
+  const cellX = center - size * 1.75;
+  drawWhiteCell(cellX, sketchY, size * .74, false);
+  if (hasMemory) {
+    const memoryX = center + size * 2.65;
+    drawWhiteCell(memoryX, sketchY, size * .65, true);
+  }
+  if (active) {
+    const antigenX = center + size * (1.30 - approach * .95);
+    const antigenY = sketchY - size * .13;
+    drawAntigen(antigenX, antigenY, size);
+    if (binding) {
+      const stem = size * .72;
+      // The left arm of the antibody locks onto one antigen tip.
+      drawY(antigenX + size * (.33 + .9 * (1 - approach)) + .7 * stem,
+        antigenY + size * (.44 + .55 * (1 - approach)) + .67 * stem, stem);
+    }
+  }
+  line(12, split, w - 12, split, colors.line);
+  drawChart(split, day, w, h, text);
+}
+
+function drawChart(split, day, w, h, text) {
+  const left = Math.max(35, text * 3.2);
+  const right = w - Math.max(17, text * 1.55);
+  const top = split + text * 3.1;
+  const bottom = h - text * 2.72;
+  const x = day => left + day * (right - left) / 60;
+  const y = amount => bottom - amount * (bottom - top) / 100;
+  const exposures = mode() === 0 ? (detail ? [0] : []) : (detail ? [0, 40] : [0]);
+  label('Anticuerpos (unidades del modelo)', 12, split + text * .95);
+  if (bottom <= top) return;
+  for (const tick of [0, 50, 100]) {
+    label(String(tick), left - 6, y(tick), 'right', 500);
+    line(left, y(tick), right, y(tick), colors.line);
+  }
+  for (const tick of [0, 10, 20, 30, 40, 50, 60]) {
+    line(x(tick), bottom, x(tick), bottom + 4, colors.line);
+    label(String(tick), x(tick), bottom + text * .83, 'center', 500);
+  }
+  label('Días', w / 2, h - text * .72, 'center', 500);
+  for (const at of exposures) {
+    line(x(at), top, x(at), bottom, colors.antigen);
+    label(at ? 'Microbio' : 'Vacuna', x(at) + 4, top - text * .68);
+  }
+  if (!exposures.length) return;
+  ctx.beginPath();
+  for (let d = 0; d <= day; d += .25) {
+    const px = x(d), py = y(ImmuneLab.antibodyCurve(exposures, d));
+    if (d === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.lineTo(x(day), y(ImmuneLab.antibodyCurve(exposures, day)));
+  ctx.strokeStyle = colors.blue;
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+  if (day > 0 && day < 60 && detail) circle(x(day), y(ImmuneLab.antibodyCurve(exposures, day)), 3, colors.blue);
+}
+
+function star(x, y, r) {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = i * Math.PI / 5 - Math.PI / 2;
+    const radius = i % 2 ? r * .46 : r;
+    const px = x + radius * Math.cos(a);
+    const py = y + radius * Math.sin(a);
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.strokeStyle = colors.stage;
+  ctx.lineWidth = 1.3;
+  ctx.stroke();
+  ctx.fillStyle = colors.mark;
+  ctx.fill();
+}
+
+function drawGrid() {
+  const { w, h } = box;
+  const side = ImmuneLab.side;
+  const cell = Math.min((w - 8) / side, (h - 2) / side, 20);
+  const width = cell * side, x0 = (w - width) / 2, y0 = (h - width) / 2;
+  const palette = [colors.susceptible, colors.vaccinated, colors.infected, colors.recovered];
+  const inset = Math.min(.5, Math.max(0, (cell - 14) / 2));
+  const frame = detail.frames[detail.step];
+  for (let i = 0; i < frame.grid.length; i++) {
+    const x = x0 + (i % side) * cell;
+    const y = y0 + Math.floor(i / side) * cell;
+    tile(x + inset, y + inset, cell - 2 * inset, cell - 2 * inset, palette[frame.grid[i]], cell * .16);
+    if (ImmuneLab.babies.includes(i)) star(x + cell / 2, y + cell / 2, cell * .33);
+  }
+}
+
+function drawCapsule(x, y, width) {
+  const h = width * .38;
+  tile(x - width / 2, y - h / 2, width, h, colors.blue, h / 2);
+  tile(x - width / 2 + 2, y - h / 2 + 2, width / 2 - 1, h - 4, colors.stage, h / 2);
+}
+
+function drawCulture() {
+  const { w, h } = box;
+  const f = fontSize();
+  const progress = detail?.progress ?? 0;
+  const size = Math.min(w * .095, h * .14);
+  const center = h * .56;
+  label('Muestras del laboratorio', 12, f + 4);
+  [false, true].forEach((bacterium, index) => {
+    const x = w * (index ? .75 : .25);
+    const cardW = w / 2 - 17;
+    const headerY = f * 3.3;
+    tile(x - cardW / 2, headerY - f, cardW, h - headerY - f, colors.cell);
+    label(bacterium ? 'Bacteria' : 'Virus de la gripe', x, headerY, 'center');
+    const harmed = ImmuneLab.antibiotic(bacterium ? 'bacterium' : 'virus') === 'affected';
+    const fade = progress < .57 ? 0 : Math.min(1, (progress - .57) / .35);
+    if (harmed) {
+      ctx.save();
+      ctx.translate(x, center);
+      ctx.rotate(-.35);
+      ctx.globalAlpha = 1 - fade;
+      tile(-size * 1.25, -size * .55, size * 2.5, size * 1.1, colors.accent, size * .55);
+      circle(-size * .43, -size * .12, size * .12, colors.stage);
+      circle(size * .16, size * .15, size * .1, colors.stage);
+      ctx.restore();
+    } else drawAntigen(x, center, size);
+    if (progress > 0 && progress < .68) {
+      const approach = Math.min(1, progress / .57);
+      drawCapsule(x + size * 1.18 * (1 - approach), center + size * (2 - approach), Math.max(31, size));
+    }
+    if (progress === 1) label(harmed ? 'Bacteria afectada' : 'Virus sin cambio', x, h - f * 2.45, 'center');
+  });
+}
+
+function drawCelebration() {
+  if (!celebration) return;
+  const p = celebration.progress;
+  const palette = [colors.blue, colors.memory, colors.antigen, colors.star, colors.accent];
+  ctx.globalAlpha = 1 - p;
+  for (let i = 0; i < 42; i++) {
+    const angle = i * 2.399963;
+    const radius = (22 + (i * 13) % 105) * p;
+    const x = box.w / 2 + Math.cos(angle) * radius;
+    const y = box.h * .35 + Math.sin(angle) * radius + box.h * p * p * .38;
+    tile(x, y, 4, 7, palette[i % palette.length], 1);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function draw() {
+  if (!ctx || !box.w || !box.h) return;
+  ctx.clearRect(0, 0, box.w, box.h);
+  if (mode() < 2) immuneVignette();
+  else if (mode() === 2 && detail) drawGrid();
+  else if (mode() === 3) drawCulture();
+  drawCelebration();
+}
+
+function resize() {
+  const rect = canvas.getBoundingClientRect();
+  box = { w: rect.width, h: rect.height };
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.max(1, Math.round(box.w * dpr));
+  canvas.height = Math.max(1, Math.round(box.h * dpr));
+  ctx?.setTransform(canvas.width / (box.w || 1), 0, 0, canvas.height / (box.h || 1), 0, 0);
+  draw();
+}
+
+updateTheme();
+updateStars();
+selectMission(0);
+resize();
+new ResizeObserver(resize).observe(canvas);
+window.addEventListener('resize', resize);
+</script>
+</body>
+</html>

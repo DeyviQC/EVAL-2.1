@@ -50,10 +50,10 @@ $rows = [
     ['area' => 'users', 'method' => 'POST', 'path' => '/users/{student}/reactivate', 'body' => [], 'allowed' => [$V], 'note' => 'Reactivation'],
 
     // student access
-    ['area' => 'student_access', 'method' => 'GET', 'path' => '/student-access/sections', 'allowed' => [$V, $T], 'note' => 'Teacher sees sections with an active assignment'],
-    ['area' => 'student_access', 'method' => 'GET', 'path' => '/student-access/sections/{section}', 'allowed' => [$V, $T], 'note' => 'Section card status'],
-    ['area' => 'student_access', 'method' => 'POST', 'path' => '/student-access/sections/{section}/issue', 'body' => ['student_ids' => ['{teacher}']], 'allowed' => [$V, $T], 'note' => 'Non-member id: scope_mismatch after the role check, nothing issued'],
-    ['area' => 'student_access', 'method' => 'POST', 'path' => '/student-access/students/{student}/revoke', 'body' => [], 'allowed' => [$V, $T], 'note' => 'Card revocation (writes blocked by probe triggers)'],
+    ['area' => 'student_access', 'method' => 'GET', 'path' => '/student-access/sections', 'allowed' => [$V], 'note' => 'Vice principal lists sections'],
+    ['area' => 'student_access', 'method' => 'GET', 'path' => '/student-access/sections/{section}', 'allowed' => [$V], 'note' => 'Section card status'],
+    ['area' => 'student_access', 'method' => 'POST', 'path' => '/student-access/sections/{section}/issue', 'body' => ['student_ids' => ['{teacher}']], 'allowed' => [$V], 'note' => 'Non-member id: scope_mismatch after the role check, nothing issued'],
+    ['area' => 'student_access', 'method' => 'POST', 'path' => '/student-access/students/{student}/revoke', 'body' => [], 'allowed' => [$V], 'note' => 'Card revocation (writes blocked by probe triggers)'],
 
     // catalog
     ['area' => 'catalog', 'method' => 'GET', 'path' => '/academic/catalog/entry', 'allowed' => $mgmt, 'note' => 'Catalog directory'],

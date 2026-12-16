@@ -1,0 +1,2874 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratorio de biomoléculas</title>
+<style>
+/* Layout: stage-first lab bench; active mission card beside stage on landscape tablets, below stage on narrow screens. */
+:root {
+  --bg: #eef2f3;
+  --panel: #ffffff;
+  --stage-bg: #e3eaec;
+  --rack-wood: #b88b5a;
+  --rack-dark: #8c653b;
+  --glass: #d7e6ee;
+  --water: #cde2ed;
+  --ink: #16242b;
+  --muted: #4b616c;
+  --line: #c7d4da;
+  --accent: #0f766e;
+  --accent-ink: #ffffff;
+  --star: #d97706;
+  --good: #15803d;
+  --bad: #b45309;
+  /* Reagent & result colors */
+  --r-lugol: #c88617;
+  --r-biuret: #4b96d8;
+  --r-benedict: #1b6bd4;
+  --r-sudan: #df4668;
+  --res-starch: #171d3d;
+  --res-protein: #7c3aed;
+  --res-sugar: #b93518;
+  --res-lipid: #e84418;
+  --bath-warm: #f59e0b;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-body: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-data: ui-monospace, "Cascadia Mono", Consolas, "Roboto Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1619;
+    --panel: #172126;
+    --stage-bg: #121b20;
+    --rack-wood: #8b663f;
+    --rack-dark: #634628;
+    --glass: #283f4b;
+    --water: #1e3b4a;
+    --ink: #ebf2f5;
+    --muted: #93a9b4;
+    --line: #293942;
+    --accent: #2dd4bf;
+    --accent-ink: #042f2e;
+    --star: #fbbf24;
+    --good: #4ade80;
+    --bad: #fbbf24;
+    --r-lugol: #d99726;
+    --r-biuret: #60a5fa;
+    --r-benedict: #3b82f6;
+    --r-sudan: #f45b7d;
+    --res-starch: #1b2354;
+    --res-protein: #9353f7;
+    --res-sugar: #d64624;
+    --res-lipid: #f25529;
+    --bath-warm: #fbbf24;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0f1619;
+  --panel: #172126;
+  --stage-bg: #121b20;
+  --rack-wood: #8b663f;
+  --rack-dark: #634628;
+  --glass: #283f4b;
+  --water: #1e3b4a;
+  --ink: #ebf2f5;
+  --muted: #93a9b4;
+  --line: #293942;
+  --accent: #2dd4bf;
+  --accent-ink: #042f2e;
+  --star: #fbbf24;
+  --good: #4ade80;
+  --bad: #fbbf24;
+  --r-lugol: #d99726;
+  --r-biuret: #60a5fa;
+  --r-benedict: #3b82f6;
+  --r-sudan: #f45b7d;
+  --res-starch: #1b2354;
+  --res-protein: #9353f7;
+  --res-sugar: #d64624;
+  --res-lipid: #f25529;
+  --bath-warm: #fbbf24;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.45 var(--font-body);
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+  padding-right: max(12px, env(safe-area-inset-right, 0px));
+  padding-block: 10px 26px;
+}
+
+.wrap {
+  max-width: 1240px;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0 auto;
+  display: grid;
+  gap: 12px;
+}
+
+header.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+.grade {
+  font: 650 .72rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--accent);
+}
+h1 {
+  font: 750 clamp(1.2rem, 2.6vw, 1.66rem)/1.15 var(--font-display);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+.header-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.score {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 4px 2px 12px;
+  font: 700 .95rem var(--font-data);
+  font-variant-numeric: tabular-nums;
+  min-height: 44px;
+}
+.score svg { width: 19px; height: 19px; fill: var(--star); flex: none; }
+.score button {
+  font: 600 .76rem var(--font-body);
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 6px 10px;
+  min-height: 44px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 390px;
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+.stage {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  min-width: 0;
+}
+.stage canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 900 / 430;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.result-strip {
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 42%, var(--panel));
+  padding: 7px 10px;
+}
+.result-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: .78rem;
+  font-variant-numeric: tabular-nums;
+}
+.result-table th,
+.result-table td {
+  padding: 3px 4px;
+  text-align: center;
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.result-table tr:last-child td { border-bottom: 0; }
+.result-table th:first-child,
+.result-table td:first-child {
+  text-align: left;
+  width: 24%;
+  font-weight: 650;
+}
+.result-table th {
+  color: var(--muted);
+  font-weight: 700;
+  font-size: .72rem;
+}
+.res-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font: 700 .75rem var(--font-data);
+}
+.res-pill.pos {
+  background: color-mix(in srgb, var(--good) 16%, transparent);
+  color: var(--good);
+}
+.res-pill.neg {
+  background: color-mix(in srgb, var(--muted) 14%, transparent);
+  color: var(--muted);
+}
+.res-pill.wait {
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  color: var(--accent);
+}
+.res-pill.idle { color: var(--muted); }
+
+.stagebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+}
+.stage-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-right: auto;
+  min-width: 0;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 650 .78rem var(--font-data);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+.badge[hidden] { display: none; }
+.badge.good {
+  background: color-mix(in srgb, var(--good) 15%, transparent);
+  color: var(--good);
+}
+.badge.warn {
+  background: color-mix(in srgb, var(--bad) 15%, transparent);
+  color: var(--bad);
+}
+.hint-inline {
+  font-size: .81rem;
+  color: var(--muted);
+}
+
+.panel {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+button.btn {
+  font: 650 .85rem var(--font-body);
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+}
+button.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+button.btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+button:disabled {
+  opacity: .52;
+  cursor: not-allowed;
+}
+button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.mission-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+@media (max-width: 460px) {
+  .mission-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.tab {
+  min-height: 44px;
+  padding: 4px 5px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: 650 .76rem var(--font-body);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+}
+.tab-compact { display: none; }
+.tab.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  color: var(--accent);
+}
+.tab.done-tab::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--good);
+  flex: none;
+}
+
+.mission-card {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 42%, transparent);
+}
+#active-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 8px;
+}
+#active-panel > * { flex: none; }
+.mission-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.mission-kicker {
+  font: 650 .7rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--muted);
+}
+.mission-head h3 {
+  margin: 1px 0 0;
+  font: 750 .97rem/1.25 var(--font-display);
+}
+.stars {
+  display: flex;
+  gap: 2px;
+  flex: none;
+  padding-top: 2px;
+}
+.stars svg { width: 18px; height: 18px; fill: var(--line); }
+.stars svg.on { fill: var(--star); }
+
+.mission-q {
+  margin: 0;
+  font-size: .87rem;
+}
+.opts {
+  display: grid;
+  gap: 6px;
+}
+@media (max-width: 900px) and (min-width: 600px) {
+  .opts {
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  }
+}
+.opt {
+  text-align: left;
+  font: 550 .84rem var(--font-body);
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+}
+.opt.picked {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  font-weight: 700;
+}
+.opt.right { border-color: var(--good); background: color-mix(in srgb, var(--good) 10%, transparent); }
+.opt.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, transparent); }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.gate-reason {
+  font-size: .8rem;
+  color: var(--muted);
+  margin: 0;
+}
+.hint-box {
+  font-size: .82rem;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--bad) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--bad) 40%, var(--line));
+  color: var(--ink);
+  margin: 0;
+}
+.goal {
+  font: 650 .81rem var(--font-data);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.reveal {
+  border-top: 1px dashed var(--line);
+  padding-top: 8px;
+  display: grid;
+  gap: 7px;
+}
+.verdict { font-weight: 700; font-size: .88rem; }
+.verdict.good { color: var(--good); }
+.verdict.bad { color: var(--bad); }
+.why {
+  margin: 0;
+  font-size: .83rem;
+  color: var(--muted);
+}
+
+.ctrl-box {
+  display: grid;
+  gap: 7px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.ctrl-label {
+  font: 700 .75rem var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--muted);
+}
+.tube-pills {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+.sample-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.reagent-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+  border: 1px solid rgba(0,0,0,0.22);
+}
+
+.section-block {
+  display: grid;
+  gap: 10px;
+}
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.section-head h2 { font: 750 1.06rem var(--font-display); margin: 0; }
+.section-head p { margin: 0; color: var(--muted); font-size: .84rem; }
+
+.legend-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  align-items: center;
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .82rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 55%, var(--panel));
+  border: 1px solid var(--line);
+}
+.safety-note {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--bad) 45%, var(--line));
+  background: color-mix(in srgb, var(--bad) 10%, var(--panel));
+  font-size: .84rem;
+  font-weight: 600;
+}
+
+.mission-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 10px;
+}
+.mini-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+  align-content: space-between;
+}
+.mini-card.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.mini-card.done {
+  border-color: color-mix(in srgb, var(--good) 50%, var(--line));
+}
+.mini-card h4 { margin: 0; font: 700 .93rem var(--font-display); }
+.mini-card p { margin: 0; font-size: .82rem; color: var(--muted); }
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 20px);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-weight: 650;
+  font-size: .9rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s, transform .22s;
+  max-width: calc(100% - 28px);
+  text-align: center;
+  z-index: 30;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+@media (max-width: 600px), (max-height: 600px) {
+  .grade { display: none; }
+  header.top { flex-wrap: nowrap; gap: 6px; min-height: 44px; }
+  header.top > div:first-child { min-width: 0; }
+  h1 { font-size: clamp(.86rem, 2.7vw, 1.32rem); line-height: 1.1; }
+  .header-tools { flex: none; flex-wrap: nowrap; gap: 6px; }
+  #theme-toggle { font-size: .76rem; padding: 4px 10px; white-space: nowrap; }
+  .score { padding: 0 3px 0 9px; gap: 5px; font-size: .85rem; white-space: nowrap; }
+  .score svg { width: 16px; height: 16px; }
+  .score button { font-size: .74rem; padding: 4px 8px; }
+  .score button[data-confirm="1"] { max-width: 96px; white-space: normal; line-height: 1.1; }
+}
+
+@media (max-width: 459px) {
+  header.top, .header-tools { gap: 4px; }
+  #theme-toggle, .score button {
+    max-width: 70px;
+    padding: 3px 6px;
+    font-size: .7rem;
+    line-height: 1.1;
+    white-space: normal;
+  }
+  .score { padding: 0 2px 0 7px; gap: 3px; font-size: .78rem; }
+}
+
+@media (orientation: landscape) and (max-height: 520px), (orientation: portrait) and (max-width: 600px) {
+  body {
+    padding-inline: max(8px, env(safe-area-inset-left, 0px)) max(8px, env(safe-area-inset-right, 0px));
+    padding-block: 4px 16px;
+  }
+  .wrap { gap: 6px; }
+  .stage { display: flex; flex-direction: column; min-height: 0; }
+  .stage-frame {
+    flex: 1 1 0;
+    min-height: 0;
+    display: grid;
+    place-items: center;
+    container-type: size;
+    background: var(--stage-bg);
+  }
+  .stage canvas { width: min(100cqw, calc(100cqh * 900 / 430)); }
+  .result-strip { padding: 2px 4px; }
+  .result-table { font-size: .7rem; line-height: 1.15; }
+  .result-table th, .result-table td { padding: 1px 2px; }
+  .result-table th { font-size: inherit; }
+  .res-pill { min-width: 0; padding: 0 3px; font-size: inherit; }
+  .stagebar { padding: 3px 6px; }
+  .stage-status { gap: 2px 5px; }
+  .badge { font-size: .68rem; padding: 2px 5px; }
+  .hint-inline { flex: 1 0 100%; font-size: .7rem; line-height: 1.15; }
+  .mission-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 6px 8px;
+    gap: 5px;
+    overflow: hidden;
+  }
+  .mission-tabs { flex: none; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .tab { font-size: .75rem; padding: 2px 3px; white-space: nowrap; }
+  .tab-full { display: none; }
+  .tab-compact { display: inline; }
+  #active-panel { min-height: 0; overflow-y: auto; overscroll-behavior: contain; gap: 5px; padding: 3px; }
+  .mission-kicker { font-size: .65rem; }
+  .mission-head h3 { font-size: .86rem; line-height: 1.15; }
+  .mission-q { font-size: .79rem; line-height: 1.24; }
+  .opts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .opts > .opt:first-child:nth-last-child(3) { grid-column: 1 / -1; }
+  .opt, #active-panel .btn { font-size: .78rem; padding: 4px 7px; line-height: 1.15; }
+  .actions { gap: 5px; }
+  .actions:has([data-action="setup"]) {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+  .gate-reason, .goal, .why { font-size: .76rem; }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 42vw, 360px);
+    gap: 10px;
+    height: calc(100dvh - 64px);
+    align-items: stretch;
+  }
+  .panel { min-height: 0; }
+  #active-panel { flex: 1 1 0; }
+}
+
+@media (orientation: portrait) and (max-width: 600px) {
+  .layout { gap: 6px; }
+  .stage {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    height: min(41dvh, calc(47.778vw + 110px));
+    background: var(--panel);
+    box-shadow: 0 -6px 0 var(--bg), 0 4px 12px color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+  .mission-card { max-height: calc(100dvh - min(41dvh, calc(47.778vw + 110px)) - 14px); }
+  #active-panel { flex: 1 1 auto; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="grade">Ciencia y Tecnología · 4.º secundaria · Composición y organización de los seres vivos</div>
+      <h1>Laboratorio de biomoléculas</h1>
+    </div>
+    <div class="header-tools">
+      <button class="btn" id="theme-toggle" type="button">Usar tema oscuro</button>
+      <div class="score" aria-live="polite">
+        <svg aria-hidden="true"><use href="#star"/></svg>
+        <span id="score">0 / 12</span>
+        <button id="reset-progress" type="button">Borrar progreso</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="stage" aria-label="Mesa de laboratorio">
+      <div class="stage-frame">
+        <canvas id="sim" aria-label="Gradilla con 4 tubos de ensayo, goteros de reactivos y baño María"></canvas>
+      </div>
+      <div class="result-strip" id="result-strip" aria-live="polite"></div>
+      <div class="stagebar">
+        <div class="stage-status">
+          <span class="badge" id="stage-mode">Misión 1 · Lugol</span>
+          <span class="badge" id="stage-temp" hidden>Baño María: 22 °C</span>
+          <span class="hint-inline" id="stage-hint">Elige tu predicción y añade el reactivo a los tubos.</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <section class="card mission-card" aria-label="Panel de misión y laboratorio">
+        <div class="mission-tabs" id="mission-tabs" role="tablist" aria-label="Elegir misión o laboratorio libre"></div>
+        <div id="active-panel"></div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="section-block" aria-labelledby="legend-title">
+    <div class="section-head">
+      <h2 id="legend-title">Reactivos y seguridad</h2>
+      <p>Cada reactivo identifica un tipo de biomolécula. Observa siempre el tubo con agua para comparar.</p>
+    </div>
+    <div class="legend-grid">
+      <span class="legend-item"><span class="swatch" style="background:var(--r-lugol)"></span>Lugol (ámbar)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--r-biuret)"></span>Biuret (celeste)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--r-benedict)"></span>Benedict (azul)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--r-sudan)"></span>Sudán III (rojo-rosado)</span>
+    </div>
+    <p class="safety-note">En un laboratorio real usa lentes y guantes: el Biuret y el Benedict contienen sulfato de cobre.</p>
+  </section>
+
+  <section class="section-block" aria-labelledby="missions-title">
+    <div class="section-head">
+      <h2 id="missions-title">Todas las misiones</h2>
+      <p>Predice primero, ejecuta la prueba en los tubos y compara tus ideas con los resultados.</p>
+    </div>
+    <div class="mission-grid" id="mission-grid"></div>
+  </section>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------- Pure Biomolecules Model (separate from rendering) ----------
+  const DEVELOP_DURATION = 4.5; // Real seconds for Lugol, Biuret, Sudan III color development
+  const HEAT_DURATION = 5.0;    // Real seconds for Benedict water-bath heating (blue -> brick red)
+  const DROP_DURATION = 0.4;    // Dropper release flight
+
+  const SAMPLES = {
+    agua: {
+      id: 'agua',
+      name: 'Agua (control)',
+      shortName: 'Agua',
+      baseColor: '#cde2ed',
+      baseDark: '#203d4c',
+      oilLayer: false,
+      grains: null,
+      biomolecules: { almidon: false, proteinas: false, azucarReductor: false, lipidos: false },
+      note: 'Control negativo: no contiene biomoléculas orgánicas; siempre da resultado negativo.'
+    },
+    papa: {
+      id: 'papa',
+      name: 'Papa rallada',
+      shortName: 'Papa',
+      baseColor: '#eee6ca',
+      baseDark: '#5b533b',
+      oilLayer: false,
+      grains: '#d5c79e',
+      biomolecules: { almidon: true, proteinas: false, azucarReductor: false, lipidos: false },
+      note: 'Tubérculo rico en almidón (carbohidrato de reserva vegetal).'
+    },
+    pan: {
+      id: 'pan',
+      name: 'Pan',
+      shortName: 'Pan',
+      baseColor: '#eadcb8',
+      baseDark: '#5b4e34',
+      oilLayer: false,
+      grains: '#cba973',
+      biomolecules: { almidon: true, proteinas: false, azucarReductor: false, lipidos: false },
+      note: 'Alimento elaborado con harina de trigo, abundante en almidón.'
+    },
+    clara: {
+      id: 'clara',
+      name: 'Clara de huevo',
+      shortName: 'Clara',
+      baseColor: '#f1f0dc',
+      baseDark: '#4d4d3e',
+      oilLayer: false,
+      grains: null,
+      biomolecules: { almidon: false, proteinas: true, azucarReductor: false, lipidos: false },
+      note: 'Solución acuosa rica en albúmina (proteína).'
+    },
+    leche: {
+      id: 'leche',
+      name: 'Leche',
+      shortName: 'Leche',
+      baseColor: '#f6f7f9',
+      baseDark: '#e2e8f0',
+      oilLayer: false,
+      grains: null,
+      biomolecules: { almidon: false, proteinas: true, azucarReductor: true, lipidos: true },
+      note: 'Mezcla con caseína (proteína), grasa láctea (lípidos) y lactosa (azúcar reductor).'
+    },
+    aceite: {
+      id: 'aceite',
+      name: 'Aceite vegetal',
+      shortName: 'Aceite',
+      baseColor: '#e7b938',
+      baseDark: '#c79920',
+      oilLayer: true,
+      grains: null,
+      biomolecules: { almidon: false, proteinas: false, azucarReductor: false, lipidos: true },
+      note: 'Lípido líquido menos denso que el agua; forma una capa separada arriba.'
+    },
+    mani: {
+      id: 'mani',
+      name: 'Maní molido',
+      shortName: 'Maní',
+      baseColor: '#dcc08d',
+      baseDark: '#695334',
+      oilLayer: true,
+      grains: '#b38b52',
+      biomolecules: { almidon: false, proteinas: true, azucarReductor: false, lipidos: true },
+      note: 'Semilla rica en lípidos (aceite) y proteínas.'
+    },
+    uva: {
+      id: 'uva',
+      name: 'Jugo de uva',
+      shortName: 'Jugo uva',
+      baseColor: '#cfe39c',
+      baseDark: '#4f632d',
+      oilLayer: false,
+      grains: null,
+      biomolecules: { almidon: false, proteinas: false, azucarReductor: true, lipidos: false },
+      note: 'Contiene glucosa, un azúcar reductor.'
+    },
+    miel: {
+      id: 'miel',
+      name: 'Miel',
+      shortName: 'Miel',
+      baseColor: '#e5a935',
+      baseDark: '#875c17',
+      oilLayer: false,
+      grains: null,
+      biomolecules: { almidon: false, proteinas: false, azucarReductor: true, lipidos: false },
+      note: 'Mezcla concentrada de glucosa y fructosa (azúcares reductores).'
+    }
+  };
+
+  const REAGENTS = {
+    lugol: {
+      id: 'lugol',
+      name: 'Lugol (yodo)',
+      shortName: 'Lugol',
+      target: 'almidon',
+      targetLabel: 'Almidón',
+      needsHeat: false,
+      bottleColor: '#c88617',
+      negativeColor: '#c88617',
+      positiveColor: '#171d3d',
+      developDur: DEVELOP_DURATION
+    },
+    biuret: {
+      id: 'biuret',
+      name: 'Biuret',
+      shortName: 'Biuret',
+      target: 'proteinas',
+      targetLabel: 'Proteínas',
+      needsHeat: false,
+      bottleColor: '#4b96d8',
+      negativeColor: '#4b96d8',
+      positiveColor: '#7c3aed',
+      developDur: DEVELOP_DURATION
+    },
+    benedict: {
+      id: 'benedict',
+      name: 'Benedict',
+      shortName: 'Benedict',
+      target: 'azucarReductor',
+      targetLabel: 'Azúcar reductor',
+      needsHeat: true,
+      bottleColor: '#1b6bd4',
+      negativeColor: '#1b6bd4',
+      positiveColor: '#b93518',
+      developDur: HEAT_DURATION
+    },
+    sudan: {
+      id: 'sudan',
+      name: 'Sudán III',
+      shortName: 'Sudán III',
+      target: 'lipidos',
+      targetLabel: 'Lípidos',
+      needsHeat: false,
+      bottleColor: '#df4668',
+      negativeColor: '#d85574',
+      positiveColor: '#e84418',
+      developDur: DEVELOP_DURATION
+    }
+  };
+
+  function resolveSample(sample) {
+    if (typeof sample === 'string') return SAMPLES[sample] || null;
+    if (sample && sample.id && SAMPLES[sample.id]) return SAMPLES[sample.id];
+    if (sample && sample.biomolecules) return sample;
+    return null;
+  }
+
+  function resolveReagent(reagent) {
+    if (typeof reagent === 'string') {
+      const key = reagent.toLowerCase().replace(/[^a-z]/g, '');
+      if (key === 'sudaniii' || key === 'sudan3') return REAGENTS.sudan;
+      return REAGENTS[key] || null;
+    }
+    if (reagent && reagent.id && REAGENTS[reagent.id]) return REAGENTS[reagent.id];
+    return null;
+  }
+
+  function result(sample, reagent, heated = false) {
+    const s = resolveSample(sample);
+    const r = resolveReagent(reagent);
+    if (!s || !r) {
+      throw new Error('Sample or reagent not recognized');
+    }
+    if (s.id === 'agua') {
+      const negMap = {
+        lugol: { finalColor: 'ambar', colorLabel: 'Ámbar (control negativo)' },
+        biuret: { finalColor: 'celeste', colorLabel: 'Celeste (control negativo)' },
+        benedict: { finalColor: 'azul', colorLabel: 'Azul (control negativo)' },
+        sudan: { finalColor: 'rojo-rosado', colorLabel: 'Rojo-rosado disuelto (control negativo)' }
+      };
+      return {
+        positive: false,
+        finalColor: negMap[r.id].finalColor,
+        colorLabel: negMap[r.id].colorLabel,
+        hex: r.negativeColor,
+        needsHeat: false
+      };
+    }
+
+    const hasTarget = Boolean(s.biomolecules[r.target]);
+    if (r.id === 'lugol') {
+      return hasTarget
+        ? { positive: true, finalColor: 'azul-oscuro', colorLabel: 'Azul oscuro casi negro', hex: r.positiveColor, needsHeat: false }
+        : { positive: false, finalColor: 'ambar', colorLabel: 'Ámbar / marrón amarillento', hex: r.negativeColor, needsHeat: false };
+    }
+    if (r.id === 'biuret') {
+      return hasTarget
+        ? { positive: true, finalColor: 'violeta', colorLabel: 'Violeta / lila', hex: r.positiveColor, needsHeat: false }
+        : { positive: false, finalColor: 'celeste', colorLabel: 'Celeste (sin cambio)', hex: r.negativeColor, needsHeat: false };
+    }
+    if (r.id === 'benedict') {
+      if (!heated) {
+        return {
+          positive: false,
+          finalColor: 'azul',
+          colorLabel: hasTarget ? 'Azul (falta calentar en baño María)' : 'Azul (sin calentar)',
+          hex: r.negativeColor,
+          needsHeat: hasTarget
+        };
+      }
+      return hasTarget
+        ? { positive: true, finalColor: 'rojo-ladrillo', colorLabel: 'Rojo ladrillo (verde → naranja → rojo ladrillo)', hex: r.positiveColor, needsHeat: false }
+        : { positive: false, finalColor: 'azul', colorLabel: 'Azul (sin azúcares reductores)', hex: r.negativeColor, needsHeat: false };
+    }
+    // Sudán III
+    return hasTarget
+      ? { positive: true, finalColor: 'capa-roja', colorLabel: 'Capa / gotas rojo-naranja flotando', hex: r.positiveColor, needsHeat: false }
+      : { positive: false, finalColor: 'rojo-rosado', colorLabel: 'Rojo-rosado disuelto (sin capa lipídica)', hex: r.negativeColor, needsHeat: false };
+  }
+
+  function lerpHex(hexA, hexB, t) {
+    const k = Math.max(0, Math.min(1, t));
+    const a = parseInt(hexA.slice(1), 16);
+    const b = parseInt(hexB.slice(1), 16);
+    const ar = (a >> 16) & 255, ag = (a >> 8) & 255, ab = a & 255;
+    const br = (b >> 16) & 255, bg = (b >> 8) & 255, bb = b & 255;
+    const rr = Math.round(ar + (br - ar) * k);
+    const rg = Math.round(ag + (bg - ag) * k);
+    const rb = Math.round(ab + (bb - ab) * k);
+    return '#' + ((1 << 24) + (rr << 16) + (rg << 8) + rb).toString(16).slice(1);
+  }
+
+  function benedictStageColor(progress) {
+    const t = Math.max(0, Math.min(1, progress));
+    if (t < 0.28) return lerpHex('#1b6bd4', '#2c8c58', t / 0.28);        // azul -> verde
+    if (t < 0.65) return lerpHex('#2c8c58', '#e57c1c', (t - 0.28) / 0.37); // verde -> naranja
+    return lerpHex('#e57c1c', '#b93518', (t - 0.65) / 0.35);             // naranja -> rojo ladrillo
+  }
+
+  function colorAt(sample, reagent, heated, progress, isDark = false) {
+    const s = resolveSample(sample);
+    const r = resolveReagent(reagent);
+    const base = isDark ? s.baseDark : s.baseColor;
+    if (!r) return { liquid: base, oil: s.oilLayer ? '#e7b938' : null, precipitate: 0, dropletShift: 0 };
+
+    // For pure oil, added reagent sits in the aqueous lower phase while the oil layer floats on top
+    const phaseBase = s.id === 'aceite' ? (isDark ? '#243a47' : '#dcebf2') : base;
+    const t = Math.max(0, Math.min(1, progress));
+    const res = result(s, r, heated);
+
+    if (r.id === 'benedict') {
+      if (!heated) {
+        return { liquid: lerpHex(phaseBase, r.negativeColor, 0.76), oil: s.oilLayer ? '#e7b938' : null, precipitate: 0, dropletShift: 0 };
+      }
+      if (res.positive) {
+        const supernatant = t < 0.65
+          ? benedictStageColor(t)
+          : lerpHex('#e57c1c', isDark ? '#9c5b24' : '#c2742b', (t - 0.65) / 0.35);
+        return {
+          liquid: supernatant,
+          oil: s.oilLayer ? '#e7b938' : null,
+          precipitate: Math.max(0, (t - 0.35) / 0.65),
+          dropletShift: 0
+        };
+      }
+      return { liquid: lerpHex(phaseBase, r.negativeColor, 0.78), oil: s.oilLayer ? '#e7b938' : null, precipitate: 0, dropletShift: 0 };
+    }
+
+    if (r.id === 'sudan') {
+      if (res.positive) {
+        if (!s.oilLayer) {
+          // Emulsion (leche): milk stays white while dispersed fat droplets take the red-orange dye
+          const milkTint = lerpHex(lerpHex(phaseBase, r.negativeColor, 0.25), phaseBase, t * 0.85);
+          return { liquid: milkTint, oil: null, precipitate: 0, dropletShift: t };
+        }
+        // Free oil (aceite, maní): dye migrates upward into floating top lipid layer over 4.5 s
+        const dyeFade = lerpHex(lerpHex(phaseBase, r.negativeColor, 0.42), phaseBase, t * 0.78);
+        const topOil = lerpHex('#e7b938', r.positiveColor, Math.min(1, t * 1.15));
+        return { liquid: dyeFade, oil: topOil, precipitate: 0, dropletShift: t };
+      }
+      return {
+        liquid: lerpHex(phaseBase, r.negativeColor, 0.45 + 0.2 * t),
+        oil: null,
+        precipitate: 0,
+        dropletShift: 0
+      };
+    }
+
+    // Lugol & Biuret
+    const targetHex = res.positive ? r.positiveColor : r.negativeColor;
+    const mixStart = r.id === 'lugol' && res.positive ? lerpHex(phaseBase, r.negativeColor, 0.45) : lerpHex(phaseBase, r.negativeColor, 0.55);
+    const finalMix = res.positive ? targetHex : lerpHex(phaseBase, targetHex, s.id === 'leche' ? 0.52 : 0.72);
+    return {
+      liquid: lerpHex(mixStart, finalMix, t),
+      oil: s.oilLayer ? '#e7b938' : null,
+      precipitate: 0,
+      dropletShift: 0
+    };
+  }
+
+  window.BiomolLab = {
+    DEVELOP_DURATION,
+    HEAT_DURATION,
+    SAMPLES,
+    REAGENTS,
+    result,
+    benedictStageColor,
+    colorAt
+  };
+
+  // ---------- Stage Constants & Loop Variables (declared before startup calls) ----------
+  const W = 900;
+  const H = 430;
+  const STEP = 1 / 60;
+  const TUBE_W = 74;
+  const TUBE_H = 204;
+  const TUBE_Y = 104;
+  const TUBE_XS = [114, 240, 366, 492];
+  const SAMPLE_ORDER = ['agua', 'papa', 'pan', 'clara', 'leche', 'aceite', 'mani', 'uva', 'miel'];
+  const REAGENT_ORDER = ['lugol', 'biuret', 'benedict', 'sudan'];
+
+  const sim = document.getElementById('sim');
+  const ctx = sim.getContext('2d');
+  const $ = (id) => document.getElementById(id);
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const darkMedia = matchMedia('(prefers-color-scheme: dark)');
+
+  let rafId = 0;
+  let lastTime = 0;
+  let simAcc = 0;
+  let cssScale = 1;
+  let toastTimer = 0;
+  let hitTargets = [];
+
+  const state = {
+    activeTab: 'm1', // 'm1' | 'm2' | 'm3' | 'm4' | 'libre'
+    tubes: [0, 1, 2, 3].map((idx) => ({
+      index: idx,
+      sampleId: 'agua',
+      expectedReagent: null,
+      reagentId: null,
+      dropWait: 0,
+      heated: false,
+      devElapsed: 0,
+      devDur: DEVELOP_DURATION,
+      devDone: false
+    })),
+    selectedTube: 0,
+    selectedReagent: 'lugol',
+    drops: [], // { tubeIdx, reagentId, elapsed, dur }
+    bath: { active: false, elapsed: 0, dur: HEAT_DURATION, temp: 22 },
+    clock: 0,
+    confetti: [],
+    dirty: true
+  };
+
+  // ---------- Theme Management ----------
+  const colors = {};
+  const COLOR_KEYS = [
+    'bg', 'panel', 'stage-bg', 'rack-wood', 'rack-dark', 'glass', 'water',
+    'ink', 'muted', 'line', 'accent', 'accent-ink', 'star', 'good', 'bad',
+    'r-lugol', 'r-biuret', 'r-benedict', 'r-sudan',
+    'res-starch', 'res-protein', 'res-sugar', 'res-lipid', 'bath-warm'
+  ];
+
+  function isDarkEffective() {
+    const attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'dark') return true;
+    if (attr === 'light') return false;
+    return darkMedia.matches;
+  }
+
+  function syncThemeButton() {
+    const btn = $('theme-toggle');
+    if (!btn) return;
+    btn.textContent = isDarkEffective() ? 'Usar tema claro' : 'Usar tema oscuro';
+  }
+
+  function readColors() {
+    const cs = getComputedStyle(document.documentElement);
+    for (const k of COLOR_KEYS) {
+      colors[k] = cs.getPropertyValue('--' + k).trim();
+    }
+    syncThemeButton();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  const THEME_STORAGE_KEY = 'eval-biomol-theme';
+  try {
+    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+    if (savedTheme === 'light' || savedTheme === 'dark') {
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    }
+  } catch { /* storage blocked */ }
+
+  readColors();
+  darkMedia.addEventListener('change', readColors);
+  new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  const fontFamily = getComputedStyle(document.body).fontFamily;
+  const dataFont = getComputedStyle(document.documentElement).getPropertyValue('--font-data').trim() || 'monospace';
+
+  // ---------- Missions Definition ----------
+  const STAR = '<svg aria-hidden="true"><use href="#star"/></svg>';
+  const MISSIONS = [
+    {
+      id: 'm1',
+      tab: 'M1 · Almidón',
+      kicker: 'Misión 1 · Carbohidratos (almidón)',
+      title: '¿Qué alimento tiene almidón?',
+      ask: 'Tienes agua, papa rallada, clara de huevo y aceite. Al echar Lugol (yodo), ¿cuál cambiará a azul oscuro?',
+      options: ['La papa', 'El aceite', 'La clara de huevo'],
+      correct: 0,
+      reagent: 'lugol',
+      needsBath: false,
+      actionLabel: 'Añadir Lugol a los 4 tubos (4,5 s)',
+      setup() {
+        setupRack(['agua', 'papa', 'clara', 'aceite'], 'lugol', null);
+      },
+      goalText() {
+        const doneN = state.tubes.filter((t) => t.reagentId === 'lugol' && t.devDone).length;
+        return `Meta: añade Lugol a los 4 tubos y lee los colores (${doneN} / 4)`;
+      },
+      isDone() {
+        return state.tubes.every((t) => t.reagentId === 'lugol' && t.devDone);
+      },
+      explain: 'El almidón es un carbohidrato de reserva de las plantas. El yodo del Lugol se vuelve azul oscuro casi negro con él. El tubo con solo agua sirve para comparar (control): muestra el color ámbar cuando no hay almidón.',
+      follow: {
+        ask: '¿Para qué sirve el tubo con solo agua?',
+        options: [
+          'Para comparar: muestra el color sin la biomolécula',
+          'Para limpiar el gotero entre tubo y tubo',
+          'Para acelerar la reacción química'
+        ],
+        correct: 0,
+        hint: 'Mira la fila del Lugol en la tabla: compara el tubo de agua con los demás alimentos.',
+        feedback: '¡Exacto! El agua es el control negativo: te muestra el color del reactivo cuando falta la biomolécula.'
+      }
+    },
+    {
+      id: 'm2',
+      tab: 'M2 · Proteínas',
+      kicker: 'Misión 2 · Proteínas',
+      title: '¿Cuáles tienen proteínas?',
+      ask: 'Vamos a probar agua, clara de huevo, leche y aceite con Biuret. ¿Cuáles se teñirán de violeta?',
+      options: ['La clara y la leche', 'Solo el aceite', 'Ninguno'],
+      correct: 0,
+      reagent: 'biuret',
+      needsBath: false,
+      actionLabel: 'Añadir Biuret a los 4 tubos (4,5 s)',
+      setup() {
+        setupRack(['agua', 'clara', 'leche', 'aceite'], 'biuret', null);
+      },
+      goalText() {
+        const doneN = state.tubes.filter((t) => t.reagentId === 'biuret' && t.devDone).length;
+        return `Meta: prueba los 4 tubos con Biuret y lee la tabla (${doneN} / 4)`;
+      },
+      isDone() {
+        return state.tubes.every((t) => t.reagentId === 'biuret' && t.devDone);
+      },
+      explain: 'Las proteínas (como la albúmina de la clara y la caseína de la leche) se tiñen de violeta o lila con el Biuret. El agua y el aceite no tienen proteínas y permanecen celestes.',
+      follow: {
+        ask: '¿El aceite vegetal tiene proteínas?',
+        options: [
+          'No: es casi solo lípidos',
+          'Sí, porque proviene de una planta',
+          'Sí, por eso flota encima del agua'
+        ],
+        correct: 0,
+        hint: 'Observa el color del tubo de aceite después del Biuret y compáralo con la clara de huevo.',
+        feedback: '¡Bien! El aceite vegetal está formado casi solo por lípidos, no por proteínas.'
+      }
+    },
+    {
+      id: 'm3',
+      tab: 'M3 · Azúcares',
+      kicker: 'Misión 3 · Azúcares reductores',
+      title: '¿El jugo de uva tiene azúcar? ¿Basta con echar el reactivo?',
+      ask: 'Probaremos agua, jugo de uva, miel y papa con Benedict. ¿El jugo de uva dará positivo y qué hace falta?',
+      options: [
+        'Sí, pero hay que calentar para ver el color',
+        'Sí, cambia de color sin calentar',
+        'No tiene azúcar'
+      ],
+      correct: 0,
+      reagent: 'benedict',
+      needsBath: true,
+      actionLabel: 'Añadir Benedict a los 4 tubos',
+      setup() {
+        setupRack(['agua', 'uva', 'miel', 'papa'], 'benedict', null);
+      },
+      goalText() {
+        const addedN = state.tubes.filter((t) => t.reagentId === 'benedict').length;
+        const heatedN = state.tubes.filter((t) => t.reagentId === 'benedict' && t.heated && t.devDone).length;
+        if (addedN < 4) return `Meta: 1) Añade Benedict (${addedN}/4) · 2) Calienta en baño María (0/4)`;
+        if (!state.bath.active && heatedN < 4) return 'Sigue azul sin calor: ¡calienta los tubos en baño María (5 s)!';
+        return `Meta: calienta en baño María hasta ver rojo ladrillo (${heatedN} / 4)`;
+      },
+      isDone() {
+        return state.tubes.every((t) => t.reagentId === 'benedict' && t.heated && t.devDone);
+      },
+      explain: 'La glucosa (en la uva) y la fructosa (en la miel) son azúcares reductores: el Benedict necesita calor en baño María para pasar de azul a verde, naranja y rojo ladrillo. La papa da negativo porque el almidón no es un azúcar reductor.',
+      follow: {
+        ask: 'La papa dio positivo con Lugol, pero negativo con Benedict. ¿Por qué?',
+        options: [
+          'Porque el almidón no es un azúcar reductor',
+          'Porque la papa no es un carbohidrato',
+          'Porque el agua impidió la reacción'
+        ],
+        correct: 0,
+        hint: 'Recuerda qué detectó el Lugol en la Misión 1 y qué tipo de azúcar detecta el Benedict.',
+        feedback: '¡Exacto! El almidón es un carbohidrato grande formado por muchas glucosas unidas, pero no reacciona como azúcar reductor libre con el Benedict.'
+      }
+    },
+    {
+      id: 'm4',
+      tab: 'M4 · Misterio',
+      kicker: 'Misión 4 · Muestra misteriosa',
+      title: 'Muestra misteriosa: ¿qué biomoléculas tiene la leche?',
+      ask: 'Repartimos leche en 4 tubos, uno para cada reactivo (Lugol, Biuret, Benedict + calor y Sudán III). ¿Qué tiene la leche?',
+      options: [
+        'Proteínas, lípidos y azúcar',
+        'Solo agua',
+        'Solo almidón'
+      ],
+      correct: 0,
+      reagent: null,
+      needsBath: true,
+      actionLabel: 'Añadir los 4 reactivos (4,5 s)',
+      setup() {
+        setupRack(['leche', 'leche', 'leche', 'leche'], 'lugol', ['lugol', 'biuret', 'benedict', 'sudan']);
+      },
+      goalText() {
+        const doneN = state.tubes.filter((t) => t.reagentId && t.devDone).length;
+        const benTube = state.tubes[2];
+        if (benTube.reagentId === 'benedict' && !benTube.heated && !state.bath.active) {
+          return `Meta: faltó calentar Benedict en baño María (${doneN} / 4 listas)`;
+        }
+        return `Meta: completa las 4 pruebas de la leche y lee la tabla (${doneN} / 4)`;
+      },
+      isDone() {
+        return state.tubes.every((t, i) => {
+          const exp = ['lugol', 'biuret', 'benedict', 'sudan'][i];
+          return t.reagentId === exp && t.devDone && (exp !== 'benedict' || t.heated);
+        });
+      },
+      explain: 'La leche es una mezcla completa: tiene caseína (proteína → violeta), grasa en emulsión (lípidos → gotitas rojo-naranja repartidas con Sudán III) y lactosa (azúcar reductor → precipitado rojo ladrillo con Benedict y calor). No tiene almidón.',
+      follow: {
+        ask: '¿Por qué en la leche las gotitas rojas están repartidas y en el aceite forman una capa arriba?',
+        options: [
+          'Porque la grasa de la leche está en gotitas mezcladas (emulsión); el aceite libre flota',
+          'Porque la grasa de la leche es más densa que el agua y por eso no flota',
+          'Porque el Sudán III también tiñe las proteínas repartidas en la leche'
+        ],
+        correct: 0,
+        hint: 'Piensa en cómo está distribuida la grasa en la leche (emulsión) comparada con el aceite puro.',
+        feedback: '¡Exacto! La leche es una emulsión con gotitas microscópicas de grasa dispersas en el líquido; en el aceite libre, los lípidos se separan y flotan arriba por ser menos densos.'
+      }
+    }
+  ];
+  const TOTAL_STARS = MISSIONS.length * 3;
+
+  // ---------- Storage (safe when blocked) ----------
+  const STORAGE_KEY = 'eval-biomol-progress';
+  let progress = {};
+  try {
+    progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+  } catch {
+    progress = {};
+  }
+  function saveProgress() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    } catch { /* storage blocked: live only in memory */ }
+  }
+  function prog(id) {
+    if (!progress[id]) {
+      progress[id] = { pred: null, done: false, fol: null, folTried: [] };
+    }
+    if (!Array.isArray(progress[id].folTried)) progress[id].folTried = [];
+    return progress[id];
+  }
+  function starsFor(m) {
+    const p = prog(m.id);
+    return [
+      p.done,
+      p.done && p.pred === m.correct,
+      p.fol === m.follow.correct
+    ];
+  }
+
+  // ---------- Scenario Setup & Actions ----------
+  function setupRack(sampleIds, defaultReagent, expectedReagents) {
+    state.tubes.forEach((t, i) => {
+      t.sampleId = sampleIds[i] || 'agua';
+      t.expectedReagent = expectedReagents ? expectedReagents[i] : null;
+      t.reagentId = null;
+      t.dropWait = 0;
+      t.heated = false;
+      t.devElapsed = 0;
+      t.devDur = DEVELOP_DURATION;
+      t.devDone = false;
+    });
+    state.selectedTube = 0;
+    state.selectedReagent = defaultReagent || 'lugol';
+    state.drops = [];
+    state.bath = { active: false, elapsed: 0, dur: HEAT_DURATION, temp: 22 };
+    updateStageBar();
+    renderResultTable();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function applyReagentToTube(tubeIdx, reagentId, delay = 0) {
+    const tube = state.tubes[tubeIdx];
+    const r = REAGENTS[reagentId];
+    if (!tube || !r) return false;
+
+    if (state.activeTab !== 'libre') {
+      const m = MISSIONS.find((x) => x.id === state.activeTab);
+      if (m && prog(m.id).pred === null) {
+        toast('Elige primero tu predicción en el panel para echar el reactivo.');
+        return false;
+      }
+      if (tube.expectedReagent && tube.expectedReagent !== reagentId) {
+        toast(`El tubo ${tubeIdx + 1} es para ${REAGENTS[tube.expectedReagent].name}.`);
+        return false;
+      }
+    }
+
+    if (tube.reagentId === reagentId && (tube.devDone || tube.devElapsed > 0 || state.drops.some((d) => d.tubeIdx === tubeIdx))) {
+      if (reagentId === 'benedict' && !tube.heated && !state.bath.active) {
+        toast('Ya tiene Benedict: ahora calienta en baño María.');
+      } else {
+        toast('Ese tubo ya tiene ese reactivo.');
+      }
+      return false;
+    }
+
+    tube.reagentId = reagentId;
+    tube.heated = false;
+    tube.devElapsed = 0;
+    tube.devDur = r.developDur;
+    tube.devDone = false;
+    tube.dropWait = delay + DROP_DURATION;
+
+    state.drops.push({ tubeIdx, reagentId, elapsed: -delay, dur: DROP_DURATION });
+    updateStageBar();
+    renderResultTable();
+    state.dirty = true;
+    ensureLoop();
+    return true;
+  }
+
+  function applyReagentAll() {
+    if (state.activeTab === 'libre') {
+      let any = false;
+      state.tubes.forEach((t, i) => {
+        if (applyReagentToTube(i, state.selectedReagent, i * 0.12)) any = true;
+      });
+      if (any) toast(`Añadiendo ${REAGENTS[state.selectedReagent].shortName} a los 4 tubos…`);
+      renderActivePanel();
+      return;
+    }
+
+    const m = MISSIONS.find((x) => x.id === state.activeTab);
+    if (!m) return;
+    if (prog(m.id).pred === null) {
+      toast('Elige primero tu predicción arriba.');
+      return;
+    }
+
+    let any = false;
+    state.tubes.forEach((t, i) => {
+      const rId = t.expectedReagent || m.reagent;
+      if (applyReagentToTube(i, rId, i * 0.12)) any = true;
+    });
+
+    if (any) {
+      if (m.id === 'm3') {
+        toast('Benedict añadido: sigue azul sin calor. ¡Calienta en baño María!');
+      } else {
+        toast('Reactivo añadido: observa el cambio de color (4,5 s)…');
+      }
+    }
+    renderActivePanel();
+  }
+
+  function startWaterBath() {
+    if (state.activeTab !== 'libre') {
+      const m = MISSIONS.find((x) => x.id === state.activeTab);
+      if (m && prog(m.id).pred === null) {
+        toast('Elige primero tu predicción arriba.');
+        return;
+      }
+    }
+    const benTubes = state.tubes.filter((t) => t.reagentId === 'benedict');
+    if (benTubes.length === 0) {
+      toast('Añade primero Benedict al menos a un tubo.');
+      return;
+    }
+    if (state.bath.active) return;
+
+    for (const t of benTubes) {
+      t.heated = true;
+      t.devElapsed = 0;
+      t.devDur = HEAT_DURATION;
+      t.devDone = false;
+      t.dropWait = 0;
+    }
+    state.bath = { active: true, elapsed: 0, dur: HEAT_DURATION, temp: 22 };
+    toast('Calentando en baño María (5 s)…');
+    updateStageBar();
+    renderResultTable();
+    renderActivePanel();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function setTubeSample(tubeIdx, sampleId) {
+    const t = state.tubes[tubeIdx];
+    if (!t || !SAMPLES[sampleId]) return;
+    t.sampleId = sampleId;
+    t.reagentId = null;
+    t.heated = false;
+    t.devElapsed = 0;
+    t.devDone = false;
+    t.dropWait = 0;
+    state.drops = state.drops.filter((d) => d.tubeIdx !== tubeIdx);
+    updateStageBar();
+    renderResultTable();
+    renderActivePanel();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function clearReagentsOnly() {
+    for (const t of state.tubes) {
+      t.reagentId = null;
+      t.heated = false;
+      t.devElapsed = 0;
+      t.devDone = false;
+      t.dropWait = 0;
+    }
+    state.drops = [];
+    state.bath = { active: false, elapsed: 0, dur: HEAT_DURATION, temp: 22 };
+    updateStageBar();
+    renderResultTable();
+    renderActivePanel();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function checkMission(id) {
+    if (state.activeTab !== id) return;
+    const m = MISSIONS.find((x) => x.id === id);
+    if (!m) return;
+    const p = prog(id);
+    const goalEl = document.querySelector('#active-panel .goal');
+    if (goalEl) goalEl.textContent = m.goalText();
+
+    if (!p.done && m.isDone()) {
+      if (p.pred === null) {
+        toast('Elige tu predicción arriba para completar la misión.');
+        return;
+      }
+      p.done = true;
+      saveProgress();
+      toast(`¡Misión cumplida! ${m.title}`);
+      celebrate();
+      renderMissionUI();
+    }
+  }
+
+  // ---------- Stagebar & Live Result Table ----------
+  function updateStageBar() {
+    const bMode = $('stage-mode');
+    const bTemp = $('stage-temp');
+    const hint = $('stage-hint');
+    const showBath = state.activeTab === 'm3' || state.activeTab === 'm4' || state.activeTab === 'libre';
+
+    if (state.activeTab === 'libre') {
+      bMode.textContent = `Libre · ${REAGENTS[state.selectedReagent].shortName}`;
+    } else {
+      const m = MISSIONS.find((x) => x.id === state.activeTab) || MISSIONS[0];
+      bMode.textContent = m.tab;
+    }
+
+    bTemp.hidden = !showBath;
+    if (showBath) {
+      bTemp.textContent = state.bath.active
+        ? `Baño María: ${Math.round(state.bath.temp)} °C`
+        : (state.tubes.some((t) => t.reagentId === 'benedict' && t.heated && t.devDone)
+          ? 'Baño María: 90 °C (listo)'
+          : 'Baño María: 22 °C');
+      bTemp.className = 'badge ' + (state.bath.active ? 'warn' : (state.tubes.some((t) => t.heated && t.devDone) ? 'good' : ''));
+    }
+
+    const anyDeveloping = state.tubes.some((t) => t.reagentId && !t.devDone && (t.reagentId !== 'benedict' || t.heated));
+    if (state.bath.active) {
+      const rem = Math.max(0, state.bath.dur - state.bath.elapsed).toFixed(1);
+      hint.textContent = `Calentando en baño María (${rem} s restantes)…`;
+    } else if (anyDeveloping) {
+      hint.textContent = 'Desarrollando color en los tubos…';
+    } else if (state.tubes.some((t) => t.reagentId === 'benedict' && !t.heated)) {
+      hint.textContent = 'Sin calentar el Benedict sigue azul: usa el baño María.';
+    } else if (state.activeTab === 'libre') {
+      hint.textContent = 'Toca un gotero y luego un tubo, o cambia la muestra en el panel.';
+    } else {
+      hint.textContent = 'Toca un tubo o usa el botón de la misión para probar.';
+    }
+  }
+
+  function renderResultTable() {
+    const wrap = $('result-strip');
+    if (!wrap) return;
+
+    let rows = [];
+    if (state.activeTab === 'm1') rows = ['lugol'];
+    else if (state.activeTab === 'm2') rows = ['biuret'];
+    else if (state.activeTab === 'm3') rows = ['benedict'];
+    else if (state.activeTab === 'm4') rows = REAGENT_ORDER;
+    else {
+      const used = REAGENT_ORDER.filter((rId) => state.tubes.some((t) => t.reagentId === rId));
+      rows = used.length ? used : [state.selectedReagent];
+    }
+
+    const headers = state.tubes.map((t, i) => `<th>T${i + 1}: ${SAMPLES[t.sampleId].shortName}</th>`).join('');
+    const body = rows.map((rId) => {
+      const r = REAGENTS[rId];
+      const cells = state.tubes.map((t) => {
+        if (state.activeTab === 'm4' && t.expectedReagent !== rId) {
+          return '<td><span class="res-pill idle">·</span></td>';
+        }
+        if (t.reagentId !== rId) {
+          return '<td><span class="res-pill idle">—</span></td>';
+        }
+        if (rId === 'benedict' && !t.heated) {
+          return '<td><span class="res-pill wait" title="Falta calentar">Sin calor</span></td>';
+        }
+        if (!t.devDone) {
+          return '<td><span class="res-pill wait">…</span></td>';
+        }
+        const res = result(t.sampleId, rId, t.heated);
+        return res.positive
+          ? '<td><span class="res-pill pos" aria-label="Positivo">+</span></td>'
+          : '<td><span class="res-pill neg" aria-label="Negativo">−</span></td>';
+      }).join('');
+      return `<tr><td>${r.shortName}${r.needsHeat ? ' + calor' : ''}</td>${cells}</tr>`;
+    }).join('');
+
+    wrap.innerHTML = `<table class="result-table" aria-label="Tabla de resultados por tubo">
+      <thead><tr><th>Prueba</th>${headers}</tr></thead>
+      <tbody>${body}</tbody>
+    </table>`;
+  }
+
+  // ---------- Fixed-Step Simulation ----------
+  function clamp(v, lo, hi) {
+    return Math.min(hi, Math.max(lo, v));
+  }
+
+  function stepSim(dt) {
+    state.clock += dt;
+
+    // Falling reagent drops
+    for (const d of state.drops) {
+      d.elapsed += dt;
+    }
+    state.drops = state.drops.filter((d) => d.elapsed < d.dur);
+
+    // Water bath heating (5.0 s)
+    let tableChanged = false;
+    if (state.bath.active) {
+      state.bath.elapsed += dt;
+      const frac = clamp(state.bath.elapsed / state.bath.dur, 0, 1);
+      state.bath.temp = 22 + (90 - 22) * Math.min(1, frac * 1.45);
+      if (state.bath.elapsed >= state.bath.dur) {
+        state.bath.active = false;
+        state.bath.temp = 90;
+      }
+      updateStageBar();
+    }
+
+    // Tube color development (4.5 s for Lugol/Biuret/Sudan, 5.0 s while heating for Benedict)
+    for (const t of state.tubes) {
+      if (!t.reagentId || t.devDone) continue;
+      if (t.dropWait > 0) {
+        t.dropWait = Math.max(0, t.dropWait - dt);
+        continue;
+      }
+      if (t.reagentId === 'benedict') {
+        if (!t.heated) {
+          // Without heat, Benedict stays blue (no color development)
+          continue;
+        }
+      }
+      t.devElapsed += dt;
+      if (t.devElapsed >= t.devDur) {
+        t.devElapsed = t.devDur;
+        t.devDone = true;
+        tableChanged = true;
+      }
+    }
+
+    if (tableChanged) {
+      renderResultTable();
+      updateStageBar();
+      if (state.activeTab !== 'libre') {
+        const m = MISSIONS.find((x) => x.id === state.activeTab);
+        const goalEl = document.querySelector('#active-panel .goal');
+        if (m && goalEl) goalEl.textContent = m.goalText();
+        checkMission(state.activeTab);
+      }
+    }
+  }
+
+  // ---------- Canvas Drawing Helpers ----------
+  function resize() {
+    const { width, height } = sim.getBoundingClientRect();
+    if (!width || !height) return;
+    const dpr = window.devicePixelRatio || 1;
+    const backingWidth = Math.round(width * dpr);
+    const backingHeight = Math.round(height * dpr);
+    if (sim.width !== backingWidth) sim.width = backingWidth;
+    if (sim.height !== backingHeight) sim.height = backingHeight;
+    cssScale = Math.min(width / W, height / H);
+    state.dirty = true;
+    draw();
+  }
+
+  function canvasFont(weight, size, family = fontFamily) {
+    return `${weight} ${Math.max(size, 11 / cssScale)}px ${family}`;
+  }
+
+  function roundRectFill(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function roundRectStroke(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    ctx.stroke();
+  }
+
+  function drawTubeShapePath(x, y, w, h) {
+    const r = w / 2;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x, y + h - r);
+    ctx.arc(x + r, y + h - r, r, Math.PI, 0, true);
+    ctx.lineTo(x + w, y);
+    ctx.closePath();
+  }
+
+  function drawTestTube(tube, cx) {
+    const s = SAMPLES[tube.sampleId];
+    const x = cx - TUBE_W / 2;
+    const y = TUBE_Y;
+    const w = TUBE_W;
+    const h = TUBE_H;
+    const dark = isDarkEffective();
+    const isLibre = state.activeTab === 'libre';
+    const isSelected = isLibre && state.selectedTube === tube.index;
+
+    // Highlight halo if selected in Libre
+    if (isSelected) {
+      ctx.save();
+      ctx.strokeStyle = colors.accent;
+      ctx.lineWidth = 3;
+      roundRectStroke(x - 8, y - 8, w + 16, h + 16, 18);
+      ctx.restore();
+    }
+
+    // Subtle warm water-bath sleeve around Benedict tubes while heating or heated
+    if (tube.reagentId === 'benedict' && (state.bath.active || tube.heated)) {
+      ctx.save();
+      const bx = x - 11;
+      const by = y + h * 0.42;
+      const bw = w + 22;
+      const bh = h * 0.62;
+      ctx.fillStyle = state.bath.active
+        ? (dark ? 'rgba(245, 158, 11, 0.24)' : 'rgba(245, 158, 11, 0.22)')
+        : (dark ? 'rgba(125, 211, 252, 0.14)' : 'rgba(125, 211, 252, 0.22)');
+      roundRectFill(bx, by, bw, bh, 12);
+      ctx.strokeStyle = state.bath.active ? colors['bath-warm'] : colors.line;
+      ctx.lineWidth = 2;
+      roundRectStroke(bx, by, bw, bh, 12);
+
+      // Rising bubbles in hot bath
+      if (state.bath.active && !reduceMotion.matches) {
+        ctx.fillStyle = 'rgba(255,255,255,0.65)';
+        for (let b = 0; b < 5; b++) {
+          const ph = ((state.clock * 1.4 + b * 0.23 + tube.index * 0.17) % 1);
+          const bbx = bx + 10 + ((b * 19) % (bw - 20));
+          const bby = by + bh - 10 - ph * (bh - 20);
+          ctx.beginPath();
+          ctx.arc(bbx, bby, 2.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    // Glass background
+    ctx.save();
+    drawTubeShapePath(x, y, w, h);
+    ctx.fillStyle = colors.glass;
+    ctx.globalAlpha = dark ? 0.55 : 0.45;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.clip();
+
+    // Liquid computation from pure model (reagent applies visually once droplet hits liquid)
+    const activeReagent = tube.dropWait > 0 ? null : tube.reagentId;
+    const progress = activeReagent
+      ? clamp(tube.devElapsed / Math.max(0.1, tube.devDur), 0, 1)
+      : 0;
+    const colState = colorAt(s, activeReagent, tube.heated, progress, dark);
+
+    const liqTop = y + (activeReagent ? 76 : 92);
+    const liqH = y + h - liqTop;
+
+    // For oil/peanut with aqueous reagent, aqueous bottom + floating lipid layer
+    const showOilLayer = s.oilLayer;
+    const oilThick = showOilLayer ? (s.id === 'aceite' ? 42 : 18) : 0;
+
+    // Main aqueous/sample body
+    ctx.fillStyle = colState.liquid;
+    ctx.fillRect(x, liqTop + oilThick * 0.5, w, liqH);
+
+    // Suspended food particles (papa, pan, maní)
+    if (s.grains) {
+      ctx.fillStyle = s.grains;
+      ctx.globalAlpha = activeReagent && result(s, activeReagent, tube.heated).positive && progress > 0.5 ? 0.4 : 0.85;
+      for (let g = 0; g < 14; g++) {
+        const gx = x + 10 + ((g * 29 + tube.index * 13) % (w - 20));
+        const gy = liqTop + oilThick + 16 + ((g * 37) % Math.max(20, liqH - oilThick - 36));
+        ctx.beginPath();
+        ctx.arc(gx, gy, 2.2 + (g % 2), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // Floating lipid layer (aceite & maní) vs dispersed emulsion droplets (leche + Sudán III)
+    if (showOilLayer && colState.oil) {
+      ctx.fillStyle = colState.oil;
+      ctx.fillRect(x, liqTop, w, oilThick);
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.fillRect(x, liqTop, w, 4);
+    } else if (s.id === 'leche' && activeReagent === 'sudan' && progress > 0.03) {
+      const dropAlpha = clamp((progress - 0.03) / 0.5, 0, 1) * 0.92;
+      const dropColor = lerpHex(REAGENTS.sudan.negativeColor, REAGENTS.sudan.positiveColor, progress);
+      ctx.save();
+      ctx.fillStyle = dropColor;
+      const cols = 6;
+      const rows = 6;
+      const padX = 8;
+      const padTop = 10;
+      const usableW = w - padX * 2;
+      const usableH = liqH - padTop - 10;
+      for (let i = 0; i < cols * rows; i++) {
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+        const jx = (((i * 37 + 11) % 13) - 6) * 0.8;
+        const jy = (((i * 53 + 7) % 13) - 6) * 0.9;
+        const dx = x + padX + (col + 0.5) * (usableW / cols) + jx;
+        const dy = liqTop + padTop + (row + 0.5) * (usableH / rows) + jy;
+        const rDrop = 1.8 + (i % 3) * 0.55;
+        ctx.globalAlpha = dropAlpha * (0.78 + (i % 3) * 0.08);
+        ctx.beginPath();
+        ctx.arc(dx, dy, rDrop, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Benedict brick-red/orange precipitate settling at bottom with cloudy orange-brown liquid above
+    if (colState.precipitate > 0.02) {
+      const p = colState.precipitate;
+      ctx.save();
+
+      // Cloudy orange-brown turbidity in the supernatant above the precipitate
+      const cloudGrad = ctx.createLinearGradient(0, liqTop, 0, y + h);
+      cloudGrad.addColorStop(0, 'rgba(229, 145, 58, 0.16)');
+      cloudGrad.addColorStop(0.65, 'rgba(176, 86, 28, 0.28)');
+      cloudGrad.addColorStop(1, 'rgba(145, 52, 16, 0.36)');
+      ctx.fillStyle = cloudGrad;
+      ctx.globalAlpha = clamp(p * 1.15, 0, 1);
+      ctx.fillRect(x, liqTop, w, liqH);
+
+      // Suspended cloudy particles drifting down as precipitate settles
+      const bedH = 8 + 28 * p;
+      const bedTop = y + h - bedH;
+      ctx.fillStyle = '#d96b27';
+      for (let k = 0; k < 22; k++) {
+        const sx = x + 7 + ((k * 23 + tube.index * 11) % (w - 14));
+        const baseY = liqTop + 8 + ((k * 31) % Math.max(16, liqH - bedH - 6));
+        const settleOffset = p * 10 * ((k % 3) * 0.4 + 0.3);
+        const sy = Math.min(bedTop + 3, baseY + settleOffset);
+        ctx.globalAlpha = 0.28 * clamp(p * 1.2, 0, 1);
+        ctx.beginPath();
+        ctx.arc(sx, sy, 1.3 + (k % 2) * 0.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Settled brick-red/orange Cu2O precipitate bed at the bottom
+      ctx.globalAlpha = clamp(0.45 + 0.55 * p, 0, 0.98);
+      ctx.fillStyle = '#b93518';
+      ctx.beginPath();
+      ctx.moveTo(x, bedTop);
+      for (let sx = 0; sx <= w; sx += 6) {
+        const wave = Math.sin(sx * 0.26 + tube.index * 1.4) * 2.2 * p;
+        ctx.lineTo(x + sx, bedTop + wave);
+      }
+      ctx.lineTo(x + w, y + h);
+      ctx.lineTo(x, y + h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Granular precipitate highlights and deeper sediment base
+      ctx.fillStyle = '#8e220b';
+      ctx.globalAlpha = clamp(p * 0.65, 0, 0.7);
+      ctx.fillRect(x, y + h - bedH * 0.38, w, bedH * 0.42);
+
+      for (let g = 0; g < 18; g++) {
+        const gx = x + 10 + ((g * 19 + tube.index * 7) % (w - 20));
+        const gy = bedTop + 2 + ((g * 11) % Math.max(6, bedH - 6));
+        ctx.fillStyle = g % 2 === 0 ? '#e05a2b' : '#7f1d09';
+        ctx.globalAlpha = p * 0.78;
+        ctx.beginPath();
+        ctx.arc(gx, gy, 1.5 + (g % 2) * 0.7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Top meniscus ellipse
+    const topFill = (showOilLayer && colState.oil) ? colState.oil : colState.liquid;
+    ctx.fillStyle = topFill;
+    ctx.beginPath();
+    ctx.ellipse(cx, liqTop + 1, w / 2 - 1, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // Specular glass streak
+    ctx.fillStyle = 'rgba(255,255,255,0.24)';
+    ctx.fillRect(x + 9, y + 6, 8, h - 28);
+
+    ctx.restore();
+
+    // Tube rim & outline
+    ctx.save();
+    ctx.strokeStyle = dark ? '#7e97a6' : '#5f7683';
+    ctx.lineWidth = 2.4;
+    drawTubeShapePath(x, y, w, h);
+    ctx.stroke();
+
+    // Flared top lip
+    ctx.fillStyle = dark ? '#36505e' : '#bfd5e0';
+    roundRectFill(x - 4, y - 5, w + 8, 9, 4.5);
+    ctx.strokeStyle = dark ? '#8ba5b4' : '#5f7683';
+    ctx.lineWidth = 1.8;
+    roundRectStroke(x - 4, y - 5, w + 8, 9, 4.5);
+    ctx.restore();
+
+    // Register tube hit target (full tube area, 74 x 204 >= 44 px)
+    hitTargets.push({ type: 'tube', index: tube.index, box: { x: x - 6, y: y - 10, w: w + 12, h: h + 20 } });
+
+    // Label below rack (kept well within 120 px column width so adjacent tubes never overlap)
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = colors.ink;
+    ctx.font = canvasFont(700, 13);
+    const compactLabels = cssScale < .7;
+    ctx.fillText(s.shortName, cx, compactLabels ? 350 : 355);
+
+    const reagentY = compactLabels ? 379 : 374;
+    ctx.font = canvasFont(600, 11);
+    if (state.activeTab === 'm4' && tube.expectedReagent) {
+      ctx.fillStyle = colors.muted;
+      const reagent = REAGENTS[tube.expectedReagent].shortName;
+      const label = `T${tube.index + 1} · ${reagent}`;
+      ctx.fillText(ctx.measureText(label).width <= 118 ? label : reagent, cx, reagentY);
+    } else if (tube.reagentId) {
+      ctx.fillStyle = colors.muted;
+      ctx.fillText(REAGENTS[tube.reagentId].shortName, cx, reagentY);
+    } else {
+      ctx.fillStyle = colors.muted;
+      ctx.fillText(`Tubo ${tube.index + 1}`, cx, reagentY);
+    }
+
+    // Status pill ONLY after development finishes (never spoils before completion!)
+    if (tube.reagentId) {
+      let pillTxt = '';
+      let pillCol = colors.muted;
+      if (tube.dropWait > 0) {
+        pillTxt = 'Añadiendo…';
+        pillCol = colors.accent;
+      } else if (tube.reagentId === 'benedict' && !tube.heated) {
+        pillTxt = 'Azul (sin calor)';
+        pillCol = colors.bad;
+      } else if (!tube.devDone) {
+        const rem = Math.max(0.1, tube.devDur - tube.devElapsed).toFixed(1);
+        pillTxt = `Reacción ${rem} s`;
+        pillCol = colors.accent;
+      } else {
+        const res = result(s, tube.reagentId, tube.heated);
+        pillTxt = res.positive ? 'Positivo (+)' : 'Negativo (−)';
+        pillCol = res.positive ? colors.good : colors.muted;
+      }
+      ctx.fillStyle = pillCol;
+      ctx.font = canvasFont(700, 11, compactLabels ? fontFamily : dataFont);
+      if (ctx.measureText(pillTxt).width > 118) {
+        if (tube.dropWait > 0) pillTxt = '…';
+        else if (tube.reagentId === 'benedict' && !tube.heated) pillTxt = 'Sin calor';
+        else if (!tube.devDone) pillTxt = pillTxt.replace('Reacción ', '');
+        else pillTxt = pillTxt.split(' ')[0];
+      }
+      ctx.fillText(pillTxt, cx, compactLabels ? 409 : 396);
+    }
+    ctx.restore();
+  }
+
+  function drawRack() {
+    const rx = 56;
+    const rw = 494;
+    // Back upper rack rail (behind tubes)
+    ctx.save();
+    ctx.fillStyle = colors['rack-dark'];
+    roundRectFill(rx, 174, rw, 12, 5);
+
+    // Draw all 4 tubes in front of back rail
+    for (let i = 0; i < 4; i++) {
+      drawTestTube(state.tubes[i], TUBE_XS[i]);
+    }
+
+    // Front rack base & side posts
+    ctx.fillStyle = colors['rack-wood'];
+    roundRectFill(rx, 314, rw, 20, 6);
+    ctx.strokeStyle = colors['rack-dark'];
+    ctx.lineWidth = 2;
+    roundRectStroke(rx, 314, rw, 20, 6);
+
+    // Side pillars
+    ctx.fillStyle = colors['rack-wood'];
+    roundRectFill(rx + 6, 170, 12, 148, 4);
+    roundRectFill(rx + rw - 18, 170, 12, 148, 4);
+    ctx.restore();
+  }
+
+  function drawDrops() {
+    for (const d of state.drops) {
+      if (d.elapsed < 0 || d.elapsed > d.dur) continue;
+      const cx = TUBE_XS[d.tubeIdx];
+      const r = REAGENTS[d.reagentId];
+      const t = clamp(d.elapsed / d.dur, 0, 1);
+
+      // Pipette tip hovered above tube
+      ctx.save();
+      ctx.fillStyle = colors.panel;
+      ctx.strokeStyle = colors.ink;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(cx - 5, 50);
+      ctx.lineTo(cx + 5, 50);
+      ctx.lineTo(cx + 2, 74);
+      ctx.lineTo(cx - 2, 74);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Falling droplet
+      const dropY = 76 + t * (TUBE_Y + 86 - 76);
+      ctx.fillStyle = r.bottleColor;
+      ctx.beginPath();
+      ctx.arc(cx, dropY, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawDropperBottle(reagentId, bx, by, bw, bh, isSelected, compact) {
+    const r = REAGENTS[reagentId];
+    ctx.save();
+    ctx.fillStyle = isSelected ? colorMixAlpha(colors.accent, 0.14) : colors['stage-bg'];
+    roundRectFill(bx, by, bw, bh, 10);
+    ctx.strokeStyle = isSelected ? colors.accent : colors.line;
+    ctx.lineWidth = isSelected ? 2.4 : 1.4;
+    roundRectStroke(bx, by, bw, bh, 10);
+
+    // Bottle silhouette
+    const cx = compact ? bx + 28 : bx + bw / 2;
+    const nameSize = Math.max(13, 11 / cssScale);
+    const hintSize = Math.max(11, 11 / cssScale);
+    const labelBlock = nameSize * 1.3 + (nameSize + hintSize) * 0.65 + hintSize * 0.7;
+    const botY = compact ? by + 18 : by + (bh - labelBlock >= 80 ? 26 : 16);
+    const botW = compact ? 22 : 34;
+    const botH = compact ? 34 : Math.max(22, Math.min(48, by + bh - labelBlock - 4 - botY));
+    const stackedLabel = compact && cssScale < .88;
+
+    if (!stackedLabel) {
+      // Rubber dropper bulb
+      ctx.fillStyle = colors.ink;
+      roundRectFill(cx - botW * 0.22, botY - 11, botW * 0.44, 12, 4);
+      // Bottle glass body
+      ctx.fillStyle = colors.panel;
+      roundRectFill(cx - botW / 2, botY + 2, botW, botH, 6);
+      // Colored reagent liquid inside bottle
+      ctx.fillStyle = r.bottleColor;
+      roundRectFill(cx - botW / 2 + 2, botY + botH * 0.36, botW - 4, botH * 0.62, 4);
+      ctx.strokeStyle = colors.muted;
+      ctx.lineWidth = 1.4;
+      roundRectStroke(cx - botW / 2, botY + 2, botW, botH, 6);
+    } else {
+      ctx.fillStyle = r.bottleColor;
+      roundRectFill(bx + 10, by + 4, bw - 20, 4, 2);
+    }
+
+    // Text label
+    ctx.fillStyle = colors.ink;
+    if (stackedLabel) {
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const labelX = bx + bw / 2;
+      const lineHeight = 11 / cssScale;
+      ctx.font = canvasFont(700, 12);
+      ctx.fillText(r.shortName, labelX, by + bh / 2 - lineHeight);
+      ctx.fillStyle = colors.muted;
+      ctx.font = canvasFont(600, 10);
+      if (ctx.measureText(r.targetLabel).width <= bw - 8) {
+        ctx.fillText(r.targetLabel, labelX, by + bh / 2 + lineHeight / 2);
+      } else {
+        r.targetLabel.split(' ').forEach((word, index) => {
+          ctx.fillText(word, labelX, by + bh / 2 + lineHeight * index);
+        });
+      }
+    } else if (compact) {
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.font = canvasFont(700, 12);
+      const compactGap = Math.max(8, 7 / cssScale);
+      ctx.fillText(r.shortName, bx + 48, by + bh / 2 - compactGap);
+      ctx.fillStyle = colors.muted;
+      ctx.font = canvasFont(600, 10);
+      ctx.fillText(r.targetLabel, bx + 48, by + bh / 2 + compactGap);
+    } else {
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = canvasFont(700, 13);
+      const nameY = botY + botH + nameSize * 1.3;
+      ctx.fillText(r.name, cx, nameY);
+      ctx.fillStyle = colors.muted;
+      ctx.font = canvasFont(600, 11);
+      ctx.fillText('Toca para añadir', cx, nameY + (nameSize + hintSize) * 0.65);
+    }
+
+    ctx.restore();
+    hitTargets.push({ type: 'bottle', reagentId, box: { x: bx, y: by, w: bw, h: bh } });
+  }
+
+  function colorMixAlpha(hex, alpha) {
+    if (!hex || hex[0] !== '#' || (hex.length !== 7 && hex.length !== 4)) return 'rgba(15,118,110,0.12)';
+    const full = hex.length === 4
+      ? '#' + hex[1] + hex[1] + hex[2] + hex[2] + hex[3] + hex[3]
+      : hex;
+    const n = parseInt(full.slice(1), 16);
+    return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+  }
+
+  function drawRightStation() {
+    const px = 594;
+    const w = 288;
+    const m = MISSIONS.find((x) => x.id === state.activeTab);
+    const showAllReagents = state.activeTab === 'm4' || state.activeTab === 'libre';
+    const showBath = state.activeTab === 'm3' || state.activeTab === 'm4' || state.activeTab === 'libre';
+
+    // 1) Dropper bottles card
+    const dropY = showBath ? 48 : 88;
+    const stackedLabels = showAllReagents && cssScale < .88;
+    const dropH = showBath ? (stackedLabels ? 206 : 196) : 230;
+    ctx.save();
+    ctx.fillStyle = colors.panel;
+    roundRectFill(px, dropY, w, dropH, 14);
+    ctx.strokeStyle = colors.line;
+    ctx.lineWidth = 1.5;
+    roundRectStroke(px, dropY, w, dropH, 14);
+
+    ctx.fillStyle = colors.ink;
+    ctx.font = canvasFont(700, 12);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    const stationTitle = showAllReagents ? 'Goteros (toca un reactivo)' : 'Reactivo de la misión';
+    const shortStationTitle = showAllReagents ? 'Goteros' : 'Reactivo';
+    ctx.fillText(ctx.measureText(stationTitle).width <= w - 28 ? stationTitle : shortStationTitle, px + 14, dropY + 18);
+
+    if (showAllReagents) {
+      REAGENT_ORDER.forEach((rId, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const bx = px + 14 + col * 134;
+        const by = dropY + (stackedLabels ? 33 + row * 86 : 34 + row * 76);
+        drawDropperBottle(rId, bx, by, 126, stackedLabels ? 82 : 68, state.selectedReagent === rId, true);
+      });
+    } else if (m && m.reagent) {
+      drawDropperBottle(m.reagent, px + 44, dropY + 38, 200, 128, true, false);
+      ctx.fillStyle = colors.muted;
+      ctx.font = canvasFont(600, 11);
+      ctx.textAlign = 'center';
+      const compare = 'Compara siempre con el tubo de agua.';
+      if (!showBath && ctx.measureText(compare).width <= w - 24) {
+        ctx.fillText(compare, px + w / 2, dropY + dropH - 18);
+      } else {
+        ctx.fillText(compare, 303, 64);
+      }
+    }
+    ctx.restore();
+
+    // 2) Baño María card (ONLY in M3, M4, and Libre — context-specific!)
+    if (showBath) {
+      const by = 258;
+      const bh = 152;
+      ctx.save();
+      ctx.fillStyle = colors.panel;
+      roundRectFill(px, by, w, bh, 14);
+      ctx.strokeStyle = state.bath.active ? colors['bath-warm'] : colors.line;
+      ctx.lineWidth = state.bath.active ? 2 : 1.5;
+      roundRectStroke(px, by, w, bh, 14);
+
+      ctx.fillStyle = colors.ink;
+      ctx.font = canvasFont(700, 12);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      const bathTitle = 'Baño María (calor para Benedict)';
+      ctx.fillText(ctx.measureText(bathTitle).width <= w - 28 ? bathTitle : 'Baño María', px + 14, by + 18);
+
+      // Bath vessel illustration
+      const vx = px + 18;
+      const vy = by + 40;
+      const vw = 104;
+      const vh = 88;
+      ctx.fillStyle = colors['stage-bg'];
+      roundRectFill(vx, vy, vw, vh, 10);
+      ctx.fillStyle = state.bath.active ? colorMixAlpha(colors['bath-warm'], 0.32) : colors.water;
+      roundRectFill(vx + 6, vy + 24, vw - 12, vh - 30, 6);
+      ctx.strokeStyle = colors.muted;
+      ctx.lineWidth = 1.6;
+      roundRectStroke(vx, vy, vw, vh, 10);
+
+      // Heating coil at bottom
+      ctx.strokeStyle = state.bath.active ? '#ef4444' : colors.muted;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let k = 0; k <= 6; k++) {
+        const cxp = vx + 16 + k * 12;
+        const cyp = vy + vh - 12 + (k % 2 === 0 ? -3 : 3);
+        if (k === 0) ctx.moveTo(cxp, cyp);
+        else ctx.lineTo(cxp, cyp);
+      }
+      ctx.stroke();
+
+      // Temperature readout
+      ctx.fillStyle = state.bath.active ? colors.bad : colors.ink;
+      ctx.font = canvasFont(700, 16, dataFont);
+      ctx.textAlign = 'center';
+      ctx.fillText(`${Math.round(state.bath.temp)} °C`, vx + vw / 2, vy + 46);
+
+      // Tappable Heat button inside bath card (>= 44 px tall)
+      const hbx = px + 134;
+      const hby = by + 48;
+      const hbw = 138;
+      const hbh = 52;
+      const hasBenedict = state.tubes.some((t) => t.reagentId === 'benedict');
+      ctx.fillStyle = state.bath.active
+        ? colors['bath-warm']
+        : (hasBenedict ? colors.accent : colors['stage-bg']);
+      roundRectFill(hbx, hby, hbw, hbh, 10);
+      ctx.strokeStyle = hasBenedict ? colors.accent : colors.line;
+      ctx.lineWidth = 1.6;
+      roundRectStroke(hbx, hby, hbw, hbh, 10);
+
+      ctx.fillStyle = (state.bath.active || hasBenedict) ? colors['accent-ink'] : colors.ink;
+      ctx.font = canvasFont(700, 12);
+      const instruction = hasBenedict ? 'Baño a 90 °C' : 'Echa Benedict antes';
+      ctx.font = canvasFont(600, 10);
+      const showInstruction = cssScale >= .65 && ctx.measureText(instruction).width <= hbw - 8;
+      ctx.font = canvasFont(700, 12);
+      const heatLabel = state.bath.active ? 'Calentando…' : 'Calentar (5 s)';
+      const shortHeatLabel = state.bath.active ? 'Calentando' : 'Calentar';
+      ctx.fillText(ctx.measureText(heatLabel).width <= hbw - 8 ? heatLabel : shortHeatLabel,
+        hbx + hbw / 2, hby + (showInstruction ? 18 : hbh / 2));
+      if (showInstruction) {
+        ctx.font = canvasFont(600, 10);
+        ctx.fillText(instruction, hbx + hbw / 2, hby + 36);
+      }
+
+      hitTargets.push({ type: 'heat', box: { x: hbx, y: hby, w: hbw, h: hbh } });
+      ctx.restore();
+    }
+  }
+
+  function drawConfetti() {
+    const palette = [colors.star, colors.accent, colors.good, colors['r-biuret'], colors['r-sudan']];
+    for (const c of state.confetti) {
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.a);
+      ctx.fillStyle = palette[c.colorIdx % palette.length];
+      ctx.globalAlpha = Math.max(0, c.life);
+      ctx.fillRect(-6, -3, 12, 6);
+      ctx.restore();
+    }
+  }
+
+  function draw() {
+    hitTargets = [];
+    ctx.setTransform(sim.width / W, 0, 0, sim.height / H, 0, 0);
+    ctx.fillStyle = colors['stage-bg'];
+    ctx.fillRect(0, 0, W, H);
+
+    // Stage header over stage background (uses stage ink color, zero clipping)
+    ctx.fillStyle = colors.ink;
+    ctx.font = canvasFont(700, 15);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    const titleTxt = state.activeTab === 'libre'
+      ? 'Laboratorio libre: combina alimentos y reactivos'
+      : (MISSIONS.find((x) => x.id === state.activeTab)?.title || 'Laboratorio de biomoléculas');
+    const titleWidth = ctx.measureText(titleTxt).width;
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = colors.accent;
+    ctx.font = canvasFont(700, 13, dataFont);
+    const anyDev = state.tubes.find((t) => t.reagentId && !t.devDone && (t.reagentId !== 'benedict' || t.heated));
+    const rightStatus = state.bath.active
+      ? `Baño María: ${Math.max(0, state.bath.dur - state.bath.elapsed).toFixed(1)} s`
+      : (anyDev ? `Desarrollando: ${Math.max(0, anyDev.devDur - anyDev.devElapsed).toFixed(1)} s` : 'Mesa lista');
+    const statusWidth = ctx.measureText(rightStatus).width;
+    ctx.fillText(rightStatus, W - 20, 22);
+    // The full mission title is also in the card; never draw it over the readout.
+    if (titleWidth + statusWidth <= W - 56) {
+      ctx.textAlign = 'left';
+      ctx.fillStyle = colors.ink;
+      ctx.font = canvasFont(700, 15);
+      ctx.fillText(titleTxt, 20, 22);
+    }
+
+    drawRack();
+    drawDrops();
+    drawRightStation();
+    drawConfetti();
+  }
+
+  // ---------- Celebration & Toast ----------
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  function celebrate() {
+    if (reduceMotion.matches) return;
+    for (let i = 0; i < 80; i++) {
+      state.confetti.push({
+        x: W / 2 + (Math.random() - 0.5) * 260,
+        y: H * 0.35,
+        vx: (Math.random() - 0.5) * 650,
+        vy: -180 - Math.random() * 420,
+        a: Math.random() * 6,
+        va: (Math.random() - 0.5) * 11,
+        life: 1.5,
+        colorIdx: i
+      });
+    }
+    ensureLoop();
+  }
+
+  function updateConfetti(realDt) {
+    for (const c of state.confetti) {
+      c.vy += 850 * realDt;
+      c.x += c.vx * realDt;
+      c.y += c.vy * realDt;
+      c.a += c.va * realDt;
+      c.life -= realDt * 0.85;
+    }
+    state.confetti = state.confetti.filter((c) => c.life > 0 && c.y < H + 30);
+  }
+
+  // ---------- Animation Loop (stops when idle) ----------
+  function isSimAnimating() {
+    if (state.drops.length > 0 || state.bath.active) return true;
+    return state.tubes.some((t) => t.reagentId && !t.devDone && (t.reagentId !== 'benedict' || t.heated));
+  }
+
+  function needsAnimation() {
+    return isSimAnimating() || state.confetti.length > 0 || state.dirty;
+  }
+
+  function ensureLoop() {
+    if (rafId) return;
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function loop(now) {
+    rafId = 0;
+    const realDt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+    lastTime = now;
+
+    if (isSimAnimating()) {
+      simAcc += realDt;
+      let steps = 0;
+      while (simAcc >= STEP && steps < 12) {
+        stepSim(STEP);
+        simAcc -= STEP;
+        steps++;
+      }
+      if (steps >= 12) simAcc = 0;
+      state.dirty = true;
+    } else {
+      simAcc = 0;
+    }
+
+    if (state.confetti.length > 0) {
+      updateConfetti(realDt);
+      state.dirty = true;
+    }
+
+    if (state.dirty) {
+      draw();
+      state.dirty = false;
+    }
+
+    if (needsAnimation()) {
+      rafId = requestAnimationFrame(loop);
+    }
+  }
+
+  // ---------- UI Rendering ----------
+  function renderActivePanel() {
+    if (state.activeTab === 'libre') {
+      renderLibrePanel();
+      return;
+    }
+
+    const m = MISSIONS.find((x) => x.id === state.activeTab) || MISSIONS[0];
+    const p = prog(m.id);
+    const stars = starsFor(m);
+
+    const optHtml = (list, picked, correct, action, reveal, triedWrong = []) => list.map((o, i) => {
+      let cls = 'opt';
+      const isTriedWrong = triedWrong.includes(i);
+      if (picked === i) cls += ' picked';
+      if (isTriedWrong) cls += ' wrong';
+      if (reveal && picked === i) cls += i === correct ? ' right' : ' wrong';
+      const isDisabled = picked !== null || isTriedWrong;
+      return `<button class="${cls}" type="button" data-action="${action}" data-id="${m.id}" data-i="${i}" ${isDisabled ? 'disabled' : ''}>${o}</button>`;
+    }).join('');
+
+    let body = `<div class="mission-head">
+      <div><div class="mission-kicker">${m.kicker}</div><h3>${m.title}</h3></div>
+      <div class="stars" aria-label="${stars.filter(Boolean).length} de ${stars.length} estrellas">${stars.map((s) => STAR.replace('<svg', `<svg class="${s ? 'on' : ''}"`)).join('')}</div>
+    </div>`;
+
+    body += `<p class="mission-q">${m.ask}</p>`;
+    body += `<div class="opts">${optHtml(m.options, p.pred, m.correct, 'pred', p.done)}</div>`;
+
+    if (!p.done) {
+      const canAct = p.pred !== null;
+      const anyActiveDev = state.tubes.some((t) => t.reagentId && !t.devDone && (t.reagentId !== 'benedict' || t.heated));
+      const allAdded = m.id === 'm3'
+        ? state.tubes.every((t) => t.reagentId === 'benedict')
+        : state.tubes.every((t) => Boolean(t.reagentId));
+      const hasBenedict = state.tubes.some((t) => t.reagentId === 'benedict');
+
+      body += `<div class="actions">
+        <button class="btn" type="button" data-action="setup" data-id="${m.id}">Preparar experimento</button>`;
+
+      if (!allAdded) {
+        body += `<button class="btn primary" type="button" data-action="run" data-id="${m.id}" ${canAct && !anyActiveDev ? '' : 'disabled'}>${m.actionLabel}</button>`;
+      }
+
+      if (m.needsBath) {
+        body += `<button class="btn ${hasBenedict ? 'primary' : ''}" type="button" data-action="heat" data-id="${m.id}" ${canAct && hasBenedict && !state.bath.active ? '' : 'disabled'}>${state.bath.active ? 'Calentando… (5 s)' : 'Calentar en baño María (5 s)'}</button>`;
+      } else if (allAdded) {
+        body += '<button class="btn primary" type="button" disabled>Desarrollando color (4,5 s)…</button>';
+      }
+      body += '</div>';
+
+      if (!canAct) {
+        body += `<p class="gate-reason">Elige una predicción arriba para activar «${m.actionLabel}».</p>`;
+      } else if (m.needsBath && !hasBenedict) {
+        body += '<p class="gate-reason">Añade primero Benedict para habilitar el baño María.</p>';
+      } else if (m.id === 'm3' && state.tubes.some((t) => t.reagentId === 'benedict' && !t.heated) && !state.bath.active) {
+        body += '<p class="hint-box">Sigue azul sin calor: el Benedict necesita baño María para reaccionar.</p>';
+      } else if (m.id === 'm4' && state.tubes[2].reagentId === 'benedict' && !state.tubes[2].heated && !state.bath.active) {
+        body += '<p class="hint-box">El tubo 3 (Benedict) sigue azul sin calor: caliéntalo en baño María.</p>';
+      } else if (state.bath.active) {
+        body += '<p class="gate-reason">Calentando en baño María (5 s): observa azul → verde → naranja → rojo ladrillo.</p>';
+      } else if (anyActiveDev || allAdded) {
+        body += '<p class="gate-reason">Observa el cambio de color en los tubos mientras termina la reacción.</p>';
+      }
+
+      body += `<div class="goal">${m.goalText()}</div>`;
+    } else {
+      const ok = p.pred === m.correct;
+      body += `<div class="reveal">
+        <div class="verdict ${ok ? 'good' : 'bad'}">${ok ? '¡Tu predicción coincidió con el modelo!' : 'El modelo mostró otra cosa: así se aprende.'}</div>
+        <p class="why"><strong>Compara con el modelo:</strong> ${m.explain}</p>`;
+      if (m.follow) {
+        body += `<p class="mission-q"><strong>Pregunta extra:</strong> ${m.follow.ask}</p>
+          <div class="opts">${optHtml(m.follow.options, p.fol, m.follow.correct, 'fol', true, p.folTried)}</div>`;
+        if (p.fol === null && p.folTried.length > 0) {
+          body += `<p class="hint-box">${m.follow.hint}</p>`;
+        } else if (p.fol !== null) {
+          body += `<p class="why">${m.follow.feedback}</p>`;
+        }
+      }
+      const nextIdx = MISSIONS.findIndex((x) => x.id === m.id) + 1;
+      const nextM = MISSIONS[nextIdx];
+      body += `<div class="actions">
+        ${nextM ? `<button class="btn primary" type="button" data-action="goto" data-id="${nextM.id}">Siguiente: ${nextM.tab}</button>` : ''}
+        <button class="btn" type="button" data-action="replay" data-id="${m.id}">Repetir misión</button>
+      </div></div>`;
+    }
+
+    $('active-panel').innerHTML = body;
+  }
+
+  function renderLibrePanel() {
+    const selTube = state.tubes[state.selectedTube];
+    const selSample = SAMPLES[selTube.sampleId];
+    const hasBenedict = state.tubes.some((t) => t.reagentId === 'benedict');
+    const body = `<div class="mission-head">
+        <div><div class="mission-kicker">Exploración libre</div><h3>Laboratorio libre</h3></div>
+      </div>
+      <p class="mission-q">Elige qué alimento va en cada tubo, aplica reactivos y calienta en baño María cuando uses Benedict.</p>
+      <div class="ctrl-box">
+        <div class="ctrl-label">1. Tubo seleccionado</div>
+        <div class="tube-pills">
+          ${state.tubes.map((t, i) => `<button class="btn" type="button" data-action="sel-tube" data-id="libre" data-tube="${i}" aria-pressed="${state.selectedTube === i}">T${i + 1}: ${SAMPLES[t.sampleId].shortName}</button>`).join('')}
+        </div>
+        <div class="ctrl-label">2. Alimento para Tubo ${state.selectedTube + 1}</div>
+        <div class="sample-grid">
+          ${SAMPLE_ORDER.map((sid) => `<button class="btn" type="button" data-action="set-sample" data-id="libre" data-sample="${sid}" aria-pressed="${selTube.sampleId === sid}">${SAMPLES[sid].shortName}</button>`).join('')}
+        </div>
+        <p class="why">${selSample.name}: ${selSample.note}</p>
+        <div class="ctrl-label">3. Reactivo y pruebas</div>
+        <div class="reagent-grid">
+          ${REAGENT_ORDER.map((rId) => `<button class="btn" type="button" data-action="sel-reagent" data-id="libre" data-reagent="${rId}" aria-pressed="${state.selectedReagent === rId}"><span class="swatch" style="background:${REAGENTS[rId].bottleColor}"></span>${REAGENTS[rId].shortName}</button>`).join('')}
+        </div>
+        <div class="actions">
+          <button class="btn primary" type="button" data-action="add-one" data-id="libre">Echar ${REAGENTS[state.selectedReagent].shortName} al T${state.selectedTube + 1}</button>
+          <button class="btn" type="button" data-action="run" data-id="libre">A los 4 tubos</button>
+          <button class="btn ${hasBenedict ? 'primary' : ''}" type="button" data-action="heat" data-id="libre" ${hasBenedict && !state.bath.active ? '' : 'disabled'}>${state.bath.active ? 'Calentando…' : 'Baño María (5 s)'}</button>
+          <button class="btn" type="button" data-action="clear-libre" data-id="libre">Limpiar reactivos</button>
+        </div>
+        ${!hasBenedict ? '<p class="gate-reason">Añade Benedict a un tubo para habilitar el baño María.</p>' : ''}
+      </div>`;
+    $('active-panel').innerHTML = body;
+  }
+
+  function renderMissionUI() {
+    let totalStars = 0;
+    for (const m of MISSIONS) {
+      totalStars += starsFor(m).filter(Boolean).length;
+    }
+    $('score').textContent = `${totalStars} / ${TOTAL_STARS}`;
+
+    const tabs = MISSIONS.map((m) => {
+      const p = prog(m.id);
+      const active = state.activeTab === m.id;
+      return `<button class="tab ${active ? 'active' : ''} ${p.done ? 'done-tab' : ''}" type="button" role="tab" aria-selected="${active}" data-tab="${m.id}" aria-label="${m.tab}"><span class="tab-full">${m.tab}</span><span class="tab-compact" aria-hidden="true">${m.id.toUpperCase()}</span></button>`;
+    });
+    tabs.push(`<button class="tab ${state.activeTab === 'libre' ? 'active' : ''}" type="button" role="tab" aria-selected="${state.activeTab === 'libre'}" data-tab="libre">Libre</button>`);
+    $('mission-tabs').innerHTML = tabs.join('');
+
+    renderActivePanel();
+
+    $('mission-grid').innerHTML = MISSIONS.map((item) => {
+      const ip = prog(item.id);
+      const istars = starsFor(item);
+      const isAct = state.activeTab === item.id;
+      return `<article class="mini-card ${isAct ? 'active' : ''} ${ip.done ? 'done' : ''}">
+        <div>
+          <div class="mission-head">
+            <div><div class="mission-kicker">${item.kicker}</div><h4>${item.title}</h4></div>
+            <div class="stars" aria-label="${istars.filter(Boolean).length} de ${istars.length} estrellas">${istars.map((s) => STAR.replace('<svg', `<svg class="${s ? 'on' : ''}"`)).join('')}</div>
+          </div>
+          <p style="margin-top:6px">${ip.done ? 'Completada' : item.ask}</p>
+        </div>
+        <button class="btn ${isAct ? 'primary' : ''}" type="button" data-goto="${item.id}">${isAct ? 'Misión abierta' : 'Abrir misión'}</button>
+      </article>`;
+    }).join('');
+  }
+
+  function fillCompletedMissionRack(m) {
+    m.setup();
+    state.tubes.forEach((t) => {
+      const rId = t.expectedReagent || m.reagent;
+      t.reagentId = rId;
+      t.heated = rId === 'benedict';
+      t.devDur = REAGENTS[rId].developDur;
+      t.devElapsed = t.devDur;
+      t.devDone = true;
+      t.dropWait = 0;
+    });
+    if (m.needsBath) state.bath = { active: false, elapsed: HEAT_DURATION, dur: HEAT_DURATION, temp: 90 };
+    updateStageBar();
+    renderResultTable();
+    state.dirty = true;
+    ensureLoop();
+  }
+
+  function selectTab(id, shouldSetup = true) {
+    state.activeTab = id;
+    $('active-panel').scrollTop = 0;
+    if (id === 'libre') {
+      if (shouldSetup) setupRack(['agua', 'pan', 'mani', 'uva'], 'lugol', null);
+      renderMissionUI();
+      toast('Laboratorio libre abierto');
+      return;
+    }
+    const m = MISSIONS.find((x) => x.id === id);
+    if (m && shouldSetup) {
+      if (prog(m.id).done) fillCompletedMissionRack(m);
+      else m.setup();
+    }
+    renderMissionUI();
+    if (m) toast(`Misión abierta: ${m.title}`);
+  }
+
+  function scrollToSimIfNeeded() {
+    const r = sim.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > window.innerHeight) {
+      sim.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'center' });
+    }
+  }
+
+  // ---------- Event Listeners ----------
+  $('theme-toggle').addEventListener('click', () => {
+    const next = isDarkEffective() ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch { /* ignore */ }
+    readColors();
+  });
+
+  $('mission-tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-tab]');
+    if (!b) return;
+    selectTab(b.dataset.tab, true);
+  });
+
+  $('mission-grid').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-goto]');
+    if (!b) return;
+    selectTab(b.dataset.goto, true);
+    scrollToSimIfNeeded();
+  });
+
+  $('active-panel').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-action]');
+    if (!b) return;
+    const action = b.dataset.action;
+    const id = b.dataset.id;
+
+    switch (action) {
+      case 'pred': {
+        const m = MISSIONS.find((x) => x.id === id);
+        if (!m) return;
+        prog(id).pred = +b.dataset.i;
+        saveProgress();
+        renderMissionUI();
+        toast(`Predicción guardada. ¡Toca «${m.actionLabel}» para probar!`);
+        break;
+      }
+      case 'setup': {
+        const m = MISSIONS.find((x) => x.id === id);
+        if (m) m.setup();
+        renderMissionUI();
+        toast('Experimento preparado');
+        break;
+      }
+      case 'run': {
+        applyReagentAll();
+        break;
+      }
+      case 'heat': {
+        startWaterBath();
+        break;
+      }
+      case 'fol': {
+        const m = MISSIONS.find((x) => x.id === id);
+        if (!m) return;
+        const p = prog(id);
+        const choice = +b.dataset.i;
+        if (choice === m.follow.correct) {
+          p.fol = choice;
+          saveProgress();
+          toast('¡Estrella extra!');
+          celebrate();
+        } else {
+          if (!p.folTried.includes(choice)) p.folTried.push(choice);
+          saveProgress();
+          toast('Revisa la pista abajo y vuelve a intentar.');
+        }
+        renderMissionUI();
+        break;
+      }
+      case 'goto': {
+        selectTab(id, true);
+        break;
+      }
+      case 'replay': {
+        progress[id] = { pred: null, done: false, fol: null, folTried: [] };
+        saveProgress();
+        selectTab(id, true);
+        break;
+      }
+      case 'sel-tube': {
+        state.selectedTube = +b.dataset.tube;
+        renderActivePanel();
+        state.dirty = true;
+        ensureLoop();
+        break;
+      }
+      case 'set-sample': {
+        setTubeSample(state.selectedTube, b.dataset.sample);
+        toast(`Tubo ${state.selectedTube + 1}: ${SAMPLES[b.dataset.sample].name}`);
+        break;
+      }
+      case 'sel-reagent': {
+        state.selectedReagent = b.dataset.reagent;
+        updateStageBar();
+        renderActivePanel();
+        renderResultTable();
+        state.dirty = true;
+        ensureLoop();
+        break;
+      }
+      case 'add-one': {
+        if (applyReagentToTube(state.selectedTube, state.selectedReagent, 0)) {
+          toast(`${REAGENTS[state.selectedReagent].shortName} añadido al Tubo ${state.selectedTube + 1}`);
+        }
+        renderActivePanel();
+        break;
+      }
+      case 'clear-libre': {
+        clearReagentsOnly();
+        toast('Reactivos limpiados');
+        break;
+      }
+    }
+  });
+
+  sim.addEventListener('pointerdown', (e) => {
+    const rect = sim.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) * W) / rect.width;
+    const y = ((e.clientY - rect.top) * H) / rect.height;
+
+    for (const t of hitTargets) {
+      const b = t.box;
+      if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) {
+        if (t.type === 'tube') {
+          if (state.activeTab === 'libre') {
+            state.selectedTube = t.index;
+            if (!state.tubes[t.index].reagentId) {
+              applyReagentToTube(t.index, state.selectedReagent, 0);
+              toast(`${REAGENTS[state.selectedReagent].shortName} añadido al Tubo ${t.index + 1}`);
+            } else {
+              toast(`Tubo ${t.index + 1} seleccionado (${SAMPLES[state.tubes[t.index].sampleId].shortName})`);
+            }
+            renderActivePanel();
+            state.dirty = true;
+            ensureLoop();
+            return;
+          }
+          const tube = state.tubes[t.index];
+          const m = MISSIONS.find((x) => x.id === state.activeTab);
+          const rId = tube.expectedReagent || m?.reagent || state.selectedReagent;
+          if (applyReagentToTube(t.index, rId, 0)) {
+            toast(`${REAGENTS[rId].shortName} añadido al tubo ${t.index + 1}`);
+            renderActivePanel();
+          }
+          return;
+        }
+        if (t.type === 'bottle') {
+          state.selectedReagent = t.reagentId;
+          if (state.activeTab === 'libre') {
+            updateStageBar();
+            renderResultTable();
+            renderActivePanel();
+            toast(`Gotero elegido: ${REAGENTS[t.reagentId].name}`);
+            state.dirty = true;
+            ensureLoop();
+            return;
+          }
+          if (state.activeTab === 'm4') {
+            const m = MISSIONS[3];
+            if (prog(m.id).pred === null) {
+              toast('Elige primero tu predicción en el panel.');
+              return;
+            }
+            const targetIdx = state.tubes.findIndex((tb) => tb.expectedReagent === t.reagentId);
+            if (targetIdx >= 0 && applyReagentToTube(targetIdx, t.reagentId, 0)) {
+              toast(`${REAGENTS[t.reagentId].shortName} añadido al tubo ${targetIdx + 1}`);
+              renderActivePanel();
+            }
+            return;
+          }
+          // M1-M3 single bottle tap: adds to next untested tube
+          const nextIdx = state.tubes.findIndex((tb) => !tb.reagentId);
+          if (nextIdx >= 0) {
+            if (applyReagentToTube(nextIdx, t.reagentId, 0)) {
+              toast(`${REAGENTS[t.reagentId].shortName} añadido al tubo ${nextIdx + 1}`);
+              renderActivePanel();
+            }
+          } else {
+            toast('Los 4 tubos ya tienen reactivo.');
+          }
+          return;
+        }
+        if (t.type === 'heat') {
+          startWaterBath();
+          return;
+        }
+      }
+    }
+  });
+
+  $('reset-progress').addEventListener('click', (e) => {
+    const b = e.currentTarget;
+    if (b.dataset.confirm !== '1') {
+      b.dataset.confirm = '1';
+      b.textContent = '¿Seguro? Toca otra vez';
+      setTimeout(() => {
+        b.dataset.confirm = '';
+        b.textContent = 'Borrar progreso';
+      }, 3000);
+      return;
+    }
+    progress = {};
+    saveProgress();
+    b.dataset.confirm = '';
+    b.textContent = 'Borrar progreso';
+    selectTab('m1', true);
+    toast('Progreso borrado');
+  });
+
+  // ---------- Init (opens on Mission 1 with 4 tubes ready) ----------
+  if (prog('m1').done) fillCompletedMissionRack(MISSIONS[0]);
+  else MISSIONS[0].setup();
+  renderMissionUI();
+  new ResizeObserver(resize).observe(sim);
+  resize();
+})();
+</script>
+</body>
+</html>
