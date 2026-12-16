@@ -91,7 +91,7 @@ final class StudentAccessService
      * Each row is matched by DNI to an active student currently enrolled; rows that do not match are reported, not
      * written. The student's previous card (EVAL or school) stops working. A dry run checks the same and writes nothing.
      *
-     * @param  list<array{line:int, number:string, dni:string, name:string}>  $rows  from SchoolRoster::parse()
+     * @param  list<array{line:int, number:string, dni:string, name:string, grade?:string, section?:string}>  $rows  from SchoolRoster::parse()
      * @return array{issued: list<array{line:int, number:string, student_id:string, name:string}>, rejected: list<array{line:int, reason:string}>}
      */
     public function issueSchoolCards(AuthenticatedActor $actor, array $rows, bool $dryRun = false): array
