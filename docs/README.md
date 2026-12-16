@@ -2,6 +2,16 @@
 
 Start with the team setup and development guide. Historical checks are retained separately from current plans and unresolved requirements.
 
+## Sustentación de EVAL
+
+Empezá por la [guía de los nueve criterios](presentacion/rubrica.md). La [evidencia de esta ejecución](presentacion/evidencia.md) distingue las pruebas realizadas de los casos solo inventariados y de la aceptación en el colegio.
+
+- **Análisis:** [glosario](glossary.md), [requisitos y trazabilidad](presentacion/requisitos.md), [modelo de dominio](presentacion/dominio.md) y [actividad y estados](presentacion/estados.md).
+- **Datos:** [modelo conceptual, diagramas ER y diccionario físico](datos/README.md) y [normalización por tabla](presentacion/normalizacion.md).
+- **Diseño y desarrollo:** [componentes y secuencias](arquitectura/components-and-flows.md), [catálogo HTTP](arquitectura/catalogo-http.md), [desarrollo guiado por especificaciones](presentacion/sdd.md) y [decisiones propuestas](adr/decisiones.md).
+- **Calidad:** [estrategia de pruebas](presentacion/pruebas.md), [experiencia por rol y accesibilidad](presentacion/experiencia.md).
+- **Capacidad y operación:** [frontend y backend](presentacion/escalabilidad.md), [base de datos](presentacion/escalabilidad-bd.md), [seguridad y privacidad](presentacion/seguridad.md) y [operación y riesgos](presentacion/operacion.md).
+
 ## Start here
 
 1. [Team setup and Git workflow](team-development.md): prepare a checkout and collaborate through branches and pull requests.
@@ -23,7 +33,10 @@ Start with the team setup and development guide. Historical checks are retained 
 | --- | --- |
 | [Guides](guias/) | Demonstration, shared-course, recovery, and calendar walkthroughs. |
 | [Requirements](requisitos/) | UI contracts, research, scope proposals, and unresolved decisions. Moving a document does not approve it. |
-| [Architecture](arquitectura/) | Reserved architecture documentation directory; implementation decisions also appear in OpenSpec. |
+| [System context and containers](arquitectura/system-context.md) | EVAL users, system boundary and runtime containers. |
+| [Components and flows](arquitectura/components-and-flows.md) | Academic capabilities and a representative request flow. |
+| [Data and contracts](arquitectura/data-and-contracts.md) | Academic records and HTTP contract sources. |
+| [Deployment variants](arquitectura/deployment-variants.md) | Runtime paths, operational guides and verification boundaries. |
 | [Prototypes](prototipos/) | Visual experiments and prototypes, not automatically approved application features. |
 | [Historical evidence](pruebas/historico/README.md) | Dated verification, readiness, review, approval, and handoff records. |
 | [OpenSpec changes](../openspec/changes/) | Feature specifications, designs, tasks, and recorded verification. |
